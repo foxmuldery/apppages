@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4140,
+  "buildNumber": 4141,
   "channel": "beta",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-release.apk",
-  "sha256": "6db865d462d3cdc49e7ae547cc005371f0b36ced4d22b2758958d0a5dc726e60",
-  "size": 209113178,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-ota-lite.apk",
-  "liteSha256": "7812e316d7466126978d9115d9ed86b34b8f93f5766722d08b7d8bd5d7003652",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-release.apk",
+  "sha256": "c4e47242765577e560f984664dc4aa3abd84c194fb475fbddaf8303f1b6e736f",
+  "size": 209113162,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-ota-lite.apk",
+  "liteSha256": "4a4590bd0a6a18b6f3c329357828730d3b4ed4721cfcf531c3943f4398f008d5",
   "liteSize": 48965654,
-  "publishedAt": "2026-11-25T10:40:00+08:00",
+  "publishedAt": "2026-11-25T11:04:00+08:00",
   "forceUpdate": false,
-  "releaseNotes": "【留声闪记 FLASH MEMO v1.0.0 (4140) · 全栈数据安全与可靠性大加固】\n1. 🛡️ 多端同步与本地存储全面加固：同步按每条记录版本严格核验，杜绝覆盖刚保存的本机新笔记；双端同时编辑无条件保留冲突副本不丢字；删除卡片与同步记录同事务原子落盘，异常中断也不留脏状态。\n2. 📥 系统分享与离线提醒更稳更准：外部文字、单图、多图分享先落盘确认再安全入库，杜绝重复或漏图；语音自动提醒以系统真实排程回执为准，更换提醒不再误删旧闹钟，恢复旧录音按录制时间精准推算相对日期，完整支持繁简体时间识别。\n3. ⚡ 录音与在线升级更安全：多入口快速录音与离线语音模型初始化加锁防冲突；应用内升级强制完整校验安装包哈希与签名，支持安全断点续传与 0 延迟复用本机离线模型（轻量升级仅约 46.7 MB）。\n4. 🔒 隐私与细节体验打磨：诊断日志彻底隐藏笔记正文与转写内容；多选时切换分类或搜索自动退出防误删；合集长图导出等待配图完全加载并自适应清晰度；支持直接搜 #标签，自定义分类持久化更稳健。"
+  "releaseNotes": "【留声闪记 FLASH MEMO v1.0.0 (4141) · 全栈数据安全与可靠性大加固】\n1. 🛡️ 多端同步与本地存储全面加固：同步按每条记录版本严格核验，杜绝覆盖刚保存的本机新笔记；双端同时编辑无条件保留冲突副本不丢字；删除卡片与同步记录同事务原子落盘，异常中断也不留脏状态。\n2. 📥 系统分享与离线提醒更稳更准：彻底修复系统相册单图/多图分享的图片解码边界隐患，外部文字、单图、多图分享先落盘确认再安全入库，杜绝重复或漏图；语音自动提醒以系统真实排程回执为准，更换提醒不再误删旧闹钟，恢复旧录音按录制时间精准推算相对日期，完整支持繁简体时间识别。\n3. ⚡ 录音与在线升级更安全：多入口快速录音与离线语音模型初始化加锁防冲突；应用内升级强制完整校验安装包哈希与签名，支持安全断点续传与 0 延迟复用本机离线模型（轻量升级仅约 46.7 MB）。\n4. 🔒 隐私与细节体验打磨：诊断日志彻底隐藏笔记正文与转写内容；多选时切换分类或搜索自动退出防误删；合集长图导出等待配图完全加载并自适应清晰度；支持直接搜 #标签，自定义分类持久化更稳健。"
 }
