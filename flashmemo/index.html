@@ -9,8 +9,8 @@
   <meta property="og:description" content="长按电源键 / 操作按钮一键秒录 · 端侧离线转写 · 真实动态 3D 纸沓与 300DPI 拍立得高清卡片 · iOS & Android 双端公测开放中。" />
   <meta property="og:image" content="https://apps.foxlaoy.com/flashmemo/assets/icon-512.png" />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
-  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="/flashmemo/assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/flashmemo/assets/icon-192.png" />
   <style>
     :root {
       --bg: #f3efe6;
@@ -1687,7 +1687,7 @@
       <div class="nav-left">
         <a class="back-portfolio" href="/">← 老y的自制工具集</a>
         <a class="brand-lockup" href="#top">
-          <img src="assets/icon-192.png" alt="留声闪记图标" />
+          <img src="/flashmemo/assets/icon-192.png" alt="留声闪记图标" />
           <span class="brand-name">留声闪记<span class="brand-en">FLASH MEMO</span></span>
         </a>
       </div>
@@ -1697,7 +1697,7 @@
         <a href="#specs">工业细节</a>
         <a href="#faq">常见疑问</a>
         <a href="#feedback">频道与信箱</a>
-        <a href="privacy.html">隐私政策</a>
+        <a href="/flashmemo/privacy.html">隐私政策</a>
         <a class="nav-cta" href="#download">立即体验公测</a>
       </nav>
     </div>
@@ -1721,15 +1721,15 @@
               <span></span>
               <span>iOS TestFlight 加入公测</span>
             </a>
-            <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4136/app-release.apk">
+            <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-release.apk">
               <span>↓</span>
-              <span>Android 完整离线版 (199 MB)</span>
+              <span id="heroAndroidMirrorLabel">Android 完整离线版 (199 MB)</span>
             </a>
           </div>
           <div class="hero-chips">
             <span class="chip"><strong>实体键秒录</strong> · 电源键 / 操作按钮</span>
             <span class="chip"><strong>100% 离线转写</strong> · 断网可用</span>
-            <span class="chip"><strong>本地优先</strong> · 零账号零上传</span>
+            <span class="chip"><strong>本地优先</strong> · 零账号默认仅留本机</span>
             <span class="chip"><strong>全形态适配</strong> · 竖屏 / 横屏 / 折叠屏</span>
           </div>
         </div>
@@ -1948,8 +1948,8 @@
           </div>
           <div class="spec-cell">
             <span class="spec-id">SPEC 05 · LOCAL-FIRST PRIVACY</span>
-            <h3>零账号 · 数据只留本机</h3>
-            <p>无需注册登录、无强制云端同步、无广告追踪。你的每一段自言自语和每一张私密卡片，所有权 100% 归你自己。</p>
+            <h3>零账号 · 数据默认只留本机</h3>
+            <p>无需注册登录、无强制云端同步、无广告追踪。录音与端侧转写默认仅保存在设备本地；仅在你主动配置坚果云 / iCloud 同步或提交官网反馈时才会按需传输对应内容。</p>
           </div>
           <div class="spec-cell">
             <span class="spec-id">SPEC 06 · CONTINUOUS OTA</span>
@@ -1966,7 +1966,7 @@
         <div class="sec-head">
           <div class="sec-kicker">04 / PUBLIC BETA DOWNLOAD</div>
           <h2>iOS &amp; Android 双端公测免费体验</h2>
-          <p>当前公开版本 <code id="publicVersionBadge">iOS v1.0.0 (4138) / Android v1.0.0 (4136)</code>（完整繁體中文与离线繁體转写 + 长按卡片直入多选与手选「合成闪记」长图 + 8 条真实老式开关与厚棉纸音效 + 自定义分类名与莫兰迪书脊 + 滑杆直通录音分类 + 搜索一触即弹键盘 + 纯离线语音自动设提醒 + Apple Watch / Galaxy Watch 双向同步 + 全生态多端备份三引擎），欢迎下载体验并随时反馈你的真实感受与改进建议。</p>
+          <p>当前公开版本 <code id="publicVersionBadge">iOS v1.0.0 (4139) / Android v1.0.0 (4140)</code>（全栈同步与隐私安全大加固 + 完整繁體中文与离线繁體转写 + 长按卡片多选整理与合集高清长图 + 8 条真实老式开关与厚棉纸音效 + 自定义分类名与莫兰迪书脊 + 滑杆直通录音分类 + 搜索一触即弹键盘 + 纯离线语音自动设提醒 + Apple Watch / Galaxy Watch 双向同步），欢迎下载体验并随时反馈你的真实感受与改进建议。</p>
         </div>
 
         <div class="dl-grid">
@@ -1977,12 +1977,12 @@
                 <h3 class="dl-title"> iOS / watchOS / iPadOS / Apple Silicon Mac</h3>
                 <div style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">通过 Apple 官方 TestFlight 公开公测组直装（含 Apple Watch 伴侣端）</div>
               </div>
-              <span class="dl-meta">v1.0.0 (4138) · iOS 18.0+</span>
+              <span class="dl-meta">v1.0.0 (4139) · iOS 18.0+</span>
             </div>
             <ol class="dl-steps">
               <li>先在 App Store 安装苹果官方 <strong>TestFlight</strong>。</li>
               <li>在 <strong>Safari 浏览器</strong>中点击下方链接加入并安装「留声闪记」。</li>
-              <li>开箱即享最新 <strong>v1.0.0 (4138)</strong>：彻底修复新用户首次开启空 <strong>iCloud Drive 云盘同步</strong>时卡顿 60 秒及状态灯误报问题（首次同步秒级完成），开箱内置<strong>完整繁體中文界面、离线繁體语音转写与繁體语音提醒</strong>，并同步包含<strong>长按卡片直入多选与手选「合成闪记」高清长图</strong>、<strong>8 条真实老式机械开关 &amp; 厚棉纸棚录音效</strong>、<strong>自定义分类名与莫兰迪书脊配色</strong>、<strong>滑杆直通录音默认分类</strong>、<strong>点图标无缝秒进博朗机身</strong>与<strong>搜索框一触即弹软键盘</strong>；完整保留原生 Apple Watch 伴侣端（表冠切分类 + Ultra 操作按钮一键起录）、<code>WCSession</code> 自动回传转写与拍立得分享工坊。</li>
+              <li>开箱即享最新 <strong>v1.0.0 (4139)</strong>：全栈同步、提醒与隐私可靠性大加固——严格区分 <strong>iCloud Drive</strong> 云端未下载占位文件与空容器、按记录版本核验杜绝覆盖本机新稿、双端编辑无条件保留冲突副本、删卡与同步记录同事务落盘、提醒以系统真实排程回执为准且换提醒不丢旧闹钟、诊断日志彻底清零正文并准确展示 iOS/Mac 设备信息、切换分类自动退出多选防误删、支持直搜 <code>#标签</code> 与完整<strong>繁體中文</strong>体验；完整保留原生 Apple Watch 伴侣端（表冠切分类 + Ultra 操作按钮一键起录）、<code>WCSession</code> 自动回传转写与拍立得分享工坊。</li>
             </ol>
             <div class="dl-tip">
               <strong>小贴士：</strong>如果在微信或 Telegram 内置浏览器中直接点开链接提示「URL 出错」，请点右上角菜单选择<strong>「在 Safari / 默认浏览器中打开」</strong>即可正常跳转 TestFlight。
@@ -2001,22 +2001,22 @@
                 <h3 class="dl-title">Android 完整离线公测安装包</h3>
                 <div style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">内置 228MB 端侧语音模型 · 装完即刻断网可用 · 适配主流手机与折叠屏</div>
               </div>
-              <span class="dl-meta" id="androidVersionMeta">v1.0.0+4136 · 199 MB</span>
+              <span class="dl-meta" id="androidVersionMeta">v1.0.0+4140 · 199 MB</span>
             </div>
             <ol class="dl-steps">
               <li>点击下方<strong>国内高速镜像</strong>下载完整 APK（约 199 MB，已内置 SenseVoiceSmall 离线语音模型，首装无需联网下模型），安装后按提示授予麦克风权限。</li>
-              <li>全新上线<strong>长按卡片直入多选整理与手选「合成闪记」高清长图</strong>（重启自动同步补丁 #1）、<strong>搜索框一触即弹软键盘</strong>、<strong>双包智能轻量在线更新</strong>（老版本升级仅需约 46.6 MB 自动复用已有模型）、<strong>8 条真实老式机械开关 &amp; 厚棉纸音效</strong>、<strong>自定义分类名称与莫兰迪书脊</strong>、<strong>滑杆直通录音分类</strong>、<strong>全系统分享原地博朗轻弹窗落卡</strong>与<strong>纯离线语音自动设提醒</strong>；完整保留真·HTTP Range 断点续传、拍立得分享工坊、电源键秒录、多端备份仓与 Galaxy Watch5 Pro 双向同步桥接。</li>
+              <li>全新 <strong>v1.0.0 (4140)</strong> 全栈安全与可靠性大加固：多端同步记录级防覆盖与双端冲突保留副本、系统文字/单图/多图分享先落盘确认再入库杜绝重复与漏图、语音自动提醒按真实排程回执生效且恢复旧录音按录制时间算相对日期、在线升级强制校验完整 SHA-256 与签名（老版本轻量升级仅约 46.7 MB 零延迟复用本机离线模型）、诊断日志彻底隐藏笔记正文、切换分类自动退出多选防误删、合集长图配图完整加载自适应导出，并支持直搜 <code>#标签</code> 与完整繁體中文。</li>
               <li>已安装旧版的内测用户，直接覆盖安装即可保留全部本地录音与闪念笔记，或打开 App 自动接收更新提醒（已内置国内无 VPN 直连更新通道与断点续传）。</li>
             </ol>
             <div class="sha-bar">
-              <span id="androidShaPreview">SHA-256: 0aa22353…8fcfa</span>
+              <span id="androidShaPreview">SHA-256: 6db865d4…726e60</span>
               <button class="sha-copy" id="copyShaBtn" type="button">复制完整校验码</button>
             </div>
             <div class="dl-actions">
-              <a class="btn btn-orange" id="androidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4136/app-release.apk">
+              <a class="btn btn-orange" id="androidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-release.apk">
                 <span>↓ 国内高速镜像下载</span>
               </a>
-              <a class="btn btn-ghost" id="androidGithubBtn" href="https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4136/app-release.apk">
+              <a class="btn btn-ghost" id="androidGithubBtn" href="https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4140/app-release.apk">
                 <span>GitHub 原链</span>
               </a>
             </div>
@@ -2040,11 +2040,11 @@
           </details>
           <details class="faq">
             <summary>iOS TestFlight 提示有新版本或热更补丁时该怎么更新？</summary>
-            <p>当前 TestFlight 公开公测包已更新至全新 <code>v1.0.0 (4138)</code>，彻底修复首次开启空 iCloud Drive 同步卡顿 60 秒与状态灯误报问题，开箱内置完整繁體中文界面、离线繁體转写与繁體语音提醒，并保留长按卡片直入多选整理与手选「合成闪记」长图、8 条真实老式开关与厚棉纸音效、自定义分类名与莫兰迪书脊配色、滑杆直通录音分类、零开屏秒进机身、搜索框一触即弹软键盘及原生 Apple Watch 伴侣端；老测试用户打开 TestFlight 点击「更新」即可无损升级。</p>
+            <p>当前 TestFlight 公开公测包已更新至全新 <code>v1.0.0 (4139)</code>，包含全栈数据安全与可靠性大加固（iCloud 占位文件防护、记录级防覆盖、双端冲突副本保留、提醒排程回执确认、诊断日志正文清零、切分类退出多选与直搜 #标签），并保留完整繁體中文界面与离线转写、8 条真实老式开关与厚棉纸音效、自定义分类名与莫兰迪书脊配色、滑杆直通录音分类、搜索框一触即弹软键盘及原生 Apple Watch 伴侣端；老测试用户打开 TestFlight 点击「更新」即可无损升级。</p>
           </details>
           <details class="faq">
             <summary>我的语音录音、转写文本和卡片会上传到服务器吗？</summary>
-            <p>不会。留声闪记 100% 本地离线运行，语音转写完全在设备端完成，录音、笔记数据库与卡片全部只保存在你的本机存储中，不会向任何服务器上传你的个人记录。详情可查看<a href="privacy.html" style="text-decoration: underline; color: var(--orange-lo);">《隐私政策》</a>。</p>
+            <p>默认不会。留声闪记以本地离线为默认模式，录音、SenseVoice 端侧语音转写与卡片默认 100% 保存在你的本机存储中，无需账号也不会在后台向开发者服务器上传个人记录。仅在你主动配置<strong>坚果云 WebDAV</strong> 或开启 <strong>Apple iCloud Drive</strong> 同步时，数据才会直连同步至你自己的云盘；若你在官网主动填写匿名反馈信箱，也仅会投递你当次填写的留言与可选联系方式。详情可查看<a href="/flashmemo/privacy.html" style="text-decoration: underline; color: var(--orange-lo);">《隐私政策》</a>。</p>
           </details>
           <details class="faq">
             <summary>为什么单张卡片顶栏找不到删除按钮？</summary>
@@ -2155,7 +2155,7 @@
       </div>
       <div class="footer-links">
         <a href="/">← 返回老y的自制工具集</a>
-        <a href="privacy.html">隐私政策</a>
+        <a href="/flashmemo/privacy.html">隐私政策</a>
         <a href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">iOS TestFlight</a>
         <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">更新频道</a>
         <a href="#feedback">匿名信箱</a>
@@ -2602,7 +2602,7 @@
         }
       });
 
-      let currentAndroidSha = '0aa2235394b368465bd49ffb55ae504da9ed2102ea11e97cb2c0426586b8fcfa';
+      let currentAndroidSha = '6db865d462d3cdc49e7ae547cc005371f0b36ced4d22b2758958d0a5dc726e60';
       const copyShaBtn = document.getElementById('copyShaBtn');
       if (copyShaBtn) {
         copyShaBtn.addEventListener('click', () => {
@@ -2615,60 +2615,182 @@
         });
       }
 
-      // 动态拉取最新 ./version.json，确保官网安卓下载按钮、版本号与校验码永远自动指向最新线上发版
+      const RELEASE_MANIFEST_URL = '/flashmemo/version.json';
+      const TRUSTED_RELEASE_HOSTS = new Set([
+        'github.com',
+        'ghfast.top',
+        'apps.foxlaoy.com',
+      ]);
+      const TRUSTED_DIRECT_HOSTS = new Set([
+        'github.com',
+        'apps.foxlaoy.com',
+      ]);
+      const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+      const SHA256_HEX_RE = /^[0-9a-f]{64}$/i;
+      const BUILD_STR_RE = /^[1-9]\d{0,8}$/;
+
+      function parseTrustedReleaseUrls(rawUrl) {
+        if (typeof rawUrl !== 'string') return null;
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return null;
+        let parsed;
+        try {
+          parsed = new URL(trimmed);
+        } catch (_) {
+          return null;
+        }
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+          return null;
+        }
+        const host = parsed.hostname.toLowerCase();
+        if (!TRUSTED_RELEASE_HOSTS.has(host)) return null;
+        if (!parsed.pathname || parsed.pathname === '/') return null;
+
+        if (host === 'ghfast.top') {
+          const innerCandidate =
+            parsed.pathname.replace(/^\/+/, '') + parsed.search + parsed.hash;
+          let innerParsed;
+          try {
+            innerParsed = new URL(innerCandidate);
+          } catch (_) {
+            return null;
+          }
+          if (
+            innerParsed.protocol !== 'https:' ||
+            innerParsed.username ||
+            innerParsed.password ||
+            !TRUSTED_DIRECT_HOSTS.has(innerParsed.hostname.toLowerCase()) ||
+            !innerParsed.pathname ||
+            innerParsed.pathname === '/'
+          ) {
+            return null;
+          }
+          return {
+            directUrl: innerParsed.href,
+            mirrorUrl: parsed.href,
+          };
+        }
+
+        if (host === 'github.com') {
+          return {
+            directUrl: parsed.href,
+            mirrorUrl: `https://ghfast.top/${parsed.href}`,
+          };
+        }
+
+        return {
+          directUrl: parsed.href,
+          mirrorUrl: parsed.href,
+        };
+      }
+
+      function validateReleaseManifest(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          return null;
+        }
+
+        const rawUrl =
+          typeof data.apkUrl === 'string' && data.apkUrl.trim()
+            ? data.apkUrl.trim()
+            : typeof data.downloadUrl === 'string' && data.downloadUrl.trim()
+              ? data.downloadUrl.trim()
+              : '';
+        const urls = parseTrustedReleaseUrls(rawUrl);
+        if (!urls) return null;
+
+        if (typeof data.version !== 'string') return null;
+        const version = data.version.trim();
+        if (!version || version.length > 32 || !SEMVER_RE.test(version)) {
+          return null;
+        }
+
+        let buildNumber = null;
+        if (typeof data.buildNumber === 'number') {
+          if (
+            Number.isSafeInteger(data.buildNumber) &&
+            data.buildNumber > 0 &&
+            data.buildNumber <= 999999999
+          ) {
+            buildNumber = data.buildNumber;
+          }
+        } else if (typeof data.buildNumber === 'string') {
+          const trimmedBuild = data.buildNumber.trim();
+          if (BUILD_STR_RE.test(trimmedBuild)) {
+            buildNumber = Number(trimmedBuild);
+          }
+        }
+        if (buildNumber === null) return null;
+
+        if (typeof data.sha256 !== 'string') return null;
+        const sha256 = data.sha256.trim().toLowerCase();
+        if (!SHA256_HEX_RE.test(sha256)) return null;
+
+        if (
+          typeof data.size !== 'number' ||
+          !Number.isSafeInteger(data.size) ||
+          data.size <= 0
+        ) {
+          return null;
+        }
+        const sizeMb = data.size / (1024 * 1024);
+        const sizeLabel =
+          sizeMb >= 10 ? `${Math.round(sizeMb)} MB` : `${sizeMb.toFixed(1)} MB`;
+
+        return {
+          directUrl: urls.directUrl,
+          mirrorUrl: urls.mirrorUrl,
+          version,
+          buildNumber,
+          sha256,
+          size: data.size,
+          sizeLabel,
+        };
+      }
+
+      // 动态拉取绝对同源 /flashmemo/version.json，完整校验所有字段后原子替换 DOM，防止半残或非可信数据覆盖安全回退
       (async function syncLatestReleaseFromManifest() {
         try {
-          const resp = await fetch('./version.json', { cache: 'no-store' });
+          const resp = await fetch(RELEASE_MANIFEST_URL, { cache: 'no-store' });
           if (!resp.ok) return;
           const data = await resp.json();
-          if (!data || typeof data !== 'object') return;
-          const rawUrl = (typeof data.apkUrl === 'string' && data.apkUrl.trim())
-            ? data.apkUrl.trim()
-            : ((typeof data.downloadUrl === 'string' && data.downloadUrl.trim())
-              ? data.downloadUrl.trim()
-              : '');
-          const ver = (typeof data.version === 'string' && data.version.trim())
-            ? data.version.trim()
-            : '1.0.0';
-          const build = (typeof data.buildNumber === 'number' || typeof data.buildNumber === 'string')
-            ? String(data.buildNumber).trim()
-            : '';
-          const sha = (typeof data.sha256 === 'string' && data.sha256.trim())
-            ? data.sha256.trim()
-            : '';
+          const validated = validateReleaseManifest(data);
+          if (!validated) return;
 
-          if (rawUrl) {
-            const mirrorUrl = rawUrl.startsWith('https://ghfast.top/')
-              ? rawUrl
-              : `https://ghfast.top/${rawUrl}`;
-            const heroBtn = document.getElementById('heroAndroidMirrorBtn');
-            const mirrorBtn = document.getElementById('androidMirrorBtn');
-            const githubBtn = document.getElementById('androidGithubBtn');
-            if (heroBtn) heroBtn.href = mirrorUrl;
-            if (mirrorBtn) mirrorBtn.href = mirrorUrl;
-            if (githubBtn) githubBtn.href = rawUrl;
+          const heroBtn = document.getElementById('heroAndroidMirrorBtn');
+          const heroLabel = document.getElementById('heroAndroidMirrorLabel');
+          const mirrorBtn = document.getElementById('androidMirrorBtn');
+          const githubBtn = document.getElementById('androidGithubBtn');
+          const publicBadge = document.getElementById('publicVersionBadge');
+          const androidMeta = document.getElementById('androidVersionMeta');
+          const shaPreview = document.getElementById('androidShaPreview');
+
+          if (heroBtn) heroBtn.href = validated.mirrorUrl;
+          if (heroLabel) {
+            heroLabel.textContent = `Android 完整离线版 (${validated.sizeLabel})`;
           }
-
-          if (build) {
-            const publicBadge = document.getElementById('publicVersionBadge');
-            const androidMeta = document.getElementById('androidVersionMeta');
-            if (publicBadge) publicBadge.textContent = `iOS v1.0.0 (4138) / Android v${ver} (${build})`;
-            if (androidMeta) androidMeta.textContent = `v${ver}+${build} · 199 MB`;
+          if (mirrorBtn) mirrorBtn.href = validated.mirrorUrl;
+          if (githubBtn) githubBtn.href = validated.directUrl;
+          if (publicBadge) {
+            const existingText = publicBadge.textContent || '';
+            const iosPrefixMatch = existingText.match(/^(iOS\s+[^/]+?)\s*\//);
+            const iosPrefix = iosPrefixMatch
+              ? iosPrefixMatch[1].trim()
+              : 'iOS v1.0.0 (4139)';
+            publicBadge.textContent = `${iosPrefix} / Android v${validated.version} (${validated.buildNumber})`;
           }
-
-          if (sha && sha.length >= 16) {
-            currentAndroidSha = sha;
-            const shaPreview = document.getElementById('androidShaPreview');
-            if (shaPreview) {
-              shaPreview.textContent = `SHA-256: ${sha.slice(0, 8)}…${sha.slice(-6)}`;
-            }
+          if (androidMeta) {
+            androidMeta.textContent = `v${validated.version}+${validated.buildNumber} · ${validated.sizeLabel}`;
+          }
+          currentAndroidSha = validated.sha256;
+          if (shaPreview) {
+            shaPreview.textContent = `SHA-256: ${validated.sha256.slice(0, 8)}…${validated.sha256.slice(-6)}`;
           }
         } catch (_) {
-          // 离线或跨域受限时静默保留静态 fallback 链接与版本号
+          // 离线、网络异常或清单校验未通过时静默保留静态安全回退链接、版本号与校验码
         }
       })();
 
-      // 匿名反馈 / 许愿信箱（同源 POST /api/feedback，国内免翻墙直推开发者）
+      // 匿名反馈 / 许愿信箱（同源 POST /api/feedback，国内免翻墙直推开发者；非 CF 部署自动降级提示）
       (function initAnonymousFeedbackMailbox() {
         const form = document.getElementById('anonymousFeedbackForm');
         if (!form) return;
@@ -2684,6 +2806,7 @@
         let selectedType = 'wish';
         let selectedPlatform = 'Android';
         let submitting = false;
+        let mailboxAvailable = true;
 
         // 按访问设备智能预选默认平台芯片
         try {
@@ -2703,20 +2826,6 @@
         }
         syncSelectionUI();
 
-        typeButtons.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            selectedType = btn.dataset.fbType || 'wish';
-            syncSelectionUI();
-          });
-        });
-
-        platformButtons.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            selectedPlatform = btn.dataset.fbPlatform || '其他';
-            syncSelectionUI();
-          });
-        });
-
         function showNotice(kind, text) {
           if (!notice) return;
           notice.className = 'fb-notice ' + (kind === 'ok' ? 'is-ok' : 'is-err');
@@ -2729,20 +2838,67 @@
           notice.textContent = '';
         }
 
+        function setMailboxUnavailable() {
+          mailboxAvailable = false;
+          form.dataset.fbUnavailable = 'true';
+          if (msgInput) msgInput.disabled = true;
+          if (contactInput) contactInput.disabled = true;
+          typeButtons.forEach((btn) => { btn.disabled = true; });
+          platformButtons.forEach((btn) => { btn.disabled = true; });
+          const labelSpan = submitBtn ? submitBtn.querySelector('span') : null;
+          if (submitBtn) submitBtn.disabled = true;
+          if (labelSpan) labelSpan.textContent = '当前镜像暂未开放信箱';
+          showNotice(
+            'err',
+            '当前部署镜像暂未启用在线匿名信箱，请前往主站 apps.foxlaoy.com/flashmemo/#feedback、发送邮件至 info@cloudapexpics.com，或在 Telegram 频道 @foxlaoytool 留言。'
+          );
+        }
+
+        // 轻量探测当前部署是否具备 /api/feedback 能力（CF Pages 返回 204，未实现部署返回 404/405）
+        (async function probeFeedbackEndpoint() {
+          try {
+            const probeResp = await fetch('/api/feedback', {
+              method: 'OPTIONS',
+              cache: 'no-store',
+            });
+            if (probeResp.status === 404 || probeResp.status === 405) {
+              setMailboxUnavailable();
+            }
+          } catch (_) {
+            // 临时网络波动不禁用表单，留待用户提交时提示
+          }
+        })();
+
+        typeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!mailboxAvailable) return;
+            selectedType = btn.dataset.fbType || 'wish';
+            syncSelectionUI();
+          });
+        });
+
+        platformButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!mailboxAvailable) return;
+            selectedPlatform = btn.dataset.fbPlatform || '其他';
+            syncSelectionUI();
+          });
+        });
+
         if (msgInput && charCount) {
           const updateCount = () => {
             charCount.textContent = `${msgInput.value.length} / 1500`;
           };
           msgInput.addEventListener('input', () => {
             updateCount();
-            clearNotice();
+            if (mailboxAvailable) clearNotice();
           });
           updateCount();
         }
 
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
-          if (submitting) return;
+          if (submitting || !mailboxAvailable) return;
           const message = (msgInput ? msgInput.value : '').trim();
           const contact = (contactInput ? contactInput.value : '').trim();
           const website = (hpInput ? hpInput.value : '').trim();
@@ -2776,7 +2932,32 @@
                 website,
               }),
             });
+            if (resp.status === 404 || resp.status === 405) {
+              setMailboxUnavailable();
+              return;
+            }
             const data = await resp.json().catch(() => null);
+            if (resp.status === 429) {
+              const retryAfter = Number(resp.headers.get('retry-after'));
+              const waitHint =
+                Number.isFinite(retryAfter) && retryAfter > 0
+                  ? `（请约 ${Math.ceil(retryAfter)} 秒后再试）`
+                  : '';
+              showNotice(
+                'err',
+                ((data && typeof data.error === 'string' && data.error) ||
+                  '提交过于频繁，请稍后再试') + waitHint
+              );
+              return;
+            }
+            if (resp.status === 413) {
+              showNotice(
+                'err',
+                (data && typeof data.error === 'string' && data.error) ||
+                  '留言体积超出限制，请精简后再试。'
+              );
+              return;
+            }
             if (!resp.ok || !data || data.ok !== true) {
               const errMsg = (data && typeof data.error === 'string' && data.error)
                 ? data.error
@@ -2792,8 +2973,10 @@
             showNotice('err', '网络连接稍有波动，请稍后再试一次。');
           } finally {
             submitting = false;
-            if (submitBtn) submitBtn.disabled = false;
-            if (labelSpan) labelSpan.textContent = '直达开发者信箱 →';
+            if (mailboxAvailable) {
+              if (submitBtn) submitBtn.disabled = false;
+              if (labelSpan) labelSpan.textContent = '直达开发者信箱 →';
+            }
           }
         });
       })();

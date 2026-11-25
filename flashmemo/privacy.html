@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>隐私政策 — 留声闪记 FLASH MEMO</title>
-  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：端侧离线语音转写，零账号、零云端上传，所有录音与卡片数据默认仅保存在你的设备本地。" />
-  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、用户主动开启的云盘同步（坚果云 WebDAV / Apple iCloud Drive）与官网主动提交的匿名反馈三类数据边界。" />
+  <link rel="icon" type="image/png" href="/flashmemo/assets/favicon-64.png" />
   <style>
     :root {
       --bg: #f3efe6;
@@ -100,6 +100,18 @@
       font-size: 14.5px;
       color: var(--ink);
     }
+    .tier-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      background: rgba(217, 104, 28, 0.09);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
     @media (max-width: 640px) {
       .sheet { padding: 24px 20px; }
     }
@@ -108,47 +120,65 @@
 <body>
   <header>
     <div class="nav">
-      <a href="./">← 返回留声闪记官网</a>
+      <a href="/flashmemo/">← 返回留声闪记官网</a>
       <a href="/">老y的自制工具集</a>
     </div>
   </header>
 
   <main>
     <article class="sheet">
-      <div class="kicker">PRIVACY POLICY · LOCAL-FIRST</div>
+      <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
       <h1>《留声闪记 FLASH MEMO》隐私政策</h1>
-      <div class="updated">生效与更新日期：2026 年 11 月 20 日 · 开发者：老y</div>
+      <div class="updated">生效与更新日期：2026 年 11 月 25 日 · 开发者：老y</div>
 
       <div class="summary-box">
-        <strong>一句话总结：</strong>留声闪记是一款本地优先、纯离线语音转写的随手记应用。我们不要求注册账号，不收集你的个人身份信息，也不在后台上传你的语音录音、转写文本或导出卡片。
+        <strong>一句话总结：</strong>留声闪记采用「默认本地离线」架构，不要求注册账号，不嵌入广告或统计追踪 SDK，也不会在后台擅自将你的录音或笔记上传到开发者服务器。为了让你清楚每一类数据的流向，我们将产品涉及的数据严格划分为<strong>三类独立边界</strong>：① 默认本地离线存储；② 用户主动开启的个人云盘同步（坚果云 WebDAV / Apple iCloud Drive）；③ 用户在官网主动提交的匿名反馈信箱。
       </div>
 
-      <h2>1. 数据存储与端侧离线处理</h2>
+      <h2><span class="tier-badge">TIER 01</span>1. 默认本地离线存储（App 默认模式）</h2>
       <ul>
-        <li><strong>语音与文字：</strong>你的录音音频、离线语音识别转写结果、分类标签及卡片内容均仅存储在你的设备本地目录中。</li>
-        <li><strong>离线语音转写：</strong>语音转文字模型完全运行在你的设备端，断网状态下同样可用，不会向开发者服务器发送音频。</li>
-        <li><strong>导出与分享：</strong>当你主动点击保存拍立得卡片或分享卡片时，图片仅写入你授权的本机相册或交由系统分享面板处理。</li>
+        <li><strong>录音、转写与笔记 100% 留存本机：</strong>在未主动开启云同步的默认状态下，你的原始语音录音、SenseVoice 端侧离线语音识别转写文本、分类标签、自定义颜色、提醒记录及卡片内容均 100% 保存在你的设备本地存储目录中，不会向任何外部服务器上传。</li>
+        <li><strong>纯端侧离线语音转写：</strong>SenseVoice 语音转文字模型完全运行在你的设备本地，断网状态下亦可正常录音与转写，绝不会向开发者或第三方云端语音接口发送你的音频。</li>
+        <li><strong>本地导出与系统分享：</strong>当你主动保存 300DPI 拍立得卡片、合集长图或调用分享功能时，图片仅写入你授权的本机相册或交由操作系统原生分享面板处理。</li>
       </ul>
 
-      <h2>2. 权限使用说明</h2>
+      <h2><span class="tier-badge">TIER 02</span>2. 用户主动开启的云同步（坚果云 WebDAV / Apple iCloud Drive）</h2>
       <ul>
-        <li><strong>麦克风权限：</strong>仅在你主动点击录音按钮、或通过电源键 / 操作按钮 / 快捷指令触发录音时启用，用于录制语音闪念。</li>
-        <li><strong>相册权限（可选）：</strong>仅在你主动为卡片挑选背景图片或保存 300DPI 高清卡片至相册时请求。</li>
-        <li><strong>通知权限（可选）：</strong>用于备忘定时提醒，以及 Android 录音前台状态栏保活提示。</li>
-        <li><strong>系统默认数字助理（仅 Android 可选）：</strong>仅用于响应你主动长按电源键一键呼出录音浮层，应用不监听或读取其他应用的屏幕内容。</li>
+        <li><strong>默认关闭、完全由用户自愿配置：</strong>云同步功能默认关闭。仅当你主动在 App 设置中填写<strong>坚果云 WebDAV</strong> 服务器与账号凭据，或主动开启 <strong>Apple iCloud Drive</strong> 同步开关后，应用才会触发跨设备数据同步。</li>
+        <li><strong>直连你自己的云存储空间：</strong>开启同步后，你的笔记、同步清单、墓碑状态及所需附件仅在你本机与你自行选择的个人云存储服务（坚果云 WebDAV 或你的 Apple iCloud Drive 容器）之间直接传输与保存，<strong>不经由开发者自建服务器中转或留存</strong>。云端存储的安全性与合规性适用对应云服务商（坚果云 / Apple）的隐私与服务条款。</li>
+        <li><strong>凭据仅存于本机安全存储：</strong>你填写的 WebDAV 账号与应用密码仅保存在你设备的系统安全存储 / 应用沙盒内，不会发送给开发者。</li>
       </ul>
 
-      <h2>3. 有限网络请求说明</h2>
+      <h2><span class="tier-badge">TIER 03</span>3. 用户主动提交的官网匿名反馈信箱（可选）</h2>
       <ul>
-        <li><strong>应用更新与热更补丁：</strong>应用仅在检查版本更新时请求公开的版本清单（<code>version.json</code>）与热更补丁服务，用于提供更新提示与体验修补；该请求完全不附带你的任何录音、笔记内容或个人身份信息。</li>
-        <li><strong>离线语音模型下载（仅首次瘦身安装时）：</strong>部分轻量安装包首次启动时，会从公开镜像拉取离线语音识别模型文件到本机；下载完成后全部转写均在离线本地运行。</li>
+        <li><strong>仅在官网主动提交表单时传输：</strong>当你访问官网「匿名反馈 / 许愿信箱」（<code>/flashmemo/#feedback</code>）并主动点击提交时，页面才会将你<strong>当次在表单中主动填写和选择的字段</strong>（反馈类型、使用设备、留言正文以及你自愿选填的联系方式）通过官网接口投递至开发者信箱（用于问题排查、功能改进及在你留有联系方式时的定向回复）。</li>
+        <li><strong>与 App 本地数据完全隔离：</strong>官网反馈表单运行在浏览器中，不会读取、采集或附带你在 App 内的任何录音、转写文本、本地卡片或设备唯一标识符。</li>
+        <li><strong>保留口径：</strong>你主动提交的反馈留言仅在排查问题与跟进产品改进所需期间内留存于开发者接收渠道中，不会用于营销或转售给第三方。</li>
       </ul>
 
-      <h2>4. 数据删除与控制权</h2>
-      <p>你对本机数据拥有 100% 控制权：可在应用内通过左下角裁纸推栓删除任意单条记录，或卸载应用即可彻底清除本机应用沙盒内的所有数据。</p>
+      <h2>4. 有限的必要网络请求说明</h2>
+      <ul>
+        <li><strong>版本检查与热更补丁：</strong>应用在检查更新时会请求公开的版本清单（<code>/flashmemo/version.json</code>）与补丁分发代理（<code>/api/v1/patches/*</code>），用于获取安装包版本、校验码与体验修补；此类请求不附带你的任何录音、转写文本、笔记内容或个人身份信息。</li>
+        <li><strong>离线语音模型下载（仅轻量包首次启动时）：</strong>部分未预置模型的轻量更新包在首次启动或修复模型时，会从公开镜像下载 SenseVoice 离线语音模型到本机；下载完成后全部语音识别均在离线本地运行。</li>
+      </ul>
 
-      <h2>5. 联系我们</h2>
-      <p>如对本隐私政策有任何疑问或建议，请发邮件至 <a href="mailto:info@cloudapexpics.com">info@cloudapexpics.com</a>。</p>
+      <h2>5. 设备权限使用说明</h2>
+      <ul>
+        <li><strong>麦克风权限：</strong>仅在你主动点击录音按钮、或通过电源键 / 操作按钮 / 快捷指令 / 手表触发录音时启用，用于录制语音闪念。</li>
+        <li><strong>相册权限（可选）：</strong>仅在你主动为卡片挑选背景图片或保存高清卡片至相册时请求。</li>
+        <li><strong>通知与日历提醒权限（可选）：</strong>用于备忘定时提醒排程，以及 Android 录音前台状态栏保活提示。</li>
+        <li><strong>系统默认数字助理（仅 Android 可选）：</strong>仅用于响应你主动长按电源键一键呼出录音浮层，应用不监听、不截屏也不读取其他应用的屏幕内容。</li>
+      </ul>
+
+      <h2>6. 数据保留、删除与用户控制权</h2>
+      <ul>
+        <li><strong>本机数据（第一边界）：</strong>你对本机数据拥有 100% 控制权，可随时在应用内通过左下角裁纸推栓删除单条记录，或卸载应用彻底清除本机应用沙盒内的全部本地数据。</li>
+        <li><strong>个人云盘同步数据（第二边界）：</strong>你可随时在 App 设置中关闭同步并清除本地保存的 WebDAV 凭据，并在你自己的坚果云网盘或 Apple iCloud Drive 中直接删除同步目录与历史备份文件。</li>
+        <li><strong>官网主动提交的反馈内容（第三边界）：</strong>如需删除你此前通过官网匿名信箱提交的留言或所留联系方式，请发邮件至 <a href="mailto:info@cloudapexpics.com">info@cloudapexpics.com</a>，注明提交时间或特征内容，我们将在核实后尽快删除。</li>
+      </ul>
+
+      <h2>7. 联系我们</h2>
+      <p>如对本隐私政策或数据边界有任何疑问、建议或删除请求，请发邮件至 <a href="mailto:info@cloudapexpics.com">info@cloudapexpics.com</a>。</p>
     </article>
   </main>
 </body>
