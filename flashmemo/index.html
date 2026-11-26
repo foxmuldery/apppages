@@ -268,11 +268,12 @@
     }
 
     /* =====================================================================
-       SECTION 1: UNIFIED STICKY 3D SCROLLYTELLING SHOWCASE
+       SECTION 1: FULL-VIEWPORT STICKY PAGED 3D KEYNOTE STAGE
        ===================================================================== */
     .showcase-section {
       position: relative;
-      padding: 0 0 clamp(40px, 5vw, 72px);
+      height: 420vh;
+      padding: 0;
     }
     .showcase-aura {
       position: fixed;
@@ -290,18 +291,174 @@
         radial-gradient(420px 340px at 74% 42%, rgba(217, 104, 28, 0.08), transparent 65%);
     }
 
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr);
-      gap: clamp(28px, 4.5vw, 60px);
-      align-items: start;
+    .showcase-sticky-frame {
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .showcase-sticky-frame > .wrap {
+      width: 100%;
     }
 
-    /* Left Column: Narrative Chapters + Subtle Right-Edge Progress Rail */
-    .showcase-chapters {
-      position: relative;
-      padding-left: 0;
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(380px, 0.96fr);
+      gap: clamp(28px, 4.5vw, 60px);
+      align-items: center;
     }
+
+    /* Left Column: Clean Single-Page Slide Deck + Braun Precision Pager */
+    .showcase-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      min-width: 0;
+    }
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .ch-tab-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      background: rgba(27, 30, 35, 0.05);
+      border: 1px solid transparent;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s var(--spring);
+    }
+    .ch-tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border-color: var(--line);
+    }
+    .ch-tab-btn.is-active {
+      background: var(--ink);
+      color: #f7f4ed;
+      border-color: var(--ink);
+    }
+
+    .chapter-deck {
+      position: relative;
+      min-height: clamp(330px, 44vh, 420px);
+    }
+    .chapter-deck.is-no-anim .story-chapter {
+      transition: none !important;
+    }
+    .story-chapter {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      transform: translateY(24px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.38s var(--spring), visibility 0s linear 0.22s;
+    }
+    .story-chapter.is-before {
+      opacity: 0;
+      transform: translateY(-24px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .story-chapter.is-after {
+      opacity: 0;
+      transform: translateY(24px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .story-chapter.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.36s var(--spring) 0.08s, transform 0.46s var(--spring) 0.04s, visibility 0s linear 0s;
+    }
+
+    /* Braun Precision Pager Bar (01 / 05 + 5 Capsules + ‹ › Mechanical Keys) */
+    .chapter-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      max-width: 496px;
+    }
+    .pager-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pager-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      min-width: 52px;
+    }
+    .pager-bars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pager-bar {
+      width: 14px;
+      height: 4px;
+      border-radius: 999px;
+      padding: 0;
+      background: rgba(27, 30, 35, 0.16);
+      transition: width 0.36s var(--spring), background 0.25s ease;
+    }
+    .pager-bar:hover { background: rgba(27, 30, 35, 0.36); }
+    .pager-bar.is-active {
+      width: 30px;
+      background: var(--orange);
+    }
+    .pager-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pager-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      line-height: 1;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 10px rgba(27, 30, 35, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.22s var(--spring), opacity 0.2s ease;
+    }
+    .pager-arrow:hover:not(:disabled) {
+      background: #ffffff;
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+    .pager-arrow:active:not(:disabled) { transform: scale(0.95); }
+    .pager-arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* Subtle Right-Edge Progress Dots */
     .chapter-rail {
       position: fixed;
       top: 50%;
@@ -333,23 +490,6 @@
     .chapter-dot.is-active {
       height: 26px;
       background: var(--orange);
-    }
-
-    .story-chapter {
-      min-height: 76vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 40px 0;
-      opacity: 0.42;
-      transition: opacity 0.48s var(--spring);
-    }
-    .story-chapter.is-hero-chapter {
-      min-height: 84vh;
-      padding-top: 24px;
-    }
-    .story-chapter.is-active {
-      opacity: 1;
     }
 
     .version-pill {
@@ -503,11 +643,8 @@
       display: none;
     }
 
-    /* Right Column: Sticky 3D Instrument Stage */
+    /* Right Column: Stationary In-Place 3D Instrument Stage (pinned by .showcase-sticky-frame) */
     .showcase-stage-col {
-      position: sticky;
-      top: 68px;
-      height: calc(100vh - 80px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -520,7 +657,7 @@
     .hero-stage-visual {
       position: relative;
       width: 100%;
-      height: min(68vh, 610px);
+      height: min(68vh, 600px);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -1285,25 +1422,29 @@
       .nav-inner { grid-template-columns: auto 1fr; }
       .nav-center { display: none; }
 
+      .showcase-section {
+        height: auto;
+        padding: 0 0 36px;
+      }
+      .showcase-sticky-frame {
+        position: static;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
       .showcase-grid {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 20px;
       }
-      .chapter-rail { display: none; }
-      .showcase-chapters { padding-left: 0; }
+      .chapter-rail,
+      .chapter-tabs { display: none; }
 
-      /* Mobile Sticky Compact 3D Stage on Top */
+      /* Mobile Clean Compact 3D Stage on Top + 5 Pills + Single Active Page Card */
       .showcase-stage-col {
         order: -1;
-        position: sticky;
-        top: 54px;
-        height: auto;
-        z-index: 25;
         margin: 0 -24px;
-        padding: 12px 18px 14px;
+        padding: 14px 18px 14px;
         background: rgba(243, 239, 230, 0.9);
-        backdrop-filter: saturate(160%) blur(18px);
-        -webkit-backdrop-filter: saturate(160%) blur(18px);
         border-bottom: 1px solid var(--line);
         gap: 10px;
       }
@@ -1329,22 +1470,30 @@
         color: #f7f4ed;
       }
       .hero-stage-visual {
-        height: min(40vh, 330px);
+        height: min(42vh, 340px);
       }
       .instrument-fallback {
-        height: min(37vh, 300px);
+        height: min(39vh, 310px);
         border-radius: 16px;
       }
       .stage-hint { display: none; }
 
-      .story-chapter,
-      .story-chapter.is-hero-chapter {
-        min-height: auto;
-        padding: 36px 0;
-        opacity: 1;
-        border-bottom: 1px solid var(--line);
+      .chapter-deck {
+        min-height: 0;
       }
-      .story-chapter:last-child { border-bottom: none; }
+      .story-chapter {
+        position: static;
+        display: none;
+        padding: 12px 0 4px;
+        transform: none !important;
+      }
+      .story-chapter.is-active {
+        display: flex;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .chapter-pager { max-width: none; }
 
       .privacy-grid,
       .dl-grid,
@@ -1379,7 +1528,6 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .story-chapter { opacity: 1; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
@@ -1420,160 +1568,192 @@
   </header>
 
   <main id="top">
-    <!-- 1. Unified Sticky 3D Scrollytelling Showcase (5 Chapters × 1 Living Braun Instrument) -->
+    <!-- 1. Full-Viewport Sticky Paged Keynote Stage (Left Clean Slide Deck · Right In-Place 3D Morphing Instrument) -->
     <section class="showcase-section" id="showcase">
       <div class="showcase-aura" aria-hidden="true"></div>
 
-      <!-- Desktop Left Progress Dots -->
+      <!-- Desktop Right-Edge Progress Dots -->
       <div class="chapter-rail" id="chapterRail" aria-label="Chapters">
-        <button type="button" class="chapter-dot is-active" data-goto-ch="0" aria-label="Chapter 1"></button>
-        <button type="button" class="chapter-dot" data-goto-ch="1" aria-label="Chapter 2"></button>
-        <button type="button" class="chapter-dot" data-goto-ch="2" aria-label="Chapter 3"></button>
-        <button type="button" class="chapter-dot" data-goto-ch="3" aria-label="Chapter 4"></button>
-        <button type="button" class="chapter-dot" data-goto-ch="4" aria-label="Chapter 5"></button>
+        <button type="button" class="chapter-dot is-active" data-goto-ch="0" aria-label="Page 1"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="1" aria-label="Page 2"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="2" aria-label="Page 3"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="3" aria-label="Page 4"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="4" aria-label="Page 5"></button>
       </div>
 
-      <div class="wrap">
-        <div class="showcase-grid">
-          <!-- Left Column: 5 Core-Selling-Point Scrollytelling Acts -->
-          <div class="showcase-chapters">
-            <!-- Act 1 / Prologue: Core Concept -->
-            <article class="story-chapter is-hero-chapter is-active" id="ch-0" data-chapter="0">
-              <div class="version-pill">
-                <span class="version-dot" aria-hidden="true"></span>
-                <span id="publicVersionBadge">iOS v1.0.0 (4143) · Android v1.0.0 (4141)</span>
+      <div class="showcase-sticky-frame">
+        <div class="wrap">
+          <div class="showcase-grid">
+            <!-- Left Column: Clean Single-Page Slide Deck + Braun Precision Pager -->
+            <div class="showcase-left">
+              <!-- Desktop 5-Act Tab Strip -->
+              <div class="chapter-tabs" id="desktopChapterTabs" role="tablist" aria-label="Chapters">
+                <button type="button" class="ch-tab-btn is-active" data-goto-ch="0" data-i18n="tab0">序章</button>
+                <button type="button" class="ch-tab-btn" data-goto-ch="1" data-i18n="tab1">录音</button>
+                <button type="button" class="ch-tab-btn" data-goto-ch="2" data-i18n="tab2">拆字</button>
+                <button type="button" class="ch-tab-btn" data-goto-ch="3" data-i18n="tab3">胶片</button>
+                <button type="button" class="ch-tab-btn" data-goto-ch="4" data-i18n="tab4">手表</button>
               </div>
-              <h1 id="heroHeading">把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。</h1>
-              <p class="hero-sub" data-i18n="heroSub">
-                一台装进口袋的博朗拟物语音卡片机。拒绝臃肿文件夹与云端焦虑，用模拟 VU 表、彩色书脊纸叠与物理阻尼，接住每一次灵光。
-              </p>
-              <div class="hero-actions">
-                <a class="btn btn-primary" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">
-                  <span></span>
-                  <span data-i18n="heroIosBtn">Apple TestFlight</span>
-                </a>
-                <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-release.apk">
-                  <span>↓</span>
-                  <span id="heroAndroidMirrorLabel">Android 离线版 (199 MB)</span>
-                </a>
-              </div>
-              <div class="hero-specs">
-                <span data-i18n="spec1">纯离线转写</span>
-                <span data-i18n="spec2">零账号本地优先</span>
-                <span data-i18n="spec3">手机 / 手表 / Mac</span>
-              </div>
-            </article>
 
-            <!-- Act 2: Core Capture & Offline Reminders -->
-            <article class="story-chapter" id="ch-1" data-chapter="1">
-              <div class="ch-eyebrow" data-i18n="ch1Kicker">01 / CORE CAPTURE</div>
-              <h2 class="ch-title">按一下实体键，<br />吐字、转写、设提醒一气呵成。</h2>
-              <p class="ch-desc" data-i18n="ch1Desc">
-                Android 长按电源键、iPhone 操作按钮或轻点背面一键呼出热敏录音机台。端侧 SenseVoice 100% 离线实时吐字，随口说「周五下午三点」自动排好准点提醒。
-              </p>
-              <div class="ch-control-row">
-                <button type="button" class="replay-btn" data-replay-ch="1">
-                  <span aria-hidden="true">↻</span>
-                  <span data-i18n="replayRec">重播动效</span>
-                </button>
-              </div>
-            </article>
+              <!-- Stacked Single-Page Deck (Only .is-active is visible!) -->
+              <div class="chapter-deck" id="chapterDeck">
+                <!-- Page 1 / Prologue: Core Concept -->
+                <article class="story-chapter is-active" id="ch-0" data-chapter="0">
+                  <div class="version-pill">
+                    <span class="version-dot" aria-hidden="true"></span>
+                    <span id="publicVersionBadge">iOS v1.0.0 (4143) · Android v1.0.0 (4141)</span>
+                  </div>
+                  <h1 id="heroHeading">把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。</h1>
+                  <p class="hero-sub" data-i18n="heroSub">
+                    一台装进口袋的博朗拟物语音卡片机。拒绝臃肿文件夹与云端焦虑，用模拟 VU 表、彩色书脊纸叠与物理阻尼，接住每一次灵光。
+                  </p>
+                  <div class="hero-actions">
+                    <a class="btn btn-primary" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">
+                      <span></span>
+                      <span data-i18n="heroIosBtn">Apple TestFlight</span>
+                    </a>
+                    <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-release.apk">
+                      <span>↓</span>
+                      <span id="heroAndroidMirrorLabel">Android 离线版 (199 MB)</span>
+                    </a>
+                  </div>
+                  <div class="hero-specs">
+                    <span data-i18n="spec1">纯离线转写</span>
+                    <span data-i18n="spec2">零账号本地优先</span>
+                    <span data-i18n="spec3">手机 / 手表 / Mac</span>
+                  </div>
+                </article>
 
-            <!-- Act 3: Big Bang Word Explosion -->
-            <article class="story-chapter" id="ch-2" data-chapter="2">
-              <div class="ch-eyebrow" data-i18n="ch2Kicker">02 / BIG BANG</div>
-              <h2 class="ch-title">长句一键炸开，<br />指尖点选重组灵感与标签。</h2>
-              <p class="ch-desc" data-i18n="ch2Desc">
-                说完一大段话也不必费力挪光标删改。点击「大爆炸」瞬间拆成博朗立体机械键帽词块，轻点就能提炼重点、设为标签或一键重组卡片。
-              </p>
-              <div class="ch-control-row">
-                <button type="button" class="replay-btn" data-replay-ch="2">
-                  <span aria-hidden="true">↻</span>
-                  <span data-i18n="replayBigbang">重播拆字</span>
-                </button>
-              </div>
-            </article>
+                <!-- Page 2: Core Capture & Offline Reminders -->
+                <article class="story-chapter is-after" id="ch-1" data-chapter="1">
+                  <div class="ch-eyebrow" data-i18n="ch1Kicker">01 / CORE CAPTURE</div>
+                  <h2 class="ch-title">按一下实体键，<br />吐字、转写、设提醒一气呵成。</h2>
+                  <p class="ch-desc" data-i18n="ch1Desc">
+                    Android 长按电源键、iPhone 操作按钮或轻点背面一键呼出热敏录音机台。端侧 SenseVoice 100% 离线实时吐字，随口说「周五下午三点」自动排好准点提醒。
+                  </p>
+                  <div class="ch-control-row">
+                    <button type="button" class="replay-btn" data-replay-ch="1">
+                      <span aria-hidden="true">↻</span>
+                      <span data-i18n="replayRec">重播动效</span>
+                    </button>
+                  </div>
+                </article>
 
-            <!-- Act 4: Film Share Workshop & Collection Long Card -->
-            <article class="story-chapter" id="ch-3" data-chapter="3">
-              <div class="ch-eyebrow" data-i18n="ch3Kicker">03 / FILM WORKSHOP</div>
-              <h2 class="ch-title">把随口说出的灵光，<br />冲印成 300DPI 胶片卡片。</h2>
-              <p class="ch-desc" data-i18n="ch3Desc">
-                内置 8 款歌词式胶片版式（柯达胶片、拍立得、黑胶档案等）与合集闪记长图，像洗出一张实体底片一样体面留存与分享。
-              </p>
-              <div class="ch-control-row">
-                <div class="spring-pill" id="studioModeToggle" role="group" aria-label="Studio Mode">
-                  <span class="pill-thumb" aria-hidden="true"></span>
-                  <button type="button" data-studio="workshop" aria-pressed="true" data-i18n="studioFilm">柯达胶片</button>
-                  <button type="button" data-studio="collection" aria-pressed="false" data-i18n="studioLong">合集长图</button>
+                <!-- Page 3: Big Bang Word Explosion -->
+                <article class="story-chapter is-after" id="ch-2" data-chapter="2">
+                  <div class="ch-eyebrow" data-i18n="ch2Kicker">02 / BIG BANG</div>
+                  <h2 class="ch-title">长句一键炸开，<br />指尖点选重组灵感与标签。</h2>
+                  <p class="ch-desc" data-i18n="ch2Desc">
+                    说完一大段话也不必费力挪光标删改。点击「大爆炸」瞬间拆成博朗立体机械键帽词块，轻点就能提炼重点、设为标签或一键重组卡片。
+                  </p>
+                  <div class="ch-control-row">
+                    <button type="button" class="replay-btn" data-replay-ch="2">
+                      <span aria-hidden="true">↻</span>
+                      <span data-i18n="replayBigbang">重播拆字</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Page 4: Film Share Workshop & Collection Long Card -->
+                <article class="story-chapter is-after" id="ch-3" data-chapter="3">
+                  <div class="ch-eyebrow" data-i18n="ch3Kicker">03 / FILM WORKSHOP</div>
+                  <h2 class="ch-title">把随口说出的灵光，<br />冲印成 300DPI 胶片卡片。</h2>
+                  <p class="ch-desc" data-i18n="ch3Desc">
+                    内置 8 款歌词式胶片版式（柯达胶片、拍立得、黑胶档案等）与合集闪记长图，像洗出一张实体底片一样体面留存与分享。
+                  </p>
+                  <div class="ch-control-row">
+                    <div class="spring-pill" id="studioModeToggle" role="group" aria-label="Studio Mode">
+                      <span class="pill-thumb" aria-hidden="true"></span>
+                      <button type="button" data-studio="workshop" aria-pressed="true" data-i18n="studioFilm">柯达胶片</button>
+                      <button type="button" data-studio="collection" aria-pressed="false" data-i18n="studioLong">合集长图</button>
+                    </div>
+                    <button type="button" class="replay-btn" data-replay-ch="3">
+                      <span aria-hidden="true">↻</span>
+                      <span data-i18n="replayFilm">重播过片</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Page 5: Watch & Multi-Device Ecosystem -->
+                <article class="story-chapter is-after" id="ch-4" data-chapter="4">
+                  <div class="ch-eyebrow" data-i18n="ch4Kicker">04 / WATCH &amp; ECOSYSTEM</div>
+                  <h2 class="ch-title">抬腕即录，<br />手表、手机与 Mac 无缝接力。</h2>
+                  <p class="ch-desc" data-i18n="ch4Desc">
+                    Apple Watch Ultra 精工三槽表盘、Samsung Galaxy Watch5 Pro 原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。
+                  </p>
+                  <div class="ch-control-row">
+                    <div class="spring-pill" id="watchModeToggle" role="group" aria-label="Watch Showcase">
+                      <span class="pill-thumb" aria-hidden="true"></span>
+                      <button type="button" data-watch="both" aria-pressed="true" data-i18n="watchBoth">双表总览</button>
+                      <button type="button" data-watch="ultra" aria-pressed="false">Watch Ultra</button>
+                      <button type="button" data-watch="galaxy" aria-pressed="false">Galaxy Watch</button>
+                    </div>
+                    <button type="button" class="replay-btn" data-replay-ch="4">
+                      <span aria-hidden="true">↻</span>
+                      <span data-i18n="replayWatch">重播同步</span>
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Braun Precision Pager Bar -->
+              <div class="chapter-pager" id="chapterPager">
+                <div class="pager-left">
+                  <span class="pager-count" id="pagerCount">01 / 05</span>
+                  <div class="pager-bars" id="pagerBars" role="tablist" aria-label="Page indicator">
+                    <button type="button" class="pager-bar is-active" data-goto-ch="0" aria-label="Page 1"></button>
+                    <button type="button" class="pager-bar" data-goto-ch="1" aria-label="Page 2"></button>
+                    <button type="button" class="pager-bar" data-goto-ch="2" aria-label="Page 3"></button>
+                    <button type="button" class="pager-bar" data-goto-ch="3" aria-label="Page 4"></button>
+                    <button type="button" class="pager-bar" data-goto-ch="4" aria-label="Page 5"></button>
+                  </div>
                 </div>
-                <button type="button" class="replay-btn" data-replay-ch="3">
-                  <span aria-hidden="true">↻</span>
-                  <span data-i18n="replayFilm">重播过片</span>
-                </button>
-              </div>
-            </article>
-
-            <!-- Act 5: Watch & Multi-Device Ecosystem -->
-            <article class="story-chapter" id="ch-4" data-chapter="4">
-              <div class="ch-eyebrow" data-i18n="ch4Kicker">04 / WATCH &amp; ECOSYSTEM</div>
-              <h2 class="ch-title">抬腕即录，<br />手表、手机与 Mac 无缝接力。</h2>
-              <p class="ch-desc" data-i18n="ch4Desc">
-                Apple Watch Ultra 精工三槽表盘、Samsung Galaxy Watch5 Pro 原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。
-              </p>
-              <div class="ch-control-row">
-                <div class="spring-pill" id="watchModeToggle" role="group" aria-label="Watch Showcase">
-                  <span class="pill-thumb" aria-hidden="true"></span>
-                  <button type="button" data-watch="both" aria-pressed="true" data-i18n="watchBoth">双表总览</button>
-                  <button type="button" data-watch="ultra" aria-pressed="false">Watch Ultra</button>
-                  <button type="button" data-watch="galaxy" aria-pressed="false">Galaxy Watch</button>
+                <div class="pager-arrows">
+                  <button type="button" class="pager-arrow" id="pagerPrev" aria-label="Previous page" disabled>‹</button>
+                  <button type="button" class="pager-arrow" id="pagerNext" aria-label="Next page">›</button>
                 </div>
-                <button type="button" class="replay-btn" data-replay-ch="4">
-                  <span aria-hidden="true">↻</span>
-                  <span data-i18n="replayWatch">重播同步</span>
-                </button>
               </div>
-            </article>
-          </div>
-
-          <!-- Right Column: Single Sticky 3D Software Instrument Stage -->
-          <div class="showcase-stage-col">
-            <!-- Mobile Compact 5-Act Pills -->
-            <div class="mobile-chapter-pills" id="mobileChapterPills" role="tablist" aria-label="Feature chapters">
-              <button type="button" class="mob-ch-btn is-active" data-goto-ch="0" data-i18n="tab0">序章</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="1" data-i18n="tab1">录音</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="2" data-i18n="tab2">拆字</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="3" data-i18n="tab3">胶片</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="4" data-i18n="tab4">手表</button>
             </div>
 
-            <div class="hero-stage-visual" id="heroStageVisual">
-              <div class="instrument-fallback" id="instrumentFallback" role="button" tabindex="0" aria-label="查看大图">
-                <img
-                  id="fallbackImg"
-                  src="/flashmemo/assets/shots/hero-light.webp"
-                  alt="留声闪记"
-                  fetchpriority="high"
-                  decoding="async"
-                />
+            <!-- Right Column: Stationary In-Place 3D Software Instrument Stage -->
+            <div class="showcase-stage-col">
+              <!-- Mobile Compact 5-Act Pills -->
+              <div class="mobile-chapter-pills" id="mobileChapterPills" role="tablist" aria-label="Feature chapters">
+                <button type="button" class="mob-ch-btn is-active" data-goto-ch="0" data-i18n="tab0">序章</button>
+                <button type="button" class="mob-ch-btn" data-goto-ch="1" data-i18n="tab1">录音</button>
+                <button type="button" class="mob-ch-btn" data-goto-ch="2" data-i18n="tab2">拆字</button>
+                <button type="button" class="mob-ch-btn" data-goto-ch="3" data-i18n="tab3">胶片</button>
+                <button type="button" class="mob-ch-btn" data-goto-ch="4" data-i18n="tab4">手表</button>
               </div>
-              <div class="hero-3d-layer" id="hero3dLayer" aria-hidden="true">
-                <canvas id="hero3dCanvas"></canvas>
-              </div>
-            </div>
 
-            <div class="stage-dock" id="stageDock">
-              <div class="spring-pill" id="heroThemeToggle" role="group" aria-label="Appearance">
-                <span class="pill-thumb" aria-hidden="true"></span>
-                <button type="button" data-theme="light" aria-pressed="true" data-i18n="themeLight">白天</button>
-                <button type="button" data-theme="dark" aria-pressed="false" data-i18n="themeDark">黑夜</button>
+              <div class="hero-stage-visual" id="heroStageVisual">
+                <div class="instrument-fallback" id="instrumentFallback" role="button" tabindex="0" aria-label="查看大图">
+                  <img
+                    id="fallbackImg"
+                    src="/flashmemo/assets/shots/hero-light.webp"
+                    alt="留声闪记"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </div>
+                <div class="hero-3d-layer" id="hero3dLayer" aria-hidden="true">
+                  <canvas id="hero3dCanvas"></canvas>
+                </div>
               </div>
-              <div class="spring-pill" id="explodeToggle" role="group" aria-label="Layer view">
-                <span class="pill-thumb" aria-hidden="true"></span>
-                <button type="button" data-explode="0" aria-pressed="true" data-i18n="viewMerged">合体</button>
-                <button type="button" data-explode="1" aria-pressed="false" data-i18n="viewExploded">拆解</button>
+
+              <div class="stage-dock" id="stageDock">
+                <div class="spring-pill" id="heroThemeToggle" role="group" aria-label="Appearance">
+                  <span class="pill-thumb" aria-hidden="true"></span>
+                  <button type="button" data-theme="light" aria-pressed="true" data-i18n="themeLight">白天</button>
+                  <button type="button" data-theme="dark" aria-pressed="false" data-i18n="themeDark">黑夜</button>
+                </div>
+                <div class="spring-pill" id="explodeToggle" role="group" aria-label="View mode">
+                  <span class="pill-thumb" aria-hidden="true"></span>
+                  <button type="button" id="dockModeBtn0" data-explode="0" aria-pressed="true">概念</button>
+                  <button type="button" id="dockModeBtn1" data-explode="1" aria-pressed="false">整机</button>
+                </div>
+                <div class="stage-hint" data-i18n="tapZoom">拖拽 3D 旋转 · 点击放大</div>
               </div>
-              <div class="stage-hint" data-i18n="tapZoom">拖拽 3D 旋转 · 点击放大</div>
             </div>
           </div>
         </div>
@@ -1935,6 +2115,8 @@
           tab4: '手表',
           themeLight: '白天',
           themeDark: '黑夜',
+          viewConcept: '概念',
+          viewFullUi: '整机',
           viewMerged: '合体',
           viewExploded: '拆解',
           tapZoom: '拖拽 3D 旋转 · 点击放大',
@@ -2076,6 +2258,8 @@
           tab4: '手錶',
           themeLight: '日間',
           themeDark: '黑夜',
+          viewConcept: '概念',
+          viewFullUi: '整機',
           viewMerged: '合體',
           viewExploded: '拆解',
           tapZoom: '拖曳 3D 旋轉 · 點選放大',
@@ -2217,6 +2401,8 @@
           tab4: 'Watch',
           themeLight: 'Light',
           themeDark: 'Dark',
+          viewConcept: 'Concept',
+          viewFullUi: 'Full UI',
           viewMerged: 'Assembled',
           viewExploded: 'Exploded',
           tapZoom: 'Drag to rotate 3D · Click to zoom',
@@ -2362,6 +2548,8 @@
       let currentLang = detectInitialLang();
       let heroTheme = 'light';
       let currentChapter = 0;
+      let conceptMode = true;
+      let currentExploded = false;
       let studioMode = 'workshop';
       let watchMode = 'both';
       let lbIndex = 0;
@@ -2396,9 +2584,12 @@
       const langSwitcher = document.getElementById('langSwitcher');
       const heroThemeToggle = document.getElementById('heroThemeToggle');
       const explodeToggle = document.getElementById('explodeToggle');
+      const dockModeBtn0 = document.getElementById('dockModeBtn0');
+      const dockModeBtn1 = document.getElementById('dockModeBtn1');
       const studioModeToggle = document.getElementById('studioModeToggle');
       const watchModeToggle = document.getElementById('watchModeToggle');
       const stageDock = document.getElementById('stageDock');
+      const chapterDeck = document.getElementById('chapterDeck');
 
       function updateAllSpringPills(instant) {
         positionSpringPill(langSwitcher, instant);
@@ -2424,11 +2615,20 @@
         }
       }
 
-      function setExplodePillUI(isExploded, instant) {
-        if (!explodeToggle) return;
-        explodeToggle.querySelectorAll('button[data-explode]').forEach((btn) => {
-          btn.setAttribute('aria-pressed', String((btn.dataset.explode === '1') === Boolean(isExploded)));
-        });
+      function syncDockModePill(instant) {
+        if (!explodeToggle || !dockModeBtn0 || !dockModeBtn1) return;
+        const dict = I18N[currentLang];
+        if (currentChapter === 0) {
+          dockModeBtn0.textContent = dict.viewConcept;
+          dockModeBtn1.textContent = dict.viewFullUi;
+          dockModeBtn0.setAttribute('aria-pressed', String(conceptMode));
+          dockModeBtn1.setAttribute('aria-pressed', String(!conceptMode));
+        } else {
+          dockModeBtn0.textContent = dict.viewMerged;
+          dockModeBtn1.textContent = dict.viewExploded;
+          dockModeBtn0.setAttribute('aria-pressed', String(!currentExploded));
+          dockModeBtn1.setAttribute('aria-pressed', String(currentExploded));
+        }
         positionSpringPill(explodeToggle, instant);
       }
 
@@ -2538,6 +2738,7 @@
           window.FlashMemo3D.setLang(currentLang);
         }
 
+        syncDockModePill(!persist);
         updateAllSpringPills(!persist);
         requestAnimationFrame(() => updateAllSpringPills(!persist));
       }
@@ -2550,51 +2751,17 @@
         });
       }
 
-      /* ---- Scrollytelling Chapter Controller ---- */
+      /* ---- Full-Viewport Sticky Paged Keynote Controller ---- */
       const showcaseSection = document.getElementById('showcase');
       const chapterEls = Array.from(document.querySelectorAll('.story-chapter'));
       const railDots = Array.from(document.querySelectorAll('#chapterRail [data-goto-ch]'));
+      const desktopTabs = Array.from(document.querySelectorAll('#desktopChapterTabs [data-goto-ch]'));
       const mobilePills = Array.from(document.querySelectorAll('#mobileChapterPills [data-goto-ch]'));
+      const pagerBars = Array.from(document.querySelectorAll('#pagerBars [data-goto-ch]'));
+      const pagerCountEl = document.getElementById('pagerCount');
+      const pagerPrevBtn = document.getElementById('pagerPrev');
+      const pagerNextBtn = document.getElementById('pagerNext');
       const chapterRail = document.getElementById('chapterRail');
-
-      function setActiveChapter(idx) {
-        const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
-        currentChapter = clamped;
-
-        chapterEls.forEach((el, i) => el.classList.toggle('is-active', i === clamped));
-        railDots.forEach((d, i) => d.classList.toggle('is-active', i === clamped));
-        mobilePills.forEach((p, i) => p.classList.toggle('is-active', i === clamped));
-
-        // Reflect natural chapter explosion state in the Assembled/Exploded pill
-        if (stageDock) stageDock.classList.toggle('is-watch-act', clamped === 4);
-        setExplodePillUI(clamped >= 1 && clamped <= 3, false);
-        syncFallbackImage();
-
-        window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { chapter: clamped });
-        if (window.FlashMemo3D && typeof window.FlashMemo3D.setChapter === 'function') {
-          window.FlashMemo3D.setChapter(clamped);
-        }
-        requestAnimationFrame(() => updateAllSpringPills(true));
-      }
-
-      // Clickable chapter navigation (desktop dots + mobile pills)
-      document.querySelectorAll('[data-goto-ch]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.getAttribute('data-goto-ch')) || 0;
-          setActiveChapter(idx);
-          const target = document.getElementById(`ch-${idx}`);
-          if (target) {
-            const isMobile = window.innerWidth <= 960;
-            if (isMobile) {
-              const stageH = document.querySelector('.showcase-stage-col')?.offsetHeight || 0;
-              const top = target.getBoundingClientRect().top + window.scrollY - stageH - 64;
-              window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-            } else {
-              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-          }
-        });
-      });
 
       const lockedStageParam = (() => {
         try {
@@ -2603,40 +2770,146 @@
         } catch (_) { return null; }
       })();
 
-      // Scroll-driven chapter detection via IntersectionObserver
-      if ('IntersectionObserver' in window && chapterEls.length && lockedStageParam === null) {
-        const chapterObserver = new IntersectionObserver(
-          (entries) => {
-            let best = null;
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                if (!best || entry.intersectionRatio > best.intersectionRatio) {
-                  best = entry;
-                }
-              }
-            }
-            if (best) {
-              const idx = Number(best.target.getAttribute('data-chapter'));
-              if (Number.isFinite(idx) && idx !== currentChapter) {
-                setActiveChapter(idx);
-              }
-            }
-          },
-          { rootMargin: '-34% 0px -38% 0px', threshold: [0.05, 0.25, 0.5] }
-        );
-        chapterEls.forEach((el) => chapterObserver.observe(el));
+      let programmaticScrollUntil = 0;
 
-        // Hide fixed vertical rail once user scrolls past #showcase
-        if (showcaseSection && chapterRail) {
-          const railVisObs = new IntersectionObserver(
-            (entries) => {
-              const inView = entries.some((e) => e.isIntersecting);
-              chapterRail.classList.toggle('is-hidden', !inView);
-            },
-            { threshold: 0.04 }
-          );
-          railVisObs.observe(showcaseSection);
+      function setActiveChapter(idx, noAnim) {
+        const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
+        currentChapter = clamped;
+
+        if (noAnim && chapterDeck) {
+          chapterDeck.classList.add('is-no-anim');
+          void chapterDeck.offsetWidth;
         }
+
+        chapterEls.forEach((el, i) => {
+          el.classList.toggle('is-active', i === clamped);
+          el.classList.toggle('is-before', i < clamped);
+          el.classList.toggle('is-after', i > clamped);
+        });
+
+        if (noAnim && chapterDeck) {
+          void chapterDeck.offsetWidth;
+          requestAnimationFrame(() => chapterDeck.classList.remove('is-no-anim'));
+        }
+
+        railDots.forEach((d, i) => d.classList.toggle('is-active', i === clamped));
+        desktopTabs.forEach((t, i) => t.classList.toggle('is-active', i === clamped));
+        mobilePills.forEach((p, i) => p.classList.toggle('is-active', i === clamped));
+        pagerBars.forEach((b, i) => b.classList.toggle('is-active', i === clamped));
+
+        if (pagerCountEl) pagerCountEl.textContent = `0${clamped + 1} / 05`;
+        if (pagerPrevBtn) pagerPrevBtn.disabled = clamped <= 0;
+        if (pagerNextBtn) pagerNextBtn.disabled = clamped >= 4;
+
+        // Reflect natural chapter mode in the bottom dock pill (Concept/Full UI on Page 1; Assembled/Exploded on Pages 2-4)
+        currentExploded = clamped >= 1 && clamped <= 3;
+        if (stageDock) stageDock.classList.toggle('is-watch-act', clamped === 4);
+        syncDockModePill(Boolean(noAnim));
+        syncFallbackImage();
+
+        window.FlashMemoState = Object.assign(window.FlashMemoState || {}, {
+          chapter: clamped,
+          conceptMode,
+        });
+        if (window.FlashMemo3D && typeof window.FlashMemo3D.setChapter === 'function') {
+          window.FlashMemo3D.setChapter(clamped);
+        }
+        requestAnimationFrame(() => updateAllSpringPills(true));
+      }
+
+      function scrollToChapterTrack(idx, behavior) {
+        if (!showcaseSection || window.innerWidth <= 960 || lockedStageParam !== null) return;
+        const NAV_H = 56;
+        const showcaseTop = showcaseSection.getBoundingClientRect().top + window.scrollY;
+        const maxTravel = Math.max(1, showcaseSection.offsetHeight - (window.innerHeight - NAV_H));
+        const targetY =
+          idx === 0
+            ? Math.max(0, showcaseTop - NAV_H)
+            : showcaseTop - NAV_H + ((idx + 0.35) / 5) * maxTravel;
+        programmaticScrollUntil = performance.now() + (behavior === 'instant' ? 120 : 720);
+        window.scrollTo({ top: Math.max(0, targetY), behavior: behavior || 'smooth' });
+      }
+
+      function goToChapter(idx, syncScroll) {
+        const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
+        setActiveChapter(clamped);
+        if (syncScroll) scrollToChapterTrack(clamped, 'smooth');
+      }
+
+      // Clickable chapter navigation (tabs + pager bars + right rail dots + mobile pills)
+      document.querySelectorAll('[data-goto-ch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-goto-ch')) || 0;
+          goToChapter(idx, true);
+        });
+      });
+
+      if (pagerPrevBtn) {
+        pagerPrevBtn.addEventListener('click', () => {
+          if (currentChapter > 0) goToChapter(currentChapter - 1, true);
+        });
+      }
+      if (pagerNextBtn) {
+        pagerNextBtn.addEventListener('click', () => {
+          if (currentChapter < 4) goToChapter(currentChapter + 1, true);
+        });
+      }
+
+      // Keyboard ArrowLeft / ArrowRight paging when Lightbox is closed & not typing in form fields
+      window.addEventListener('keydown', (e) => {
+        if (lbOpen) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (showcaseSection) {
+          const rect = showcaseSection.getBoundingClientRect();
+          if (rect.bottom < 120 || rect.top > window.innerHeight - 120) return;
+        }
+        if (e.key === 'ArrowRight' && currentChapter < 4) {
+          e.preventDefault();
+          goToChapter(currentChapter + 1, true);
+        } else if (e.key === 'ArrowLeft' && currentChapter > 0) {
+          e.preventDefault();
+          goToChapter(currentChapter - 1, true);
+        }
+      });
+
+      // Desktop sticky scroll-progress track -> smoothly drives pages 0..4 without moving the 3D stage
+      if (showcaseSection && lockedStageParam === null) {
+        let scrollRaf = 0;
+        const onShowcaseScroll = () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            if (window.innerWidth <= 960) return;
+            if (performance.now() < programmaticScrollUntil) return;
+            const NAV_H = 56;
+            const rect = showcaseSection.getBoundingClientRect();
+            const maxTravel = Math.max(1, showcaseSection.offsetHeight - (window.innerHeight - NAV_H));
+            const scrolled = NAV_H - rect.top;
+            if (scrolled < -80 || scrolled > maxTravel + 240) return;
+            const progress = Math.max(0, Math.min(0.9999, scrolled / maxTravel));
+            const nextPage = Math.min(4, Math.floor(progress * 5));
+            if (nextPage !== currentChapter) {
+              setActiveChapter(nextPage);
+            }
+          });
+        };
+        window.addEventListener('scroll', onShowcaseScroll, { passive: true });
+      }
+
+      // Hide right-edge progress rail once user scrolls past #showcase
+      if ('IntersectionObserver' in window && showcaseSection && chapterRail) {
+        const railVisObs = new IntersectionObserver(
+          (entries) => {
+            const inView = entries.some((e) => e.isIntersecting);
+            chapterRail.classList.toggle('is-hidden', !inView);
+          },
+          { threshold: 0.04 }
+        );
+        railVisObs.observe(showcaseSection);
       }
 
       /* ---- Stage Dock Controls: Theme / Explode / Studio Submode ---- */
@@ -2669,10 +2942,19 @@
         explodeToggle.addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-explode]');
           if (!btn) return;
-          const exploded = btn.dataset.explode === '1';
-          setExplodePillUI(exploded, false);
+          if (currentChapter === 0) {
+            conceptMode = btn.dataset.explode === '0';
+            window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { conceptMode });
+            syncDockModePill(false);
+            if (window.FlashMemo3D && typeof window.FlashMemo3D.setConceptMode === 'function') {
+              window.FlashMemo3D.setConceptMode(conceptMode);
+            }
+            return;
+          }
+          currentExploded = btn.dataset.explode === '1';
+          syncDockModePill(false);
           if (window.FlashMemo3D && typeof window.FlashMemo3D.setExplode === 'function') {
-            window.FlashMemo3D.setExplode(exploded);
+            window.FlashMemo3D.setExplode(currentExploded);
           }
         });
       }
@@ -3233,22 +3515,26 @@
       };
       applyLanguage(currentLang, false);
       setHeroTheme('light', true);
-      setExplodePillUI(false, true);
       try {
         const qs = new URLSearchParams(window.location.search);
+        if (qs.get('view') === 'full') {
+          conceptMode = false;
+        }
+        window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { conceptMode });
         const stageParam = qs.get('stage');
         const chParam = qs.get('ch');
         if (stageParam !== null && /^[0-4]$/.test(stageParam)) {
-          setActiveChapter(Number(stageParam));
+          setActiveChapter(Number(stageParam), true);
         } else if (chParam !== null && /^[0-4]$/.test(chParam)) {
           const initCh = Number(chParam);
-          setActiveChapter(initCh);
-          const chEl = document.getElementById('ch-' + initCh);
-          if (chEl && initCh > 0) {
-            chEl.scrollIntoView({ behavior: 'instant', block: 'center' });
-          }
+          setActiveChapter(initCh, true);
+          if (initCh > 0) scrollToChapterTrack(initCh, 'instant');
+        } else {
+          setActiveChapter(0, true);
         }
-      } catch (_) {}
+      } catch (_) {
+        setActiveChapter(0, true);
+      }
       window.addEventListener('resize', () => updateAllSpringPills(true), { passive: true });
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => updateAllSpringPills(true));

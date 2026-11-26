@@ -281,10 +281,249 @@ function createSingleTexShaderMat(texUniform, alphaUniform) {
       varying vec2 vUv;
       void main() {
         vec4 c = texture2D(uTex, vUv);
-        gl_FragColor = vec4(c.rgb, uAlpha);
+        gl_FragColor = vec4(c.rgb, c.a * uAlpha);
       }
     `,
   });
+}
+
+function createDualThemeShaderMat(lightTex, darkTex, mixUniform, alphaUniform) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uLight: { value: lightTex },
+      uDark: { value: darkTex },
+      uMix: mixUniform,
+      uAlpha: alphaUniform,
+    },
+    toneMapped: false,
+    transparent: true,
+    depthWrite: true,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uLight;
+      uniform sampler2D uDark;
+      uniform float uMix;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        vec4 a = texture2D(uLight, vUv);
+        vec4 b = texture2D(uDark, vUv);
+        vec3 col = mix(a.rgb, b.rgb, uMix);
+        gl_FragColor = vec4(col, uAlpha);
+      }
+    `,
+  });
+}
+
+function createConceptVuDialTexture(isDark) {
+  const w = 1024;
+  const h = 600;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Warm Braun dial paper or deep obsidian charcoal face
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  if (isDark) {
+    grad.addColorStop(0, '#1e222b');
+    grad.addColorStop(1, '#14171d');
+  } else {
+    grad.addColorStop(0, '#fbf8f1');
+    grad.addColorStop(1, '#efeae0');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h * 1.18;
+  const R = h * 0.86;
+  const startA = -Math.PI / 2 - 0.72;
+  const zeroA = -Math.PI / 2 + 0.24;
+  const endA = -Math.PI / 2 + 0.72;
+
+  // Main scale arc
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = isDark ? 'rgba(244,241,234,0.72)' : 'rgba(27,30,35,0.78)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, startA, zeroA);
+  ctx.stroke();
+
+  // Vermilion peak zone (0 to +3 dB)
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#cd3726';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 3, zeroA, endA);
+  ctx.stroke();
+
+  // Fine radial ticks
+  const ticks = 28;
+  for (let i = 0; i <= ticks; i++) {
+    const f = i / ticks;
+    const a = startA + f * (endA - startA);
+    const isMajor = i % 4 === 0;
+    const isRed = a >= zeroA - 0.01;
+    const r0 = R - (isMajor ? 34 : 18);
+    const r1 = R + (isRed ? 12 : 4);
+    ctx.strokeStyle = isRed
+      ? '#cd3726'
+      : isDark
+        ? 'rgba(244,241,234,0.68)'
+        : 'rgba(27,30,35,0.74)';
+    ctx.lineWidth = isMajor ? 5 : 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.stroke();
+  }
+
+  // Scale labels
+  const labels = [
+    { txt: '-20', f: 0.0 },
+    { txt: '-10', f: 0.22 },
+    { txt: '-5', f: 0.44 },
+    { txt: '0', f: 0.67 },
+    { txt: '+3', f: 1.0 },
+  ];
+  ctx.font = '700 36px ui-monospace, "SF Mono", Menlo, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const lb of labels) {
+    const a = startA + lb.f * (endA - startA);
+    const isRed = a >= zeroA - 0.02;
+    const lr = R - 68;
+    ctx.fillStyle = isRed ? '#cd3726' : isDark ? '#e6e2d9' : '#1b1e23';
+    ctx.fillText(lb.txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+  }
+
+  // Minimalist Swiss VU legend
+  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.52)' : 'rgba(27,30,35,0.46)';
+  ctx.font = '700 44px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+  ctx.fillText('VU', cx, h * 0.66);
+
+  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.28)' : 'rgba(27,30,35,0.28)';
+  ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+  ctx.fillText('dB  ·  ANALOG LEVEL', cx, h * 0.77);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createConceptMicGlyphTexture() {
+  const s = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = s;
+  canvas.height = s;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, s, s);
+
+  ctx.strokeStyle = '#fffaf4';
+  ctx.fillStyle = '#fffaf4';
+  ctx.lineWidth = 22;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Minimalist rounded mic capsule
+  const cx = s / 2;
+  ctx.beginPath();
+  ctx.roundRect(cx - 46, 118, 92, 152, 46);
+  ctx.stroke();
+
+  // U-cradle arc
+  ctx.beginPath();
+  ctx.arc(cx, 224, 86, 0.12 * Math.PI, 0.88 * Math.PI, false);
+  ctx.stroke();
+
+  // Stem & base
+  ctx.beginPath();
+  ctx.moveTo(cx, 310);
+  ctx.lineTo(cx, 378);
+  ctx.moveTo(cx - 56, 378);
+  ctx.lineTo(cx + 56, 378);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createConceptCardTexture(isDark) {
+  const w = 768;
+  const h = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Archival cotton paper or obsidian slate
+  ctx.fillStyle = isDark ? '#1d212a' : '#f8f5ec';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle cotton paper grain
+  ctx.save();
+  ctx.globalAlpha = isDark ? 0.025 : 0.022;
+  for (let i = 0; i < 3600; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#000000';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+  ctx.restore();
+
+  // Signature Braun Signal-Orange left book-spine
+  ctx.fillStyle = '#d9681c';
+  ctx.fillRect(0, 0, 56, h);
+
+  // Micro architectural header
+  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.44)' : 'rgba(27,30,35,0.42)';
+  ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+  ctx.fillText('NO. 01  ·  VOICE CARD', 102, 108);
+  ctx.textAlign = 'right';
+  ctx.fillText('00:14', w - 68, 108);
+  ctx.textAlign = 'left';
+
+  // Top hairline
+  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.1)' : 'rgba(27,30,35,0.1)';
+  ctx.fillRect(102, 142, w - 170, 2);
+
+  // Abstract Swiss typographic lines (pure design concept, NOT a screenshot!)
+  const barColor = isDark ? 'rgba(244,241,234,0.16)' : 'rgba(27,30,35,0.12)';
+  const widths = [490, 440, 520, 380, 460, 290];
+  widths.forEach((bw, idx) => {
+    ctx.fillStyle = idx === 0 ? (isDark ? 'rgba(244,241,234,0.26)' : 'rgba(27,30,35,0.2)') : barColor;
+    ctx.beginPath();
+    ctx.roundRect(102, 212 + idx * 58, bw, 18, 9);
+    ctx.fill();
+  });
+
+  // Bottom acoustic waveform ruler
+  const waveY = h - 148;
+  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.08)' : 'rgba(27,30,35,0.08)';
+  ctx.fillRect(102, waveY - 36, w - 170, 2);
+
+  const heights = [18, 34, 52, 28, 64, 42, 72, 36, 58, 24, 48, 66, 34, 44, 22, 54, 38, 26, 46, 20, 32, 18];
+  heights.forEach((bh, idx) => {
+    const x = 108 + idx * 26;
+    ctx.fillStyle = idx < 9 ? '#d9681c' : isDark ? 'rgba(244,241,234,0.25)' : 'rgba(27,30,35,0.22)';
+    ctx.beginPath();
+    ctx.roundRect(x, waveY + 26 - bh / 2, 10, bh, 5);
+    ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function createContactShadowTexture() {
@@ -956,10 +1195,330 @@ function initShowcase3D() {
   scene.add(floorShadow);
 
   /* =====================================================================
+     PROLOGUE MACRO CONCEPT SCULPTURE (4 BRAUN HARDWARE CONTROLS + CARD)
+     ===================================================================== */
+  const conceptGroup = new THREE.Group();
+  stagePivot.add(conceptGroup);
+
+  const conceptThemeUniform = { value: 0.0 };
+  const conceptAlphaUniform = { value: 1.0 };
+
+  const conceptAluMat = new THREE.MeshStandardMaterial({
+    color: lightAluColor.clone(),
+    metalness: 0.84,
+    roughness: 0.26,
+    envMapIntensity: 1.25,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptRecessMat = new THREE.MeshStandardMaterial({
+    color: 0x14171d,
+    metalness: 0.32,
+    roughness: 0.45,
+    envMapIntensity: 0.8,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptOrangeMat = new THREE.MeshStandardMaterial({
+    color: 0xd9681c,
+    metalness: 0.22,
+    roughness: 0.3,
+    envMapIntensity: 1.15,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptVermilionMat = new THREE.MeshStandardMaterial({
+    color: 0xcd3726,
+    metalness: 0.16,
+    roughness: 0.34,
+    envMapIntensity: 1.05,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptVermilionDishMat = new THREE.MeshStandardMaterial({
+    color: 0xb62c1c,
+    metalness: 0.14,
+    roughness: 0.42,
+    envMapIntensity: 0.9,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptPaperEdgeMat = new THREE.MeshStandardMaterial({
+    color: edgeColors.paperLight.clone(),
+    metalness: 0.06,
+    roughness: 0.72,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.09,
+    roughness: 0.05,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.3,
+    depthWrite: false,
+  });
+  const conceptLedMat = new THREE.MeshStandardMaterial({
+    color: 0xff8c38,
+    emissive: 0xd9681c,
+    emissiveIntensity: 1.5,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const conceptTickMat = new THREE.MeshBasicMaterial({
+    color: 0x6f6a60,
+    transparent: true,
+    opacity: 0.75,
+  });
+
+  function makeRoundedBoxGeo(bw, bh, bd, r, bevel = 0.012) {
+    const core = Math.max(0.004, bd - bevel * 2);
+    const sh = createRoundedRectShape(bw - bevel * 2, bh - bevel * 2, Math.max(0.006, r - bevel));
+    const g = new THREE.ExtrudeGeometry(sh, {
+      depth: core,
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 4,
+      curveSegments: 20,
+    });
+    g.translate(0, 0, -core / 2);
+    return g;
+  }
+
+  // Piece 0 (Back Anchor): Floating Tactile Cotton-Paper Voice Card Fragment
+  const conceptCard = new THREE.Group();
+  const cardW = 1.08;
+  const cardH = 1.44;
+  const cardDepth = 0.02;
+  const cardBody = new THREE.Mesh(makeRoundedBoxGeo(cardW, cardH, cardDepth, 0.055, 0.005), conceptPaperEdgeMat);
+  cardBody.renderOrder = 2;
+  conceptCard.add(cardBody);
+
+  const cardFaceGeo = createSliceFaceGeo(cardW - 0.01, cardH - 0.01, 0.05, 0, 1, 0, 1, false);
+  const cardFaceMat = createDualThemeShaderMat(
+    createConceptCardTexture(false),
+    createConceptCardTexture(true),
+    conceptThemeUniform,
+    conceptAlphaUniform
+  );
+  const cardFace = new THREE.Mesh(cardFaceGeo, cardFaceMat);
+  cardFace.position.z = cardDepth / 2 + 0.0014;
+  cardFace.renderOrder = 3;
+  conceptCard.add(cardFace);
+  conceptGroup.add(conceptCard);
+
+  // Piece 1 (Upper-Left): Braun Analog VU Meter Pod + Live 3D Red Needle + Clearcoat Glass
+  const conceptVuPod = new THREE.Group();
+  const vuW = 0.94;
+  const vuH = 0.56;
+  const vuD = 0.11;
+  const vuChassis = new THREE.Mesh(makeRoundedBoxGeo(vuW, vuH, vuD, 0.085, 0.014), conceptAluMat);
+  vuChassis.renderOrder = 10;
+  conceptVuPod.add(vuChassis);
+
+  const vuBezel = new THREE.Mesh(makeRoundedBoxGeo(vuW - 0.08, vuH - 0.08, 0.022, 0.058, 0.005), conceptRecessMat);
+  vuBezel.position.z = vuD / 2 - 0.004;
+  vuBezel.renderOrder = 11;
+  conceptVuPod.add(vuBezel);
+
+  const vuFaceGeo = createSliceFaceGeo(vuW - 0.11, vuH - 0.11, 0.046, 0, 1, 0, 1, false);
+  const vuFaceMat = createDualThemeShaderMat(
+    createConceptVuDialTexture(false),
+    createConceptVuDialTexture(true),
+    conceptThemeUniform,
+    conceptAlphaUniform
+  );
+  const vuFace = new THREE.Mesh(vuFaceGeo, vuFaceMat);
+  vuFace.position.z = vuD / 2 + 0.008;
+  vuFace.renderOrder = 12;
+  conceptVuPod.add(vuFace);
+
+  const conceptVuNeedlePivot = new THREE.Group();
+  conceptVuNeedlePivot.position.set(0, -vuH * 0.28, vuD / 2 + 0.018);
+  conceptVuPod.add(conceptVuNeedlePivot);
+
+  const conceptNeedleLen = vuH * 0.58;
+  const conceptNeedle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.011, conceptNeedleLen, 0.007),
+    conceptVermilionMat
+  );
+  conceptNeedle.position.y = conceptNeedleLen * 0.5;
+  conceptNeedle.renderOrder = 14;
+  conceptVuNeedlePivot.add(conceptNeedle);
+
+  const conceptNeedleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.014, 20), conceptRecessMat);
+  conceptNeedleCap.rotation.x = Math.PI / 2;
+  conceptNeedleCap.renderOrder = 15;
+  conceptVuNeedlePivot.add(conceptNeedleCap);
+
+  const vuGlass = new THREE.Mesh(vuFaceGeo, conceptGlassMat);
+  vuGlass.position.z = vuD / 2 + 0.029;
+  vuGlass.renderOrder = 16;
+  conceptVuPod.add(vuGlass);
+  conceptGroup.add(conceptVuPod);
+
+  // Piece 2 (Upper-Right): 3-Rib Braun Aluminum Capsule Toggle Switch + Glowing Orange Micro LED
+  const conceptToggle = new THREE.Group();
+  const togW = 0.54;
+  const togH = 0.25;
+  const togD = 0.085;
+  const togBase = new THREE.Mesh(makeRoundedBoxGeo(togW, togH, togD, togH * 0.48, 0.012), conceptAluMat);
+  togBase.renderOrder = 18;
+  conceptToggle.add(togBase);
+
+  const togTrack = new THREE.Mesh(makeRoundedBoxGeo(togW - 0.09, togH - 0.085, 0.022, (togH - 0.085) * 0.48, 0.004), conceptRecessMat);
+  togTrack.position.z = togD / 2 - 0.004;
+  togTrack.renderOrder = 19;
+  conceptToggle.add(togTrack);
+
+  const togLed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 16), conceptLedMat);
+  togLed.position.set(-togW * 0.28, 0, togD / 2 + 0.008);
+  togLed.renderOrder = 20;
+  conceptToggle.add(togLed);
+
+  const togKnob = new THREE.Group();
+  togKnob.position.set(0.08, 0, togD / 2 + 0.028);
+  const togCap = new THREE.Mesh(makeRoundedBoxGeo(0.22, 0.165, 0.064, 0.075, 0.01), conceptAluMat);
+  togCap.renderOrder = 21;
+  togKnob.add(togCap);
+  for (let i = -1; i <= 1; i++) {
+    const rib = new THREE.Mesh(makeRoundedBoxGeo(0.015, 0.092, 0.016, 0.006, 0.003), conceptAluMat);
+    rib.position.set(i * 0.036, 0, 0.033);
+    rib.renderOrder = 22;
+    togKnob.add(rib);
+  }
+  conceptToggle.add(togKnob);
+  conceptGroup.add(conceptToggle);
+
+  // Piece 3 (Lower-Left Main Focal Point): Concave Matte Braun Vermilion REC Key + Aluminum Collar
+  const conceptRecBtn = new THREE.Group();
+  const collarShape = createCircleShape(0.355);
+  const collarHole = new THREE.Path();
+  collarHole.absarc(0, 0, 0.278, 0, Math.PI * 2, true);
+  collarShape.holes.push(collarHole);
+  const collarGeo = new THREE.ExtrudeGeometry(collarShape, {
+    depth: 0.072,
+    bevelEnabled: true,
+    bevelThickness: 0.014,
+    bevelSize: 0.014,
+    bevelSegments: 4,
+    curveSegments: 44,
+  });
+  collarGeo.translate(0, 0, -0.036);
+  const recCollar = new THREE.Mesh(collarGeo, conceptAluMat);
+  recCollar.renderOrder = 24;
+  conceptRecBtn.add(recCollar);
+
+  const recWell = new THREE.Mesh(new THREE.CylinderGeometry(0.286, 0.286, 0.064, 40), conceptRecessMat);
+  recWell.rotation.x = Math.PI / 2;
+  recWell.position.z = 0.002;
+  recWell.renderOrder = 25;
+  conceptRecBtn.add(recWell);
+
+  const recPlunger = new THREE.Group();
+  const capShape = createCircleShape(0.252);
+  const capGeo = new THREE.ExtrudeGeometry(capShape, {
+    depth: 0.088,
+    bevelEnabled: true,
+    bevelThickness: 0.018,
+    bevelSize: 0.016,
+    bevelSegments: 5,
+    curveSegments: 44,
+  });
+  capGeo.translate(0, 0, -0.025);
+  const recCap = new THREE.Mesh(capGeo, conceptVermilionMat);
+  recCap.renderOrder = 26;
+  recPlunger.add(recCap);
+
+  // Subtle concave machined dimple dish on top of REC key
+  const recDish = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.165, 0.014, 36), conceptVermilionDishMat);
+  recDish.rotation.x = Math.PI / 2;
+  recDish.position.z = 0.079;
+  recDish.renderOrder = 27;
+  recPlunger.add(recDish);
+
+  // Crisp minimalist white mic emblem
+  const micTexUniform = { value: createConceptMicGlyphTexture() };
+  const micMat = createSingleTexShaderMat(micTexUniform, conceptAlphaUniform);
+  micMat.depthWrite = false;
+  const micPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), micMat);
+  micPlane.position.z = 0.089;
+  micPlane.renderOrder = 28;
+  recPlunger.add(micPlane);
+
+  conceptRecBtn.add(recPlunger);
+  conceptGroup.add(conceptRecBtn);
+
+  // Piece 4 (Bottom-Right): 5-Rib Braun Signal-Orange 4-Stop Category Fader
+  const conceptFader = new THREE.Group();
+  const fadW = 1.04;
+  const fadH = 0.29;
+  const fadD = 0.082;
+  const fadBase = new THREE.Mesh(makeRoundedBoxGeo(fadW, fadH, fadD, 0.068, 0.012), conceptAluMat);
+  fadBase.renderOrder = 30;
+  conceptFader.add(fadBase);
+
+  const fadSlot = new THREE.Mesh(makeRoundedBoxGeo(0.84, 0.096, 0.022, 0.044, 0.004), conceptRecessMat);
+  fadSlot.position.z = fadD / 2 - 0.004;
+  fadSlot.renderOrder = 31;
+  conceptFader.add(fadSlot);
+
+  // 4 Calibrated Category Detent Ticks
+  const stopXs = [-0.30, -0.10, 0.10, 0.30];
+  for (const sx of stopXs) {
+    for (const sy of [0.095, -0.095]) {
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.012, 0.032), conceptTickMat);
+      tick.position.set(sx, sy, fadD / 2 + 0.002);
+      tick.renderOrder = 32;
+      conceptFader.add(tick);
+    }
+  }
+
+  const faderThumb = new THREE.Group();
+  faderThumb.position.set(stopXs[0], 0, fadD / 2 + 0.036);
+  const faderCap = new THREE.Mesh(makeRoundedBoxGeo(0.24, 0.165, 0.072, 0.042, 0.01), conceptOrangeMat);
+  faderCap.renderOrder = 33;
+  faderThumb.add(faderCap);
+
+  // 5 Physical Extruded Vertical Tactile Grip Ribs on Braun Orange Thumb
+  for (let i = -2; i <= 2; i++) {
+    const rib = new THREE.Mesh(makeRoundedBoxGeo(0.012, 0.102, 0.016, 0.005, 0.0025), conceptOrangeMat);
+    rib.position.set(i * 0.032, 0, 0.038);
+    rib.renderOrder = 34;
+    faderThumb.add(rib);
+  }
+  conceptFader.add(faderThumb);
+  conceptGroup.add(conceptFader);
+
+  // Sculptural resting poses vs convergence targets (zero XY overlap, stepped Z depth, matching full-UI coordinates!)
+  const CONCEPT_PIECES = [
+    { obj: conceptCard,   rest: [ 0.06,  0.02, -0.22], target: [ 0.0,   0.18, -0.06], restRot: [ 0.02,  0.06, -0.04], restScale: 1.0, floatAmp: 0.016, phase: 0.2 },
+    { obj: conceptVuPod,  rest: [-0.28,  0.60,  0.12], target: [-0.28,  0.85,  0.04], restRot: [ 0.06,  0.10,  0.02], restScale: 1.0, floatAmp: 0.022, phase: 0.9 },
+    { obj: conceptToggle, rest: [ 0.50,  0.44,  0.24], target: [ 0.36,  0.84,  0.05], restRot: [ 0.05, -0.14, -0.03], restScale: 1.0, floatAmp: 0.020, phase: 1.8 },
+    { obj: conceptRecBtn, rest: [-0.36, -0.18,  0.32], target: [-0.38, -0.92,  0.08], restRot: [-0.04,  0.12,  0.00], restScale: 1.0, floatAmp: 0.024, phase: 2.6 },
+    { obj: conceptFader,  rest: [ 0.24, -0.72,  0.20], target: [ 0.14, -0.84,  0.06], restRot: [-0.06, -0.08,  0.02], restScale: 1.0, floatAmp: 0.018, phase: 3.5 },
+  ];
+
+  const conceptAllMats = [
+    conceptAluMat,
+    conceptRecessMat,
+    conceptOrangeMat,
+    conceptVermilionMat,
+    conceptVermilionDishMat,
+    conceptPaperEdgeMat,
+    conceptLedMat,
+  ];
+
+  /* =====================================================================
      5-ACT CHOREOGRAPHY & STATE MACHINE
      ===================================================================== */
   const CHAPTER_CONFIG = {
-    0: { // Prologue: Core Concept (razor-sharp assembled Braun instrument + live VU needle)
+    0: { // Page 1 · Prologue: Core Concept (razor-sharp assembled Braun instrument + live VU needle)
       rotY: -0.18,
       rotX: 0.04,
       offsetY: 0.0,
@@ -967,35 +1526,35 @@ function initShowcase3D() {
       defaultExplode: 0.0,
       animDur: 0.0,
     },
-    1: { // Act 2: Core Capture & Offline Reminders (shot-recording.webp)
+    1: { // Page 2 · Core Capture & Offline Reminders (shot-recording.webp)
       rotY: -0.32,
-      rotX: 0.07,
-      offsetY: 0.03,
+      rotX: 0.06,
+      offsetY: 0.0,
       zoom: 1.03,
       defaultExplode: 0.90,
       animDur: 1.35,
     },
-    2: { // Act 3: Big Bang Word Explosion (shot-bigbang.webp)
+    2: { // Page 3 · Big Bang Word Explosion (shot-bigbang.webp)
       rotY: 0.30,
-      rotX: 0.07,
-      offsetY: -0.02,
+      rotX: 0.06,
+      offsetY: 0.0,
       zoom: 1.04,
       defaultExplode: 0.92,
       animDur: 1.30,
     },
-    3: { // Act 4: Film Share Workshop / Collection Strip
+    3: { // Page 4 · Film Share Workshop / Collection Strip
       rotY: -0.32,
-      rotX: 0.06,
-      offsetY: 0.02,
+      rotX: 0.05,
+      offsetY: 0.0,
       zoom: 1.03,
       defaultExplode: 0.92,
       animDur: 1.20,
     },
-    4: { // Act 5: Watch & Multi-Device Ecosystem (Dual 3D Obsidian Watch Plaques)
+    4: { // Page 5 · Watch & Multi-Device Ecosystem (Dual 3D Obsidian Watch Plaques)
       rotY: -0.12,
       rotX: 0.05,
       offsetY: 0.0,
-      zoom: 0.96,
+      zoom: 0.97,
       defaultExplode: 0.0,
       animDur: 1.15,
     },
@@ -1016,6 +1575,10 @@ function initShowcase3D() {
     window.FlashMemoState && ['both', 'ultra', 'galaxy'].includes(window.FlashMemoState.watchMode)
       ? window.FlashMemoState.watchMode
       : 'both';
+  let conceptOverride =
+    window.FlashMemoState && window.FlashMemoState.conceptMode === false
+      ? false
+      : true;
   let explodeOverride = null;
 
   let themeTarget = currentTheme === 'dark' ? 1 : 0;
@@ -1028,6 +1591,7 @@ function initShowcase3D() {
   let camZoom = initCfg.zoom;
   let explodeCurrent = initCfg.defaultExplode;
   let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
+  let conceptBlend = currentChapter === 0 && conceptOverride ? 1.0 : 0.0;
 
   // Act conceptual animation state
   let actAnimClock = urlAnimMode === 'mid' ? 0.5 : 99.0;
@@ -1141,6 +1705,11 @@ function initShowcase3D() {
       return;
     }
 
+    // Prologue Concept Sculpture uses instant procedural PBR materials — reveal immediately on frame 1!
+    if (currentChapter === 0 && conceptOverride && !revealed) {
+      reveal3DStage();
+    }
+
     const targetUrl = resolveActiveShotUrl();
     if (targetUrl === activeTexUrl && revealed) return;
     activeTexUrl = targetUrl;
@@ -1162,9 +1731,6 @@ function initShowcase3D() {
       if (isVisible && !document.hidden) startLoop();
     });
   }
-
-  // First-frame priority load of initial chapter texture!
-  syncTextureAndGroups(true);
 
   // Pointer hover parallax + 3D drag rotation + click-to-lightbox
   let hoverTargetX = 0;
@@ -1320,13 +1886,79 @@ function initShowcase3D() {
 
     const watchTarget = currentChapter === 4 ? 1.0 : 0.0;
     watchBlend += (watchTarget - watchBlend) * (1 - Math.exp(-dt * 7.5));
-    const phoneVis = 1.0 - watchBlend;
 
-    // Phone instrument gracefully recedes into depth when Act 5 Dual Watch Stage takes over
+    const conceptTarget = currentChapter === 0 && conceptOverride ? 1.0 : 0.0;
+    conceptBlend += (conceptTarget - conceptBlend) * (1 - Math.exp(-dt * 6.5));
+    const conceptEase = conceptBlend * conceptBlend * (3 - 2 * conceptBlend);
+
+    const watchEase = watchBlend * watchBlend * (3 - 2 * watchBlend);
+    const phoneVis = Math.max(0, (1.0 - watchEase) * (1.0 - conceptEase));
+
+    // Update Prologue 3D Braun Macro Concept Sculpture (4 CNC controls + cotton paper card)
+    conceptGroup.visible = conceptEase > 0.012;
+    if (conceptGroup.visible) {
+      conceptThemeUniform.value = themeCurrent;
+      conceptAlphaUniform.value = conceptEase;
+      conceptAluMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
+      conceptPaperEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
+      conceptTickMat.color.setHex(themeCurrent > 0.5 ? 0x8f949e : 0x6f6a60);
+      conceptTickMat.opacity = 0.72 * conceptEase;
+      conceptGlassMat.opacity = 0.09 * conceptEase;
+      for (const m of conceptAllMats) {
+        m.opacity = conceptEase;
+      }
+
+      const conv = 1 - conceptEase; // 0 = floating sculpture, 1 = converged into full instrument
+      for (const item of CONCEPT_PIECES) {
+        const hoverFloat = Math.sin(t * 1.25 + item.phase) * item.floatAmp * conceptEase;
+        item.obj.position.set(
+          item.rest[0] + (item.target[0] - item.rest[0]) * conv,
+          item.rest[1] + (item.target[1] - item.rest[1]) * conv + hoverFloat,
+          item.rest[2] + (item.target[2] - item.rest[2]) * conv
+        );
+        item.obj.rotation.set(
+          item.restRot[0] * conceptEase,
+          item.restRot[1] * conceptEase,
+          item.restRot[2] * conceptEase
+        );
+        const sc = item.restScale * (1 - conv * 0.55);
+        item.obj.scale.setScalar(sc);
+      }
+
+      // Live mechanical life on the 4 macro hardware controls:
+      // 1. VU analog needle gently breathing
+      const vuAng = -0.10 + Math.sin(t * 2.1) * 0.34 + Math.sin(t * 4.5) * 0.12 + Math.cos(t * 1.2) * 0.09;
+      conceptVuNeedlePivot.rotation.z = -vuAng;
+
+      // 2. 3-rib aluminum toggle subtle breathing glide
+      const togPhase = (Math.sin(t * 0.85) + 1) * 0.5;
+      const togEase = togPhase * togPhase * (3 - 2 * togPhase);
+      togKnob.position.x = -0.02 + togEase * 0.13;
+      conceptLedMat.emissiveIntensity = 1.0 + togEase * 1.1;
+
+      // 3. Vermilion concave REC button calm periodic micro-press
+      const pressWave = Math.max(0, Math.sin(t * 1.55) - 0.65) / 0.35;
+      recPlunger.position.z = -pressWave * pressWave * 0.018;
+
+      // 4. 5-rib Braun-orange fader smoothly stepping across 4 detents with mechanical pause
+      const cycle = (t * 0.42) % 6; // 0->1->2->3->2->1->0
+      const seg = Math.floor(cycle);
+      const localF = cycle - seg;
+      // Hold at each detent for first 55%, then spring-glide smoothly to next stop
+      const moveF = localF < 0.55 ? 0 : (localF - 0.55) / 0.45;
+      const smoothF = moveF * moveF * (3 - 2 * moveF);
+      const stopSeq = [0, 1, 2, 3, 2, 1, 0];
+      const xA = stopXs[stopSeq[seg]];
+      const xB = stopXs[stopSeq[seg + 1]];
+      faderThumb.position.x = xA + (xB - xA) * smoothF;
+    }
+
+    // Structured 3D encapsulation morph: unfolds smoothly from Concept Sculpture & folds cleanly into Dual Watch Stage
     instrumentRoot.visible = phoneVis > 0.015;
-    instrumentRoot.position.z = -watchBlend * 1.45;
-    const phoneScale = 1.0 - watchBlend * 0.28;
-    instrumentRoot.scale.set(phoneScale, phoneScale, phoneScale);
+    instrumentRoot.position.z = -watchEase * 1.15 - conceptEase * 0.55;
+    instrumentRoot.rotation.y = watchEase * Math.PI * 0.62 - conceptEase * 0.42;
+    const phoneScale = (1.0 - watchEase * 0.34) * (1.0 - conceptEase * 0.24);
+    instrumentRoot.scale.set(phoneScale, phoneScale * (1.0 - watchEase * 0.14), phoneScale);
     baseBodyMat.opacity = phoneVis;
     baseAlphaUniform.value = phoneVis;
     baseDimUniform.value = explodeCurrent * 0.52;
@@ -1358,9 +1990,20 @@ function initShowcase3D() {
       const slabOpacity = w * slabReveal;
       const liftT = explodeCurrent * entry.weight;
 
-      for (const slab of entry.slabs) {
+      for (let sIdx = 0; sIdx < entry.slabs.length; sIdx++) {
+        const slab = entry.slabs[sIdx];
         const z = slab.minZ * slabReveal + (slab.maxZ - slab.minZ * slabReveal) * liftT;
         slab.slabGroup.position.z = z;
+
+        // Structured thermal paper slide-out from the black roller during Act 2 arrival
+        if (entry.key === 'recording' && sIdx === 0) {
+          const slideT = Math.min(1, p / 0.78);
+          const slideEase = 1 - Math.pow(1 - slideT, 3);
+          slab.slabGroup.position.y = -(1 - slideEase) * 0.13;
+        } else {
+          slab.slabGroup.position.y = 0;
+        }
+
         const showSlab = slabOpacity > 0.01;
         slab.slabBodyMesh.visible = showSlab;
         slab.faceMesh.visible = showSlab;
@@ -1374,7 +2017,7 @@ function initShowcase3D() {
         }
 
         slab.shadowMesh.visible = showSlab;
-        slab.shadowMesh.position.set(z * 0.09, -z * 0.11, Math.max(0.0004, z * 0.08));
+        slab.shadowMesh.position.set(z * 0.09, -z * 0.11 + slab.slabGroup.position.y * 0.4, Math.max(0.0004, z * 0.08));
         slab.shadowMat.opacity = Math.min(0.48, z * 1.9) * slabOpacity;
       }
 
@@ -1496,22 +2139,31 @@ function initShowcase3D() {
       watchState.galaxyScale += (gTarget.s - watchState.galaxyScale) * rateW;
       watchState.galaxyOp += (gTarget.op - watchState.galaxyOp) * rateW;
 
-      const uOp = watchState.ultraOp * watchBlend;
-      const gOp = watchState.galaxyOp * watchBlend;
+      const uOp = watchState.ultraOp * watchEase;
+      const gOp = watchState.galaxyOp * watchEase;
+      const unfoldInv = 1 - watchEase;
 
       ultraPlaque.group.visible = uOp > 0.015;
-      ultraPlaque.group.position.set(watchState.ultraX, watchState.ultraY + Math.sin(t * 1.15) * 0.018, watchState.ultraZ);
-      ultraPlaque.group.scale.setScalar(watchState.ultraScale * (0.82 + watchBlend * 0.18));
-      ultraPlaque.group.rotation.y = currentWatchMode === 'both' ? -0.09 : 0;
+      ultraPlaque.group.position.set(
+        watchState.ultraX * watchEase,
+        watchState.ultraY * watchEase + unfoldInv * 0.08 + Math.sin(t * 1.15) * 0.018,
+        watchState.ultraZ - unfoldInv * 0.45
+      );
+      ultraPlaque.group.scale.setScalar(watchState.ultraScale * (0.72 + watchEase * 0.28));
+      ultraPlaque.group.rotation.y = (currentWatchMode === 'both' ? -0.09 : 0) + unfoldInv * 0.58;
       ultraPlaque.frameMat.opacity = uOp;
       ultraPlaque.trimMat.opacity = uOp * 0.85;
       ultraPlaque.pShadowMat.opacity = uOp * 0.45;
       ultraPlaque.alphaUniform.value = uOp;
 
       galaxyPlaque.group.visible = gOp > 0.015;
-      galaxyPlaque.group.position.set(watchState.galaxyX, watchState.galaxyY + Math.cos(t * 1.05) * 0.018, watchState.galaxyZ);
-      galaxyPlaque.group.scale.setScalar(watchState.galaxyScale * (0.82 + watchBlend * 0.18));
-      galaxyPlaque.group.rotation.y = currentWatchMode === 'both' ? 0.08 : 0;
+      galaxyPlaque.group.position.set(
+        watchState.galaxyX * watchEase,
+        watchState.galaxyY * watchEase - unfoldInv * 0.08 + Math.cos(t * 1.05) * 0.018,
+        watchState.galaxyZ - unfoldInv * 0.45
+      );
+      galaxyPlaque.group.scale.setScalar(watchState.galaxyScale * (0.72 + watchEase * 0.28));
+      galaxyPlaque.group.rotation.y = (currentWatchMode === 'both' ? 0.08 : 0) - unfoldInv * 0.58;
       galaxyPlaque.frameMat.opacity = gOp;
       galaxyPlaque.trimMat.opacity = gOp * 0.85;
       galaxyPlaque.pShadowMat.opacity = gOp * 0.45;
@@ -1585,6 +2237,8 @@ function initShowcase3D() {
     if (!document.hidden && isVisible) startLoop();
   });
 
+  // First-frame priority load AFTER all state variables and resize() are initialized!
+  syncTextureAndGroups(true);
   startLoop();
 
   return {
@@ -1613,6 +2267,14 @@ function initShowcase3D() {
     },
     setExplode(flag) {
       explodeOverride = flag ? 1.0 : 0.0;
+      if (isVisible && !document.hidden) startLoop();
+    },
+    setConceptMode(flag) {
+      conceptOverride = Boolean(flag);
+      if (!conceptOverride) {
+        explodeOverride = 0.0;
+      }
+      syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
     },
     setStudioMode(mode) {
@@ -1787,6 +2449,9 @@ if (!prefersReducedMotion) {
       }
       if (window.FlashMemoState.watchMode) {
         showcaseController.setWatchMode(window.FlashMemoState.watchMode);
+      }
+      if (typeof window.FlashMemoState.conceptMode === 'boolean') {
+        showcaseController.setConceptMode(window.FlashMemoState.conceptMode);
       }
     }
   }
