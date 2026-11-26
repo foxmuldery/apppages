@@ -29,6 +29,15 @@ const urlAnimMode = (() => {
   }
 })();
 
+const urlFilmParam = (() => {
+  try {
+    const f = new URLSearchParams(window.location.search).get('film');
+    return f !== null && /^[0-3]$/.test(f) ? Number(f) : null;
+  } catch (_) {
+    return null;
+  }
+})();
+
 function createRoundedRectShape(width, height, radius) {
   const s = new THREE.Shape();
   const x = -width / 2;
@@ -628,6 +637,9 @@ function initShowcase3D() {
     uTexCurr: { value: placeholderTex },
     uBlend: { value: 1.0 },
   };
+  // Dedicated per-act texture uniforms so Act 2 (Recording) & Act 4 (Film Workshop) NEVER inherit dark crossfade frames from Act 3 (Big Bang)!
+  const recTexUniform = { value: placeholderTex };
+  const workshopTexUniform = { value: placeholderTex };
 
   // 1. Layer Z0 — Ultra-slim CNC Chamfered Aluminum Software Card-Instrument Base
   const baseShape = createRoundedRectShape(W - BASE_BEVEL * 2, H - BASE_BEVEL * 2, R - BASE_BEVEL);
@@ -713,6 +725,7 @@ function initShowcase3D() {
       shiftXY = [0, 0],
       explodeScale = 1.0,
       hideWhenExploded = false,
+      dedicatedTexUniform = null,
     } = spec;
 
     const sw = (x1 - x0) * W;
@@ -783,11 +796,13 @@ function initShowcase3D() {
 
     const alphaUniform = { value: 1.0 };
     const faceGeo = createSliceFaceGeo(sw, sh, radius, x0, x1, y0, y1, isCircle);
-    const faceMat = createCrossfadeShaderMat(sharedTexUniforms, {
-      uAlpha: alphaUniform,
-      transparent: true,
-      depthWrite: true,
-    });
+    const faceMat = dedicatedTexUniform
+      ? createSingleTexShaderMat(dedicatedTexUniform, alphaUniform)
+      : createCrossfadeShaderMat(sharedTexUniforms, {
+          uAlpha: alphaUniform,
+          transparent: true,
+          depthWrite: true,
+        });
     const faceMesh = new THREE.Mesh(faceGeo, faceMat);
     faceMesh.position.z = thickness + 0.0009;
     slabGroup.add(faceMesh);
@@ -881,12 +896,12 @@ function initShowcase3D() {
   instrumentRoot.add(recordingGroup);
 
   const recordingSlabs = [
-    // Back Plane (z = -0.75): Spacious Thermal Printout Paper + Black Roller (ZERO phone shell!)
-    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.75, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.86], explodeScale: 1.24 }),
-    // Mid Plane (z = +0.05): Independent Wide Floating CNC Analog VU Meter + Live Needle
-    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.05, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [-0.16, 0.72], explodeScale: 1.38 }),
+    // Tier 2 (Upper-Mid Plane z = -0.35): Thermal Printout Paper (clean air corridor BELOW twin TG60 tape reels!)
+    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.35, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.59], explodeScale: 1.14, dedicatedTexUniform: recTexUniform }),
+    // Tier 3 (Lower-Mid Plane z = +0.22): Independent Pure Single-Needle CNC Analog VU Meter (0 static screenshot needle!)
+    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.22, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [-0.14, 0.50], explodeScale: 1.32, dedicatedTexUniform: recTexUniform }),
     // Hidden when exploded (replaced by 3 truly independent floating 3D ET66 keycaps — ZERO connecting tray!)
-    createUiSlab({ x0: 0.0500, x1: 0.9511, y0: 0.9080, y1: 0.9750, radius: 0.028, thickness: 0.032, minZ: 0.018, maxZ: 0.25, edgeKind: 'vermilion', shadowScale: 1.16, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true }),
+    createUiSlab({ x0: 0.0500, x1: 0.9511, y0: 0.9080, y1: 0.9750, radius: 0.028, thickness: 0.032, minZ: 0.018, maxZ: 0.25, edgeKind: 'vermilion', shadowScale: 1.16, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true, dedicatedTexUniform: recTexUniform }),
   ];
   recordingSlabs.forEach((s) => recordingGroup.add(s.container));
   const recVuNeedle = attachVuNeedle(recordingSlabs[1], 0.64, -0.34, 0.007);
@@ -1078,10 +1093,10 @@ function initShowcase3D() {
   const workshopGroup = new THREE.Group();
   instrumentRoot.add(workshopGroup);
   const workshopSlabs = [
-    // Exact Kodak Portra 400 print card crop from shot-share-workshop.webp -> centered Mid Plane z = +0.05!
-    createUiSlab({ x0: 0.062, x1: 0.938, y0: 0.318, y1: 0.678, radius: 0.024, thickness: 0.032, minZ: 0.018, maxZ: 0.05, edgeKind: 'slate', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0.0, 0.18], explodeScale: 1.32 }),
+    // Hidden in exploded workshop mode (replaced by 4-Style Live Dynamic Film Card Gallery synced 1:1 with the 01-08 Braun-Orange Fader!)
+    createUiSlab({ x0: 0.062, x1: 0.938, y0: 0.318, y1: 0.678, radius: 0.024, thickness: 0.032, minZ: 0.018, maxZ: 0.05, edgeKind: 'slate', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0.0, 0.18], explodeScale: 1.32, hideWhenExploded: true, dedicatedTexUniform: workshopTexUniform }),
     // Hidden in exploded mode (replaced by dedicated 3D CNC 01-08 Braun-Orange Darkroom Fader on Front Plane z = +0.85!)
-    createUiSlab({ x0: 0.030, x1: 0.970, y0: 0.855, y1: 0.915, radius: 0.024, thickness: 0.026, minZ: 0.014, maxZ: 0.25, edgeKind: 'orange', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true }),
+    createUiSlab({ x0: 0.030, x1: 0.970, y0: 0.855, y1: 0.915, radius: 0.024, thickness: 0.026, minZ: 0.014, maxZ: 0.25, edgeKind: 'orange', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true, dedicatedTexUniform: workshopTexUniform }),
   ];
   workshopSlabs.forEach((s) => workshopGroup.add(s.container));
 
@@ -1125,7 +1140,9 @@ function initShowcase3D() {
   filmAnimGroup.add(filmGlowMesh);
 
   /* =====================================================================
-     ACT 5 (WATCH & ECOSYSTEM): DUAL 3D OBSIDIAN WATCH PLAQUES + SYNC ARCS
+     ACT 5 (WATCH & ECOSYSTEM): TRUE SCULPTED 3D DUAL SMARTWATCHES
+     Left: Apple Watch Ultra (Natural Titanium + Crown Guard + Orange Action Button + Modular Ultra)
+     Right: Samsung Galaxy Watch5 Pro (Dark Titanium + Concave Bezel + Live Day/Night Braun BN0032 + 3D Hands)
      ===================================================================== */
   const watchStageGroup = new THREE.Group();
   watchStageGroup.visible = false;
@@ -1134,78 +1151,825 @@ function initShowcase3D() {
   const watchUltraTexUniform = { value: placeholderTex };
   const watchGalaxyTexUniform = { value: placeholderTex };
 
-  function createWatchPlaque(aspect, texUniform, accentColor) {
-    const pw = 1.62;
-    const ph = pw / aspect;
-    const radius = 0.082;
-    const depth = 0.044;
-    const bevel = 0.01;
-    const core = depth - bevel * 2;
+  // Helper: Sculpted Ergonomic Curved 3D Watch Strap (Watertight beveled ExtrudeGeometry arcing along -Z)
+  function createCurvedStrapGeo(width, thickness, arcLen, arcDrop, dir = 1) {
+    const N = 14;
+    const outerPts = [];
+    const innerPts = [];
+    const halfT = thickness * 0.5;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const py = u * arcLen * dir;
+      const pz = -0.012 - Math.pow(u, 1.68) * arcDrop;
+      // Tangent along curve (dz/du, dy/du)
+      const dz = -1.68 * Math.pow(Math.max(0.001, u), 0.68) * arcDrop;
+      const dy = arcLen * dir;
+      const len = Math.hypot(dz, dy) || 1;
+      // Outward normal pointing toward +Z / outward
+      let nz = dy / len;
+      let ny = -dz / len;
+      if (dir < 0) {
+        nz = -nz;
+        ny = -ny;
+      }
+      // Subtle thickness taper near strap tip
+      const taper = 1 - u * 0.22;
+      outerPts.push([pz + nz * halfT * taper, py + ny * halfT * taper]);
+      innerPts.push([pz - nz * halfT * taper, py - ny * halfT * taper]);
+    }
+    const shape = new THREE.Shape();
+    shape.moveTo(outerPts[0][0], outerPts[0][1]);
+    for (let i = 1; i <= N; i++) shape.lineTo(outerPts[i][0], outerPts[i][1]);
+    for (let i = N; i >= 0; i--) shape.lineTo(innerPts[i][0], innerPts[i][1]);
+    shape.closePath();
 
-    const group = new THREE.Group();
-
-    const pShadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false,
-    });
-    const pShadow = new THREE.Mesh(new THREE.PlaneGeometry(pw * 1.18, ph * 1.24), pShadowMat);
-    pShadow.position.set(0.04, -0.06, -0.04);
-    pShadow.renderOrder = 10;
-    group.add(pShadow);
-
-    const frameShape = createRoundedRectShape(pw - bevel * 2, ph - bevel * 2, radius - bevel);
-    const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
-      depth: core,
+    const bevel = Math.min(0.008, thickness * 0.22);
+    const coreW = Math.max(0.04, width - bevel * 2);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: coreW,
       bevelEnabled: true,
       bevelThickness: bevel,
       bevelSize: bevel,
-      bevelSegments: 4,
-      curveSegments: 22,
+      bevelSegments: 3,
+      curveSegments: 12,
     });
-    frameGeo.translate(0, 0, -core / 2);
-
-    const frameMat = new THREE.MeshStandardMaterial({
-      color: 0x191d24,
-      metalness: 0.82,
-      roughness: 0.28,
-      envMapIntensity: 1.25,
-      transparent: true,
-      opacity: 0.0,
-    });
-    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
-    frameMesh.renderOrder = 12;
-    group.add(frameMesh);
-
-    // Subtle hairline accent trim along top edge
-    const trimMat = new THREE.MeshBasicMaterial({
-      color: accentColor,
-      transparent: true,
-      opacity: 0.0,
-    });
-    const trimMesh = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.26, 0.008), trimMat);
-    trimMesh.position.set(0, ph / 2 - 0.022, depth / 2 + 0.0025);
-    trimMesh.renderOrder = 15;
-    group.add(trimMesh);
-
-    const alphaUniform = { value: 0.0 };
-    const padX = 0.036;
-    const padY = 0.036;
-    const imgGeo = createSliceFaceGeo(pw - padX * 2, ph - padY * 2, radius - 0.022, 0, 1, 0, 1, false);
-    const imgMat = createSingleTexShaderMat(texUniform, alphaUniform);
-    const imgMesh = new THREE.Mesh(imgGeo, imgMat);
-    imgMesh.position.z = depth / 2 + 0.0018;
-    imgMesh.renderOrder = 14;
-    group.add(imgMesh);
-
-    return { group, frameMat, trimMat, pShadowMat, alphaUniform };
+    geo.translate(0, 0, -coreW * 0.5);
+    // Map 2D (x=Z, y=Y, z=X) -> 3D (X, Y, Z)
+    geo.rotateY(-Math.PI / 2);
+    return geo;
   }
 
-  // Exact native aspect ratios: 1280/653 (Ultra) and 1280/515 (Galaxy) -> ZERO cropping!
-  const ultraPlaque = createWatchPlaque(1280 / 653, watchUltraTexUniform, 0xd9681c);
-  const galaxyPlaque = createWatchPlaque(1280 / 515, watchGalaxyTexUniform, 0xcd3726);
-  watchStageGroup.add(ultraPlaque.group, galaxyPlaque.group);
+  // Helper: Hollow Squircle Raised Display Guard Bezel (for Apple Watch Ultra)
+  function createHollowSquircleGeo(ow, oh, orad, iw, ih, irad, depth, bevel = 0.006) {
+    const outer = createRoundedRectShape(ow, oh, orad);
+    const hole = new THREE.Path();
+    const x = -iw / 2;
+    const y = -ih / 2;
+    const r = Math.min(irad, iw / 2, ih / 2);
+    // Clockwise path for inner cutout
+    hole.moveTo(x + r, y);
+    hole.quadraticCurveTo(x, y, x, y + r);
+    hole.lineTo(x, y + ih - r);
+    hole.quadraticCurveTo(x, y + ih, x + r, y + ih);
+    hole.lineTo(x + iw - r, y + ih);
+    hole.quadraticCurveTo(x + iw, y + ih, x + iw, y + ih - r);
+    hole.lineTo(x + iw, y + r);
+    hole.quadraticCurveTo(x + iw, y, x + iw - r, y);
+    hole.closePath();
+    outer.holes.push(hole);
+
+    const geo = new THREE.ExtrudeGeometry(outer, {
+      depth: Math.max(0.004, depth - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 3,
+      curveSegments: 24,
+    });
+    geo.translate(0, 0, bevel);
+    return geo;
+  }
+
+  // High-DPI Modular Ultra Braun 3-Slot Watchface CanvasTexture (trilingual, NoColorSpace -> crisp OLED blacks!)
+  function createUltraWatchfaceTex(lang) {
+    const cw = 768;
+    const ch = 944;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Deep jet OLED background
+    ctx.fillStyle = '#07080b';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle Modular Ultra perimeter altitude/minute ticks
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217, 104, 28, 0.36)';
+    ctx.lineWidth = 3;
+    const m = 24;
+    for (let i = 0; i < 24; i++) {
+      const tx = m + 64 + (i / 23) * (cw - (m + 64) * 2);
+      ctx.beginPath();
+      ctx.moveTo(tx, m);
+      ctx.lineTo(tx, m + (i % 4 === 0 ? 14 : 8));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tx, ch - m);
+      ctx.lineTo(tx, ch - m - (i % 4 === 0 ? 14 : 8));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Top tiny Braun orange status line
+    const topLabel = lang === 'en' ? 'FLASH MEMO · REC' : lang === 'zh-TW' ? '留聲閃記 · 待命' : '留声闪记 · 待命';
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.arc(76, 86, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(244, 240, 232, 0.72)';
+    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(topLabel, 100, 88);
+
+    // Crisp digital Modular Ultra time "09:41"
+    ctx.fillStyle = '#faf8f4';
+    ctx.font = '700 184px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('09:41', cw / 2, 238);
+
+    // Middle Braun-style Voice Memo Card with Vermilion Spine
+    const cardX = 58;
+    const cardY = 374;
+    const cardW = cw - 116;
+    const cardH = 224;
+    ctx.fillStyle = '#14171e';
+    ctx.beginPath();
+    ctx.roundRect(cardX, cardY, cardW, cardH, 32);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Vermilion vertical category spine
+    ctx.fillStyle = '#cd3726';
+    ctx.beginPath();
+    ctx.roundRect(cardX + 18, cardY + 24, 14, cardH - 48, 7);
+    ctx.fill();
+
+    const cardTag = lang === 'en' ? 'REMINDER · 15:00' : lang === 'zh-TW' ? '待辦提醒 · 15:00' : '待办提醒 · 15:00';
+    const cardBody =
+      lang === 'en'
+        ? 'Product review with studio'
+        : lang === 'zh-TW'
+          ? '下午三點確認視覺稿'
+          : '下午三点确认视觉稿';
+    ctx.fillStyle = '#f08642';
+    ctx.font = '700 28px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(cardTag, cardX + 54, cardY + 62);
+
+    ctx.fillStyle = '#f5f2ea';
+    ctx.font = '600 42px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillText(cardBody, cardX + 54, cardY + 122);
+
+    // Acoustic mini waveform inside card
+    const waveBars = [14, 24, 38, 18, 44, 30, 22, 40, 28, 16, 34, 26, 20, 14];
+    for (let i = 0; i < waveBars.length; i++) {
+      const bx = cardX + 54 + i * 24;
+      const bh = waveBars[i];
+      ctx.fillStyle = i >= 3 && i <= 8 ? '#d9681c' : 'rgba(245, 242, 234, 0.34)';
+      ctx.beginPath();
+      ctx.roundRect(bx, cardY + 180 - bh * 0.5, 10, bh, 5);
+      ctx.fill();
+    }
+
+    // Bottom 3 Modular Ultra Complications (Vermilion REC / 06 Ring / 22° Weather)
+    const compY = 746;
+    const compR = 88;
+    const compXs = [156, cw / 2, cw - 156];
+
+    // Comp 1: Vermilion Instant REC Mic Button
+    ctx.fillStyle = '#cd3726';
+    ctx.beginPath();
+    ctx.arc(compXs[0], compY, compR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fffbf6';
+    ctx.beginPath();
+    ctx.roundRect(compXs[0] - 18, compY - 46, 36, 56, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#fffbf6';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(compXs[0], compY - 8, 34, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(compXs[0], compY + 26);
+    ctx.lineTo(compXs[0], compY + 46);
+    ctx.moveTo(compXs[0] - 20, compY + 46);
+    ctx.lineTo(compXs[0] + 20, compY + 46);
+    ctx.stroke();
+
+    // Comp 2: 06 Daily Capsules Progress Ring
+    ctx.fillStyle = '#15181f';
+    ctx.beginPath();
+    ctx.arc(compXs[1], compY, compR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(compXs[1], compY, compR - 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#d9681c';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(compXs[1], compY, compR - 14, -Math.PI * 0.5, Math.PI * 0.78);
+    ctx.stroke();
+    ctx.fillStyle = '#faf8f4';
+    ctx.font = '700 54px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('06', compXs[1], compY - 4);
+    ctx.fillStyle = 'rgba(245, 242, 234, 0.56)';
+    ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText(lang === 'en' ? 'NOTES' : lang === 'zh-TW' ? '則' : '条', compXs[1], compY + 38);
+
+    // Comp 3: 22° Swiss Weather Gauge
+    ctx.fillStyle = '#15181f';
+    ctx.beginPath();
+    ctx.arc(compXs[2], compY, compR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(compXs[2], compY, compR - 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#faf8f4';
+    ctx.font = '650 56px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
+    ctx.fillText('22°', compXs[2] + 4, compY - 2);
+    ctx.fillStyle = '#f2c21a';
+    ctx.beginPath();
+    ctx.arc(compXs[2], compY + 42, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // High-DPI Native Braun BN0032 Circular Dial CanvasTexture (Day: Ceramic Ivory / Night: Vinyl Obsidian)
+  function createGalaxyBraunDialTex(isDark, lang) {
+    const size = 1024;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // Ceramic Ivory vs Matte Vinyl Obsidian dial surface
+    const bgGrad = ctx.createRadialGradient(cx, cy - 80, 40, cx, cy, size * 0.52);
+    if (isDark) {
+      bgGrad.addColorStop(0, '#181b21');
+      bgGrad.addColorStop(1, '#0d0f13');
+    } else {
+      bgGrad.addColorStop(0, '#f7f3ea');
+      bgGrad.addColorStop(1, '#e8e2d5');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, size, size);
+
+    const ink = isDark ? '#f2efe8' : '#181a1f';
+    const subInk = isDark ? 'rgba(242, 239, 232, 0.45)' : 'rgba(24, 26, 31, 0.46)';
+    const accent = isDark ? '#f2c21a' : '#cd3726';
+
+    // Outer precision 60-minute track (Dieter Rams BN0032 geometry)
+    for (let i = 0; i < 60; i++) {
+      const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
+      const isHour = i % 5 === 0;
+      const rOut = 456;
+      const rIn = isHour ? 404 : 426;
+      ctx.strokeStyle = isHour ? ink : subInk;
+      ctx.lineWidth = isHour ? 11 : 4.5;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+      ctx.lineTo(cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
+      ctx.stroke();
+    }
+
+    // Minimalist Helvetica / Swiss numerals 12, 3, 6, 9
+    ctx.fillStyle = ink;
+    ctx.font = '600 72px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('12', cx, cy - 332);
+    ctx.fillText('3', cx + 332, cy + 4);
+    ctx.fillText('6', cx, cy + 336);
+    ctx.fillText('9', cx - 332, cy + 4);
+
+    // Subtle 24-hour inner ring ticks (authentic BN0032 industrial instrument cue)
+    ctx.fillStyle = subInk;
+    ctx.font = '500 28px ui-monospace, "SF Mono", Menlo, sans-serif';
+    const innerNums = [
+      ['13', 1], ['14', 2], ['16', 4], ['17', 5],
+      ['19', 7], ['20', 8], ['22', 10], ['23', 11],
+    ];
+    for (const [label, hr] of innerNums) {
+      const ang = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.fillText(label, cx + Math.cos(ang) * 268, cy + Math.sin(ang) * 268);
+    }
+
+    // Top minimalist wordmark (NOTE: zero '博朗' in zh-TW!)
+    ctx.fillStyle = ink;
+    ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+    ctx.fillText('FLASH MEMO', cx, cy - 178);
+    ctx.fillStyle = subInk;
+    ctx.font = '600 21px ui-monospace, "SF Mono", Menlo, sans-serif';
+    const subTag = lang === 'zh-TW' ? '百靈 · BN0032' : lang === 'en' ? 'WEAR OS · BN0032' : '博朗 · BN0032';
+    ctx.fillText(subTag, cx, cy - 138);
+
+    // 6 o'clock Date Window + Iconic Braun Accent Chevron
+    ctx.fillStyle = isDark ? '#20242d' : '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(cx - 40, cy + 148, 80, 56, 10);
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(24,26,31,0.18)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = ink;
+    ctx.font = '700 34px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText('26', cx, cy + 178);
+
+    // Signature Braun accent triangle chevron right above date window
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 138);
+    ctx.lineTo(cx - 14, cy + 114);
+    ctx.lineTo(cx + 14, cy + 114);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle REC ready pill at 9:30 / left balance
+    ctx.fillStyle = '#cd3726';
+    ctx.beginPath();
+    ctx.arc(cx - 156, cy, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = subInk;
+    ctx.font = '700 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText('REC', cx - 114, cy + 1);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // ---- WATCH 1: SCULPTED 3D APPLE WATCH ULTRA ----
+  const ultraWatch3D = (() => {
+    const group = new THREE.Group();
+    const allMats = [];
+    const regMat = (m, baseOpacity = 1.0) => {
+      m.transparent = true;
+      m.opacity = 0.0;
+      allMats.push({ mat: m, baseOpacity });
+      return m;
+    };
+
+    const tiMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xcbc4b8,
+      metalness: 0.88,
+      roughness: 0.28,
+      envMapIntensity: 1.42,
+    }));
+    const tiBrightMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xddd7cc,
+      metalness: 0.92,
+      roughness: 0.19,
+      envMapIntensity: 1.48,
+    }));
+    const ceramicBackMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x16191f,
+      metalness: 0.28,
+      roughness: 0.2,
+      envMapIntensity: 1.2,
+    }));
+    const sensorDotMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x1d5b42,
+      emissive: 0x0f3b29,
+      emissiveIntensity: 0.6,
+      metalness: 0.3,
+      roughness: 0.18,
+    }));
+    const actionOrangeMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xea541a,
+      emissive: 0x451404,
+      emissiveIntensity: 0.18,
+      metalness: 0.24,
+      roughness: 0.3,
+      envMapIntensity: 1.25,
+    }));
+    const strapMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x353941,
+      metalness: 0.06,
+      roughness: 0.86,
+      envMapIntensity: 0.65,
+    }));
+    const strapStripeMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xd9681c,
+      metalness: 0.08,
+      roughness: 0.72,
+    }));
+    const screenGlassMat = regMat(new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.04,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.25,
+      depthWrite: false,
+    }), 0.065);
+
+    const uw = 0.70;
+    const uh = 0.86;
+    const ud = 0.20;
+
+    // Main CNC Brushed Titanium Squircle Case
+    const caseMesh = new THREE.Mesh(makeRoundedBoxGeo(uw, uh, ud, 0.175, 0.03), tiMat);
+    caseMesh.renderOrder = 14;
+    group.add(caseMesh);
+
+    // Raised Titanium Display Guard Lip
+    const guardGeo = createHollowSquircleGeo(uw - 0.02, uh - 0.02, 0.165, uw - 0.115, uh - 0.115, 0.122, 0.026, 0.006);
+    const guardMesh = new THREE.Mesh(guardGeo, tiBrightMat);
+    guardMesh.position.z = ud * 0.5 - 0.004;
+    guardMesh.renderOrder = 18;
+    group.add(guardMesh);
+
+    // Recessed Flat OLED Display + Modular Ultra Braun Face
+    const faceAlpha = { value: 0.0 };
+    const faceTex = { value: createUltraWatchfaceTex('zh-CN') };
+    const faceGeo = createSliceFaceGeo(uw - 0.105, uh - 0.105, 0.118, 0, 1, 0, 1, false);
+    const faceMat = createSingleTexShaderMat(faceTex, faceAlpha);
+    const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+    faceMesh.position.z = ud * 0.5 + 0.008;
+    faceMesh.renderOrder = 16;
+    group.add(faceMesh);
+
+    const glassMesh = new THREE.Mesh(faceGeo, screenGlassMat);
+    glassMesh.position.z = ud * 0.5 + 0.015;
+    glassMesh.renderOrder = 20;
+    group.add(glassMesh);
+
+    // Domed Ceramic Optical Heart-Rate Caseback (-Z)
+    const backPlate = new THREE.Mesh(makeRoundedBoxGeo(uw * 0.78, uh * 0.78, 0.036, 0.15, 0.014), ceramicBackMat);
+    backPlate.position.z = -ud * 0.5 - 0.012;
+    backPlate.renderOrder = 13;
+    group.add(backPlate);
+
+    const sensorDome = new THREE.Mesh(new THREE.SphereGeometry(0.165, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), ceramicBackMat);
+    sensorDome.rotation.x = -Math.PI / 2;
+    sensorDome.scale.set(1, 0.34, 1);
+    sensorDome.position.z = -ud * 0.5 - 0.022;
+    sensorDome.renderOrder = 13;
+    group.add(sensorDome);
+
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 16), sensorDotMat);
+      dot.rotation.x = Math.PI / 2;
+      dot.position.set(Math.cos(a) * 0.072, Math.sin(a) * 0.072, -ud * 0.5 - 0.056);
+      dot.renderOrder = 14;
+      group.add(dot);
+    }
+
+    // Right Side: Iconic Protruding Titanium Crown Guard Bridge
+    const crownGuard = new THREE.Mesh(makeRoundedBoxGeo(0.095, 0.52, ud * 0.86, 0.044, 0.014), tiMat);
+    crownGuard.position.set(uw * 0.5 + 0.026, -0.02, -0.006);
+    crownGuard.renderOrder = 15;
+    group.add(crownGuard);
+
+    // Right Top: 14-Flute Knurled Digital Crown + International Orange Accent Ring
+    const crownGroup = new THREE.Group();
+    crownGroup.position.set(uw * 0.5 + 0.068, 0.145, 0.005);
+    const crownDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.068, 28), tiBrightMat);
+    crownDrum.rotation.z = Math.PI / 2;
+    crownDrum.renderOrder = 16;
+    crownGroup.add(crownDrum);
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2;
+      const flute = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.011, 0.011), tiMat);
+      flute.position.set(0, Math.cos(ang) * 0.069, Math.sin(ang) * 0.069);
+      flute.rotation.x = ang;
+      flute.renderOrder = 17;
+      crownGroup.add(flute);
+    }
+    const crownOrangeRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0085, 12, 28), actionOrangeMat);
+    crownOrangeRing.rotation.y = Math.PI / 2;
+    crownOrangeRing.position.x = 0.032;
+    crownOrangeRing.renderOrder = 18;
+    crownGroup.add(crownOrangeRing);
+    group.add(crownGroup);
+
+    // Right Bottom: Flush Titanium Side Button
+    const sideBtn = new THREE.Mesh(makeRoundedBoxGeo(0.036, 0.16, 0.058, 0.016, 0.006), tiBrightMat);
+    sideBtn.position.set(uw * 0.5 + 0.068, -0.155, -0.006);
+    sideBtn.renderOrder = 16;
+    group.add(sideBtn);
+
+    // Left Side: International-Orange Action Button (animated tactile wrist capture press!)
+    const actionBtn = new THREE.Mesh(makeRoundedBoxGeo(0.044, 0.21, 0.072, 0.02, 0.007), actionOrangeMat);
+    actionBtn.position.set(-uw * 0.5 - 0.016, -0.04, 0.004);
+    actionBtn.renderOrder = 16;
+    group.add(actionBtn);
+
+    // Left Side: 3 Precision Acoustic Speaker Slots
+    for (let i = 0; i < 3; i++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.016, 0.042), ceramicBackMat);
+      vent.position.set(-uw * 0.5 - 0.002, 0.15 + i * 0.036, 0.0);
+      vent.renderOrder = 16;
+      group.add(vent);
+    }
+
+    // Sculpted Top & Bottom Titanium Lug Connectors + Curved Trail-Loop Strap Arcs
+    const topStrapGeo = createCurvedStrapGeo(0.45, 0.046, 0.48, 0.30, 1);
+    const botStrapGeo = createCurvedStrapGeo(0.45, 0.046, 0.48, 0.30, -1);
+
+    const topLug = new THREE.Mesh(makeRoundedBoxGeo(0.47, 0.062, 0.074, 0.024, 0.008), tiBrightMat);
+    topLug.position.set(0, uh * 0.5 + 0.012, -0.014);
+    topLug.renderOrder = 13;
+    group.add(topLug);
+
+    const botLug = new THREE.Mesh(makeRoundedBoxGeo(0.47, 0.062, 0.074, 0.024, 0.008), tiBrightMat);
+    botLug.position.set(0, -uh * 0.5 - 0.012, -0.014);
+    botLug.renderOrder = 13;
+    group.add(botLug);
+
+    const topStrap = new THREE.Mesh(topStrapGeo, strapMat);
+    topStrap.position.set(0, uh * 0.5 + 0.01, -0.002);
+    topStrap.renderOrder = 12;
+    group.add(topStrap);
+
+    const botStrap = new THREE.Mesh(botStrapGeo, strapMat);
+    botStrap.position.set(0, -uh * 0.5 - 0.01, -0.002);
+    botStrap.renderOrder = 12;
+    group.add(botStrap);
+
+    // Subtle Orange Trail-Loop Accent Bar + Titanium Loop Buckle on straps
+    const topBar = new THREE.Mesh(makeRoundedBoxGeo(0.46, 0.032, 0.056, 0.012, 0.004), strapStripeMat);
+    topBar.position.set(0, uh * 0.5 + 0.16, -0.052);
+    topBar.rotation.x = 0.28;
+    topBar.renderOrder = 13;
+    group.add(topBar);
+
+    const botBuckle = new THREE.Mesh(makeRoundedBoxGeo(0.48, 0.048, 0.062, 0.016, 0.005), tiMat);
+    botBuckle.position.set(0, -uh * 0.5 - 0.24, -0.095);
+    botBuckle.rotation.x = -0.38;
+    botBuckle.renderOrder = 13;
+    group.add(botBuckle);
+
+    return {
+      group,
+      allMats,
+      faceAlpha,
+      faceTex,
+      actionBtn,
+      actionOrangeMat,
+      crownGroup,
+      baseActionX: -uw * 0.5 - 0.016,
+    };
+  })();
+
+  // ---- WATCH 2: SCULPTED 3D SAMSUNG GALAXY WATCH5 PRO (LIVE DAY/NIGHT BRAUN BN0032 + 3D HANDS) ----
+  const galaxyWatch3D = (() => {
+    const group = new THREE.Group();
+    const allMats = [];
+    const regMat = (m, baseOpacity = 1.0) => {
+      m.transparent = true;
+      m.opacity = 0.0;
+      allMats.push({ mat: m, baseOpacity });
+      return m;
+    };
+
+    const darkTiMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x3b4049,
+      metalness: 0.88,
+      roughness: 0.26,
+      envMapIntensity: 1.45,
+    }));
+    const darkTiLipMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x565c68,
+      metalness: 0.92,
+      roughness: 0.18,
+      envMapIntensity: 1.55,
+    }));
+    const ceramicBackMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x12151a,
+      metalness: 0.3,
+      roughness: 0.2,
+      envMapIntensity: 1.15,
+    }));
+    const orangeRingMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xd9681c,
+      emissive: 0x451a05,
+      emissiveIntensity: 0.2,
+      metalness: 0.26,
+      roughness: 0.3,
+    }));
+    const bandMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x22252b,
+      metalness: 0.08,
+      roughness: 0.68,
+      envMapIntensity: 0.75,
+    }));
+    const handMainMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x181b20,
+      metalness: 0.35,
+      roughness: 0.28,
+    }));
+    const handTipMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xf7f5ef,
+      emissive: 0xd8d5cc,
+      emissiveIntensity: 0.28,
+      metalness: 0.1,
+      roughness: 0.3,
+    }));
+    const secHandMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0xcd3726,
+      emissive: 0x52120a,
+      emissiveIntensity: 0.34,
+      metalness: 0.2,
+      roughness: 0.28,
+    }));
+    const pinionMat = regMat(new THREE.MeshStandardMaterial({
+      color: 0x2a2e36,
+      metalness: 0.86,
+      roughness: 0.22,
+    }));
+    const crystalMat = regMat(new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.03,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.28,
+      depthWrite: false,
+    }), 0.075);
+
+    const gR = 0.43;
+    const gD = 0.19;
+
+    // Circular Dark-Titanium Main Case Body
+    const caseGeo = new THREE.CylinderGeometry(gR, gR * 0.96, gD, 56);
+    caseGeo.rotateX(Math.PI / 2);
+    const caseMesh = new THREE.Mesh(caseGeo, darkTiMat);
+    caseMesh.renderOrder = 14;
+    group.add(caseMesh);
+
+    // Iconic Galaxy Watch5 Pro Raised Concave-Beveled Guard Bezel (LatheGeometry)
+    const bezelPts = [
+      new THREE.Vector2(gR, 0.0),
+      new THREE.Vector2(gR, 0.044),
+      new THREE.Vector2(gR - 0.012, 0.056),
+      new THREE.Vector2(gR - 0.034, 0.056),
+      new THREE.Vector2(gR - 0.054, 0.032),
+      new THREE.Vector2(gR - 0.074, 0.011),
+      new THREE.Vector2(gR - 0.080, 0.0),
+    ];
+    const bezelGeo = new THREE.LatheGeometry(bezelPts, 56);
+    bezelGeo.rotateX(Math.PI / 2);
+    const bezelMesh = new THREE.Mesh(bezelGeo, darkTiLipMat);
+    bezelMesh.position.z = gD * 0.5 - 0.008;
+    bezelMesh.renderOrder = 19;
+    group.add(bezelMesh);
+
+    // Domed Ceramic BioActive Optical Sensor Caseback (-Z)
+    const backDome = new THREE.Mesh(new THREE.SphereGeometry(gR * 0.84, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), ceramicBackMat);
+    backDome.rotation.x = -Math.PI / 2;
+    backDome.scale.set(1, 0.24, 1);
+    backDome.position.z = -gD * 0.5 + 0.008;
+    backDome.renderOrder = 13;
+    group.add(backDome);
+
+    // Recessed Dual Day/Night Native Braun BN0032 Circular Dial (smooth shader crossfade!)
+    const dialDayTex = createGalaxyBraunDialTex(false, 'zh-CN');
+    const dialNightTex = createGalaxyBraunDialTex(true, 'zh-CN');
+    const dialUniforms = {
+      uTexPrev: { value: dialDayTex },
+      uTexCurr: { value: dialNightTex },
+      uBlend: { value: 0.0 },
+    };
+    const dialAlpha = { value: 0.0 };
+    const dialGeo = createSliceFaceGeo((gR - 0.072) * 2, (gR - 0.072) * 2, 0, 0, 1, 0, 1, true);
+    const dialMat = createCrossfadeShaderMat(dialUniforms, {
+      uAlpha: dialAlpha,
+      transparent: true,
+      depthWrite: true,
+    });
+    const dialMesh = new THREE.Mesh(dialGeo, dialMat);
+    dialMesh.position.z = gD * 0.5 + 0.004;
+    dialMesh.renderOrder = 16;
+    group.add(dialMesh);
+
+    // REAL 3D Floating Horological Braun BN0032 Hands (Hour / Minute / Live Sweeping Second)
+    const handsRoot = new THREE.Group();
+    handsRoot.position.z = gD * 0.5 + 0.015;
+    group.add(handsRoot);
+
+    const hourPivot = new THREE.Group();
+    const hourBar = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.185, 0.006), handMainMat);
+    hourBar.position.y = 0.078;
+    hourBar.renderOrder = 21;
+    hourPivot.add(hourBar);
+    const hourTip = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.044, 0.007), handTipMat);
+    hourTip.position.set(0, 0.136, 0.0015);
+    hourTip.renderOrder = 22;
+    hourPivot.add(hourTip);
+    handsRoot.add(hourPivot);
+
+    const minPivot = new THREE.Group();
+    minPivot.position.z = 0.007;
+    const minBar = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.275, 0.006), handMainMat);
+    minBar.position.y = 0.122;
+    minBar.renderOrder = 23;
+    minPivot.add(minBar);
+    const minTip = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.056, 0.007), handTipMat);
+    minTip.position.set(0, 0.218, 0.0015);
+    minTip.renderOrder = 24;
+    minPivot.add(minTip);
+    handsRoot.add(minPivot);
+
+    const secPivot = new THREE.Group();
+    secPivot.position.z = 0.014;
+    const secBar = new THREE.Mesh(new THREE.BoxGeometry(0.0085, 0.34, 0.005), secHandMat);
+    secBar.position.y = 0.11;
+    secBar.renderOrder = 25;
+    secPivot.add(secBar);
+    const secCap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 20), pinionMat);
+    secCap.rotation.x = Math.PI / 2;
+    secCap.position.z = 0.004;
+    secCap.renderOrder = 26;
+    secPivot.add(secCap);
+    handsRoot.add(secPivot);
+
+    // Recessed Sapphire Crystal Lens
+    const crystalMesh = new THREE.Mesh(dialGeo, crystalMat);
+    crystalMesh.position.z = gD * 0.5 + 0.036;
+    crystalMesh.renderOrder = 28;
+    group.add(crystalMesh);
+
+    // Right Side: 2 o'clock (Orange-Ringed Quick-Capture Pusher) & 4 o'clock Titanium Pushers
+    const pusher2Group = new THREE.Group();
+    const ang2 = Math.PI / 6; // +30 deg (2 o'clock)
+    pusher2Group.position.set(Math.cos(ang2) * (gR + 0.018), Math.sin(ang2) * (gR + 0.018), 0.004);
+    pusher2Group.rotation.z = ang2;
+    const p2Body = new THREE.Mesh(makeRoundedBoxGeo(0.055, 0.135, 0.062, 0.022, 0.007), darkTiLipMat);
+    p2Body.renderOrder = 16;
+    pusher2Group.add(p2Body);
+    const p2OrangeAccent = new THREE.Mesh(makeRoundedBoxGeo(0.018, 0.118, 0.068, 0.008, 0.003), orangeRingMat);
+    p2OrangeAccent.position.x = 0.012;
+    p2OrangeAccent.renderOrder = 17;
+    pusher2Group.add(p2OrangeAccent);
+    group.add(pusher2Group);
+
+    const pusher4Group = new THREE.Group();
+    const ang4 = -Math.PI / 6; // -30 deg (4 o'clock)
+    pusher4Group.position.set(Math.cos(ang4) * (gR + 0.018), Math.sin(ang4) * (gR + 0.018), 0.004);
+    pusher4Group.rotation.z = ang4;
+    const p4Body = new THREE.Mesh(makeRoundedBoxGeo(0.052, 0.132, 0.062, 0.022, 0.007), darkTiLipMat);
+    p4Body.renderOrder = 16;
+    pusher4Group.add(p4Body);
+    group.add(pusher4Group);
+
+    // 4 Sculpted Integrated Dark-Titanium Lugs + Curved Fluoroelastomer D-Buckle Straps
+    const lugCoords = [
+      [-0.22,  gR - 0.01,  0.14],
+      [ 0.22,  gR - 0.01, -0.14],
+      [-0.22, -gR + 0.01, -0.14],
+      [ 0.22, -gR + 0.01,  0.14],
+    ];
+    for (const [lx, ly, rz] of lugCoords) {
+      const lug = new THREE.Mesh(makeRoundedBoxGeo(0.088, 0.165, 0.088, 0.028, 0.009), darkTiMat);
+      lug.position.set(lx, ly, -0.015);
+      lug.rotation.z = rz;
+      lug.renderOrder = 13;
+      group.add(lug);
+    }
+
+    const gTopStrap = new THREE.Mesh(createCurvedStrapGeo(0.39, 0.048, 0.47, 0.30, 1), bandMat);
+    gTopStrap.position.set(0, gR - 0.01, -0.008);
+    gTopStrap.renderOrder = 12;
+    group.add(gTopStrap);
+
+    const gBotStrap = new THREE.Mesh(createCurvedStrapGeo(0.39, 0.048, 0.47, 0.30, -1), bandMat);
+    gBotStrap.position.set(0, -gR + 0.01, -0.008);
+    gBotStrap.renderOrder = 12;
+    group.add(gBotStrap);
+
+    return {
+      group,
+      allMats,
+      dialUniforms,
+      dialAlpha,
+      hourPivot,
+      minPivot,
+      secPivot,
+      handMainMat,
+      secHandMat,
+      pusher2Group,
+      orangeRingMat,
+      ang2,
+      baseR2: gR + 0.018,
+    };
+  })();
+
+  watchStageGroup.add(ultraWatch3D.group, galaxyWatch3D.group);
 
   // Act 5 Conceptual 3D Transition: Braun-Orange Cross-Device Sync Pulse Arcs
   const watchSyncArcs = [];
@@ -1217,7 +1981,7 @@ function initShowcase3D() {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const aMesh = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.009, 12, 72), aMat);
+    const aMesh = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.008, 12, 72), aMat);
     aMesh.rotation.set(i === 0 ? 0.55 : -0.45, i === 0 ? -0.35 : 0.4, 0);
     aMesh.renderOrder = 68 + i;
     watchStageGroup.add(aMesh);
@@ -1356,10 +2120,31 @@ function initShowcase3D() {
     transparent: true,
     opacity: 1.0,
   });
+  function createRadialLedGlowTex() {
+    const s = 128;
+    const c = document.createElement('canvas');
+    c.width = s;
+    c.height = s;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, s, s);
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.42);
+    g.addColorStop(0.0, 'rgba(255, 176, 86, 1.0)');
+    g.addColorStop(0.32, 'rgba(255, 140, 48, 0.65)');
+    g.addColorStop(0.68, 'rgba(232, 108, 26, 0.16)');
+    g.addColorStop(1.0, 'rgba(232, 108, 26, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   const conceptLedHaloMat = new THREE.MeshBasicMaterial({
-    color: 0xff8c38,
+    map: createRadialLedGlowTex(),
+    color: 0xffffff,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.55,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -1586,30 +2371,30 @@ function initShowcase3D() {
   togTrack.renderOrder = 34;
   conceptToggle.add(togTrack);
 
-  const togLedRing = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0055, 12, 24), conceptSteelMat);
-  togLedRing.position.set(-togW * 0.27, 0, togD / 2 + 0.019);
+  const togLedRing = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 12, 24), conceptSteelMat);
+  togLedRing.position.set(-togW * 0.315, 0, togD / 2 + 0.019);
   togLedRing.renderOrder = 35;
   conceptToggle.add(togLedRing);
 
-  const togLed = new THREE.Mesh(new THREE.SphereGeometry(0.023, 20, 16), conceptLedMat);
-  togLed.position.set(-togW * 0.27, 0, togD / 2 + 0.02);
+  const togLed = new THREE.Mesh(new THREE.SphereGeometry(0.021, 20, 16), conceptLedMat);
+  togLed.position.set(-togW * 0.315, 0, togD / 2 + 0.02);
   togLed.scale.set(1, 1, 0.72);
   togLed.renderOrder = 36;
   conceptToggle.add(togLed);
 
-  const togLedHalo = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), conceptLedHaloMat);
-  togLedHalo.position.set(-togW * 0.27, 0, togD / 2 + 0.022);
+  const togLedHalo = new THREE.Mesh(new THREE.CircleGeometry(0.068, 32), conceptLedHaloMat);
+  togLedHalo.position.set(-togW * 0.315, 0, togD / 2 + 0.023);
   togLedHalo.renderOrder = 36;
   conceptToggle.add(togLedHalo);
 
   const togKnob = new THREE.Group();
   togKnob.position.set(0.06, 0, togD / 2 + 0.044);
-  const togCap = new THREE.Mesh(makeRoundedBoxGeo(0.19, 0.15, 0.07, 0.072, 0.01), conceptAluHiMat);
+  const togCap = new THREE.Mesh(makeRoundedBoxGeo(0.162, 0.146, 0.068, 0.070, 0.01), conceptAluHiMat);
   togCap.renderOrder = 37;
   togKnob.add(togCap);
   for (let i = -1; i <= 1; i++) {
-    const rib = new THREE.Mesh(makeRoundedBoxGeo(0.015, 0.09, 0.022, 0.006, 0.0035), conceptSteelMat);
-    rib.position.set(i * 0.035, 0, 0.039);
+    const rib = new THREE.Mesh(makeRoundedBoxGeo(0.014, 0.086, 0.022, 0.006, 0.0035), conceptSteelMat);
+    rib.position.set(i * 0.032, 0, 0.038);
     rib.renderOrder = 38;
     togKnob.add(rib);
   }
@@ -1866,6 +2651,475 @@ function initShowcase3D() {
   }
   filmFaderGroup.add(filmFaderThumb);
 
+  // Invisible Raycaster hit box covering the 01-08 fader track for direct mouse/touch scrubbing!
+  const filmFaderHitMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(ffW * 1.16, ffH * 1.8),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  filmFaderHitMesh.position.set(0, 0, ffD * 0.5 + 0.06);
+  filmFaderGroup.add(filmFaderHitMesh);
+
+  // Upgrade Act 2 Independent VU Meter (recordingSlabs[1]) to Needle-Free Procedural Braun VU Scale (ZERO double-needle!)
+  {
+    const vuSlab = recordingSlabs[1];
+    const oldGeo = vuSlab.faceMesh.geometry;
+    const oldMat = vuSlab.faceMesh.material;
+    vuSlab.faceMesh.geometry = createSliceFaceGeo(vuSlab.sw - 0.044, vuSlab.sh - 0.042, 0.018, 0, 1, 0, 1, false);
+    vuSlab.faceMesh.material = createDualThemeShaderMat(
+      createConceptVuDialTexture(false),
+      createConceptVuDialTexture(true),
+      conceptThemeUniform,
+      vuSlab.alphaUniform
+    );
+    vuSlab.faceMesh.position.z = vuSlab.thickness + 0.004;
+    if (oldGeo && oldGeo.dispose) oldGeo.dispose();
+    if (oldMat && oldMat.dispose) oldMat.dispose();
+
+    const recBezelMat = new THREE.MeshStandardMaterial({
+      color: 0x16191f,
+      metalness: 0.36,
+      roughness: 0.42,
+      envMapIntensity: 0.9,
+      transparent: true,
+      opacity: 1.0,
+    });
+    const recBezel = new THREE.Mesh(
+      makeRoundedBoxGeo(vuSlab.sw - 0.024, vuSlab.sh - 0.022, 0.01, 0.021, 0.0025),
+      recBezelMat
+    );
+    recBezel.position.z = vuSlab.thickness - 0.002;
+    recBezel.renderOrder = vuSlab.faceMesh.renderOrder - 1;
+    vuSlab.slabGroup.add(recBezel);
+    vuSlab.extraBezel = recBezel;
+    vuSlab.extraBezelMat = recBezelMat;
+  }
+
+  /* =====================================================================
+     ACT 4 MID PLANE (z = +0.05): 4-STYLE LIVE DYNAMIC FILM CARD GALLERY
+     01: Kodak Portra 400 | 02: Polaroid SX-70 | 03: Vinyl Archive + 3D Spinning LP | 04: Braun Cotton Card
+     ===================================================================== */
+  const filmStyleCardGroup = new THREE.Group();
+  filmStyleCardGroup.visible = false;
+  instrumentRoot.add(filmStyleCardGroup);
+
+  function createPolaroidCardTex(lang) {
+    const cw = 896;
+    const ch = 1040;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Warm Polaroid SX-70 instant paper stock
+    ctx.fillStyle = '#f6f2e8';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle paper fiber grain
+    ctx.fillStyle = 'rgba(130, 118, 98, 0.035)';
+    for (let i = 0; i < 900; i++) {
+      ctx.fillRect((i * 197) % cw, (i * 313) % ch, 2, 2);
+    }
+
+    // Inner recessed darkroom photo frame
+    const px = 62;
+    const py = 64;
+    const pw = cw - 124;
+    const ph = 710;
+    const photoGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    photoGrad.addColorStop(0, '#231f1b');
+    photoGrad.addColorStop(0.55, '#191817');
+    photoGrad.addColorStop(1, '#2b1e14');
+    ctx.fillStyle = photoGrad;
+    ctx.fillRect(px, py, pw, ph);
+
+    // Warm darkroom amber corner vignette glow
+    const vGlow = ctx.createRadialGradient(px + pw * 0.78, py + ph * 0.24, 10, px + pw * 0.78, py + ph * 0.24, 340);
+    vGlow.addColorStop(0, 'rgba(217, 104, 28, 0.26)');
+    vGlow.addColorStop(1, 'rgba(217, 104, 28, 0)');
+    ctx.fillStyle = vGlow;
+    ctx.fillRect(px, py, pw, ph);
+
+    // Thin inner bevel shadow
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
+
+    // Top-left darkroom exposure tag
+    ctx.fillStyle = '#f08b46';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SX-70 · ISO 640 · 00:14', px + 44, py + 58);
+
+    // Main quote inside Polaroid darkroom image
+    const qLines =
+      lang === 'en'
+        ? ['“Good design is as little', 'design as possible —', 'keep only the truest voice.”']
+        : lang === 'zh-TW'
+          ? ['「好設計是盡可能少的設計，', '只保留最真實的那一聲。」']
+          : ['「好设计是尽可能少的设计，', '只保留最真实的那一声。」'];
+    ctx.fillStyle = '#f5f1e8';
+    ctx.font = lang === 'en'
+      ? '600 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '600 48px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif';
+    const startY = py + (qLines.length === 3 ? 260 : 285);
+    qLines.forEach((line, idx) => {
+      ctx.fillText(line, px + 44, startY + idx * 72);
+    });
+
+    // Subtle amber acoustic waveform at bottom of darkroom image
+    const bars = [14, 28, 42, 22, 54, 38, 62, 34, 48, 24, 40, 26, 18, 34, 20, 14];
+    for (let i = 0; i < bars.length; i++) {
+      ctx.fillStyle = i >= 4 && i <= 9 ? '#d9681c' : 'rgba(245, 241, 232, 0.32)';
+      ctx.beginPath();
+      ctx.roundRect(px + 46 + i * 32, py + ph - 76 - bars[i] * 0.5, 11, bars[i], 5);
+      ctx.fill();
+    }
+
+    // Iconic wide Polaroid bottom white chin typography
+    ctx.fillStyle = '#222428';
+    ctx.font = '700 32px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('NO. 02 · POLAROID SX-70', px, py + ph + 86);
+
+    ctx.fillStyle = '#6c6860';
+    ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const subText = lang === 'en' ? 'Instant Darkroom Print' : lang === 'zh-TW' ? '拍立得暗房相紙 · 留聲閃記' : '拍立得暗房相纸 · 留声闪记';
+    ctx.fillText(subText, px, py + ph + 146);
+
+    ctx.fillStyle = '#cd3726';
+    ctx.beginPath();
+    ctx.arc(cw - px - 14, py + ph + 86, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7c776d';
+    ctx.font = '600 26px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('2026 · 09:41', cw - px, py + ph + 146);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createVinylSleeveTex(lang) {
+    const size = 960;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+
+    // Deep matte vinyl black sleeve
+    const bg = ctx.createLinearGradient(0, 0, size, size);
+    bg.addColorStop(0, '#181a20');
+    bg.addColorStop(1, '#101216');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle LP sleeve spine crease along left edge
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.fillRect(34, 0, 3, size);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(37, 0, 4, size);
+
+    // Subtle concentric debossed ring artwork in top-right corner
+    ctx.strokeStyle = 'rgba(217, 104, 28, 0.18)';
+    ctx.lineWidth = 3;
+    for (let r = 120; r <= 320; r += 36) {
+      ctx.beginPath();
+      ctx.arc(size - 60, 120, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Braun-orange catalog badge (generous width for NO. 03 · SIDE A · 33⅓ RPM)
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.roundRect(78, 76, 424, 48, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fffbf6';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NO. 03 · SIDE A · 33⅓ RPM', 96, 101);
+
+    // Title
+    const title = lang === 'en' ? 'VINYL ARCHIVE' : lang === 'zh-TW' ? '黑膠留聲檔案' : '黑胶留声档案';
+    ctx.fillStyle = '#faf7f0';
+    ctx.font = '700 58px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillText(title, 78, 226);
+
+    // Hairline Swiss rule
+    ctx.fillStyle = 'rgba(245, 241, 232, 0.2)';
+    ctx.fillRect(78, 286, size - 156, 2);
+
+    // Quote
+    const lines =
+      lang === 'en'
+        ? ['“Press midnight thoughts', 'into warm vinyl grooves,', 'drop the needle anytime.”']
+        : lang === 'zh-TW'
+          ? ['「把凌晨的靈感壓進紋路裡，', '隨時落針，原聲重播。」']
+          : ['「把凌晨的灵感压进纹路里，', '随时落针，原声重播。」'];
+    ctx.fillStyle = 'rgba(245, 241, 232, 0.88)';
+    ctx.font = lang === 'en'
+      ? '500 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '500 48px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, 78, 395 + idx * 78);
+    });
+
+    // Bottom catalog footer (ZERO '博朗' in zh-TW!)
+    ctx.fillStyle = 'rgba(245, 241, 232, 0.16)';
+    ctx.fillRect(78, size - 156, size - 156, 2);
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.arc(92, size - 96, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(245, 241, 232, 0.65)';
+    ctx.font = '600 25px ui-monospace, "SF Mono", Menlo, sans-serif';
+    const foot = lang === 'zh-TW' ? 'STEREO · 48kHz · 百靈工業美學' : lang === 'en' ? 'STEREO · 48kHz · FLASH MEMO LP' : 'STEREO · 48kHz · 博朗工业美学';
+    ctx.fillText(foot, 122, size - 95);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createVinylDiscGrooveTex() {
+    const size = 512;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+
+    ctx.fillStyle = '#111317';
+    ctx.fillRect(0, 0, size, size);
+
+    // Concentric fine micro-grooves + diagonal studio specular highlight sheen
+    for (let r = 84; r < 248; r += 3.2) {
+      const shade = 20 + Math.round(Math.sin(r * 0.45) * 9);
+      ctx.strokeStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Subtle anisotropic vinyl sheen arcs
+    const sheen = ctx.createConicGradient(0.4, cx, cy);
+    sheen.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(0.11, 'rgba(255,248,236,0.16)');
+    sheen.addColorStop(0.22, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(0.50, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(0.61, 'rgba(255,248,236,0.14)');
+    sheen.addColorStop(0.72, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 248, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Braun-Orange center record label
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 250, 242, 0.72)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fffbf6';
+    ctx.font = '700 17px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SIDE A', cx, cy - 34);
+    ctx.fillText('33⅓ RPM', cx, cy + 38);
+
+    // Spindle hole
+    ctx.fillStyle = '#0c0d10';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createCottonCardTex(lang) {
+    const cw = 1024;
+    const ch = 768;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Warm archival cotton paper
+    ctx.fillStyle = '#f4efe3';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle Swiss architectural hairline grid
+    ctx.strokeStyle = 'rgba(29, 29, 31, 0.065)';
+    ctx.lineWidth = 1.5;
+    for (let x = 140; x < cw; x += 88) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, ch);
+      ctx.stroke();
+    }
+    for (let y = 96; y < ch; y += 88) {
+      ctx.beginPath();
+      ctx.moveTo(76, y);
+      ctx.lineTo(cw, y);
+      ctx.stroke();
+    }
+
+    // Bold Braun-Orange vertical category spine on left
+    ctx.fillStyle = '#d9681c';
+    ctx.fillRect(0, 0, 82, ch);
+
+    ctx.save();
+    ctx.translate(41, ch / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#fffbf6';
+    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const spineWord = lang === 'en' ? 'IDEA · ARCHIVE' : lang === 'zh-TW' ? '靈感 · 棉紙卡' : '灵感 · 棉纸卡';
+    ctx.fillText(spineWord, 0, 0);
+    ctx.restore();
+
+    // Header catalog line
+    ctx.fillStyle = '#7a7469';
+    ctx.font = '700 25px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NO. 04 · COTTON ARCHIVE · 09:41', 132, 86);
+
+    ctx.fillStyle = 'rgba(29, 29, 31, 0.14)';
+    ctx.fillRect(132, 128, cw - 196, 2);
+
+    // Main cotton card quote
+    const lines =
+      lang === 'en'
+        ? ['“Fleeting sparks vanish like sound.', 'Cotton stock holds them steady.”']
+        : lang === 'zh-TW'
+          ? ['「靈感像聲音一樣稍縱即逝，', '棉紙卡把它穩穩留住。」']
+          : ['「灵感像声音一样稍纵即逝，', '棉纸卡把它稳稳留住。」'];
+    ctx.fillStyle = '#1b1d21';
+    ctx.font = lang === 'en'
+      ? '650 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '650 50px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, 132, 266 + idx * 82);
+    });
+
+    // Bottom Braun acoustic waveform + micro metadata
+    const wBars = [16, 28, 44, 22, 62, 46, 76, 52, 34, 68, 42, 28, 54, 36, 22, 40, 26, 18, 30, 16];
+    for (let i = 0; i < wBars.length; i++) {
+      ctx.fillStyle = i >= 4 && i <= 10 ? '#d9681c' : '#262930';
+      ctx.beginPath();
+      ctx.roundRect(134 + i * 38, 548 - wBars[i] * 0.5, 14, wBars[i], 7);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#857f74';
+    ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    const footLabel = lang === 'zh-TW' ? 'FLASH MEMO · 百靈棉紙典藏' : lang === 'en' ? 'FLASH MEMO · COTTON INDEX CARD' : 'FLASH MEMO · 博朗棉纸典藏';
+    ctx.fillText(footLabel, 132, 676);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Build the 4 individual floating film style cards inside filmStyleCardGroup
+  function createFilmStyleCard(w, h, edgeColor, texUniform, uvRect = null, orderBase = 40) {
+    const grp = new THREE.Group();
+    const depth = 0.032;
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: edgeColor,
+      metalness: edgeColor === 0x181c23 ? 0.38 : 0.08,
+      roughness: edgeColor === 0x181c23 ? 0.34 : 0.68,
+      envMapIntensity: 1.05,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const body = new THREE.Mesh(makeRoundedBoxGeo(w, h, depth, 0.036, 0.006), bodyMat);
+    body.renderOrder = orderBase;
+    grp.add(body);
+
+    const alphaUniform = { value: 0.0 };
+    const [x0, x1, y0, y1] = uvRect || [0, 1, 0, 1];
+    const faceGeo = createSliceFaceGeo(w - 0.012, h - 0.012, 0.03, x0, x1, y0, y1, false);
+    const faceMat = createSingleTexShaderMat(texUniform, alphaUniform);
+    const face = new THREE.Mesh(faceGeo, faceMat);
+    face.position.z = depth * 0.5 + 0.0018;
+    face.renderOrder = orderBase + 1;
+    grp.add(face);
+
+    filmStyleCardGroup.add(grp);
+    return { grp, bodyMat, alphaUniform, texUniform, weight: 0 };
+  }
+
+  const polaroidTexUniform = { value: createPolaroidCardTex('zh-CN') };
+  const vinylSleeveTexUniform = { value: createVinylSleeveTex('zh-CN') };
+  const cottonTexUniform = { value: createCottonCardTex('zh-CN') };
+
+  const filmStyleCards = [
+    // 01: Kodak Portra 400 (real cropped shot-share-workshop.webp)
+    createFilmStyleCard(1.22, 1.02, 0x181c23, workshopTexUniform, [0.062, 0.938, 0.318, 0.678], 40),
+    // 02: Polaroid SX-70 (wide-chin warm alabaster instant photo frame)
+    createFilmStyleCard(0.96, 1.12, 0xeae5d9, polaroidTexUniform, null, 44),
+    // 03: Vinyl Archive (square matte obsidian LP sleeve + real 3D spinning vinyl disc!)
+    createFilmStyleCard(0.94, 0.94, 0x15171d, vinylSleeveTexUniform, null, 48),
+    // 04: Braun Cotton Card (horizontal archival cotton index card with Braun-orange spine)
+    createFilmStyleCard(1.24, 0.93, 0xe9e3d6, cottonTexUniform, null, 52),
+  ];
+
+  // Real 3D Spinning Grooved Black Vinyl LP Disc tucked behind Style 03 Sleeve!
+  const vinylDiscGroup = new THREE.Group();
+  const vinylDiscTexUniform = { value: createVinylDiscGrooveTex() };
+  const vinylDiscAlpha = { value: 0.0 };
+  const vinylRimMat = new THREE.MeshStandardMaterial({
+    color: 0x121418,
+    metalness: 0.45,
+    roughness: 0.25,
+    envMapIntensity: 1.25,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const vinylCylGeo = new THREE.CylinderGeometry(0.435, 0.435, 0.016, 48);
+  vinylCylGeo.rotateX(Math.PI / 2);
+  const vinylRimMesh = new THREE.Mesh(vinylCylGeo, vinylRimMat);
+  vinylRimMesh.renderOrder = 45;
+  vinylDiscGroup.add(vinylRimMesh);
+
+  const vinylFaceGeo = createSliceFaceGeo(0.86, 0.86, 0, 0, 1, 0, 1, true);
+  const vinylFaceMat = createSingleTexShaderMat(vinylDiscTexUniform, vinylDiscAlpha);
+  const vinylFrontFace = new THREE.Mesh(vinylFaceGeo, vinylFaceMat);
+  vinylFrontFace.position.z = 0.009;
+  vinylFrontFace.renderOrder = 46;
+  vinylDiscGroup.add(vinylFrontFace);
+  const vinylBackFace = new THREE.Mesh(vinylFaceGeo, vinylFaceMat);
+  vinylBackFace.rotation.y = Math.PI;
+  vinylBackFace.position.z = -0.009;
+  vinylBackFace.renderOrder = 46;
+  vinylDiscGroup.add(vinylBackFace);
+  vinylDiscGroup.position.set(0.0, 0.0, -0.032);
+  filmStyleCards[2].grp.add(vinylDiscGroup);
+
   /* =====================================================================
      ACT 2 & ACT 3 INDIVIDUAL FLOATING 3D ET66 KEYCAPS (ZERO CONNECTING TRAY!)
      ===================================================================== */
@@ -2026,21 +3280,21 @@ function initShowcase3D() {
       bodyColor: 0x262a33, topColor: 0x2f343f, inkColor: '#f2efe8', metalness: 0.42, roughness: 0.34,
       layout: 'stacked', icon: 'close',
       labels: { 'zh-CN': '取消', 'zh-TW': '取消', 'en': 'Cancel' },
-      homeX: -0.36, homeY: -0.97, openX: -0.495, openY: -0.66, openZ: 0.78, phase: 0.0,
+      homeX: -0.36, homeY: -0.97, openX: -0.495, openY: -0.74, openZ: 0.78, phase: 0.0,
     },
     {
       w: 0.25, h: 0.175, d: 0.068, r: 0.042,
       bodyColor: 0xe6e0d4, topColor: 0xf4f0e6, inkColor: '#1d1d1f', metalness: 0.12, roughness: 0.42,
       layout: 'stacked', icon: 'camera',
       labels: { 'zh-CN': '拍照', 'zh-TW': '拍照', 'en': 'Photo' },
-      homeX: -0.11, homeY: -0.97, openX: -0.165, openY: -0.66, openZ: 0.84, phase: 0.65,
+      homeX: -0.11, homeY: -0.97, openX: -0.165, openY: -0.74, openZ: 0.84, phase: 0.65,
     },
     {
       w: 0.58, h: 0.175, d: 0.076, r: 0.042,
       bodyColor: 0xb92c1d, topColor: 0xcd3726, inkColor: '#fffbf6', metalness: 0.16, roughness: 0.34,
       layout: 'inline-stop', icon: 'stop',
       labels: { 'zh-CN': '结束录音', 'zh-TW': '結束錄音', 'en': 'Stop REC' },
-      homeX: 0.22, homeY: -0.97, openX: 0.33, openY: -0.66, openZ: 0.92, phase: 1.3,
+      homeX: 0.22, homeY: -0.97, openX: 0.33, openY: -0.74, openZ: 0.92, phase: 1.3,
     },
   ], 90);
 
@@ -2093,6 +3347,30 @@ function initShowcase3D() {
       unit.labelTex.value = createEt66KeyLegendTexture(unit.spec, norm);
       if (oldTex && typeof oldTex.dispose === 'function') oldTex.dispose();
     }
+    // Refresh trilingual Act 4 Film Cards (Polaroid / Vinyl / Cotton)
+    const oldPol = polaroidTexUniform.value;
+    polaroidTexUniform.value = createPolaroidCardTex(norm);
+    if (oldPol && oldPol.dispose) oldPol.dispose();
+
+    const oldVin = vinylSleeveTexUniform.value;
+    vinylSleeveTexUniform.value = createVinylSleeveTex(norm);
+    if (oldVin && oldVin.dispose) oldVin.dispose();
+
+    const oldCot = cottonTexUniform.value;
+    cottonTexUniform.value = createCottonCardTex(norm);
+    if (oldCot && oldCot.dispose) oldCot.dispose();
+
+    // Refresh trilingual Act 5 3D Watch Faces (Apple Watch Ultra + Galaxy Watch5 Pro Day/Night BN0032)
+    const oldUltra = ultraWatch3D.faceTex.value;
+    ultraWatch3D.faceTex.value = createUltraWatchfaceTex(norm);
+    if (oldUltra && oldUltra.dispose) oldUltra.dispose();
+
+    const oldGDay = galaxyWatch3D.dialUniforms.uTexPrev.value;
+    const oldGNight = galaxyWatch3D.dialUniforms.uTexCurr.value;
+    galaxyWatch3D.dialUniforms.uTexPrev.value = createGalaxyBraunDialTex(false, norm);
+    galaxyWatch3D.dialUniforms.uTexCurr.value = createGalaxyBraunDialTex(true, norm);
+    if (oldGDay && oldGDay.dispose) oldGDay.dispose();
+    if (oldGNight && oldGNight.dispose) oldGNight.dispose();
   }
 
   /* =====================================================================
@@ -2147,15 +3425,15 @@ function initShowcase3D() {
       defaultExplode: 0.94,
       animDur: 1.20,
     },
-    4: { // Page 5 · Watch & Multi-Device Ecosystem (Dual 3D Obsidian Watch Plaques)
-      rotY: -0.14,
-      rotX: 0.06,
-      assembledRotY: -0.14,
-      assembledRotX: 0.06,
+    4: { // Page 5 · Watch & Multi-Device Ecosystem (True Sculpted 3D Dual Smartwatches!)
+      rotY: -0.18,
+      rotX: 0.08,
+      assembledRotY: -0.18,
+      assembledRotX: 0.08,
       offsetY: 0.0,
       assembledOffsetY: 0.0,
-      zoom: 1.13,
-      macroZoom: 1.13,
+      zoom: 1.0,
+      macroZoom: 1.0,
       defaultExplode: 0.0,
       animDur: 1.15,
     },
@@ -2189,6 +3467,22 @@ function initShowcase3D() {
   let explodeCurrent = initCfg.defaultExplode;
   let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
   let conceptBlend = currentChapter === 0 && conceptOverride ? 1.0 : 0.0;
+  function computeShellTarget() {
+    const c = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
+    const te = explodeOverride !== null ? explodeOverride : c.defaultExplode;
+    if (currentChapter === 4) return 0.0;
+    if (currentChapter === 0) return conceptOverride ? 0.0 : 1.0;
+    return te > 0.5 ? 0.0 : 1.0;
+  }
+  let shellAlpha = computeShellTarget();
+
+  // Act 4 Film Style state (synced with 01-08 Braun-Orange Fader, interactive click/drag, and ?film=0..3)
+  let lockedFilmIdx = urlFilmParam;
+  let manualFilmIdx = urlFilmParam;
+  let manualFilmLockUntil = 0;
+  let filmStopSmooth = urlFilmParam !== null ? urlFilmParam : 1.0;
+  let currentActiveFilmIdx = urlFilmParam !== null ? urlFilmParam : 1;
+
   const initMacro =
     currentChapter === 0
       ? conceptBlend
@@ -2239,6 +3533,10 @@ function initShowcase3D() {
     );
   }
 
+  // Eagerly preload dedicated Act 2 Recording & Act 4 Workshop textures right at boot -> ZERO black/blank flash on switch!
+  loadTexture(SHOTS.recording, (tex) => { recTexUniform.value = tex; });
+  loadTexture(SHOTS.shareWorkshop, (tex) => { workshopTexUniform.value = tex; });
+
   function resolveActiveShotUrl() {
     if (currentChapter === 0) {
       return currentTheme === 'dark' ? SHOTS.heroDark : HERO_LIGHT_SRC[currentLang];
@@ -2269,19 +3567,10 @@ function initShowcase3D() {
   }
 
   function ensureWatchTexturesLoaded(onBothReady) {
-    let loaded = 0;
-    const check = () => {
-      loaded++;
-      if (loaded >= 2 && onBothReady) onBothReady();
-    };
-    loadTexture(SHOTS.watchUltra, (tex) => {
-      watchUltraTexUniform.value = tex;
-      check();
-    });
-    loadTexture(SHOTS.watchGalaxy, (tex) => {
-      watchGalaxyTexUniform.value = tex;
-      check();
-    });
+    // Act 5 3D Dual Smartwatches use instant procedural PBR + high-DPI Canvas2D faces — ready immediately!
+    if (onBothReady) onBothReady();
+    loadTexture(SHOTS.watchUltra, (tex) => { watchUltraTexUniform.value = tex; });
+    loadTexture(SHOTS.watchGalaxy, (tex) => { watchGalaxyTexUniform.value = tex; });
   }
 
   function reveal3DStage() {
@@ -2291,7 +3580,6 @@ function initShowcase3D() {
     stageVisual.classList.add('is-3d-ready');
     setTimeout(() => {
       Object.values(SHOTS).forEach((u) => loadTexture(u));
-      ensureWatchTexturesLoaded();
     }, 350);
   }
 
@@ -2305,10 +3593,8 @@ function initShowcase3D() {
     });
 
     if (currentChapter === 4) {
-      ensureWatchTexturesLoaded(() => {
-        if (!revealed) reveal3DStage();
-        if (isVisible && !document.hidden) startLoop();
-      });
+      if (!revealed) reveal3DStage();
+      if (isVisible && !document.hidden) startLoop();
       return;
     }
 
@@ -2322,6 +3608,8 @@ function initShowcase3D() {
     activeTexUrl = targetUrl;
 
     loadTexture(targetUrl, (tex) => {
+      if (targetUrl === SHOTS.recording) recTexUniform.value = tex;
+      if (targetUrl === SHOTS.shareWorkshop) workshopTexUniform.value = tex;
       if (activeTexUrl !== targetUrl) return;
       if (immediate || !revealed) {
         sharedTexUniforms.uTexPrev.value = tex;
@@ -2339,7 +3627,36 @@ function initShowcase3D() {
     });
   }
 
-  // Pointer hover parallax + 3D drag rotation + click-to-lightbox
+  // Pointer hover parallax + 3D drag rotation + direct 3D Film Fader Raycaster scrubbing + click-to-lightbox
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  const faderLocalPt = new THREE.Vector3();
+  let isDraggingFader = false;
+
+  function hitTestFilmFader(clientX, clientY) {
+    if (currentChapter !== 3 || currentStudioMode !== 'workshop' || !filmFaderGroup.visible) return null;
+    const rect = layer.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObject(filmFaderHitMesh, false);
+    if (!hits.length) return null;
+    faderLocalPt.copy(hits[0].point);
+    filmFaderGroup.worldToLocal(faderLocalPt);
+    // Map local X along stops 0..3 (or clamp across 0..3 stops cleanly)
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const d = Math.abs(faderLocalPt.x - ffStopXs[i]);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
   let hoverTargetX = 0;
   let hoverTargetY = 0;
   let hoverX = 0;
@@ -2359,6 +3676,17 @@ function initShowcase3D() {
 
   layer.addEventListener('pointerdown', (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    const hitStop = hitTestFilmFader(e.clientX, e.clientY);
+    if (hitStop !== null) {
+      isDraggingFader = true;
+      activePointerId = e.pointerId;
+      manualFilmIdx = hitStop;
+      manualFilmLockUntil = performance.now() + 7500;
+      stageVisual.classList.add('has-interacted');
+      try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+      if (isVisible && !document.hidden) startLoop();
+      return;
+    }
     isDragging = true;
     activePointerId = e.pointerId;
     dragStartX = e.clientX;
@@ -2376,6 +3704,14 @@ function initShowcase3D() {
       hoverTargetY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.22;
       hoverTargetX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.13;
     }
+    if (isDraggingFader && e.pointerId === activePointerId) {
+      const hitStop = hitTestFilmFader(e.clientX, e.clientY);
+      if (hitStop !== null) {
+        manualFilmIdx = hitStop;
+        manualFilmLockUntil = performance.now() + 7500;
+      }
+      return;
+    }
     if (!isDragging || e.pointerId !== activePointerId) return;
     const dx = e.clientX - lastPointerX;
     const dy = e.clientY - lastPointerY;
@@ -2391,6 +3727,14 @@ function initShowcase3D() {
   });
 
   function endDrag(e) {
+    if (isDraggingFader && (!e || e.pointerId === activePointerId)) {
+      isDraggingFader = false;
+      try {
+        if (activePointerId !== null) layer.releasePointerCapture(activePointerId);
+      } catch (_) {}
+      activePointerId = null;
+      return;
+    }
     if (!isDragging || (e && e.pointerId !== activePointerId)) return;
     isDragging = false;
     layer.classList.remove('is-dragging');
@@ -2451,10 +3795,10 @@ function initShowcase3D() {
   const ro = new ResizeObserver(resize);
   ro.observe(layer);
 
-  // Smooth watch plaque animation state
+  // Smooth dual 3D smartwatch animation state (side-by-side in 'both', centered close-up in 'ultra'/'galaxy')
   const watchState = {
-    ultraX: -0.06, ultraY: 0.47, ultraZ: 0.1, ultraScale: 0.94, ultraOp: 1,
-    galaxyX: 0.06, galaxyY: -0.45, galaxyZ: 0.16, galaxyScale: 0.94, galaxyOp: 1,
+    ultraX: -0.58, ultraY: 0.04, ultraZ: 0.06, ultraScale: 1.02, ultraOp: 1,
+    galaxyX: 0.58, galaxyY: -0.02, galaxyZ: 0.10, galaxyScale: 1.02, galaxyOp: 1,
   };
 
   let isVisible = true;
@@ -2538,11 +3882,12 @@ function initShowcase3D() {
 
     const watchEase = watchBlend * watchBlend * (3 - 2 * watchBlend);
     const phoneVis = Math.max(0, (1.0 - watchEase) * (1.0 - conceptEase));
+    // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 needle-free VU!)
+    conceptThemeUniform.value = themeCurrent;
 
     // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture
     conceptGroup.visible = conceptEase > 0.012;
     if (conceptGroup.visible) {
-      conceptThemeUniform.value = themeCurrent;
       conceptAlphaUniform.value = conceptEase;
       conceptAluMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
       conceptAluHiMat.color.copy(lightAluHiColor).lerp(darkAluHiColor, themeCurrent);
@@ -2561,10 +3906,10 @@ function initShowcase3D() {
       const p1Cycle = reducedMotion ? 0 : (t % 6.4);
       // Beat 1 (0.0 - 1.6s): Press Concave Vermilion REC Key (-0.09 Z) -> Live Analog VU Needle Surge!
       const b1Press = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p1Cycle - 0.12) / 1.25)));
-      // Beat 2 (1.6 - 3.2s): Click 3-Rib Aluminum Capsule Toggle Left <-> Right -> Amber LED Glow!
+      // Beat 2 (1.6 - 3.2s): Click 3-Rib Aluminum Capsule Toggle cleanly right of Amber LED (ZERO overlap!) -> Warm Radial LED Glow!
       const b2Phase = reducedMotion ? 0.5 : Math.min(1, Math.max(0, (p1Cycle - 1.75) / 0.72));
       const b2Return = reducedMotion ? 0 : Math.min(1, Math.max(0, (p1Cycle - 2.65) / 0.55));
-      const togPos01 = reducedMotion ? 0.5 : easeInOutCubic(b2Phase) * (1 - easeInOutCubic(b2Return) * 0.85);
+      const togPos01 = reducedMotion ? 1.0 : easeInOutCubic(b2Phase) * (1 - easeInOutCubic(b2Return) * 0.92);
       // Beat 3 (3.2 - 4.8s): 5-Rib Braun-Orange Fader Damped Detent Step -> Cotton-Paper Stack Micro-Respond!
       const b3Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 0.95)));
       const b3Index = Math.floor(t / 6.4) % 3; // cycles stops 0->1->2->3
@@ -2599,10 +3944,10 @@ function initShowcase3D() {
       conceptVuNeedlePivot.rotation.z = -vuAng;
       conceptVuShadowPivot.rotation.z = -vuAng;
 
-      // Apply Beat 2: 3-Rib Capsule Toggle Click + Warm Amber LED Dome Glow
-      togKnob.position.x = -0.015 + togPos01 * 0.115;
-      conceptLedMat.emissiveIntensity = 1.05 + togPos01 * 1.55;
-      conceptLedHaloMat.opacity = (0.18 + togPos01 * 0.34) * conceptEase;
+      // Apply Beat 2: 3-Rib Capsule Toggle Click (left stop +0.005 stays strictly clear of LED ring -0.112!) + Soft Circular Radial LED Glow
+      togKnob.position.x = 0.005 + togPos01 * 0.093;
+      conceptLedMat.emissiveIntensity = 0.65 + togPos01 * 1.95;
+      conceptLedHaloMat.opacity = (0.28 + togPos01 * 0.62) * conceptEase;
 
       // Apply Beat 3: 5-Rib Braun-Orange Fader Damped Step across 4 Metallic Detent Pins
       faderThumb.position.x = reducedMotion ? stopXs[1] : faderStopA + (faderStopB - faderStopA) * b3Step;
@@ -2611,16 +3956,17 @@ function initShowcase3D() {
       wheelSpinner.rotation.y = wheelBaseStep + b4Step * 1.05 + (reducedMotion ? 0 : t * 0.08);
     }
 
-    // Structured 3D encapsulation morph: ZERO phone shell when Acts 2-4 are Exploded! Full phone ONLY in Assembled/Full UI!
+    // Structured 3D encapsulation morph: Dedicated shellAlpha keeps phoneShellVis === 0.000 across ALL exploded switches -> ZERO black flash!
     instrumentRoot.visible = phoneVis > 0.015;
     instrumentRoot.position.z = -watchEase * 1.15 - conceptEase * 0.55;
     instrumentRoot.rotation.y = watchEase * Math.PI * 0.62 - conceptEase * 0.42;
     const phoneScale = (1.0 - watchEase * 0.34) * (1.0 - conceptEase * 0.24);
     instrumentRoot.scale.set(phoneScale, phoneScale * (1.0 - watchEase * 0.14), phoneScale);
 
-    const shellHideT = currentChapter >= 1 && currentChapter <= 3 ? Math.min(1, explodeCurrent / 0.42) : 0;
-    const shellEase = shellHideT * shellHideT * (3 - 2 * shellHideT);
-    const phoneShellVis = phoneVis * (1.0 - shellEase);
+    const shellTarget = computeShellTarget();
+    shellAlpha += (shellTarget - shellAlpha) * (1 - Math.exp(-dt * 8.5));
+    if (shellTarget === 0 && shellAlpha < 0.002) shellAlpha = 0.0;
+    const phoneShellVis = phoneVis * shellAlpha;
     const showPhoneShell = phoneShellVis > 0.012;
     baseChassis.visible = showPhoneShell;
     baseScreenMesh.visible = showPhoneShell;
@@ -2671,15 +4017,8 @@ function initShowcase3D() {
           const slideT = Math.min(1, p / 0.78);
           const slideEase = 1 - Math.pow(1 - slideT, 3);
           const p2Cycle = reducedMotion ? 0 : (t % 5.4);
-          const paperFeed = reducedMotion ? 0 : Math.sin(Math.min(1, p2Cycle / 1.8) * Math.PI) * 0.032 * liftT;
-          shiftY += -(1 - slideEase) * 0.14 + paperFeed;
-        }
-        // Act 4 Story Sync: Kodak Portra 400 print card gently breathes on each film stock advance
-        if (entry.key === 'workshop' && sIdx === 0 && !reducedMotion) {
-          const fCycle = (t % 6.4) / 1.6;
-          const fFrac = fCycle - Math.floor(fCycle);
-          const cardPop = Math.sin(Math.min(1, Math.max(0, (fFrac - 0.48) / 0.42)) * Math.PI) * 0.025 * liftT;
-          shiftY += cardPop * 0.5;
+          const paperFeed = reducedMotion ? 0 : Math.sin(Math.min(1, p2Cycle / 1.8) * Math.PI) * 0.026 * liftT;
+          shiftY += -(1 - slideEase) * 0.12 + paperFeed;
         }
         slab.slabGroup.position.set(shiftX, shiftY, z);
 
@@ -2698,6 +4037,10 @@ function initShowcase3D() {
         slab.faceMesh.visible = showSlab;
         slab.alphaUniform.value = slabOpacity;
         slab.slabEdgeMat.opacity = slabOpacity;
+        if (slab.extraBezel) {
+          slab.extraBezel.visible = showSlab;
+          slab.extraBezelMat.opacity = slabOpacity;
+        }
 
         if (slab.edgeKind === 'paper') {
           slab.slabEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
@@ -2721,28 +4064,29 @@ function initShowcase3D() {
         const ang = -0.12 + Math.sin(t * 2.15) * 0.28 + Math.sin(t * 4.7) * 0.11 + Math.cos(t * 1.35) * 0.08;
         homeVuNeedle.pivot.rotation.z = -ang;
       } else if (entry.key === 'recording') {
-        recVuNeedle.nMat.opacity = w;
-        recVuNeedle.capMat.opacity = w;
-        recVuNeedle.pivot.position.z = (slabReveal > 0.01 ? recVuNeedle.targetSlab.thickness : 0.003) + 0.006;
+        recVuNeedle.nMat.opacity = w * slabReveal;
+        recVuNeedle.capMat.opacity = w * slabReveal;
+        recVuNeedle.pivot.position.z = recVuNeedle.targetSlab.thickness + 0.011;
         const ang = 0.06 + Math.sin(t * 4.2) * 0.34 + Math.sin(t * 9.3) * 0.14 + Math.cos(t * 2.4) * 0.12;
         recVuNeedle.pivot.rotation.z = -ang;
       }
     }
 
-    // 6. Act 2 Twin TG60 Reels + 3 Truly Independent Floating 3D ET66 Keycaps (Story Beats 1-3: Feed -> Photo -> Stop REC!)
+    // 6. Act 2 Tier 1 (Top Back): Twin TG60 Reels 100% Unobstructed ABOVE Thermal Paper + Tier 4: 3 Independent ET66 Keys
     const recHoverWeight = currentChapter === 1 ? explodeEase * phoneVis : 0;
     const recAnimActive = currentChapter === 1 && (p < 0.995 || recHoverWeight > 0.05) && phoneVis > 0.1;
     recAnimGroup.visible = recAnimActive;
     if (recAnimActive) {
       const arrivalEnv = p < 0.995 ? Math.sin(p * Math.PI) : 0;
-      const spoolOp = Math.max(recHoverWeight * 0.72, Math.min(1, arrivalEnv * 1.35));
+      const spoolOp = Math.max(recHoverWeight * 0.92, Math.min(1, arrivalEnv * 1.35));
       const spoolSpin = reducedMotion ? 0 : t * 1.35 + (p < 0.995 ? p * 4.0 : 0);
       leftReel.rotation.z = -spoolSpin;
       rightReel.rotation.z = -spoolSpin * 1.04 + 0.4;
-      leftReel.position.set(-0.34, 0.74, -0.94 * recHoverWeight + 0.08 * (1 - recHoverWeight));
-      rightReel.position.set(0.34, 0.74, -0.94 * recHoverWeight + 0.08 * (1 - recHoverWeight));
-      leftReel.scale.setScalar(1.06);
-      rightReel.scale.setScalar(1.06);
+      // Elevated cleanly to y = +0.88 (above Thermal Paper top y = +0.58) -> 100% unobstructed, ZERO top clipping!
+      leftReel.position.set(-0.36, 0.88, -0.82 * recHoverWeight + 0.08 * (1 - recHoverWeight));
+      rightReel.position.set(0.36, 0.88, -0.82 * recHoverWeight + 0.08 * (1 - recHoverWeight));
+      leftReel.scale.setScalar(0.94);
+      rightReel.scale.setScalar(0.94);
       reelMat.opacity = spoolOp;
       reelHubMat.opacity = spoolOp;
       leftReel.userData.dotMat.opacity = spoolOp;
@@ -2857,37 +4201,81 @@ function initShowcase3D() {
       }
     }
 
-    // 8. Act 4 Zero-Phone-Shell 3 Parallel Darkroom Planes: 35mm Film (-0.75) / Kodak Card (+0.05) / 01-08 Fader (+0.85)
+    // 8. Act 4 Zero-Phone-Shell 3 Parallel Darkroom Planes: 35mm Film (-0.75) / 4-Style Live Card (+0.05) / Interactive 01-08 Fader (+0.85)
     const filmHoverWeight = currentChapter === 3 ? explodeEase * phoneVis : 0;
-    const fCycle = reducedMotion ? 1.0 : (t % 6.4) / 1.6; // 4 crisp beats: 01 -> 02 -> 03 -> 04 -> 01
+    const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmHoverWeight > 0.04;
+
+    const fCycle = reducedMotion ? 1.0 : (t % 7.2) / 1.8; // 4 unhurried beats (1.8s/style): 01 -> 02 -> 03 -> 04 -> 01
     const fSeg = Math.floor(fCycle) % 4;
     const fLocal = fCycle - Math.floor(fCycle);
-    const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.5) / 0.42)));
+    const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.65) / 0.30)));
     const fSeq = [0, 1, 2, 3, 0];
-    const fStopPos = reducedMotion ? 1 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
-    const activeFilmIdx = Math.round(fStopPos) % 4;
+    const autoStopPos = reducedMotion ? 1 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
+
+    const hasManualFilm = lockedFilmIdx !== null || (manualFilmIdx !== null && (isDraggingFader || now < manualFilmLockUntil));
+    const targetStopPos = lockedFilmIdx !== null ? lockedFilmIdx : hasManualFilm ? manualFilmIdx : autoStopPos;
+    if (hasManualFilm) {
+      filmStopSmooth += (targetStopPos - filmStopSmooth) * (1 - Math.exp(-dt * 14.0));
+    } else {
+      filmStopSmooth = autoStopPos;
+    }
+    const activeFilmIdx = Math.max(0, Math.min(3, Math.round(filmStopSmooth)));
+    currentActiveFilmIdx = activeFilmIdx;
 
     const filmAnimActive = currentChapter === 3 && (p < 0.995 || filmHoverWeight > 0.06) && phoneVis > 0.1;
     filmAnimGroup.visible = filmAnimActive;
     if (filmAnimActive) {
-      // 35mm film strip smoothly advances horizontally in lockstep with every fader stop click!
-      const filmAdvanceX = -(fStopPos - 1.5) * 0.14;
+      const filmAdvanceX = -(filmStopSmooth - 1.5) * 0.14;
       const sweepOffset = p < 0.995 ? -(1 - p) * 0.65 : 0;
-      filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.14, -0.75 * filmHoverWeight + 0.25 * (1 - filmHoverWeight));
+      filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.20, -0.75 * filmHoverWeight + 0.25 * (1 - filmHoverWeight));
       filmStripMesh.rotation.set(0, 0, 0);
       filmStripMesh.scale.setScalar(1.08);
-      filmGlowMesh.position.set(filmAdvanceX + sweepOffset, 0.14, -0.77 * filmHoverWeight + 0.23 * (1 - filmHoverWeight));
+      filmGlowMesh.position.set(filmAdvanceX + sweepOffset, 0.20, -0.77 * filmHoverWeight + 0.23 * (1 - filmHoverWeight));
       filmGlowMesh.rotation.set(0, 0, 0);
       filmGlowMesh.scale.setScalar(1.08);
       filmStripMat.opacity = Math.max(filmHoverWeight * 0.88, p < 0.995 ? Math.sin(p * Math.PI) * 0.85 : 0);
       filmGlowMat.opacity = filmHoverWeight * 0.18;
     }
 
-    const showFilmFader = currentChapter === 3 && filmHoverWeight > 0.04;
+    // 4-Style Live Dynamic Film Card Switching (01 Kodak / 02 Polaroid SX-70 / 03 Vinyl + 3D Spinning LP / 04 Braun Cotton)
+    filmStyleCardGroup.visible = isWorkshopExploded;
+    if (isWorkshopExploded) {
+      filmStyleCardGroup.position.set(0, 0.22, 0.05 * filmHoverWeight);
+      filmStyleCardGroup.rotation.set(0, 0, 0);
+      const cardRate = 1 - Math.exp(-dt * 10.5);
+      for (let i = 0; i < filmStyleCards.length; i++) {
+        const card = filmStyleCards[i];
+        const targetW = i === activeFilmIdx ? 1.0 : 0.0;
+        card.weight += (targetW - card.weight) * cardRate;
+        if (lockedFilmIdx !== null && i === activeFilmIdx) card.weight = 1.0;
+        if (lockedFilmIdx !== null && i !== activeFilmIdx) card.weight = 0.0;
+
+        const cw = card.weight * filmHoverWeight;
+        card.grp.visible = cw > 0.015;
+        if (!card.grp.visible) continue;
+
+        const slideIn = (1 - card.weight) * 0.12;
+        const vinylCenterShift = i === 2 ? -0.14 * card.weight : 0;
+        card.grp.position.set(vinylCenterShift + slideIn, 0, (card.weight - 1) * 0.08);
+        card.grp.scale.setScalar(0.94 + card.weight * 0.06);
+        card.bodyMat.opacity = cw;
+        card.alphaUniform.value = cw;
+
+        if (i === 2) {
+          // Real 3D Spinning Grooved Black Vinyl LP smoothly slides out right edge of sleeve!
+          vinylDiscGroup.position.set(0.36 * card.weight, 0, -0.028);
+          vinylDiscGroup.rotation.z = reducedMotion ? -0.35 : -(t * 0.65);
+          vinylRimMat.opacity = cw;
+          vinylDiscAlpha.value = cw;
+        }
+      }
+    }
+
+    const showFilmFader = currentChapter === 3 && currentStudioMode === 'workshop' && filmHoverWeight > 0.04;
     filmFaderGroup.visible = showFilmFader;
     if (showFilmFader) {
       const fOp = filmHoverWeight;
-      filmFaderGroup.position.set(0, -0.68, 0.85 * filmHoverWeight);
+      filmFaderGroup.position.set(0, -0.72, 0.85 * filmHoverWeight);
       filmFaderGroup.rotation.set(0, 0, 0);
       ffChassisMat.color.copy(themeCurrent > 0.5 ? darkAluColor : lightAluColor);
       ffChassisMat.opacity = fOp;
@@ -2897,28 +4285,29 @@ function initShowcase3D() {
       ffScaleAlpha.value = fOp;
       ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[1];
 
-      const fxA = ffStopXs[fSeq[fSeg]];
-      const fxB = ffStopXs[fSeq[fSeg + 1]];
-      filmFaderThumb.position.x = reducedMotion ? ffStopXs[1] : fxA + (fxB - fxA) * fMove;
+      const stopFloor = Math.max(0, Math.min(3, Math.floor(filmStopSmooth)));
+      const stopCeil = Math.max(0, Math.min(3, Math.ceil(filmStopSmooth)));
+      const stopFrac = filmStopSmooth - stopFloor;
+      filmFaderThumb.position.x = ffStopXs[stopFloor] + (ffStopXs[stopCeil] - ffStopXs[stopFloor]) * stopFrac;
     }
 
-    // 9. Act 5: Dual 3D Obsidian Watch Stage + Braun-Orange Sync Pulse Arcs
+    // 9. Act 5: TRUE SCULPTED 3D DUAL SMARTWATCHES (Apple Watch Ultra + Samsung Galaxy Watch5 Pro with Live BN0032!)
     watchStageGroup.visible = watchBlend > 0.015;
     if (watchStageGroup.visible) {
       const rateW = 1 - Math.exp(-dt * 6.5);
       const uTarget =
         currentWatchMode === 'ultra'
-          ? { x: 0, y: 0.02, z: 0.24, s: 1.16, op: 1.0 }
+          ? { x: 0.0, y: 0.02, z: 0.22, s: 1.32, op: 1.0 }
           : currentWatchMode === 'galaxy'
-            ? { x: -0.35, y: 0.56, z: -0.45, s: 0.72, op: 0.0 }
-            : { x: -0.05, y: 0.49, z: 0.10, s: 0.99, op: 1.0 };
+            ? { x: -0.95, y: 0.05, z: -0.45, s: 0.68, op: 0.0 }
+            : { x: -0.57, y: 0.04, z: 0.06, s: 1.02, op: 1.0 };
 
       const gTarget =
         currentWatchMode === 'galaxy'
-          ? { x: 0, y: 0.02, z: 0.24, s: 1.18, op: 1.0 }
+          ? { x: 0.0, y: 0.02, z: 0.22, s: 1.34, op: 1.0 }
           : currentWatchMode === 'ultra'
-            ? { x: 0.35, y: -0.56, z: -0.45, s: 0.72, op: 0.0 }
-            : { x: 0.05, y: -0.45, z: 0.16, s: 0.99, op: 1.0 };
+            ? { x: 0.95, y: -0.05, z: -0.45, s: 0.68, op: 0.0 }
+            : { x: 0.57, y: -0.02, z: 0.10, s: 1.02, op: 1.0 };
 
       watchState.ultraX += (uTarget.x - watchState.ultraX) * rateW;
       watchState.ultraY += (uTarget.y - watchState.ultraY) * rateW;
@@ -2936,31 +4325,74 @@ function initShowcase3D() {
       const gOp = watchState.galaxyOp * watchEase;
       const unfoldInv = 1 - watchEase;
 
-      ultraPlaque.group.visible = uOp > 0.015;
-      ultraPlaque.group.position.set(
-        watchState.ultraX * watchEase,
-        watchState.ultraY * watchEase + unfoldInv * 0.08 + Math.sin(t * 1.15) * 0.018,
-        watchState.ultraZ - unfoldInv * 0.45
-      );
-      ultraPlaque.group.scale.setScalar(watchState.ultraScale * (0.72 + watchEase * 0.28));
-      ultraPlaque.group.rotation.y = (currentWatchMode === 'both' ? -0.09 : 0) + unfoldInv * 0.58;
-      ultraPlaque.frameMat.opacity = uOp;
-      ultraPlaque.trimMat.opacity = uOp * 0.85;
-      ultraPlaque.pShadowMat.opacity = uOp * 0.45;
-      ultraPlaque.alphaUniform.value = uOp;
+      // Rhythmic tactile wrist-capture actuation (staggered 5.6s loop)
+      const wCycle = reducedMotion ? 0 : (t % 5.6);
+      const ultraActionPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.5) / 1.25)));
+      const galaxyPusherPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 3.1) / 1.25)));
 
-      galaxyPlaque.group.visible = gOp > 0.015;
-      galaxyPlaque.group.position.set(
-        watchState.galaxyX * watchEase,
-        watchState.galaxyY * watchEase - unfoldInv * 0.08 + Math.cos(t * 1.05) * 0.018,
-        watchState.galaxyZ - unfoldInv * 0.45
-      );
-      galaxyPlaque.group.scale.setScalar(watchState.galaxyScale * (0.72 + watchEase * 0.28));
-      galaxyPlaque.group.rotation.y = (currentWatchMode === 'both' ? 0.08 : 0) - unfoldInv * 0.58;
-      galaxyPlaque.frameMat.opacity = gOp;
-      galaxyPlaque.trimMat.opacity = gOp * 0.85;
-      galaxyPlaque.pShadowMat.opacity = gOp * 0.45;
-      galaxyPlaque.alphaUniform.value = gOp;
+      // Update 3D Apple Watch Ultra
+      ultraWatch3D.group.visible = uOp > 0.015;
+      if (ultraWatch3D.group.visible) {
+        ultraWatch3D.group.position.set(
+          watchState.ultraX * watchEase,
+          watchState.ultraY * watchEase + unfoldInv * 0.08 + Math.sin(t * 1.15) * 0.02,
+          watchState.ultraZ - unfoldInv * 0.45
+        );
+        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.72 + watchEase * 0.28));
+        ultraWatch3D.group.rotation.set(
+          0.04,
+          (currentWatchMode === 'both' ? 0.16 : 0.08) + unfoldInv * 0.55,
+          0
+        );
+        ultraWatch3D.faceAlpha.value = uOp;
+        for (const entry of ultraWatch3D.allMats) {
+          entry.mat.opacity = uOp * entry.baseOpacity;
+        }
+        // Left International-Orange Action Button presses inward along +X
+        ultraWatch3D.actionBtn.position.x = ultraWatch3D.baseActionX + ultraActionPress * 0.022;
+        ultraWatch3D.actionOrangeMat.emissiveIntensity = 0.18 + ultraActionPress * 0.85;
+        ultraWatch3D.crownGroup.rotation.x = reducedMotion ? 0 : t * 0.35;
+      }
+
+      // Update 3D Samsung Galaxy Watch5 Pro (Live Day/Night Braun BN0032 Dial + Real 3D Sweeping Hands!)
+      galaxyWatch3D.group.visible = gOp > 0.015;
+      if (galaxyWatch3D.group.visible) {
+        galaxyWatch3D.group.position.set(
+          watchState.galaxyX * watchEase,
+          watchState.galaxyY * watchEase - unfoldInv * 0.08 + Math.cos(t * 1.05) * 0.02,
+          watchState.galaxyZ - unfoldInv * 0.45
+        );
+        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.72 + watchEase * 0.28));
+        galaxyWatch3D.group.rotation.set(
+          0.04,
+          (currentWatchMode === 'both' ? -0.16 : -0.06) - unfoldInv * 0.55,
+          0
+        );
+        galaxyWatch3D.dialAlpha.value = gOp;
+        galaxyWatch3D.dialUniforms.uBlend.value = themeCurrent;
+        for (const entry of galaxyWatch3D.allMats) {
+          entry.mat.opacity = gOp * entry.baseOpacity;
+        }
+
+        // Day (Ceramic Ivory -> charcoal hands + vermilion second) <-> Night (Vinyl Obsidian -> ivory hands + Braun yellow second!)
+        galaxyWatch3D.handMainMat.color.setHex(0x181b20).lerp(new THREE.Color(0xf2efe8), themeCurrent);
+        galaxyWatch3D.secHandMat.color.setHex(0xcd3726).lerp(new THREE.Color(0xf2c21a), themeCurrent);
+        galaxyWatch3D.secHandMat.emissive.setHex(0x52120a).lerp(new THREE.Color(0x634d06), themeCurrent);
+
+        // Classic horological 10:09 angle + real live smooth-sweeping 3D second hand!
+        galaxyWatch3D.hourPivot.rotation.z = 0.54;
+        galaxyWatch3D.minPivot.rotation.z = -0.94;
+        galaxyWatch3D.secPivot.rotation.z = reducedMotion ? -2.35 : -(t * 0.42 + 2.1);
+
+        // Right 2 o'clock orange-ringed quick-capture pusher presses radially inward
+        const rNow = galaxyWatch3D.baseR2 - galaxyPusherPress * 0.022;
+        galaxyWatch3D.pusher2Group.position.set(
+          Math.cos(galaxyWatch3D.ang2) * rNow,
+          Math.sin(galaxyWatch3D.ang2) * rNow,
+          0.004
+        );
+        galaxyWatch3D.orangeRingMat.emissiveIntensity = 0.2 + galaxyPusherPress * 0.9;
+      }
 
       // Braun-orange sync pulse arcs during Act 5 arrival
       const syncEnv = currentChapter === 4 && p < 0.995 ? Math.sin(p * Math.PI) : 0;
@@ -3080,6 +4512,20 @@ function initShowcase3D() {
       currentWatchMode = ['both', 'ultra', 'galaxy'].includes(mode) ? mode : 'both';
       if (isVisible && !document.hidden) startLoop();
     },
+    setFilmStyle(idx) {
+      if (idx === null || idx === undefined) {
+        lockedFilmIdx = null;
+        manualFilmIdx = null;
+        manualFilmLockUntil = 0;
+      } else {
+        const clamped = Math.max(0, Math.min(3, Math.round(Number(idx) || 0)));
+        lockedFilmIdx = clamped;
+        manualFilmIdx = clamped;
+        filmStopSmooth = clamped;
+        currentActiveFilmIdx = clamped;
+      }
+      if (isVisible && !document.hidden) startLoop();
+    },
     replayActAnim() {
       triggerActAnim();
     },
@@ -3089,6 +4535,9 @@ function initShowcase3D() {
     getKineticSnapshot() {
       return {
         chapter: currentChapter,
+        shellAlpha: Number(shellAlpha.toFixed(4)),
+        phoneShellVisible: Boolean(baseScreenMesh.visible),
+        activeFilmIdx: currentActiveFilmIdx,
         recPlungerZ: Number(recPlunger.position.z.toFixed(4)),
         vuNeedleRotZ: Number(conceptVuNeedlePivot.rotation.z.toFixed(4)),
         toggleKnobX: Number(togKnob.position.x.toFixed(4)),
@@ -3099,6 +4548,8 @@ function initShowcase3D() {
         bbBottomKeyZs: bbBottomKeyUnits.map((u) => Number(u.grp.position.z.toFixed(4))),
         filmFaderX: Number(filmFaderThumb.position.x.toFixed(4)),
         filmStripX: Number(filmStripMesh.position.x.toFixed(4)),
+        ultraActionX: Number(ultraWatch3D.actionBtn.position.x.toFixed(4)),
+        galaxySecRotZ: Number(galaxyWatch3D.secPivot.rotation.z.toFixed(4)),
       };
     },
   };
