@@ -35,15 +35,13 @@
       --spring-pill: cubic-bezier(0.32, 0.72, 0, 1);
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans CJK TC", sans-serif;
       --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      --container: 1120px;
+      --container: 1140px;
     }
 
     * { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
-      max-width: 100%;
-      overflow-x: clip;
     }
     body {
       margin: 0;
@@ -53,7 +51,6 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      max-width: 100%;
       overflow-x: clip;
     }
     a { color: inherit; text-decoration: none; }
@@ -67,16 +64,21 @@
     }
 
     /* =====================================================================
-       STICKY NAVIGATION & APPLE SPRING PILL LANGUAGE SWITCHER
+       STICKY NAVIGATION & APPLE SPRING PILL SWITCHER
        ===================================================================== */
     .site-nav {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 60;
-      background: rgba(243, 239, 230, 0.78);
+      background: rgba(243, 239, 230, 0.84);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--line);
+    }
+    main {
+      padding-top: 56px;
     }
     .nav-inner {
       max-width: var(--container);
@@ -176,13 +178,10 @@
       pointer-events: none;
       will-change: transform, width;
     }
-    .spring-pill .pill-thumb.no-anim {
-      transition: none !important;
-    }
     .spring-pill button {
       position: relative;
       z-index: 1;
-      padding: 4px 10px;
+      padding: 4px 11px;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -195,11 +194,11 @@
       color: var(--ink);
     }
     .spring-pill.is-dark-mode {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(27, 30, 35, 0.82);
       border-color: rgba(255, 255, 255, 0.12);
     }
     .spring-pill.is-dark-mode .pill-thumb {
-      background: #2b303a;
+      background: #333843;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
     }
     .spring-pill.is-dark-mode button { color: rgba(244, 241, 234, 0.62); }
@@ -221,80 +220,7 @@
       transform: translateY(-1px);
     }
 
-    /* =====================================================================
-       HERO — DIETER RAMS EDITORIAL LAYOUT × APPLE TACTILE STAGE
-       ===================================================================== */
-    .hero-section {
-      position: relative;
-      padding: clamp(44px, 6vw, 84px) 0 clamp(60px, 7vw, 96px);
-      overflow: hidden;
-    }
-    .hero-aura {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(620px 420px at 78% 42%, rgba(217, 104, 28, 0.09), transparent 70%),
-        radial-gradient(480px 380px at 18% 12%, rgba(205, 55, 38, 0.045), transparent 68%);
-      transition: opacity 0.65s var(--spring);
-    }
-    .hero-section.stage-dark .hero-aura {
-      background:
-        radial-gradient(660px 480px at 76% 46%, rgba(27, 30, 35, 0.14), transparent 70%),
-        radial-gradient(420px 340px at 76% 46%, rgba(217, 104, 28, 0.08), transparent 65%);
-    }
-    .hero-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(290px, 376px);
-      gap: clamp(36px, 6vw, 84px);
-      align-items: center;
-    }
-    .version-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.68);
-      border: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      letter-spacing: 0.04em;
-      color: var(--ink-2);
-      margin-bottom: 24px;
-    }
-    .version-dot {
-      width: 6.5px;
-      height: 6.5px;
-      border-radius: 50%;
-      background: var(--vermilion);
-      box-shadow: 0 0 0 3px rgba(205, 55, 38, 0.16);
-      flex-shrink: 0;
-    }
-    .hero h1 {
-      margin: 0 0 18px;
-      font-size: clamp(34px, 4.7vw, 56px);
-      line-height: 1.12;
-      letter-spacing: -0.028em;
-      font-weight: 760;
-      color: var(--ink);
-    }
-    .hero h1 .accent { color: var(--vermilion); }
-    .hero-sub {
-      margin: 0 0 32px;
-      font-size: clamp(16px, 1.55vw, 18.5px);
-      line-height: 1.65;
-      color: var(--ink-2);
-      max-width: 480px;
-      font-weight: 400;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -341,6 +267,136 @@
       font-size: 13.5px;
     }
 
+    /* =====================================================================
+       SECTION 1: UNIFIED STICKY 3D SCROLLYTELLING SHOWCASE
+       ===================================================================== */
+    .showcase-section {
+      position: relative;
+      padding: 0 0 clamp(40px, 5vw, 72px);
+    }
+    .showcase-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(640px 480px at 78% 36%, rgba(217, 104, 28, 0.085), transparent 70%),
+        radial-gradient(480px 380px at 14% 16%, rgba(205, 55, 38, 0.04), transparent 68%);
+      transition: opacity 0.6s var(--spring);
+    }
+    .showcase-section.stage-dark .showcase-aura {
+      background:
+        radial-gradient(680px 520px at 74% 42%, rgba(27, 30, 35, 0.14), transparent 70%),
+        radial-gradient(420px 340px at 74% 42%, rgba(217, 104, 28, 0.08), transparent 65%);
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr);
+      gap: clamp(28px, 4.5vw, 60px);
+      align-items: start;
+    }
+
+    /* Left Column: Narrative Chapters + Subtle Right-Edge Progress Rail */
+    .showcase-chapters {
+      position: relative;
+      padding-left: 0;
+    }
+    .chapter-rail {
+      position: fixed;
+      top: 50%;
+      right: max(14px, calc((100vw - var(--container)) / 2 - 28px));
+      left: auto;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 30;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+    .chapter-rail.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chapter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(27, 30, 35, 0.18);
+      padding: 0;
+      transition: height 0.36s var(--spring), background 0.25s ease, transform 0.25s ease;
+    }
+    .chapter-dot:hover {
+      background: rgba(27, 30, 35, 0.45);
+    }
+    .chapter-dot.is-active {
+      height: 26px;
+      background: var(--orange);
+    }
+
+    .story-chapter {
+      min-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px 0;
+      opacity: 0.42;
+      transition: opacity 0.48s var(--spring);
+    }
+    .story-chapter.is-hero-chapter {
+      min-height: 84vh;
+      padding-top: 24px;
+    }
+    .story-chapter.is-active {
+      opacity: 1;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      margin-bottom: 22px;
+    }
+    .version-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      box-shadow: 0 0 0 3px rgba(205, 55, 38, 0.16);
+      flex-shrink: 0;
+    }
+    .story-chapter h1 {
+      margin: 0 0 18px;
+      font-size: clamp(30px, 3.6vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.028em;
+      font-weight: 760;
+      color: var(--ink);
+    }
+    .story-chapter h1 .accent { color: var(--vermilion); }
+    .hero-sub {
+      margin: 0 0 28px;
+      font-size: clamp(16px, 1.45vw, 18px);
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 450px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-bottom: 24px;
+    }
     .hero-specs {
       display: flex;
       flex-wrap: wrap;
@@ -360,30 +416,96 @@
       height: 4px;
       border-radius: 50%;
       background: var(--orange);
-      opacity: 0.78;
+      opacity: 0.8;
     }
 
-    /* Hero Real-Device Phone Showcase */
-    .hero-stage {
+    .ch-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 12px;
+    }
+    .ch-title {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      font-weight: 740;
+      color: var(--ink);
+    }
+    .ch-desc {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink-2);
+      max-width: 440px;
+    }
+
+    /* Layer Chips inside Chapter 1 (Architecture Breakdown) */
+    .layer-tags {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 430px;
+    }
+    .layer-tag {
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--line);
+      font-size: 12.8px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .layer-tag-num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--orange);
+      letter-spacing: 0.06em;
+    }
+
+    /* Inline Chapter Controls (Ch 3 Studio Mode Pill) */
+    .ch-control-row {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Right Column: Sticky 3D Instrument Stage */
+    .showcase-stage-col {
+      position: sticky;
+      top: 68px;
+      height: calc(100vh - 80px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      justify-content: center;
+      gap: 14px;
+    }
+    .mobile-chapter-pills {
+      display: none;
     }
     .hero-stage-visual {
       position: relative;
-      width: min(100%, 380px);
+      width: 100%;
+      height: min(68vh, 610px);
       display: flex;
       justify-content: center;
       align-items: center;
     }
     .hero-3d-layer {
       position: absolute;
-      inset: -26px -34px;
+      inset: 0;
       z-index: 2;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.55s var(--spring);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -401,84 +523,48 @@
     .hero-stage-visual.is-3d-ready .hero-3d-layer.is-dragging {
       cursor: grabbing;
     }
-    .hero-stage-visual.is-3d-ready .phone-frame {
+    .hero-stage-visual.is-3d-ready .instrument-fallback {
       opacity: 0;
       visibility: hidden;
       transition: none;
       pointer-events: none;
     }
-    .phone-frame {
+
+    /* Clean Software Instrument Static Fallback (ZERO Smartphone Bezel!) */
+    .instrument-fallback {
       position: relative;
-      width: min(100%, 336px);
-      padding: 8px;
-      border-radius: 34px;
-      background: linear-gradient(155deg, #e5e1d8 0%, #cfcabf 48%, #b9b3a7 100%);
-      box-shadow:
-        0 34px 70px rgba(27, 30, 35, 0.2),
-        0 8px 20px rgba(27, 30, 35, 0.1),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-        inset 0 -1.5px 2px rgba(70, 64, 54, 0.25);
-      cursor: zoom-in;
-      transition: opacity 0.45s var(--spring), transform 0.5s var(--spring), box-shadow 0.5s var(--spring), background 0.55s var(--spring);
-      will-change: transform, opacity;
-    }
-    .phone-frame:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 42px 84px rgba(27, 30, 35, 0.24),
-        0 12px 26px rgba(27, 30, 35, 0.12),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
-    }
-    .hero-section.stage-dark .phone-frame {
-      background: linear-gradient(155deg, #3c414b 0%, #242830 50%, #171a20 100%);
-      box-shadow:
-        0 38px 80px rgba(10, 12, 16, 0.36),
-        0 10px 24px rgba(10, 12, 16, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        inset 0 -1.5px 2px rgba(0, 0, 0, 0.5);
-    }
-    .phone-screen {
-      position: relative;
-      border-radius: 26px;
+      height: min(60vh, 520px);
+      aspect-ratio: 900 / 1837;
+      border-radius: 22px;
       overflow: hidden;
       background: #14171c;
-      aspect-ratio: 900 / 1837;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(27, 30, 35, 0.14);
+      box-shadow:
+        0 30px 64px rgba(27, 30, 35, 0.18),
+        0 6px 16px rgba(27, 30, 35, 0.08);
+      cursor: zoom-in;
+      transition: opacity 0.42s var(--spring), transform 0.42s var(--spring);
     }
-    .phone-screen img {
-      position: absolute;
-      inset: 0;
+    .instrument-fallback:hover {
+      transform: translateY(-3px);
+    }
+    .instrument-fallback img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.48s var(--spring), transform 0.6s var(--spring);
     }
-    .phone-screen .hero-img-dark {
-      opacity: 0;
-    }
-    .hero-section.stage-dark .phone-screen .hero-img-dark {
-      opacity: 1;
-    }
-    .hero-section.stage-dark .phone-screen .hero-img-light {
-      opacity: 0;
-    }
-    .phone-sheen {
-      position: absolute;
-      inset: 0;
-      border-radius: 26px;
-      pointer-events: none;
-      background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, 0.18), transparent 52%);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-    .phone-frame:hover .phone-sheen { opacity: 1; }
 
-    .stage-controls {
+    /* Floating Stage Control Dock */
+    .stage-dock {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      gap: 10px 12px;
     }
     .stage-hint {
+      width: 100%;
+      text-align: center;
       font-size: 12px;
       color: var(--muted);
       letter-spacing: 0.01em;
@@ -517,10 +603,9 @@
       margin: 10px 0 0;
       font-size: 16px;
       color: var(--muted);
-      max-width: 520px;
+      max-width: 540px;
     }
 
-    /* Subtle Apple Spring Scroll Reveal */
     .reveal {
       opacity: 0;
       transform: translateY(16px);
@@ -532,172 +617,12 @@
     }
 
     /* =====================================================================
-       SECTION 1: APPLE-STYLE HORIZONTAL SNAP GALLERY (8 PHONE SHOTS)
-       ===================================================================== */
-    .gallery-section {
-      padding: clamp(64px, 8vw, 104px) 0 clamp(68px, 8vw, 108px);
-      border-top: 1px solid var(--line);
-      overflow: hidden;
-    }
-    .gallery-rail {
-      display: flex;
-      gap: 22px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 8px max(24px, calc((100vw - var(--container)) / 2 + 24px)) 24px;
-    }
-    .gallery-rail::-webkit-scrollbar { display: none; }
-
-    .shot-card {
-      flex: 0 0 clamp(244px, 24vw, 296px);
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      text-align: left;
-      padding: 0;
-      cursor: zoom-in;
-    }
-    .shot-media {
-      position: relative;
-      border-radius: 28px;
-      padding: 10px;
-      background: linear-gradient(160deg, #faf8f3 0%, #ede8de 100%);
-      border: 1px solid rgba(27, 30, 35, 0.08);
-      box-shadow:
-        0 14px 32px rgba(27, 30, 35, 0.07),
-        0 2px 6px rgba(27, 30, 35, 0.04);
-      transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring), border-color 0.3s ease;
-    }
-    .shot-card:hover .shot-media {
-      transform: translateY(-6px);
-      border-color: rgba(27, 30, 35, 0.16);
-      box-shadow:
-        0 26px 52px rgba(27, 30, 35, 0.13),
-        0 6px 14px rgba(27, 30, 35, 0.06);
-    }
-    .shot-media-inner {
-      border-radius: 20px;
-      overflow: hidden;
-      background: #171a20;
-      aspect-ratio: 900 / 1837;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
-    }
-    .shot-media-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.65s var(--spring);
-    }
-    .shot-card:hover .shot-media-inner img {
-      transform: scale(1.022);
-    }
-    .shot-index {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.92);
-      background: rgba(20, 23, 28, 0.54);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      opacity: 0;
-      transform: translateY(-2px);
-      transition: opacity 0.28s ease, transform 0.28s var(--spring);
-    }
-    .shot-card:hover .shot-index {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .shot-meta {
-      padding: 0 6px;
-    }
-    .shot-title {
-      font-size: 15px;
-      font-weight: 660;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-      margin: 0 0 3px;
-    }
-    .shot-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    /* Gallery Bottom Controls (Apple Frosted Chevrons + Progress Dots) */
-    .gallery-bar {
-      max-width: var(--container);
-      margin: 12px auto 0;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .gallery-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .gallery-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(27, 30, 35, 0.18);
-      padding: 0;
-      transition: width 0.36s var(--spring), background 0.25s ease;
-    }
-    .gallery-dot.is-active {
-      width: 24px;
-      background: var(--ink);
-    }
-    .gallery-arrows {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .round-arrow {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      line-height: 1;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 4px 12px rgba(27, 30, 35, 0.06);
-      transition: background 0.2s ease, transform 0.24s var(--spring), opacity 0.2s ease;
-    }
-    .round-arrow:hover:not(:disabled) {
-      background: #ffffff;
-      transform: scale(1.06);
-    }
-    .round-arrow:disabled {
-      opacity: 0.32;
-      cursor: default;
-    }
-
-    /* =====================================================================
-       SECTION 2: OBSIDIAN DARK HARDWARE BAND (NIGHT MODE + DUAL WATCHES)
+       SECTION 2: OBSIDIAN DARK HOROLOGY BAND (DUAL WATCHES + 3D ACOUSTIC)
        ===================================================================== */
     .dark-band {
       background: var(--dark-bg);
       color: var(--dark-ink);
-      padding: clamp(72px, 9vw, 120px) 0;
+      padding: clamp(72px, 9vw, 118px) 0;
       position: relative;
       overflow: hidden;
     }
@@ -794,93 +719,8 @@
       flex-shrink: 0;
     }
 
-    /* Full-width Night Machine Feature Row inside Dark Band */
-    .dark-feature-row {
-      grid-column: 1 / -1;
-      background: linear-gradient(150deg, #1b1f27 0%, #13161c 100%);
-      border: 1px solid var(--dark-line);
-      border-radius: 28px;
-      padding: clamp(24px, 4vw, 38px);
-      display: grid;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: clamp(24px, 4vw, 48px);
-      align-items: center;
-    }
-    .dark-feature-copy h3 {
-      margin: 0 0 10px;
-      font-size: clamp(22px, 2.5vw, 30px);
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--dark-ink);
-    }
-    .dark-feature-copy p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--dark-muted);
-      max-width: 390px;
-    }
-    .dark-phones {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      align-items: center;
-    }
-    .dark-phone-thumb {
-      padding: 0;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #0c0e12;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
-      aspect-ratio: 900 / 1837;
-      cursor: zoom-in;
-      transition: transform 0.45s var(--spring), border-color 0.3s ease;
-    }
-    .dark-phone-thumb:hover {
-      transform: translateY(-5px);
-      border-color: rgba(255, 255, 255, 0.26);
-    }
-    .dark-phone-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
     /* =====================================================================
-       SECTION 3: THREE DESIGN PRINCIPLES (MINIMALIST 3-COLUMN STRIP)
-       ===================================================================== */
-    .principles-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(24px, 4vw, 48px);
-    }
-    .principle-item {
-      padding-top: 20px;
-      border-top: 1px solid var(--line-strong);
-    }
-    .principle-num {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      letter-spacing: 0.14em;
-      color: var(--orange);
-      margin-bottom: 12px;
-    }
-    .principle-item h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      font-weight: 680;
-      letter-spacing: -0.015em;
-    }
-    .principle-item p {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.65;
-      color: var(--ink-2);
-    }
-
-    /* =====================================================================
-       SECTION 3B: PRIVACY & LOCAL-FIRST ARCHITECTURE (3 DATA-BOUNDARY CARDS)
+       SECTION 3: PRIVACY & LOCAL-FIRST ARCHITECTURE (3 DATA-BOUNDARY CARDS)
        ===================================================================== */
     .privacy-grid {
       display: grid;
@@ -1099,15 +939,13 @@
     }
 
     /* =====================================================================
-       SECTION 5: 4 COMPACT FAQS + COMMUNITY & ANONYMOUS MAILBOX
+       SECTION 5 & 6: COMPACT FAQ + COMMUNITY & ANONYMOUS MAILBOX
        ===================================================================== */
     .faq-list {
       border-top: 1px solid var(--line);
       max-width: 820px;
     }
-    .faq-item {
-      border-bottom: 1px solid var(--line);
-    }
+    .faq-item { border-bottom: 1px solid var(--line); }
     .faq-item summary {
       list-style: none;
       padding: 18px 0;
@@ -1147,7 +985,6 @@
       text-underline-offset: 3px;
     }
 
-    /* Feedback Grid */
     .feedback-grid {
       display: grid;
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -1205,7 +1042,6 @@
       flex-shrink: 0;
     }
 
-    /* Anonymous Form Controls */
     .fb-form {
       display: flex;
       flex-direction: column;
@@ -1365,7 +1201,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(15, 17, 21, 0.84);
+      background: rgba(15, 17, 21, 0.86);
       backdrop-filter: blur(26px) saturate(140%);
       -webkit-backdrop-filter: blur(26px) saturate(140%);
       opacity: 0;
@@ -1434,7 +1270,7 @@
       max-height: 75vh;
       width: auto;
       height: auto;
-      border-radius: 22px;
+      border-radius: 20px;
       box-shadow: 0 36px 90px rgba(0, 0, 0, 0.56);
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: #12151a;
@@ -1489,44 +1325,90 @@
        RESPONSIVE BREAKPOINTS
        ===================================================================== */
     @media (max-width: 960px) {
-      .nav-inner {
-        grid-template-columns: auto 1fr;
-      }
+      .nav-inner { grid-template-columns: auto 1fr; }
       .nav-center { display: none; }
-      .hero-grid {
+
+      .showcase-grid {
         grid-template-columns: 1fr;
-        text-align: left;
+        gap: 12px;
       }
-      .hero-stage { align-items: center; }
+      .chapter-rail { display: none; }
+      .showcase-chapters { padding-left: 0; }
+
+      /* Mobile Sticky Compact 3D Stage on Top */
+      .showcase-stage-col {
+        order: -1;
+        position: sticky;
+        top: 54px;
+        height: auto;
+        z-index: 25;
+        margin: 0 -24px;
+        padding: 12px 18px 14px;
+        background: rgba(243, 239, 230, 0.9);
+        backdrop-filter: saturate(160%) blur(18px);
+        -webkit-backdrop-filter: saturate(160%) blur(18px);
+        border-bottom: 1px solid var(--line);
+        gap: 10px;
+      }
+      .mobile-chapter-pills {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mob-ch-btn {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        background: rgba(27, 30, 35, 0.055);
+        border: 1px solid transparent;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .mob-ch-btn.is-active {
+        background: var(--ink);
+        color: #f7f4ed;
+      }
+      .hero-stage-visual {
+        height: min(40vh, 330px);
+      }
+      .instrument-fallback {
+        height: min(37vh, 300px);
+        border-radius: 16px;
+      }
+      .stage-hint { display: none; }
+
+      .story-chapter,
+      .story-chapter.is-hero-chapter {
+        min-height: auto;
+        padding: 36px 0;
+        opacity: 1;
+        border-bottom: 1px solid var(--line);
+      }
+      .story-chapter:last-child { border-bottom: none; }
+
       .dark-bento,
-      .dark-feature-row,
       .privacy-grid,
       .dl-grid,
-      .principles-grid,
       .feedback-grid {
         grid-template-columns: 1fr;
       }
-      .dark-feature-row { gap: 28px; }
       .privacy-banner {
         flex-direction: column;
         align-items: flex-start;
       }
     }
+
     @media (max-width: 600px) {
       .nav-inner { padding: 10px 16px; gap: 8px; }
       .nav-cta { display: none; }
       .wrap { padding: 0 18px; }
-      .gallery-rail {
-        padding-left: 18px;
-        padding-right: 18px;
-        gap: 14px;
-      }
-      .shot-card { flex-basis: 74vw; }
-      .gallery-bar { padding: 0 18px; }
-      .phone-frame { width: min(86vw, 310px); }
-      .hero-3d-layer { inset: -18px -12px; }
-      .hero-actions .btn { width: 100%; }
+      .showcase-stage-col { margin: 0 -18px; padding: 10px 14px 12px; }
+      .hero-actions .btn,
       .privacy-banner .btn { width: 100%; }
+      .layer-tags { grid-template-columns: 1fr; }
       .lb-nav {
         top: auto;
         bottom: 22px;
@@ -1541,6 +1423,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
+      .story-chapter { opacity: 1; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
@@ -1550,7 +1433,7 @@
 </head>
 <body>
 
-  <!-- 1. Minimal Sticky Header -->
+  <!-- Minimal Sticky Header -->
   <header class="site-nav">
     <div class="nav-inner">
       <div class="nav-left">
@@ -1562,7 +1445,7 @@
       </div>
 
       <nav class="nav-center" aria-label="Primary">
-        <a href="#gallery" data-i18n="navGallery">界面</a>
+        <a href="#showcase" data-i18n="navFeatures">功能</a>
         <a href="#privacy" data-i18n="navPrivacy">隐私</a>
         <a href="#download" data-i18n="navDownload">下载</a>
         <a href="#feedback" data-i18n="navFeedback">反馈</a>
@@ -1581,235 +1464,157 @@
   </header>
 
   <main id="top">
-    <!-- 2. Hero Section -->
-    <section class="hero-section" id="heroSection">
-      <div class="hero-aura" aria-hidden="true"></div>
+    <!-- 1. Unified Sticky 3D Scrollytelling Showcase (5 Chapters × 1 Living Braun Instrument) -->
+    <section class="showcase-section" id="showcase">
+      <div class="showcase-aura" aria-hidden="true"></div>
+
+      <!-- Desktop Left Progress Dots -->
+      <div class="chapter-rail" id="chapterRail" aria-label="Chapters">
+        <button type="button" class="chapter-dot is-active" data-goto-ch="0" aria-label="Chapter 1"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="1" aria-label="Chapter 2"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="2" aria-label="Chapter 3"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="3" aria-label="Chapter 4"></button>
+        <button type="button" class="chapter-dot" data-goto-ch="4" aria-label="Chapter 5"></button>
+      </div>
+
       <div class="wrap">
-        <div class="hero-grid">
-          <div class="hero">
-            <div class="version-pill">
-              <span class="version-dot" aria-hidden="true"></span>
-              <span id="publicVersionBadge">iOS v1.0.0 (4143) · Android v1.0.0 (4141)</span>
-            </div>
-            <h1 id="heroHeading">把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。</h1>
-            <p class="hero-sub" data-i18n="heroSub">
-              一台装进口袋的博朗拟物语音卡片机。一键秒录、端侧离线转写，用真实质感接住每一刻灵感。
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">
-                <span></span>
-                <span data-i18n="heroIosBtn">Apple TestFlight</span>
-              </a>
-              <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-release.apk">
-                <span>↓</span>
-                <span id="heroAndroidMirrorLabel">Android 离线版 (199 MB)</span>
-              </a>
-            </div>
-            <div class="hero-specs">
-              <span data-i18n="spec1">纯离线转写</span>
-              <span data-i18n="spec2">零账号本地优先</span>
-              <span data-i18n="spec3">手机 / 手表 / Mac</span>
-            </div>
+        <div class="showcase-grid">
+          <!-- Left Column: 5 Crisp Scrollytelling Chapters -->
+          <div class="showcase-chapters">
+            <!-- Chapter 0: Hero Overview -->
+            <article class="story-chapter is-hero-chapter is-active" id="ch-0" data-chapter="0">
+              <div class="version-pill">
+                <span class="version-dot" aria-hidden="true"></span>
+                <span id="publicVersionBadge">iOS v1.0.0 (4143) · Android v1.0.0 (4141)</span>
+              </div>
+              <h1 id="heroHeading">把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。</h1>
+              <p class="hero-sub" data-i18n="heroSub">
+                一台装进口袋的博朗拟物语音卡片机。一键秒录、端侧离线转写，用真实质感接住每一刻灵感。
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">
+                  <span></span>
+                  <span data-i18n="heroIosBtn">Apple TestFlight</span>
+                </a>
+                <a class="btn btn-orange" id="heroAndroidMirrorBtn" href="https://ghfast.top/https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4141/app-release.apk">
+                  <span>↓</span>
+                  <span id="heroAndroidMirrorLabel">Android 离线版 (199 MB)</span>
+                </a>
+              </div>
+              <div class="hero-specs">
+                <span data-i18n="spec1">纯离线转写</span>
+                <span data-i18n="spec2">零账号本地优先</span>
+                <span data-i18n="spec3">手机 / 手表 / Mac</span>
+              </div>
+            </article>
+
+            <!-- Chapter 1: 5-Layer Braun Architecture Exploded View -->
+            <article class="story-chapter" id="ch-1" data-chapter="1">
+              <div class="ch-eyebrow" data-i18n="ch1Kicker">LAYER 01 · ARCHITECTURE</div>
+              <h2 class="ch-title">五层精密结构，<br />软件本身即是仪器。</h2>
+              <p class="ch-desc" data-i18n="ch1Desc">
+                向下滚动拆解机身：顶部模拟 VU 指针与深色 OLED 提醒屏实时联动，中间四张彩色书脊卡片错落叠放，底部博朗橙滑杆与朱红录音键一指盲操。
+              </p>
+              <div class="layer-tags">
+                <div class="layer-tag"><span class="layer-tag-num">A</span><span data-i18n="layerA">模拟 VU + OLED</span></div>
+                <div class="layer-tag"><span class="layer-tag-num">B</span><span data-i18n="layerB">彩色书脊纸叠</span></div>
+                <div class="layer-tag"><span class="layer-tag-num">C</span><span data-i18n="layerC">四档博朗橙滑杆</span></div>
+                <div class="layer-tag"><span class="layer-tag-num">D</span><span data-i18n="layerD">朱红实体录音键</span></div>
+              </div>
+            </article>
+
+            <!-- Chapter 2: Multi-Select & Vermilion Slide-to-Delete -->
+            <article class="story-chapter" id="ch-2" data-chapter="2">
+              <div class="ch-eyebrow" data-i18n="ch2Kicker">LAYER 02 · SAFETY DELETE</div>
+              <h2 class="ch-title">长按多选，<br />滑动确认防误删。</h2>
+              <p class="ch-desc" data-i18n="ch2Desc">
+                告别烦人弹窗与意外误触。长按任意卡片进入多选整理，只有将底部朱红安全滑杆向右推到底，伴随厚棉纸手撕棚录音效才会真正删除。
+              </p>
+            </article>
+
+            <!-- Chapter 3: Film Share Workshop & Collection Long Card -->
+            <article class="story-chapter" id="ch-3" data-chapter="3">
+              <div class="ch-eyebrow" data-i18n="ch3Kicker">LAYER 03 · FILM STUDIO</div>
+              <h2 class="ch-title">歌词式胶片工坊，<br />与合集闪记长图。</h2>
+              <p class="ch-desc" data-i18n="ch3Desc">
+                拨动 01–08 博朗橙推子切换 8 款 300DPI 高清胶片版式，或一键将多张闪记拼合为彩色书脊长图，把零碎灵感冲印成可收藏的作品。
+              </p>
+              <div class="ch-control-row">
+                <div class="spring-pill" id="studioModeToggle" role="group" aria-label="Studio Mode">
+                  <span class="pill-thumb" aria-hidden="true"></span>
+                  <button type="button" data-studio="workshop" aria-pressed="true" data-i18n="studioFilm">柯达胶片</button>
+                  <button type="button" data-studio="collection" aria-pressed="false" data-i18n="studioLong">合集长图</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Chapter 4: Tactile Braun Settings Panel -->
+            <article class="story-chapter" id="ch-4" data-chapter="4">
+              <div class="ch-eyebrow" data-i18n="ch4Kicker">LAYER 04 · TACTILE SETTINGS</div>
+              <h2 class="ch-title">同源博朗拟物设置，<br />日夜双色皆顺手。</h2>
+              <p class="ch-desc" data-i18n="ch4Desc">
+                连设置页也遵循同一套工业语言：三档阻尼外观旋钮、5 竖纹博朗橙字号滑杆与带灯实体键排，点击右侧「白天 / 黑夜」可即时预览双色精工。
+              </p>
+            </article>
           </div>
 
-          <div class="hero-stage">
+          <!-- Right Column: Single Sticky 3D Software Instrument Stage -->
+          <div class="showcase-stage-col">
+            <!-- Mobile Compact 5-Chapter Pills -->
+            <div class="mobile-chapter-pills" id="mobileChapterPills" role="tablist" aria-label="Feature chapters">
+              <button type="button" class="mob-ch-btn is-active" data-goto-ch="0" data-i18n="tab0">总览</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="1" data-i18n="tab1">层次</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="2" data-i18n="tab2">删除</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="3" data-i18n="tab3">工坊</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="4" data-i18n="tab4">设置</button>
+            </div>
+
             <div class="hero-stage-visual" id="heroStageVisual">
-              <div class="phone-frame" id="heroPhoneFrame" role="button" tabindex="0" aria-label="查看大图">
-                <div class="phone-screen">
-                  <img
-                    id="heroImgLight"
-                    class="hero-img-light"
-                    src="/flashmemo/assets/shots/hero-light.webp"
-                    alt="留声闪记 日间主机"
-                    fetchpriority="high"
-                    decoding="async"
-                  />
-                  <img
-                    id="heroImgDark"
-                    class="hero-img-dark"
-                    src="/flashmemo/assets/shots/hero-dark.webp"
-                    alt="留声闪记 黑夜主机"
-                    decoding="async"
-                  />
-                  <div class="phone-sheen" aria-hidden="true"></div>
-                </div>
+              <div class="instrument-fallback" id="instrumentFallback" role="button" tabindex="0" aria-label="查看大图">
+                <img
+                  id="fallbackImg"
+                  src="/flashmemo/assets/shots/hero-light.webp"
+                  alt="留声闪记"
+                  fetchpriority="high"
+                  decoding="async"
+                />
               </div>
               <div class="hero-3d-layer" id="hero3dLayer" aria-hidden="true">
                 <canvas id="hero3dCanvas"></canvas>
               </div>
             </div>
 
-            <div class="stage-controls">
+            <div class="stage-dock">
               <div class="spring-pill" id="heroThemeToggle" role="group" aria-label="Appearance">
                 <span class="pill-thumb" aria-hidden="true"></span>
                 <button type="button" data-theme="light" aria-pressed="true" data-i18n="themeLight">白天</button>
                 <button type="button" data-theme="dark" aria-pressed="false" data-i18n="themeDark">黑夜</button>
               </div>
-              <span class="stage-hint" data-i18n="tapZoom">拖拽 3D 旋转 · 点击放大</span>
+              <div class="spring-pill" id="explodeToggle" role="group" aria-label="Layer view">
+                <span class="pill-thumb" aria-hidden="true"></span>
+                <button type="button" data-explode="0" aria-pressed="true" data-i18n="viewMerged">合体</button>
+                <button type="button" data-explode="1" aria-pressed="false" data-i18n="viewExploded">拆解</button>
+              </div>
+              <div class="stage-hint" data-i18n="tapZoom">拖拽 3D 旋转 · 点击放大</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Real Screenshot Gallery (Apple-style Horizontal Snap Carousel) -->
-    <section class="gallery-section" id="gallery">
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div>
-            <div class="sec-kicker" data-i18n="galleryKicker">01 / INTERFACE</div>
-            <h2 class="sec-title" data-i18n="galleryTitle">每一屏，都是真机实拍。</h2>
-            <p class="sec-sub" data-i18n="gallerySub">少即是多。克制的德系刻度、真实纸张触感，点击任意画面全屏细看。</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-rail" id="galleryRail" aria-label="App Screenshots">
-        <button type="button" class="shot-card" data-lightbox-idx="0">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img id="galleryShot0Img" src="/flashmemo/assets/shots/hero-light.webp" alt="" />
-            </div>
-            <span class="shot-index">01</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s0Title">日间主机</div>
-            <p class="shot-desc" data-i18n="s0Desc">暖纸卡盒与博朗橙分类滑杆</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="1">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/hero-dark.webp" alt="" />
-            </div>
-            <span class="shot-index">02</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s1Title">黑夜主机</div>
-            <p class="shot-desc" data-i18n="s1Desc">低眩光深空灰，深夜静谧记录</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="2">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-multi-delete.webp" alt="" />
-            </div>
-            <span class="shot-index">03</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s2Title">滑动确认删除</div>
-            <p class="shot-desc" data-i18n="s2Desc">长按多选，朱红安全滑杆防误删</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="3">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-share-workshop.webp" alt="" />
-            </div>
-            <span class="shot-index">04</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s3Title">歌词式胶片工坊</div>
-            <p class="shot-desc" data-i18n="s3Desc">8 款胶片版式，300DPI 高清冲印</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="4">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-collection-long.webp" alt="" />
-            </div>
-            <span class="shot-index">05</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s4Title">合集闪记长图</div>
-            <p class="shot-desc" data-i18n="s4Desc">多张卡片一键拼合彩色书脊长图</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="5">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-settings-light.webp" alt="" />
-            </div>
-            <span class="shot-index">06</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s5Title">拟物设置 · 日间</div>
-            <p class="shot-desc" data-i18n="s5Desc">三档阻尼旋钮与字号滑杆</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="6">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-settings-dark.webp" alt="" />
-            </div>
-            <span class="shot-index">07</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s6Title">拟物设置 · 黑夜</div>
-            <p class="shot-desc" data-i18n="s6Desc">带灯实体按键排，同源双色精工</p>
-          </div>
-        </button>
-
-        <button type="button" class="shot-card" data-lightbox-idx="7">
-          <div class="shot-media">
-            <div class="shot-media-inner">
-              <img src="/flashmemo/assets/shots/shot-manual.webp" alt="" />
-            </div>
-            <span class="shot-index">08</span>
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title" data-i18n="s7Title">四步手绘手册</div>
-            <p class="shot-desc" data-i18n="s7Desc">翻页式工业说明书，一分钟上手</p>
-          </div>
-        </button>
-      </div>
-
-      <div class="gallery-bar">
-        <div class="gallery-dots" id="galleryDots" aria-label="Slide indicators"></div>
-        <div class="gallery-arrows">
-          <button type="button" class="round-arrow" id="galleryPrev" aria-label="Previous">‹</button>
-          <button type="button" class="round-arrow" id="galleryNext" aria-label="Next">›</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Obsidian Dark Hardware Band (Night Mode + Dual Precision Watchfaces) -->
+    <!-- 2. Obsidian Dark Horology Band (Dual Watchfaces + 3D Acoustic Spectrum) -->
     <section class="dark-band" id="horology">
       <canvas id="acoustic3dCanvas" class="acoustic-3d-canvas" aria-hidden="true"></canvas>
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <div class="sec-kicker" data-i18n="darkKicker">02 / DARK &amp; HOROLOGY</div>
-            <h2 class="sec-title" data-i18n="darkTitle">夜色主机，与腕上精工。</h2>
-            <p class="sec-sub" data-i18n="darkSub">为深夜与抬腕而生。暗夜模式与双表盘套装，离线也能随时捕捉闪念。</p>
+            <div class="sec-kicker" data-i18n="darkKicker">02 / HOROLOGY</div>
+            <h2 class="sec-title" data-i18n="darkTitle">抬腕精工，离线秒录。</h2>
+            <p class="sec-sub" data-i18n="darkSub">为 Apple Watch Ultra 与 Galaxy Watch5 Pro 定制的德系表盘，不掏手机也能随时留声。</p>
           </div>
         </div>
 
         <div class="dark-bento">
-          <!-- Asymmetric Obsidian Dark Mode Feature -->
-          <div class="dark-feature-row reveal">
-            <div class="dark-feature-copy">
-              <div class="sec-kicker" style="margin-bottom: 8px;" data-i18n="nightKicker">OBSIDIAN NIGHT</div>
-              <h3 data-i18n="nightTitle">深夜不刺眼的博朗黑胶机身</h3>
-              <p data-i18n="nightDesc">哑光深炭面板配合微弱琥珀指示灯，关灯后翻阅与录音依然安静克制。</p>
-            </div>
-            <div class="dark-phones">
-              <button type="button" class="dark-phone-thumb" data-lightbox-idx="1" aria-label="黑夜主机">
-                <img src="/flashmemo/assets/shots/hero-dark.webp" alt="黑夜主机" />
-              </button>
-              <button type="button" class="dark-phone-thumb" data-lightbox-idx="6" aria-label="拟物设置 黑夜">
-                <img src="/flashmemo/assets/shots/shot-settings-dark.webp" alt="拟物设置 黑夜" />
-              </button>
-            </div>
-          </div>
-
-          <!-- Apple Watch Ultra -->
           <button type="button" class="dark-card reveal" data-lightbox-idx="8">
             <div class="watch-frame">
               <img src="/flashmemo/assets/shots/shot-watch-ultra.webp" alt="Apple Watch Ultra" />
@@ -1823,7 +1628,6 @@
             </div>
           </button>
 
-          <!-- Galaxy Watch5 Pro -->
           <button type="button" class="dark-card reveal" data-lightbox-idx="9">
             <div class="watch-frame">
               <img src="/flashmemo/assets/shots/shot-watch-galaxy.webp" alt="Galaxy Watch5 Pro" />
@@ -1840,30 +1644,7 @@
       </div>
     </section>
 
-    <!-- 5. Three Core Design Philosophies -->
-    <section class="section">
-      <div class="wrap">
-        <div class="principles-grid">
-          <div class="principle-item reveal">
-            <div class="principle-num">01</div>
-            <h3 data-i18n="p1Title">一键秒录 · 离线提醒</h3>
-            <p data-i18n="p1Desc">电源键或操作按钮直开录音，端侧离线转写文字并自动设好自然周提醒。</p>
-          </div>
-          <div class="principle-item reveal">
-            <div class="principle-num">02</div>
-            <h3 data-i18n="p2Title">德系手感 · 真实拟音</h3>
-            <p data-i18n="p2Desc">实体拨键阻尼震动与厚棉纸手撕棚录音效，让每次记下都像摆弄精密仪器。</p>
-          </div>
-          <div class="principle-item reveal">
-            <div class="principle-num">03</div>
-            <h3 data-i18n="p3Title">零账号 · 本地优先</h3>
-            <p data-i18n="p3Desc">无需注册、无广告追踪，数据默认仅留本机；可按需直连 iCloud 或坚果云。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Privacy & Local-First Architecture -->
+    <!-- 3. Privacy & Local-First Architecture -->
     <section class="section" id="privacy">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -1931,7 +1712,7 @@
       </div>
     </section>
 
-    <!-- 7. Clean Ecosystem Download -->
+    <!-- 4. Clean Ecosystem Download -->
     <section class="section" id="download">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -2004,7 +1785,7 @@
       </div>
     </section>
 
-    <!-- 8. Compact FAQ (4 Essential Questions) -->
+    <!-- 5. Compact FAQ (4 Essential Questions) -->
     <section class="section" id="faq">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -2035,7 +1816,7 @@
       </div>
     </section>
 
-    <!-- 9. Community Channel & Anonymous Feedback Mailbox -->
+    <!-- 6. Community Channel & Anonymous Feedback Mailbox -->
     <section class="section" id="feedback">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -2174,7 +1955,7 @@
           pageDesc: '把一闪而过的念头，冲印成手心的卡片。博朗拟物语音卡片机，一键秒录、端侧离线转写、8 款胶片分享工坊，支持 iPhone、Android、双表盘与 Mac。',
           brandName: '留声闪记',
           backTitle: '返回老y的自制工具集',
-          navGallery: '界面',
+          navFeatures: '功能',
           navPrivacy: '隐私',
           navDownload: '下载',
           navFeedback: '反馈',
@@ -2186,12 +1967,34 @@
           spec1: '纯离线转写',
           spec2: '零账号本地优先',
           spec3: '手机 / 手表 / Mac',
+          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
+          ch1TitleHtml: '五层精密结构，<br />软件本身即是仪器。',
+          ch1Desc: '向下滚动拆解机身：顶部模拟 VU 指针与深色 OLED 提醒屏实时联动，中间四张彩色书脊卡片错落叠放，底部博朗橙滑杆与朱红录音键一指盲操。',
+          layerA: '模拟 VU + OLED',
+          layerB: '彩色书脊纸叠',
+          layerC: '四档博朗橙滑杆',
+          layerD: '朱红实体录音键',
+          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
+          ch2TitleHtml: '长按多选，<br />滑动确认防误删。',
+          ch2Desc: '告别烦人弹窗与意外误触。长按任意卡片进入多选整理，只有将底部朱红安全滑杆向右推到底，伴随厚棉纸手撕棚录音效才会真正删除。',
+          ch3Kicker: 'LAYER 03 · FILM STUDIO',
+          ch3TitleHtml: '歌词式胶片工坊，<br />与合集闪记长图。',
+          ch3Desc: '拨动 01–08 博朗橙推子切换 8 款 300DPI 高清胶片版式，或一键将多张闪记拼合为彩色书脊长图，把零碎灵感冲印成可收藏的作品。',
+          studioFilm: '柯达胶片',
+          studioLong: '合集长图',
+          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
+          ch4TitleHtml: '同源博朗拟物设置，<br />日夜双色皆顺手。',
+          ch4Desc: '连设置页也遵循同一套工业语言：三档阻尼外观旋钮、5 竖纹博朗橙字号滑杆与带灯实体键排，点击右侧「白天 / 黑夜」可即时预览双色精工。',
+          tab0: '总览',
+          tab1: '层次',
+          tab2: '删除',
+          tab3: '工坊',
+          tab4: '设置',
           themeLight: '白天',
           themeDark: '黑夜',
+          viewMerged: '合体',
+          viewExploded: '拆解',
           tapZoom: '拖拽 3D 旋转 · 点击放大',
-          galleryKicker: '01 / INTERFACE',
-          galleryTitle: '每一屏，都是真机实拍。',
-          gallerySub: '少即是多。克制的德系刻度、真实纸张触感，点击任意画面全屏细看。',
           s0Title: '日间主机',
           s0Desc: '暖纸卡盒与博朗橙分类滑杆',
           s1Title: '黑夜主机',
@@ -2208,22 +2011,13 @@
           s6Desc: '带灯实体按键排，同源双色精工',
           s7Title: '四步手绘手册',
           s7Desc: '翻页式工业说明书，一分钟上手',
-          darkKicker: '02 / DARK & HOROLOGY',
-          darkTitle: '夜色主机，与腕上精工。',
-          darkSub: '为深夜与抬腕而生。暗夜模式与双表盘套装，离线也能随时捕捉闪念。',
-          nightKicker: 'OBSIDIAN NIGHT',
-          nightTitle: '深夜不刺眼的博朗黑胶机身',
-          nightDesc: '哑光深炭面板配合微弱琥珀指示灯，关灯后翻阅与录音依然安静克制。',
+          darkKicker: '02 / HOROLOGY',
+          darkTitle: '抬腕精工，离线秒录。',
+          darkSub: '为 Apple Watch Ultra 与 Galaxy Watch5 Pro 定制的德系表盘，不掏手机也能随时留声。',
           w0Title: 'Apple Watch Ultra',
           w0Desc: '精工双色表盘套装，iPhone 一键安装，抬腕离线秒录。',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: '原生博朗 BN0032 三色指针表盘，3 点钟键即刻闪录。',
-          p1Title: '一键秒录 · 离线提醒',
-          p1Desc: '电源键或操作按钮直开录音，端侧离线转写文字并自动设好自然周提醒。',
-          p2Title: '德系手感 · 真实拟音',
-          p2Desc: '实体拨键阻尼震动与厚棉纸手撕棚录音效，让每次记下都像摆弄精密仪器。',
-          p3Title: '零账号 · 本地优先',
-          p3Desc: '无需注册、无广告追踪，数据默认仅留本机；可按需直连 iCloud 或坚果云。',
           privKicker: '03 / PRIVACY',
           privTitle: '你的想法，只属于你的设备。',
           privSub: '默认本地离线，无需账号；云同步与官网反馈严格分区，每一份数据的去向都清晰可见。',
@@ -2308,7 +2102,7 @@
           pageDesc: '把一閃而過的念頭，沖印成手心的卡片。百靈擬物語音卡片機，一鍵秒錄、本機離線轉寫、8 款底片分享工坊，支援 iPhone、Android、雙錶盤與 Mac。',
           brandName: '留聲閃記',
           backTitle: '返回老y的自製工具集',
-          navGallery: '介面',
+          navFeatures: '功能',
           navPrivacy: '隱私',
           navDownload: '下載',
           navFeedback: '回饋',
@@ -2320,12 +2114,34 @@
           spec1: '純離線轉寫',
           spec2: '零帳號本機優先',
           spec3: '手機 / 手錶 / Mac',
+          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
+          ch1TitleHtml: '五層精密結構，<br />軟體本身即是儀器。',
+          ch1Desc: '向下捲動拆解機身：頂部類比 VU 指針與深色 OLED 提醒窗即時聯動，中間四張彩色書背卡片錯落疊放，底部百靈橘滑桿與朱紅錄音鍵一指盲操。',
+          layerA: '類比 VU + OLED',
+          layerB: '彩色書背紙疊',
+          layerC: '四段百靈橘滑桿',
+          layerD: '朱紅實體錄音鍵',
+          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
+          ch2TitleHtml: '長按多選，<br />滑動確認防誤刪。',
+          ch2Desc: '告別干擾彈窗與意外誤觸。長按任意卡片進入多選整理，唯有將底部朱紅安全滑桿向右推到底，伴隨厚棉紙手撕實錄音效才會真正刪除。',
+          ch3Kicker: 'LAYER 03 · FILM STUDIO',
+          ch3TitleHtml: '歌詞式底片工坊，<br />與合集閃記長圖。',
+          ch3Desc: '撥動 01–08 百靈橘推桿切換 8 款 300DPI 高解析底片版式，或一鍵將多張閃記拼合為彩色書背長圖，把零碎靈感沖印成值得收藏的作品。',
+          studioFilm: '柯達底片',
+          studioLong: '合集長圖',
+          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
+          ch4TitleHtml: '同源百靈擬物設定，<br />日夜雙色皆順手。',
+          ch4Desc: '連設定頁也遵循同一套工業語言：三段阻尼外觀旋鈕、5 豎紋百靈橘字級滑桿與帶燈實體鍵排，點選右側「日間 / 黑夜」可即時預覽雙色精工。',
+          tab0: '總覽',
+          tab1: '層次',
+          tab2: '刪除',
+          tab3: '工坊',
+          tab4: '設定',
           themeLight: '日間',
           themeDark: '黑夜',
+          viewMerged: '合體',
+          viewExploded: '拆解',
           tapZoom: '拖曳 3D 旋轉 · 點選放大',
-          galleryKicker: '01 / INTERFACE',
-          galleryTitle: '每一屏，皆為實機實拍。',
-          gallerySub: '少即是多。克制的德系刻度與溫潤紙張手感，點選任意畫面全螢幕細看。',
           s0Title: '日間主機',
           s0Desc: '暖紙卡盒與百靈橘分類滑桿',
           s1Title: '黑夜主機',
@@ -2342,22 +2158,13 @@
           s6Desc: '帶燈實體按鍵排，同源雙色精工',
           s7Title: '四步手繪手冊',
           s7Desc: '翻頁式工業說明書，一分鐘上手',
-          darkKicker: '02 / DARK & HOROLOGY',
-          darkTitle: '夜色主機，與腕上精工。',
-          darkSub: '為深夜與抬腕而生。暗夜模式與雙錶盤套組，離線也能隨時捕捉閃念。',
-          nightKicker: 'OBSIDIAN NIGHT',
-          nightTitle: '深夜不刺眼的百靈黑膠機身',
-          nightDesc: '霧面深炭面板配上微弱琥珀指示燈，關燈後翻閱與錄音依舊安靜克制。',
+          darkKicker: '02 / HOROLOGY',
+          darkTitle: '抬腕精工，離線秒錄。',
+          darkSub: '為 Apple Watch Ultra 與 Galaxy Watch5 Pro 訂製的德系錶盤，不必掏手機也能隨時留聲。',
           w0Title: 'Apple Watch Ultra',
           w0Desc: '精工雙色錶盤套組，iPhone 一鍵安裝，抬腕離線秒錄。',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: '原生百靈 BN0032 三色指針錶盤，3 點鐘鍵即刻閃錄。',
-          p1Title: '一鍵秒錄 · 離線提醒',
-          p1Desc: '電源鍵或動作按鈕直開錄音，本機離線轉寫文字並自動設好自然週提醒。',
-          p2Title: '德系手感 · 真實擬音',
-          p2Desc: '實體撥鍵阻尼震動與厚棉紙手撕實錄音效，讓每次記錄都像操作精密儀器。',
-          p3Title: '零帳號 · 本機優先',
-          p3Desc: '無須註冊、無廣告追蹤，資料預設僅留本機；可依需求直連 iCloud 或堅果雲。',
           privKicker: '03 / PRIVACY',
           privTitle: '你的想法，只屬於你的裝置。',
           privSub: '預設本機離線，無須帳號；雲端同步與官網回饋嚴格分區，每一份資料的去向都清楚透明。',
@@ -2442,7 +2249,7 @@
           pageDesc: 'Turn fleeting thoughts into tactile cards. One-press capture, offline transcription, and 300 DPI film exports across iPhone, Android, Watch, and Mac.',
           brandName: 'FLASH MEMO',
           backTitle: 'Back to Foxlaoy Tools',
-          navGallery: 'Interface',
+          navFeatures: 'Features',
           navPrivacy: 'Privacy',
           navDownload: 'Download',
           navFeedback: 'Feedback',
@@ -2454,12 +2261,34 @@
           spec1: '100% Offline ASR',
           spec2: 'No Account · Local First',
           spec3: 'Phone / Watch / Mac',
+          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
+          ch1TitleHtml: 'Five tactile layers.<br />Software sculpted as hardware.',
+          ch1Desc: 'Scroll to explode the interface: an active analog VU needle paired with a dark OLED bay, four color-spined paper cards in relief, a 4-stop Braun-orange slider, and a vermilion REC dome.',
+          layerA: 'Analog VU + OLED',
+          layerB: 'Color-Spined Stack',
+          layerC: '4-Stop Orange Slider',
+          layerD: 'Vermilion REC Key',
+          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
+          ch2TitleHtml: 'Long-press multi-select.<br />Slide to confirm.',
+          ch2Desc: 'No confirmation dialogs, no accidental taps. Long-press any card to select, then pull the vermilion safety bar all the way across — complete with studio paper-tear audio.',
+          ch3Kicker: 'LAYER 03 · FILM STUDIO',
+          ch3TitleHtml: 'Lyric film studio &<br />collection strips.',
+          ch3Desc: 'Sweep the 01–08 Braun-orange fader across 8 300-DPI film templates, or bind multiple notes into one color-spined long image ready to keep or share.',
+          studioFilm: 'Kodak Film',
+          studioLong: 'Long Strip',
+          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
+          ch4TitleHtml: 'Unified Braun controls.<br />Daylight to obsidian.',
+          ch4Desc: 'Even Settings speaks the same industrial language: a 3-stop damped mode dial, 5-rib orange type slider, and lit physical keys. Toggle Light / Dark to inspect both finishes live.',
+          tab0: 'Overview',
+          tab1: 'Layers',
+          tab2: 'Delete',
+          tab3: 'Studio',
+          tab4: 'Settings',
           themeLight: 'Light',
           themeDark: 'Dark',
+          viewMerged: 'Assembled',
+          viewExploded: 'Exploded',
           tapZoom: 'Drag to rotate 3D · Click to zoom',
-          galleryKicker: '01 / INTERFACE',
-          galleryTitle: 'Every frame, captured on real hardware.',
-          gallerySub: 'Less, but better. Precision scales and warm paper physics — click any screen for a closer look.',
           s0Title: 'Daylight Console',
           s0Desc: 'Warm card stack & Braun-orange fader',
           s1Title: 'Obsidian Dark',
@@ -2476,22 +2305,13 @@
           s6Desc: 'Lit physical keys crafted for dark mode',
           s7Title: 'Illustrated Manual',
           s7Desc: 'Four-step industrial guide to get started',
-          darkKicker: '02 / DARK & HOROLOGY',
-          darkTitle: 'Built for midnight, and your wrist.',
-          darkSub: 'Obsidian dark mode and dual horology watchfaces — capture offline without reaching for your phone.',
-          nightKicker: 'OBSIDIAN NIGHT',
-          nightTitle: 'Matte charcoal chassis with zero harsh glare',
-          nightDesc: 'Soft amber indicators on dark slate keep late-night recording calm and focused.',
+          darkKicker: '02 / HOROLOGY',
+          darkTitle: 'Crafted for your wrist.',
+          darkSub: 'Custom Braun-inspired watchfaces for Apple Watch Ultra and Galaxy Watch5 Pro — capture offline without reaching for your phone.',
           w0Title: 'Apple Watch Ultra',
           w0Desc: 'Dual-tone precision watchfaces. One-tap iPhone install & offline wrist capture.',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: 'Native Braun BN0032 triple-tone watchface with instant 3 o’clock capture.',
-          p1Title: 'One Press · Smart Reminders',
-          p1Desc: 'Launch from the Power or Action button, transcribe offline, and parse natural-language reminders automatically.',
-          p2Title: 'Tactile Mechanics · Real Foley',
-          p2Desc: 'Damped haptics and studio-recorded paper tear audio turn quick capture into a physical ritual.',
-          p3Title: 'Zero Account · Local First',
-          p3Desc: 'No sign-up, no analytics. Everything stays on device by default, with optional iCloud or WebDAV sync.',
           privKicker: '03 / PRIVACY',
           privTitle: 'Your thoughts stay on your device.',
           privSub: 'Offline by default with zero accounts. Local storage, personal cloud sync, and web feedback live in strictly isolated tiers.',
@@ -2619,12 +2439,13 @@
 
       let currentLang = detectInitialLang();
       let heroTheme = 'light';
+      let currentChapter = 0;
+      let studioMode = 'workshop';
       let lbIndex = 0;
       let lbOpen = false;
       let mailboxAvailable = true;
       let shaCopyTimer = null;
 
-      // Release state (initialized with verified static fallback; atomically updated from /flashmemo/version.json)
       const releaseState = {
         iosPrefix: 'iOS v1.0.0 (4143)',
         version: '1.0.0',
@@ -2634,27 +2455,54 @@
         sha256: 'c4e47242765577e560f984664dc4aa3abd84c194fb475fbddaf8303f1b6e736f',
       };
 
-      /* ---- Sliding Spring Pill Helper ---- */
-      function positionSpringPill(container, immediate = false) {
+      /* ---- Apple Sliding Spring Pill Helper ---- */
+      function positionSpringPill(container, instant) {
         if (!container) return;
         const thumb = container.querySelector('.pill-thumb');
         const active = container.querySelector('button[aria-pressed="true"]');
         if (!thumb || !active) return;
-        if (immediate) thumb.classList.add('no-anim');
+        if (instant) thumb.style.transition = 'none';
         thumb.style.width = active.offsetWidth + 'px';
         thumb.style.transform = `translateX(${active.offsetLeft}px)`;
-        if (immediate) {
+        if (instant) {
           void thumb.offsetWidth;
-          thumb.classList.remove('no-anim');
+          thumb.style.transition = '';
         }
       }
 
       const langSwitcher = document.getElementById('langSwitcher');
       const heroThemeToggle = document.getElementById('heroThemeToggle');
+      const explodeToggle = document.getElementById('explodeToggle');
+      const studioModeToggle = document.getElementById('studioModeToggle');
 
-      function updateAllSpringPills(immediate = false) {
-        positionSpringPill(langSwitcher, immediate);
-        positionSpringPill(heroThemeToggle, immediate);
+      function updateAllSpringPills(instant) {
+        positionSpringPill(langSwitcher, instant);
+        positionSpringPill(heroThemeToggle, instant);
+        positionSpringPill(explodeToggle, instant);
+        positionSpringPill(studioModeToggle, instant);
+      }
+
+      function syncFallbackImage() {
+        const fallbackImg = document.getElementById('fallbackImg');
+        if (!fallbackImg) return;
+        let idx = 0;
+        if (currentChapter === 0 || currentChapter === 1) idx = heroTheme === 'dark' ? 1 : 0;
+        else if (currentChapter === 2) idx = 2;
+        else if (currentChapter === 3) idx = studioMode === 'collection' ? 4 : 3;
+        else if (currentChapter === 4) idx = heroTheme === 'dark' ? 6 : 5;
+        const item = LIGHTBOX_ITEMS[idx];
+        if (item) {
+          fallbackImg.src = item.src();
+          fallbackImg.alt = I18N[currentLang][item.titleKey] || '';
+        }
+      }
+
+      function setExplodePillUI(isExploded, instant) {
+        if (!explodeToggle) return;
+        explodeToggle.querySelectorAll('button[data-explode]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String((btn.dataset.explode === '1') === Boolean(isExploded)));
+        });
+        positionSpringPill(explodeToggle, instant);
       }
 
       function renderReleaseStrings() {
@@ -2691,7 +2539,6 @@
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc) metaDesc.setAttribute('content', dict.pageDesc);
 
-        // Update all simple i18n text nodes
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const key = el.getAttribute('data-i18n');
           if (typeof dict[key] === 'string') {
@@ -2701,6 +2548,16 @@
 
         const heroHeading = document.getElementById('heroHeading');
         if (heroHeading) heroHeading.innerHTML = dict.heroHeadingHtml;
+        const chTitleMap = [
+          ['#ch-1 .ch-title', 'ch1TitleHtml'],
+          ['#ch-2 .ch-title', 'ch2TitleHtml'],
+          ['#ch-3 .ch-title', 'ch3TitleHtml'],
+          ['#ch-4 .ch-title', 'ch4TitleHtml'],
+        ];
+        chTitleMap.forEach(([sel, key]) => {
+          const el = document.querySelector(sel);
+          if (el && dict[key]) el.innerHTML = dict[key];
+        });
 
         const privacyHref = `/flashmemo/privacy.html?lang=${encodeURIComponent(currentLang)}`;
         const faq4Answer = document.getElementById('faq4Answer');
@@ -2715,7 +2572,6 @@
           backLink.setAttribute('aria-label', dict.backTitle);
         }
 
-        // Update form placeholders & unavailable state if active
         const msgInput = document.getElementById('fbMessageInput');
         const contactInput = document.getElementById('fbContactInput');
         if (msgInput) msgInput.placeholder = dict.fbMsgPh;
@@ -2731,26 +2587,13 @@
           }
         }
 
-        // Update daylight screenshots to match language
-        const heroSrc = HERO_LIGHT_SRC[currentLang];
-        const heroImgLight = document.getElementById('heroImgLight');
-        const galleryShot0 = document.getElementById('galleryShot0Img');
-        if (heroImgLight) {
-          heroImgLight.src = heroSrc;
-          heroImgLight.alt = dict.s0Title;
-        }
-        if (galleryShot0) {
-          galleryShot0.src = heroSrc;
-          galleryShot0.alt = dict.s0Title;
-        }
-
-        // Update language switcher pill buttons
         if (langSwitcher) {
           langSwitcher.querySelectorAll('button[data-lang]').forEach((btn) => {
             btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
           });
         }
 
+        syncFallbackImage();
         renderReleaseStrings();
         if (lbOpen) renderLightbox();
 
@@ -2780,20 +2623,105 @@
         });
       }
 
-      /* ---- Hero Light / Dark Spring Toggle + Subtle Specular Sheen ---- */
-      const heroSection = document.getElementById('heroSection');
-      const heroPhoneFrame = document.getElementById('heroPhoneFrame');
+      /* ---- Scrollytelling Chapter Controller ---- */
+      const showcaseSection = document.getElementById('showcase');
+      const chapterEls = Array.from(document.querySelectorAll('.story-chapter'));
+      const railDots = Array.from(document.querySelectorAll('#chapterRail [data-goto-ch]'));
+      const mobilePills = Array.from(document.querySelectorAll('#mobileChapterPills [data-goto-ch]'));
+      const chapterRail = document.getElementById('chapterRail');
 
-      function setHeroTheme(theme) {
+      function setActiveChapter(idx) {
+        const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
+        currentChapter = clamped;
+
+        chapterEls.forEach((el, i) => el.classList.toggle('is-active', i === clamped));
+        railDots.forEach((d, i) => d.classList.toggle('is-active', i === clamped));
+        mobilePills.forEach((p, i) => p.classList.toggle('is-active', i === clamped));
+
+        // Reflect natural chapter explosion state in the Assembled/Exploded pill
+        setExplodePillUI(clamped >= 1, false);
+        syncFallbackImage();
+
+        window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { chapter: clamped });
+        if (window.FlashMemo3D && typeof window.FlashMemo3D.setChapter === 'function') {
+          window.FlashMemo3D.setChapter(clamped);
+        }
+      }
+
+      // Clickable chapter navigation (desktop dots + mobile pills)
+      document.querySelectorAll('[data-goto-ch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-goto-ch')) || 0;
+          setActiveChapter(idx);
+          const target = document.getElementById(`ch-${idx}`);
+          if (target) {
+            const isMobile = window.innerWidth <= 960;
+            if (isMobile) {
+              const stageH = document.querySelector('.showcase-stage-col')?.offsetHeight || 0;
+              const top = target.getBoundingClientRect().top + window.scrollY - stageH - 64;
+              window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            } else {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        });
+      });
+
+      const lockedStageParam = (() => {
+        try {
+          const s = new URLSearchParams(window.location.search).get('stage');
+          return s !== null && /^[0-4]$/.test(s) ? Number(s) : null;
+        } catch (_) { return null; }
+      })();
+
+      // Scroll-driven chapter detection via IntersectionObserver
+      if ('IntersectionObserver' in window && chapterEls.length && lockedStageParam === null) {
+        const chapterObserver = new IntersectionObserver(
+          (entries) => {
+            let best = null;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                if (!best || entry.intersectionRatio > best.intersectionRatio) {
+                  best = entry;
+                }
+              }
+            }
+            if (best) {
+              const idx = Number(best.target.getAttribute('data-chapter'));
+              if (Number.isFinite(idx) && idx !== currentChapter) {
+                setActiveChapter(idx);
+              }
+            }
+          },
+          { rootMargin: '-34% 0px -38% 0px', threshold: [0.05, 0.25, 0.5] }
+        );
+        chapterEls.forEach((el) => chapterObserver.observe(el));
+
+        // Hide fixed vertical rail once user scrolls past #showcase
+        if (showcaseSection && chapterRail) {
+          const railVisObs = new IntersectionObserver(
+            (entries) => {
+              const inView = entries.some((e) => e.isIntersecting);
+              chapterRail.classList.toggle('is-hidden', !inView);
+            },
+            { threshold: 0.04 }
+          );
+          railVisObs.observe(showcaseSection);
+        }
+      }
+
+      /* ---- Stage Dock Controls: Theme / Explode / Studio Submode ---- */
+      function setHeroTheme(theme, instant) {
         heroTheme = theme === 'dark' ? 'dark' : 'light';
-        if (heroSection) heroSection.classList.toggle('stage-dark', heroTheme === 'dark');
+        if (showcaseSection) showcaseSection.classList.toggle('stage-dark', heroTheme === 'dark');
         if (heroThemeToggle) {
           heroThemeToggle.classList.toggle('is-dark-mode', heroTheme === 'dark');
           heroThemeToggle.querySelectorAll('button[data-theme]').forEach((btn) => {
             btn.setAttribute('aria-pressed', String(btn.dataset.theme === heroTheme));
           });
-          positionSpringPill(heroThemeToggle);
+          positionSpringPill(heroThemeToggle, instant);
         }
+        syncFallbackImage();
         window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { theme: heroTheme });
         if (window.FlashMemo3D && typeof window.FlashMemo3D.setTheme === 'function') {
           window.FlashMemo3D.setTheme(heroTheme);
@@ -2804,89 +2732,68 @@
         heroThemeToggle.addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-theme]');
           if (!btn) return;
-          setHeroTheme(btn.dataset.theme);
+          setHeroTheme(btn.dataset.theme, false);
         });
       }
 
-      if (heroPhoneFrame) {
-        heroPhoneFrame.addEventListener('pointermove', (e) => {
-          const rect = heroPhoneFrame.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / rect.width) * 100;
-          const y = ((e.clientY - rect.top) / rect.height) * 100;
-          heroPhoneFrame.style.setProperty('--mx', `${x.toFixed(1)}%`);
-          heroPhoneFrame.style.setProperty('--my', `${y.toFixed(1)}%`);
-        });
-        heroPhoneFrame.addEventListener('click', () => {
-          openLightbox(heroTheme === 'dark' ? 1 : 0);
-        });
-        heroPhoneFrame.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openLightbox(heroTheme === 'dark' ? 1 : 0);
+      if (explodeToggle) {
+        explodeToggle.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-explode]');
+          if (!btn) return;
+          const exploded = btn.dataset.explode === '1';
+          setExplodePillUI(exploded, false);
+          if (window.FlashMemo3D && typeof window.FlashMemo3D.setExplode === 'function') {
+            window.FlashMemo3D.setExplode(exploded);
           }
         });
       }
 
-      /* ---- Horizontal Snap Gallery Navigation & Dots ---- */
-      const galleryRail = document.getElementById('galleryRail');
-      const galleryDotsEl = document.getElementById('galleryDots');
-      const galleryPrev = document.getElementById('galleryPrev');
-      const galleryNext = document.getElementById('galleryNext');
-      const galleryCards = galleryRail ? Array.from(galleryRail.querySelectorAll('.shot-card')) : [];
-
-      if (galleryRail && galleryDotsEl && galleryCards.length) {
-        galleryCards.forEach((_, idx) => {
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.className = 'gallery-dot' + (idx === 0 ? ' is-active' : '');
-          dot.setAttribute('aria-label', `Slide ${idx + 1}`);
-          dot.addEventListener('click', () => {
-            const card = galleryCards[idx];
-            if (!card) return;
-            const padLeft = parseFloat(getComputedStyle(galleryRail).paddingLeft) || 24;
-            galleryRail.scrollTo({ left: card.offsetLeft - padLeft, behavior: 'smooth' });
+      if (studioModeToggle) {
+        studioModeToggle.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-studio]');
+          if (!btn) return;
+          studioMode = btn.dataset.studio === 'collection' ? 'collection' : 'workshop';
+          studioModeToggle.querySelectorAll('button[data-studio]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.studio === studioMode));
           });
-          galleryDotsEl.appendChild(dot);
+          positionSpringPill(studioModeToggle, false);
+          if (currentChapter !== 3) setActiveChapter(3);
+          syncFallbackImage();
+          window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { studioMode });
+          if (window.FlashMemo3D && typeof window.FlashMemo3D.setStudioMode === 'function') {
+            window.FlashMemo3D.setStudioMode(studioMode);
+          }
         });
+      }
 
-        const dots = Array.from(galleryDotsEl.querySelectorAll('.gallery-dot'));
-
-        function syncGalleryState() {
-          const maxScroll = Math.max(0, galleryRail.scrollWidth - galleryRail.clientWidth);
-          const cur = galleryRail.scrollLeft;
-          if (galleryPrev) galleryPrev.disabled = cur <= 8;
-          if (galleryNext) galleryNext.disabled = cur >= maxScroll - 8;
-
-          const padLeft = parseFloat(getComputedStyle(galleryRail).paddingLeft) || 24;
-          let activeIdx = 0;
-          let bestDist = Infinity;
-          galleryCards.forEach((card, i) => {
-            const dist = Math.abs((card.offsetLeft - padLeft) - cur);
-            if (dist < bestDist) {
-              bestDist = dist;
-              activeIdx = i;
-            }
-          });
-          dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
-        }
-
-        let scrollRaf = 0;
-        galleryRail.addEventListener('scroll', () => {
-          if (scrollRaf) return;
-          scrollRaf = requestAnimationFrame(() => {
-            scrollRaf = 0;
-            syncGalleryState();
-          });
-        }, { passive: true });
-
-        function stepGallery(dir) {
-          const cardWidth = galleryCards[0].getBoundingClientRect().width + 22;
-          galleryRail.scrollBy({ left: dir * cardWidth * 1.5, behavior: 'smooth' });
-        }
-        if (galleryPrev) galleryPrev.addEventListener('click', () => stepGallery(-1));
-        if (galleryNext) galleryNext.addEventListener('click', () => stepGallery(1));
-        window.addEventListener('resize', syncGalleryState, { passive: true });
-        syncGalleryState();
+      const instrumentFallback = document.getElementById('instrumentFallback');
+      if (instrumentFallback) {
+        const openCurrentFallback = () => {
+          const idx =
+            window.FlashMemo3D && typeof window.FlashMemo3D.getCurrentLightboxIndex === 'function'
+              ? window.FlashMemo3D.getCurrentLightboxIndex()
+              : currentChapter === 2
+                ? 2
+                : currentChapter === 3
+                  ? studioMode === 'collection'
+                    ? 4
+                    : 3
+                  : currentChapter === 4
+                    ? heroTheme === 'dark'
+                      ? 6
+                      : 5
+                    : heroTheme === 'dark'
+                      ? 1
+                      : 0;
+          openLightbox(idx);
+        };
+        instrumentFallback.addEventListener('click', openCurrentFallback);
+        instrumentFallback.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCurrentFallback();
+          }
+        });
       }
 
       /* ---- Apple-style Frosted Lightbox ---- */
@@ -2981,17 +2888,7 @@
 
       /* ---- Scroll-Triggered Spring Reveal ---- */
       const revealEls = document.querySelectorAll('.reveal');
-      function revealInViewport() {
-        const vh = window.innerHeight || 900;
-        revealEls.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < vh + 120) {
-            el.classList.add('is-visible');
-          }
-        });
-      }
       if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        revealInViewport();
         const io = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -2999,11 +2896,8 @@
               io.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
-        revealEls.forEach((el) => {
-          if (!el.classList.contains('is-visible')) io.observe(el);
-        });
-        window.addEventListener('scroll', revealInViewport, { passive: true });
+        }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+        revealEls.forEach((el) => io.observe(el));
       } else {
         revealEls.forEach((el) => el.classList.add('is-visible'));
       }
@@ -3197,9 +3091,7 @@
           if (validated.liteSizeLabel) releaseState.liteSizeLabel = validated.liteSizeLabel;
 
           renderReleaseStrings();
-        } catch (_) {
-          // 离线、网络异常或清单校验未通过时静默保留静态安全回退链接、版本号与校验码
-        }
+        } catch (_) {}
       })();
 
       /* ---- Anonymous Feedback / Wish Mailbox (POST /api/feedback) ---- */
@@ -3375,13 +3267,32 @@
         });
       })();
 
-      // Boot initial language & spring pills
-      window.FlashMemoOpenHeroLightbox = () => openLightbox(heroTheme === 'dark' ? 1 : 0);
+      // Boot initial state & spring pills
+      window.FlashMemoOpenHeroLightbox = (idx) => {
+        const target = typeof idx === 'number' ? idx : (heroTheme === 'dark' ? 1 : 0);
+        openLightbox(target);
+      };
       applyLanguage(currentLang, false);
-      setHeroTheme('light');
-      window.addEventListener('resize', updateAllSpringPills, { passive: true });
+      setHeroTheme('light', true);
+      setExplodePillUI(false, true);
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        const stageParam = qs.get('stage');
+        const chParam = qs.get('ch');
+        if (stageParam !== null && /^[0-4]$/.test(stageParam)) {
+          setActiveChapter(Number(stageParam));
+        } else if (chParam !== null && /^[0-4]$/.test(chParam)) {
+          const initCh = Number(chParam);
+          setActiveChapter(initCh);
+          const chEl = document.getElementById('ch-' + initCh);
+          if (chEl && initCh > 0) {
+            chEl.scrollIntoView({ behavior: 'instant', block: 'center' });
+          }
+        }
+      } catch (_) {}
+      window.addEventListener('resize', () => updateAllSpringPills(true), { passive: true });
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(updateAllSpringPills);
+        document.fonts.ready.then(() => updateAllSpringPills(true));
       }
     })();
   </script>

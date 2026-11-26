@@ -5,7 +5,15 @@ const HERO_LIGHT_SRC = {
   'zh-TW': '/flashmemo/assets/shots/hero-light-tw.webp',
   'en': '/flashmemo/assets/shots/hero-light-en.webp',
 };
-const HERO_DARK_SRC = '/flashmemo/assets/shots/hero-dark.webp';
+
+const SHOTS = {
+  heroDark: '/flashmemo/assets/shots/hero-dark.webp',
+  multiDelete: '/flashmemo/assets/shots/shot-multi-delete.webp',
+  shareWorkshop: '/flashmemo/assets/shots/shot-share-workshop.webp',
+  collectionLong: '/flashmemo/assets/shots/shot-collection-long.webp',
+  settingsLight: '/flashmemo/assets/shots/shot-settings-light.webp',
+  settingsDark: '/flashmemo/assets/shots/shot-settings-dark.webp',
+};
 
 const prefersReducedMotion =
   typeof window !== 'undefined' &&
@@ -29,18 +37,64 @@ function createRoundedRectShape(width, height, radius) {
   return s;
 }
 
-function createNormalizedRoundedPlane(width, height, radius, segments = 28) {
-  const shape = createRoundedRectShape(width, height, radius);
-  const geo = new THREE.ShapeGeometry(shape, segments);
+function createCircleShape(radius) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, radius, 0, Math.PI * 2, false);
+  return s;
+}
+
+/**
+ * Create a rounded-rect or circle front plane whose UVs map 1:1 to a normalized
+ * sub-rectangle [x0, x1] x [y0, y1] (top-down image coordinates) on a 900x1837 texture.
+ */
+function createSliceFaceGeo(sw, sh, radius, x0, x1, y0, y1, isCircle = false) {
+  const shape = isCircle
+    ? createCircleShape(Math.min(sw, sh) * 0.5)
+    : createRoundedRectShape(sw, sh, radius);
+  const geo = new THREE.ShapeGeometry(shape, isCircle ? 36 : 20);
   const pos = geo.attributes.position;
   const uv = geo.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
-    const u = (pos.getX(i) + width / 2) / width;
-    const v = (pos.getY(i) + height / 2) / height;
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const u = x0 + (vx / sw + 0.5) * (x1 - x0);
+    const v = (1.0 - y1) + (vy / sh + 0.5) * (y1 - y0);
     uv.setXY(i, u, v);
   }
   uv.needsUpdate = true;
   return geo;
+}
+
+function createShadowTex() {
+  const w = 256;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  // Soft rounded-rect elevation shadow (deep neutral slate, never milky)
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.filter = 'blur(22px)';
+  ctx.fillStyle = 'rgba(15, 18, 24, 0.52)';
+  const pad = 42;
+  const r = 30;
+  ctx.beginPath();
+  ctx.moveTo(pad + r, pad);
+  ctx.lineTo(w - pad - r, pad);
+  ctx.quadraticCurveTo(w - pad, pad, w - pad, pad + r);
+  ctx.lineTo(w - pad, h - pad - r);
+  ctx.quadraticCurveTo(w - pad, h - pad, w - pad - r, h - pad);
+  ctx.lineTo(pad + r, h - pad);
+  ctx.quadraticCurveTo(pad, h - pad, pad, h - pad - r);
+  ctx.lineTo(pad, pad + r);
+  ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function createStudioEnvironment(renderer) {
@@ -48,19 +102,14 @@ function createStudioEnvironment(renderer) {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x16181d);
+  envScene.background = new THREE.Color(0x14171c);
 
   const panels = [
-    // Overhead warm-white main softbox
-    { pos: [0, 6.2, 2.2], rot: [Math.PI / 2.3, 0, 0], size: [8.5, 4.2], color: 0xfffaf2, intensity: 3.1 },
-    // Crisp left key rim strip (Apple studio reflection)
-    { pos: [-5.8, 1.4, 3.0], rot: [0, Math.PI / 2.6, 0], size: [4.2, 7.6], color: 0xf4f7ff, intensity: 2.6 },
-    // Subtle warm right Braun accent strip
-    { pos: [5.8, 0.8, 2.4], rot: [0, -Math.PI / 2.5, 0], size: [3.2, 6.8], color: 0xffe4cc, intensity: 2.1 },
-    // Soft low bounce card
-    { pos: [0, -5.2, 2.8], rot: [-Math.PI / 2.2, 0, 0], size: [7.5, 4.0], color: 0xd9d2c5, intensity: 1.05 },
-    // Rear subtle specular bar (illuminates backplate when user drags 180°)
-    { pos: [0, 2.2, -6.0], rot: [0, 0, 0], size: [7.2, 5.2], color: 0xf3eee6, intensity: 1.75 },
+    { pos: [0, 6.5, 2.6], rot: [Math.PI / 2.3, 0, 0], size: [9.0, 4.4], color: 0xfffaf2, intensity: 2.8 },
+    { pos: [-6.0, 1.5, 3.2], rot: [0, Math.PI / 2.5, 0], size: [4.2, 8.0], color: 0xf4f7ff, intensity: 2.4 },
+    { pos: [6.0, 0.6, 2.5], rot: [0, -Math.PI / 2.5, 0], size: [3.4, 7.0], color: 0xffe4cb, intensity: 2.0 },
+    { pos: [0, -5.4, 2.8], rot: [-Math.PI / 2.2, 0, 0], size: [7.6, 4.0], color: 0xd9d2c5, intensity: 0.95 },
+    { pos: [0, 2.0, -6.2], rot: [0, 0, 0], size: [7.2, 5.2], color: 0xebe6dd, intensity: 1.5 },
   ];
 
   for (const p of panels) {
@@ -85,96 +134,40 @@ function createStudioEnvironment(renderer) {
   return envRT.texture;
 }
 
-function createBackplateTexture(isDark) {
-  const w = 1024;
-  const h = 2048;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  // Anodized aluminum base gradient
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  if (isDark) {
-    grad.addColorStop(0, '#2a2e37');
-    grad.addColorStop(0.48, '#20242c');
-    grad.addColorStop(1, '#171a20');
-  } else {
-    grad.addColorStop(0, '#e3dfd6');
-    grad.addColorStop(0.5, '#d7d2c8');
-    grad.addColorStop(1, '#c8c2b7');
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Fine matte bead-blasted aluminum micro-grain
-  ctx.save();
-  ctx.globalAlpha = isDark ? 0.032 : 0.028;
-  for (let i = 0; i < 6500; i++) {
-    const x = Math.random() * w;
-    const y = Math.random() * h;
-    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#000000';
-    ctx.fillRect(x, y, 2, 2);
-  }
-  ctx.restore();
-
-  // Dieter Rams Braun iconic dot-matrix speaker grille (upper center)
-  const cols = 13;
-  const rows = 9;
-  const spacing = 36;
-  const startX = w / 2 - ((cols - 1) * spacing) / 2;
-  const startY = 390;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      // Softly omit extreme 4 corner dots for a classic Braun rounded grille contour
-      const isCorner =
-        (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1);
-      if (isCorner) continue;
-      const cx = startX + c * spacing;
-      const cy = startY + r * spacing;
-      const dotR = 7.4;
-
-      // Subtle bevel highlight beneath dot
-      ctx.beginPath();
-      ctx.arc(cx, cy + 1.6, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.55)';
-      ctx.fill();
-
-      // Recessed acoustic perforation
-      ctx.beginPath();
-      ctx.arc(cx, cy, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? 'rgba(9,11,15,0.72)' : 'rgba(62,58,51,0.34)';
-      ctx.fill();
-    }
-  }
-
-  // Signature Braun orange micro-dot indicator below speaker grille
-  ctx.beginPath();
-  ctx.arc(w / 2, startY + rows * spacing + 54, 11, 0, Math.PI * 2);
-  ctx.fillStyle = '#d9681c';
-  ctx.fill();
-
-  // Minimalist Swiss technical hairline divider
-  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.12)' : 'rgba(27,30,35,0.12)';
-  ctx.fillRect(w * 0.28, 1510, w * 0.44, 2);
-
-  // Subtle silkscreen typography (lower third)
-  ctx.textAlign = 'center';
-  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.52)' : 'rgba(27,30,35,0.44)';
-  ctx.font = '600 34px -apple-system, BlinkMacSystemFont, "SF Pro Display", Helvetica, Arial, sans-serif';
-  ctx.fillText('FLASH MEMO  ·  BRAUN STUDIO', w / 2, 1586);
-
-  ctx.fillStyle = isDark ? 'rgba(244,241,234,0.28)' : 'rgba(27,30,35,0.28)';
-  ctx.font = '500 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-  ctx.fillText('MODEL 01   ·   LOCAL-FIRST VOICE CARD', w / 2, 1638);
-  ctx.fillText('DESIGNED BY FOXLAOY   ·   OFFLINE ASR', w / 2, 1682);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
+function createCrossfadeShaderMat(sharedUniforms, extraUniforms = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTexPrev: sharedUniforms.uTexPrev,
+      uTexCurr: sharedUniforms.uTexCurr,
+      uBlend: sharedUniforms.uBlend,
+      uDim: extraUniforms.uDim || { value: 0.0 },
+      uAlpha: extraUniforms.uAlpha || { value: 1.0 },
+    },
+    toneMapped: false,
+    transparent: Boolean(extraUniforms.transparent),
+    depthWrite: extraUniforms.depthWrite !== undefined ? extraUniforms.depthWrite : true,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uTexPrev;
+      uniform sampler2D uTexCurr;
+      uniform float uBlend;
+      uniform float uDim;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        vec4 cPrev = texture2D(uTexPrev, vUv);
+        vec4 cCurr = texture2D(uTexCurr, vUv);
+        vec3 col = mix(cPrev.rgb, cCurr.rgb, uBlend) * (1.0 - uDim);
+        gl_FragColor = vec4(col, uAlpha);
+      }
+    `,
+  });
 }
 
 function createContactShadowTexture() {
@@ -183,10 +176,10 @@ function createContactShadowTexture() {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  const g = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(20, 22, 26, 0.28)');
-  g.addColorStop(0.5, 'rgba(20, 22, 26, 0.11)');
-  g.addColorStop(1, 'rgba(20, 22, 26, 0.0)');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 12, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(18, 21, 27, 0.25)');
+  g.addColorStop(0.55, 'rgba(18, 21, 27, 0.09)');
+  g.addColorStop(1, 'rgba(18, 21, 27, 0.0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(canvas);
@@ -194,12 +187,12 @@ function createContactShadowTexture() {
   return tex;
 }
 
-function initHero3D() {
+function initShowcase3D() {
   const stageVisual = document.getElementById('heroStageVisual');
   const layer = document.getElementById('hero3dLayer');
   const canvas = document.getElementById('hero3dCanvas');
-  const heroSection = document.getElementById('heroSection');
-  if (!stageVisual || !layer || !canvas || !heroSection) return null;
+  const showcaseSection = document.getElementById('showcase');
+  if (!stageVisual || !layer || !canvas || !showcaseSection) return null;
 
   let renderer;
   try {
@@ -207,6 +200,7 @@ function initHero3D() {
       canvas,
       antialias: true,
       alpha: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
   } catch (_) {
@@ -217,243 +211,440 @@ function initHero3D() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.04;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 30);
-  camera.position.set(0, 0.01, 4.35);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 35);
+  camera.position.set(0, 0, 5.2);
 
   const envTexture = createStudioEnvironment(renderer);
   scene.environment = envTexture;
 
-  // Lighting rig
-  const ambient = new THREE.AmbientLight(0xfff9f0, 0.55);
-  scene.add(ambient);
+  // Clean studio lighting for aluminum bevels & extruded slab edges
+  scene.add(new THREE.AmbientLight(0xfffaf2, 0.65));
 
-  const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.35);
-  keyLight.position.set(-2.6, 3.8, 4.4);
+  const keyLight = new THREE.DirectionalLight(0xfffaf4, 1.35);
+  keyLight.position.set(-2.8, 3.6, 4.6);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffb178, 0.82);
-  rimLight.position.set(3.4, 1.2, 2.2);
+  const rimLight = new THREE.DirectionalLight(0xffb57d, 0.85);
+  rimLight.position.set(3.4, 1.0, 2.4);
   scene.add(rimLight);
 
-  const backLight = new THREE.DirectionalLight(0xdde6ff, 0.65);
-  backLight.position.set(0.6, 1.5, -3.8);
+  const backLight = new THREE.DirectionalLight(0xdce5ff, 0.55);
+  backLight.position.set(0.4, 1.6, -4.0);
   scene.add(backLight);
 
-  // Device proportions strictly matching 900 / 1837 screenshots
-  const SH = 2.0;
-  const SW = SH * (900 / 1837);
-  const BEZEL = 0.048;
-  const BW = SW + BEZEL * 2;
-  const BH = SH + BEZEL * 2;
-  const SR = 0.125;
-  const BR = SR + BEZEL;
-  const DEPTH = 0.094;
-  const BEVEL = 0.016;
-  const CORE_DEPTH = DEPTH - BEVEL * 2;
+  // Instrument master dimensions (strictly 900 / 1837 — NO smartphone bezel!)
+  const W = 1.08;
+  const H = W * (1837 / 900); // 2.2044
+  const R = 0.088;
+  const BASE_DEPTH = 0.036;
+  const BASE_BEVEL = 0.008;
+  const BASE_CORE = BASE_DEPTH - BASE_BEVEL * 2;
+  const Z_FRONT = BASE_DEPTH / 2; // +0.018
 
-  const phoneRoot = new THREE.Group();
-  scene.add(phoneRoot);
+  const instrumentRoot = new THREE.Group();
+  scene.add(instrumentRoot);
 
-  // 1. CNC Chamfered Aluminum Chassis
-  const bodyShape = createRoundedRectShape(BW - BEVEL * 2, BH - BEVEL * 2, BR - BEVEL);
-  const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
-    depth: CORE_DEPTH,
-    bevelEnabled: true,
-    bevelThickness: BEVEL,
-    bevelSize: BEVEL,
-    bevelSegments: 5,
-    curveSegments: 28,
-  });
-  bodyGeo.translate(0, 0, -CORE_DEPTH / 2);
-
-  const lightBodyColor = new THREE.Color(0xdad5ca);
-  const darkBodyColor = new THREE.Color(0x232730);
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: lightBodyColor.clone(),
-    metalness: 0.84,
-    roughness: 0.27,
-    envMapIntensity: 1.15,
-  });
-  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-  phoneRoot.add(bodyMesh);
-
-  // 2. Precision dark screen gasket rim
-  const gasketGeo = createNormalizedRoundedPlane(SW + 0.022, SH + 0.022, SR + 0.011, 28);
-  const gasketMat = new THREE.MeshStandardMaterial({
-    color: 0x0e1015,
-    metalness: 0.2,
-    roughness: 0.45,
-  });
-  const gasketMesh = new THREE.Mesh(gasketGeo, gasketMat);
-  gasketMesh.position.z = DEPTH / 2 + 0.0008;
-  phoneRoot.add(gasketMesh);
-
-  // 3. True-color sRGB Screenshot Screen (ShaderMaterial, toneMapped: false -> zero grey washout)
-  const screenGeo = createNormalizedRoundedPlane(SW, SH, SR, 28);
+  // Shared cross-fade texture uniforms
   const placeholderTex = new THREE.DataTexture(new Uint8Array([243, 239, 230, 255]), 1, 1);
   placeholderTex.colorSpace = THREE.SRGBColorSpace;
   placeholderTex.needsUpdate = true;
 
-  const screenUniforms = {
-    uTexLight: { value: placeholderTex },
-    uTexDark: { value: placeholderTex },
-    uMix: { value: 0.0 },
+  const sharedTexUniforms = {
+    uTexPrev: { value: placeholderTex },
+    uTexCurr: { value: placeholderTex },
+    uBlend: { value: 1.0 },
   };
-  const screenMat = new THREE.ShaderMaterial({
-    uniforms: screenUniforms,
-    toneMapped: false,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform sampler2D uTexLight;
-      uniform sampler2D uTexDark;
-      uniform float uMix;
-      varying vec2 vUv;
-      void main() {
-        vec4 cLight = texture2D(uTexLight, vUv);
-        vec4 cDark = texture2D(uTexDark, vUv);
-        gl_FragColor = mix(cLight, cDark, uMix);
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-  const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-  screenMesh.position.z = DEPTH / 2 + 0.0022;
-  phoneRoot.add(screenMesh);
 
-  // 4. Front Clearcoat Studio Glass Layer (whisper-subtle additive specular so blacks stay deep obsidian)
-  const glassGeo = createNormalizedRoundedPlane(SW + 0.016, SH + 0.016, SR + 0.008, 28);
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  // 1. Layer Z0 — Ultra-slim CNC Chamfered Aluminum Card-Instrument Base (no phone shell!)
+  const baseShape = createRoundedRectShape(W - BASE_BEVEL * 2, H - BASE_BEVEL * 2, R - BASE_BEVEL);
+  const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+    depth: BASE_CORE,
+    bevelEnabled: true,
+    bevelThickness: BASE_BEVEL,
+    bevelSize: BASE_BEVEL,
+    bevelSegments: 4,
+    curveSegments: 24,
+  });
+  baseGeo.translate(0, 0, -BASE_CORE / 2);
+
+  const lightAluColor = new THREE.Color(0xdad5cb);
+  const darkAluColor = new THREE.Color(0x242832);
+  const baseBodyMat = new THREE.MeshStandardMaterial({
+    color: lightAluColor.clone(),
+    metalness: 0.8,
+    roughness: 0.3,
+    envMapIntensity: 1.1,
+  });
+  const baseChassis = new THREE.Mesh(baseGeo, baseBodyMat);
+  instrumentRoot.add(baseChassis);
+
+  // Base full-UI screen face (exact 0..1 UV, toneMapped: false -> zero grey washout)
+  const baseDimUniform = { value: 0.0 };
+  const baseScreenGeo = createSliceFaceGeo(W - 0.006, H - 0.006, R - 0.003, 0, 1, 0, 1, false);
+  const baseScreenMat = createCrossfadeShaderMat(sharedTexUniforms, {
+    uDim: baseDimUniform,
+    transparent: false,
+    depthWrite: true,
+  });
+  const baseScreenMesh = new THREE.Mesh(baseScreenGeo, baseScreenMat);
+  baseScreenMesh.position.z = Z_FRONT + 0.0012;
+  instrumentRoot.add(baseScreenMesh);
+
+  // Whisper-subtle pure additive glint on front edge (0x000000, opacity 0.018 -> 100% jet blacks!)
+  const glintMat = new THREE.MeshPhysicalMaterial({
     color: 0x000000,
     transparent: true,
-    opacity: 0.055,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.018,
     roughness: 0.03,
     metalness: 0.1,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
-    reflectivity: 0.9,
-    envMapIntensity: 0.5,
+    envMapIntensity: 0.35,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  const glassMesh = new THREE.Mesh(glassGeo, glassMat);
-  glassMesh.position.z = DEPTH / 2 + 0.0062;
-  phoneRoot.add(glassMesh);
+  const glintMesh = new THREE.Mesh(baseScreenGeo, glintMat);
+  glintMesh.position.z = Z_FRONT + 0.0024;
+  instrumentRoot.add(glintMesh);
 
-  // 5. Dieter Rams Braun Matte Anodized Backplate Easter Egg (visible when dragged 180°)
-  const backGeo = createNormalizedRoundedPlane(BW - BEVEL * 2.2, BH - BEVEL * 2.2, BR - BEVEL * 1.1, 28);
-  const backTexLight = createBackplateTexture(false);
-  const backTexDark = createBackplateTexture(true);
-  const backMatLight = new THREE.MeshStandardMaterial({
-    map: backTexLight,
-    metalness: 0.42,
-    roughness: 0.46,
-    envMapIntensity: 0.9,
-  });
-  const backMatDark = new THREE.MeshStandardMaterial({
-    map: backTexDark,
-    metalness: 0.48,
-    roughness: 0.44,
-    envMapIntensity: 0.95,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-  });
-  const backMeshLight = new THREE.Mesh(backGeo, backMatLight);
-  backMeshLight.rotation.y = Math.PI;
-  backMeshLight.position.z = -DEPTH / 2 - 0.0012;
-  phoneRoot.add(backMeshLight);
+  // Shared shadow texture for floating physical UI layers
+  const shadowTex = createShadowTex();
 
-  const backMeshDark = new THREE.Mesh(backGeo, backMatDark);
-  backMeshDark.rotation.y = Math.PI;
-  backMeshDark.position.z = -DEPTH / 2 - 0.0018;
-  backMeshDark.visible = false;
-  phoneRoot.add(backMeshDark);
+  // Palette for slab edges (dynamically adapts light <-> dark where appropriate)
+  const edgeColors = {
+    paperLight: new THREE.Color(0xe9e4d8),
+    paperDark: new THREE.Color(0x2a2f3a),
+    aluLight: new THREE.Color(0xd2cdc2),
+    aluDark: new THREE.Color(0x262b35),
+    slate: new THREE.Color(0x181c23),
+    orange: new THREE.Color(0xd9681c),
+    vermilion: new THREE.Color(0xcd3726),
+  };
 
-  // 6. Tactile Hardware Buttons
-  function makeSideButton(h, d, mat) {
-    const btnShape = createRoundedRectShape(d, h, d * 0.45);
-    const g = new THREE.ExtrudeGeometry(btnShape, {
-      depth: 0.022,
-      bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.004,
-      bevelSegments: 3,
-      curveSegments: 12,
+  /**
+   * Factory for a real 3D physical UI functional module sliced 1:1 from the 900x1837 screen.
+   * Each module has:
+   * - Real extruded thickness & chamfered physical edge
+   * - Exact UV-mapped true-color front face
+   * - Elevation-linked soft dark drop shadow
+   */
+  function createUiSlab(spec) {
+    const {
+      x0,
+      x1,
+      y0,
+      y1,
+      radius = 0.028,
+      thickness = 0.018,
+      maxZ = 0.2,
+      minZ = 0.006,
+      edgeKind = 'alu',
+      isCircle = false,
+      shadowScale = 1.16,
+    } = spec;
+
+    const sw = (x1 - x0) * W;
+    const sh = (y1 - y0) * H;
+    const cx = ((x0 + x1) * 0.5 - 0.5) * W;
+    const cy = (0.5 - (y0 + y1) * 0.5) * H;
+
+    const container = new THREE.Group();
+    container.position.set(cx, cy, Z_FRONT + 0.003);
+
+    // Elevation shadow anchored behind the lifted slab
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
     });
-    g.rotateY(Math.PI / 2);
-    g.center();
-    return new THREE.Mesh(g, mat);
+    const shadowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(sw * shadowScale, sh * shadowScale),
+      shadowMat
+    );
+    shadowMesh.position.set(0, 0, 0.0005);
+    container.add(shadowMesh);
+
+    // Moving 3D slab group
+    const slabGroup = new THREE.Group();
+    container.add(slabGroup);
+
+    const bevel = Math.min(0.004, thickness * 0.25);
+    const coreThick = Math.max(0.003, thickness - bevel * 2);
+    const slabShape = isCircle
+      ? createCircleShape(Math.min(sw, sh) * 0.5 - bevel)
+      : createRoundedRectShape(Math.max(0.01, sw - bevel * 2), Math.max(0.01, sh - bevel * 2), Math.max(0.004, radius - bevel));
+
+    const slabBodyGeo = new THREE.ExtrudeGeometry(slabShape, {
+      depth: coreThick,
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 3,
+      curveSegments: isCircle ? 32 : 16,
+    });
+    // Back of slab at local z = 0, front at local z = thickness
+    slabBodyGeo.translate(0, 0, bevel);
+
+    const initEdgeColor =
+      edgeKind === 'orange'
+        ? edgeColors.orange.clone()
+        : edgeKind === 'vermilion'
+          ? edgeColors.vermilion.clone()
+          : edgeKind === 'slate'
+            ? edgeColors.slate.clone()
+            : edgeKind === 'paper'
+              ? edgeColors.paperLight.clone()
+              : edgeColors.aluLight.clone();
+
+    const slabEdgeMat = new THREE.MeshStandardMaterial({
+      color: initEdgeColor,
+      metalness: edgeKind === 'paper' ? 0.06 : edgeKind === 'slate' ? 0.35 : 0.62,
+      roughness: edgeKind === 'paper' ? 0.72 : 0.32,
+      envMapIntensity: 1.0,
+      transparent: true,
+      opacity: 1.0,
+    });
+    const slabBodyMesh = new THREE.Mesh(slabBodyGeo, slabEdgeMat);
+    slabGroup.add(slabBodyMesh);
+
+    // Exact UV-cropped front UI surface
+    const alphaUniform = { value: 1.0 };
+    const faceGeo = createSliceFaceGeo(sw, sh, radius, x0, x1, y0, y1, isCircle);
+    const faceMat = createCrossfadeShaderMat(sharedTexUniforms, {
+      uAlpha: alphaUniform,
+      transparent: true,
+      depthWrite: true,
+    });
+    const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+    faceMesh.position.z = thickness + 0.0009;
+    slabGroup.add(faceMesh);
+
+    return {
+      container,
+      slabGroup,
+      shadowMesh,
+      shadowMat,
+      slabBodyMesh,
+      slabEdgeMat,
+      faceMesh,
+      faceMat,
+      alphaUniform,
+      edgeKind,
+      thickness,
+      maxZ,
+      minZ,
+      sw,
+      sh,
+      cx,
+      cy,
+    };
   }
 
-  // Right side: Iconic Braun Signal Orange quick-record button + slim companion power key
-  const orangeKeyMat = new THREE.MeshStandardMaterial({
-    color: 0xd9681c,
-    metalness: 0.26,
-    roughness: 0.3,
-    envMapIntensity: 1.1,
+  /* =====================================================================
+     CHAPTER MODULE GROUPS (1-PIXEL EXACT COORDINATES ON 900x1837)
+     ===================================================================== */
+
+  // --- Home Console Layers (Active in Ch 0 Overview & Ch 1 Exploded Architecture) ---
+  const homeGroup = new THREE.Group();
+  instrumentRoot.add(homeGroup);
+
+  const homeSlabs = [
+    // Layer A: Top Dual Instrument Bay (Analog VU Meter + Dark OLED Screen)
+    createUiSlab({ x0: 0.031, x1: 0.440, y0: 0.056, y1: 0.171, radius: 0.026, thickness: 0.022, minZ: 0.010, maxZ: 0.16, edgeKind: 'alu' }),
+    createUiSlab({ x0: 0.468, x1: 0.967, y0: 0.056, y1: 0.171, radius: 0.026, thickness: 0.024, minZ: 0.012, maxZ: 0.20, edgeKind: 'slate' }),
+
+    // Layer B: 4 Stepped Colored-Spine Paper Cards (Back to Front!)
+    createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.195, y1: 0.252, radius: 0.022, thickness: 0.012, minZ: 0.006, maxZ: 0.08, edgeKind: 'paper', shadowScale: 1.1 }),
+    createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.249, y1: 0.298, radius: 0.022, thickness: 0.012, minZ: 0.010, maxZ: 0.14, edgeKind: 'paper', shadowScale: 1.1 }),
+    createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.296, y1: 0.425, radius: 0.026, thickness: 0.014, minZ: 0.015, maxZ: 0.23, edgeKind: 'paper', shadowScale: 1.12 }),
+    createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.431, y1: 0.548, radius: 0.028, thickness: 0.016, minZ: 0.022, maxZ: 0.34, edgeKind: 'paper', shadowScale: 1.14 }),
+
+    // Layer C: Bottom 4-Stop Braun-Orange Category Slider Track + Protruding 5-Rib Thumb
+    createUiSlab({ x0: 0.294, x1: 0.967, y0: 0.860, y1: 0.922, radius: 0.024, thickness: 0.018, minZ: 0.008, maxZ: 0.16, edgeKind: 'alu' }),
+    createUiSlab({ x0: 0.297, x1: 0.464, y0: 0.864, y1: 0.898, radius: 0.016, thickness: 0.026, minZ: 0.022, maxZ: 0.28, edgeKind: 'orange', shadowScale: 1.24 }),
+
+    // Layer D: Circular Vermilion REC Key + Play / Search / Delete Deck
+    createUiSlab({ x0: 0.038, x1: 0.250, y0: 0.869, y1: 0.980, radius: 0.11, thickness: 0.032, minZ: 0.024, maxZ: 0.30, edgeKind: 'vermilion', isCircle: true, shadowScale: 1.24 }),
+    createUiSlab({ x0: 0.295, x1: 0.968, y0: 0.938, y1: 0.986, radius: 0.022, thickness: 0.020, minZ: 0.012, maxZ: 0.20, edgeKind: 'alu' }),
+  ];
+
+  homeSlabs.forEach((s) => homeGroup.add(s.container));
+
+  // Real 3D Vermilion Analog VU Needle mounted directly onto the VU Meter Slab!
+  const vuSlab = homeSlabs[0];
+  const vuNeedlePivot = new THREE.Group();
+  // Position pivot at lower-center of VU dial window
+  vuNeedlePivot.position.set(0, -vuSlab.sh * 0.34, vuSlab.thickness + 0.0065);
+  vuSlab.slabGroup.add(vuNeedlePivot);
+
+  const vuNeedleMat = new THREE.MeshStandardMaterial({
+    color: 0xcd3726,
+    emissive: 0x5c1108,
+    emissiveIntensity: 0.35,
+    metalness: 0.2,
+    roughness: 0.32,
+    transparent: true,
+    opacity: 1.0,
   });
-  const actionKey = makeSideButton(0.22, 0.036, orangeKeyMat);
-  actionKey.position.set(BW / 2 + 0.008, 0.34, 0);
-  phoneRoot.add(actionKey);
-
-  const alumKeyMat = new THREE.MeshStandardMaterial({
-    color: lightBodyColor.clone(),
-    metalness: 0.88,
-    roughness: 0.24,
-    envMapIntensity: 1.2,
-  });
-  const powerKey = makeSideButton(0.14, 0.032, alumKeyMat);
-  powerKey.position.set(BW / 2 + 0.006, 0.06, 0);
-  phoneRoot.add(powerKey);
-
-  // Left side: Machined aluminum volume keys
-  const volUpKey = makeSideButton(0.16, 0.032, alumKeyMat);
-  volUpKey.position.set(-BW / 2 - 0.006, 0.36, 0);
-  phoneRoot.add(volUpKey);
-
-  const volDownKey = makeSideButton(0.16, 0.032, alumKeyMat);
-  volDownKey.position.set(-BW / 2 - 0.006, 0.14, 0);
-  phoneRoot.add(volDownKey);
-
-  // Bottom USB-C slot detail
-  const portGeo = createRoundedRectShape(0.13, 0.024, 0.011);
-  const portMesh = new THREE.Mesh(
-    new THREE.ShapeGeometry(portGeo, 10),
-    new THREE.MeshBasicMaterial({ color: 0x101216 })
+  const needleLen = vuSlab.sh * 0.62;
+  const needleMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.0055, needleLen, 0.0045),
+    vuNeedleMat
   );
-  portMesh.rotation.x = Math.PI / 2;
-  portMesh.position.set(0, -BH / 2 - 0.0008, 0);
-  phoneRoot.add(portMesh);
+  needleMesh.position.y = needleLen * 0.5;
+  vuNeedlePivot.add(needleMesh);
 
-  // Soft studio contact shadow underneath phone
-  const shadowMat = new THREE.MeshBasicMaterial({
+  const pivotCapMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1e23,
+    metalness: 0.7,
+    roughness: 0.28,
+    transparent: true,
+    opacity: 1.0,
+  });
+  const pivotCap = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.007, 18), pivotCapMat);
+  pivotCap.rotation.x = Math.PI / 2;
+  vuNeedlePivot.add(pivotCap);
+
+  // --- Chapter 2: Multi-Select & Vermilion Slide-to-Delete Safety Mechanism ---
+  const deleteGroup = new THREE.Group();
+  instrumentRoot.add(deleteGroup);
+  const deleteSlabs = [
+    createUiSlab({ x0: 0.055, x1: 0.945, y0: 0.195, y1: 0.565, radius: 0.028, thickness: 0.016, minZ: 0.012, maxZ: 0.16, edgeKind: 'paper', shadowScale: 1.12 }),
+    createUiSlab({ x0: 0.460, x1: 0.970, y0: 0.935, y1: 0.988, radius: 0.024, thickness: 0.028, minZ: 0.022, maxZ: 0.28, edgeKind: 'vermilion', shadowScale: 1.22 }),
+  ];
+  deleteSlabs.forEach((s) => deleteGroup.add(s.container));
+
+  // --- Chapter 3A: Kodak 35mm Film Share Workshop ---
+  const workshopGroup = new THREE.Group();
+  instrumentRoot.add(workshopGroup);
+  const workshopSlabs = [
+    createUiSlab({ x0: 0.060, x1: 0.940, y0: 0.320, y1: 0.680, radius: 0.024, thickness: 0.020, minZ: 0.018, maxZ: 0.28, edgeKind: 'slate', shadowScale: 1.14 }),
+    createUiSlab({ x0: 0.030, x1: 0.970, y0: 0.855, y1: 0.915, radius: 0.024, thickness: 0.022, minZ: 0.014, maxZ: 0.18, edgeKind: 'orange', shadowScale: 1.14 }),
+  ];
+  workshopSlabs.forEach((s) => workshopGroup.add(s.container));
+
+  // --- Chapter 3B: Collection Long Card Strip ---
+  const collectionGroup = new THREE.Group();
+  instrumentRoot.add(collectionGroup);
+  const collectionSlabs = [
+    createUiSlab({ x0: 0.060, x1: 0.940, y0: 0.180, y1: 0.780, radius: 0.026, thickness: 0.018, minZ: 0.016, maxZ: 0.25, edgeKind: 'paper', shadowScale: 1.12 }),
+  ];
+  collectionSlabs.forEach((s) => collectionGroup.add(s.container));
+
+  // --- Chapter 4: Braun Tactile V3 Settings Panel ---
+  const settingsGroup = new THREE.Group();
+  instrumentRoot.add(settingsGroup);
+  const settingsSlabs = [
+    createUiSlab({ x0: 0.040, x1: 0.960, y0: 0.500, y1: 0.890, radius: 0.028, thickness: 0.022, minZ: 0.016, maxZ: 0.25, edgeKind: 'alu', shadowScale: 1.12 }),
+  ];
+  settingsSlabs.forEach((s) => settingsGroup.add(s.container));
+
+  const ALL_GROUPS = [
+    { key: 'home', group: homeGroup, slabs: homeSlabs, weight: 1, targetWeight: 1 },
+    { key: 'delete', group: deleteGroup, slabs: deleteSlabs, weight: 0, targetWeight: 0 },
+    { key: 'workshop', group: workshopGroup, slabs: workshopSlabs, weight: 0, targetWeight: 0 },
+    { key: 'collection', group: collectionGroup, slabs: collectionSlabs, weight: 0, targetWeight: 0 },
+    { key: 'settings', group: settingsGroup, slabs: settingsSlabs, weight: 0, targetWeight: 0 },
+  ];
+
+  // Assign deterministic back-to-front renderOrder by maxZ within each group
+  ALL_GROUPS.forEach((entry) => {
+    const ordered = [...entry.slabs].sort((a, b) => a.maxZ - b.maxZ);
+    ordered.forEach((slab, idx) => {
+      const baseOrder = 10 + idx * 3;
+      slab.shadowMesh.renderOrder = baseOrder;
+      slab.slabBodyMesh.renderOrder = baseOrder + 1;
+      slab.faceMesh.renderOrder = baseOrder + 2;
+    });
+  });
+  needleMesh.renderOrder = 60;
+  pivotCap.renderOrder = 61;
+
+  // Soft floor contact shadow
+  const floorShadowMat = new THREE.MeshBasicMaterial({
     map: createContactShadowTexture(),
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.66,
     depthWrite: false,
   });
-  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.56), shadowMat);
-  shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.set(0, -BH / 2 - 0.18, 0);
-  scene.add(shadowPlane);
+  const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), floorShadowMat);
+  floorShadow.rotation.x = -Math.PI / 2;
+  floorShadow.position.set(0, -H / 2 - 0.18, 0);
+  scene.add(floorShadow);
 
-  // Texture loader & cache
-  const loader = new THREE.TextureLoader();
-  const texCache = new Map();
+  /* =====================================================================
+     CHAPTER CHOREOGRAPHY & STATE MACHINE
+     ===================================================================== */
+  const CHAPTER_CONFIG = {
+    0: { // Overview (Hero — flush razor-sharp assembled 3D software instrument)
+      rotY: -0.18,
+      rotX: 0.04,
+      offsetY: 0.0,
+      zoom: 1.03,
+      defaultExplode: 0.0,
+    },
+    1: { // 5-Layer Architecture Explosion (dramatic architectural oblique angle)
+      rotY: -0.54,
+      rotX: 0.15,
+      offsetY: 0.0,
+      zoom: 0.94,
+      defaultExplode: 1.0,
+    },
+    2: { // Multi-select Slide-to-Delete
+      rotY: 0.34,
+      rotX: -0.09,
+      offsetY: 0.12,
+      zoom: 1.05,
+      defaultExplode: 0.92,
+    },
+    3: { // Film Share Studio / Collection Long
+      rotY: -0.34,
+      rotX: 0.06,
+      offsetY: 0.02,
+      zoom: 1.03,
+      defaultExplode: 0.92,
+    },
+    4: { // Braun Tactile V3 Settings
+      rotY: 0.32,
+      rotX: 0.08,
+      offsetY: -0.04,
+      zoom: 1.04,
+      defaultExplode: 0.92,
+    },
+  };
+
+  let currentChapter =
+    window.FlashMemoState && typeof window.FlashMemoState.chapter === 'number'
+      ? Math.max(0, Math.min(4, Math.round(window.FlashMemoState.chapter)))
+      : 0;
   let currentLang = document.documentElement.lang || 'zh-CN';
   if (!HERO_LIGHT_SRC[currentLang]) currentLang = 'zh-CN';
+  let currentTheme = document.getElementById('showcase')?.classList.contains('stage-dark') ? 'dark' : 'light';
+  let currentStudioMode =
+    window.FlashMemoState && window.FlashMemoState.studioMode === 'collection'
+      ? 'collection'
+      : 'workshop';
+  let explodeOverride = null; // null | 0 | 1
 
-  let themeTarget = heroSection.classList.contains('stage-dark') ? 1 : 0;
+  let themeTarget = currentTheme === 'dark' ? 1 : 0;
   let themeCurrent = themeTarget;
+
+  const initCfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
+  let camRotY = initCfg.rotY;
+  let camRotX = initCfg.rotX;
+  let camOffsetY = initCfg.offsetY;
+  let camZoom = initCfg.zoom;
+  let explodeCurrent = initCfg.defaultExplode;
+
+  // Texture loader & crossfade state
+  const loader = new THREE.TextureLoader();
+  const texCache = new Map();
+  let activeTexUrl = '';
+  let blendProgress = 1.0;
   let revealed = false;
 
   function loadTexture(url, onReady) {
@@ -465,7 +656,7 @@ function initHero3D() {
     loader.load(
       url,
       (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.colorSpace = THREE.NoColorSpace;
         tex.anisotropy = maxAniso;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
@@ -478,33 +669,80 @@ function initHero3D() {
     );
   }
 
+  function resolveActiveShotUrl() {
+    if (currentChapter === 0 || currentChapter === 1) {
+      return currentTheme === 'dark' ? SHOTS.heroDark : HERO_LIGHT_SRC[currentLang];
+    }
+    if (currentChapter === 2) return SHOTS.multiDelete;
+    if (currentChapter === 3) {
+      return currentStudioMode === 'collection' ? SHOTS.collectionLong : SHOTS.shareWorkshop;
+    }
+    if (currentChapter === 4) {
+      return currentTheme === 'dark' ? SHOTS.settingsDark : SHOTS.settingsLight;
+    }
+    return HERO_LIGHT_SRC[currentLang];
+  }
+
+  function resolveActiveGroupKey() {
+    if (currentChapter === 0 || currentChapter === 1) return 'home';
+    if (currentChapter === 2) return 'delete';
+    if (currentChapter === 3) return currentStudioMode === 'collection' ? 'collection' : 'workshop';
+    return 'settings';
+  }
+
+  function resolveCurrentLightboxIndex() {
+    if (currentChapter === 0 || currentChapter === 1) return currentTheme === 'dark' ? 1 : 0;
+    if (currentChapter === 2) return 2;
+    if (currentChapter === 3) return currentStudioMode === 'collection' ? 4 : 3;
+    if (currentChapter === 4) return currentTheme === 'dark' ? 6 : 5;
+    return 0;
+  }
+
   function reveal3DStage() {
     if (revealed) return;
     revealed = true;
     renderFrame(performance.now());
     stageVisual.classList.add('is-3d-ready');
+    setTimeout(() => {
+      Object.values(SHOTS).forEach((u) => loadTexture(u));
+    }, 350);
   }
 
-  function applyLangTexture(lang) {
-    const normalized = HERO_LIGHT_SRC[lang] ? lang : 'zh-CN';
-    currentLang = normalized;
-    const url = HERO_LIGHT_SRC[normalized];
-    loadTexture(url, (tex) => {
-      if (currentLang === normalized) {
-        screenUniforms.uTexLight.value = tex;
-        reveal3DStage();
+  function syncTextureAndGroups(immediate = false) {
+    const activeKey = resolveActiveGroupKey();
+    ALL_GROUPS.forEach((g) => {
+      g.targetWeight = g.key === activeKey ? 1 : 0;
+      if (immediate || !revealed) {
+        g.weight = g.targetWeight;
       }
+    });
+
+    const targetUrl = resolveActiveShotUrl();
+    if (targetUrl === activeTexUrl && revealed) return;
+    activeTexUrl = targetUrl;
+
+    loadTexture(targetUrl, (tex) => {
+      if (activeTexUrl !== targetUrl) return;
+      if (immediate || !revealed) {
+        sharedTexUniforms.uTexPrev.value = tex;
+        sharedTexUniforms.uTexCurr.value = tex;
+        sharedTexUniforms.uBlend.value = 1.0;
+        blendProgress = 1.0;
+        reveal3DStage();
+      } else {
+        sharedTexUniforms.uTexPrev.value = sharedTexUniforms.uTexCurr.value;
+        sharedTexUniforms.uTexCurr.value = tex;
+        sharedTexUniforms.uBlend.value = 0.0;
+        blendProgress = 0.0;
+      }
+      if (isVisible && !document.hidden) startLoop();
     });
   }
 
-  // Preload active daylight + dark texture
-  applyLangTexture(currentLang);
-  loadTexture(HERO_DARK_SRC, (tex) => {
-    screenUniforms.uTexDark.value = tex;
-    if (themeTarget > 0.5) reveal3DStage();
-  });
+  // Initial load of active chapter texture first (other textures preload only after first paint!)
+  syncTextureAndGroups(true);
 
-  // Interaction state (spring damped hover + 360° drag + click-to-lightbox)
+  // Pointer hover parallax + 3D drag rotation + click-to-lightbox
   let hoverTargetX = 0;
   let hoverTargetY = 0;
   let hoverX = 0;
@@ -538,8 +776,8 @@ function initHero3D() {
   layer.addEventListener('pointermove', (e) => {
     const rect = layer.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      hoverTargetY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.24;
-      hoverTargetX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.14;
+      hoverTargetY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.22;
+      hoverTargetX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.13;
     }
     if (!isDragging || e.pointerId !== activePointerId) return;
     const dx = e.clientX - lastPointerX;
@@ -548,7 +786,7 @@ function initHero3D() {
     lastPointerY = e.clientY;
     dragTravel += Math.hypot(dx, dy);
 
-    dragTargetY += dx * 0.0115;
+    dragTargetY += dx * 0.011;
     dragTargetX = Math.max(-0.72, Math.min(0.72, dragTargetX + dy * 0.008));
   });
 
@@ -567,12 +805,11 @@ function initHero3D() {
 
     if (totalDist < 6) {
       if (typeof window.FlashMemoOpenHeroLightbox === 'function') {
-        window.FlashMemoOpenHeroLightbox();
+        window.FlashMemoOpenHeroLightbox(resolveCurrentLightboxIndex());
       }
       return;
     }
 
-    // Wrap dragTargetY to shortest path [-PI, PI] before springing gently home
     const twoPi = Math.PI * 2;
     dragY = ((dragY + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
     dragTargetY = 0;
@@ -591,17 +828,17 @@ function initHero3D() {
     stageVisual.classList.remove('is-3d-ready');
   });
 
-  // Resize handling
+  // Responsive camera framing
+  let baseCamDist = 5.15;
   function resize() {
     const w = Math.max(1, layer.clientWidth);
     const h = Math.max(1, layer.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Adapt camera distance gently so the phone never clips on narrow viewports
-    const targetFovV = camera.fov * (Math.PI / 180);
-    const fitH = (BH * 1.24) / (2 * Math.tan(targetFovV / 2));
-    const fitW = (BW * 1.48) / (2 * Math.tan(targetFovV / 2) * camera.aspect);
-    camera.position.z = Math.max(4.55, fitH, fitW);
+    const fovRad = camera.fov * (Math.PI / 180);
+    const fitH = (H * 1.24) / (2 * Math.tan(fovRad / 2));
+    const fitW = (W * 1.65) / (2 * Math.tan(fovRad / 2) * camera.aspect);
+    baseCamDist = Math.max(4.65, fitH, fitW);
     camera.updateProjectionMatrix();
   }
   resize();
@@ -612,7 +849,7 @@ function initHero3D() {
   let isVisible = true;
   let rafId = 0;
   let lastTs = performance.now();
-  const lightRimColor = new THREE.Color(0xffb57e);
+  const lightRimColor = new THREE.Color(0xffb57d);
   const darkRimColor = new THREE.Color(0xd9681c);
 
   function renderFrame(now) {
@@ -620,22 +857,91 @@ function initHero3D() {
     lastTs = now;
     const t = now * 0.001;
 
-    // Theme smooth lerp
-    const themeRate = 1 - Math.exp(-dt * 6.5);
+    // 1. Cross-fade screen texture smoothly
+    if (blendProgress < 1.0) {
+      blendProgress = Math.min(1.0, blendProgress + dt * 3.6);
+      // Smoothstep easing
+      const ease = blendProgress * blendProgress * (3 - 2 * blendProgress);
+      sharedTexUniforms.uBlend.value = ease;
+    }
+
+    // 2. Smooth theme transition for chassis aluminum & paper edges
+    const themeRate = 1 - Math.exp(-dt * 6.0);
     themeCurrent += (themeTarget - themeCurrent) * themeRate;
-    screenUniforms.uMix.value = themeCurrent;
-
-    bodyMat.color.copy(lightBodyColor).lerp(darkBodyColor, themeCurrent);
-    bodyMat.roughness = 0.27 + themeCurrent * 0.04;
-    alumKeyMat.color.copy(bodyMat.color);
+    baseBodyMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
     rimLight.color.copy(lightRimColor).lerp(darkRimColor, themeCurrent);
-    rimLight.intensity = 0.82 + themeCurrent * 0.45;
-    backMatDark.opacity = themeCurrent;
-    backMeshDark.visible = themeCurrent > 0.005;
-    shadowMat.opacity = 0.68 + themeCurrent * 0.18;
+    rimLight.intensity = 0.85 + themeCurrent * 0.42;
 
-    // Hover & drag spring damping
-    const hoverRate = 1 - Math.exp(-dt * 7.5);
+    // 3. Chapter camera pose & explode interpolation
+    const cfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
+    const targetExplode = explodeOverride !== null ? explodeOverride : cfg.defaultExplode;
+    // If user forces explode on Chapter 0, give a gentle extra angle so Z layers shine clearly
+    const extraExplodeAngle =
+      currentChapter === 0 && targetExplode > 0.65 ? -0.24 : 0;
+
+    const poseRate = 1 - Math.exp(-dt * 4.8);
+    camRotY += (cfg.rotY + extraExplodeAngle - camRotY) * poseRate;
+    camRotX += (cfg.rotX - camRotX) * poseRate;
+    camOffsetY += (cfg.offsetY - camOffsetY) * poseRate;
+    camZoom += (cfg.zoom - camZoom) * poseRate;
+    explodeCurrent += (targetExplode - explodeCurrent) * (1 - Math.exp(-dt * 5.2));
+
+    // Dim the underlying base plate cleanly when modules lift out so foreground 3D layers pop with zero visual noise
+    baseDimUniform.value = explodeCurrent * 0.54;
+
+    // 4. Update all chapter module groups (zero double-ghosting when assembled; crisp solid lift when exploded!)
+    const groupRate = 1 - Math.exp(-dt * 14.0);
+    // Smooth fade-in of extruded UI slabs only once explosion begins (> 0.02), keeping Assembled mode 100% razor sharp!
+    const rawSlabT = Math.max(0, Math.min(1, (explodeCurrent - 0.02) / 0.16));
+    const slabReveal = rawSlabT * rawSlabT * (3 - 2 * rawSlabT);
+
+    for (const entry of ALL_GROUPS) {
+      entry.weight += (entry.targetWeight - entry.weight) * groupRate;
+      const active = entry.weight > 0.008;
+      entry.group.visible = active;
+      if (!active) continue;
+
+      const w = entry.weight;
+      const slabOpacity = w * slabReveal;
+      const liftT = explodeCurrent * w;
+
+      for (const slab of entry.slabs) {
+        const z = slab.minZ * slabReveal + (slab.maxZ - slab.minZ * slabReveal) * liftT;
+        slab.slabGroup.position.z = z;
+        const showSlab = slabOpacity > 0.01;
+        slab.slabBodyMesh.visible = showSlab;
+        slab.faceMesh.visible = showSlab;
+        slab.alphaUniform.value = slabOpacity;
+        slab.slabEdgeMat.opacity = slabOpacity;
+
+        if (slab.edgeKind === 'paper') {
+          slab.slabEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
+        } else if (slab.edgeKind === 'alu') {
+          slab.slabEdgeMat.color.copy(edgeColors.aluLight).lerp(edgeColors.aluDark, themeCurrent);
+        }
+
+        // Physical elevation drop shadow behind the lifted slab (clean 0 when assembled)
+        slab.shadowMesh.visible = showSlab;
+        slab.shadowMesh.position.set(z * 0.09, -z * 0.11, Math.max(0.0004, z * 0.08));
+        slab.shadowMat.opacity = Math.min(0.48, z * 1.9) * slabOpacity;
+      }
+
+      if (entry.key === 'home') {
+        // Keep the live 3D analog VU needle alive & crisp in BOTH Assembled and Exploded states!
+        vuNeedleMat.opacity = w;
+        pivotCapMat.opacity = w;
+        vuNeedlePivot.position.z = (slabReveal > 0.01 ? vuSlab.thickness : 0.003) + 0.0045;
+        const needleAngle =
+          -0.12 +
+          Math.sin(t * 2.15) * 0.28 +
+          Math.sin(t * 4.7) * 0.11 +
+          Math.cos(t * 1.35) * 0.08;
+        vuNeedlePivot.rotation.z = -needleAngle;
+      }
+    }
+
+    // 5. Hover parallax + 3D drag spring damping
+    const hoverRate = 1 - Math.exp(-dt * 7.2);
     hoverX += (hoverTargetX - hoverX) * hoverRate;
     hoverY += (hoverTargetY - hoverY) * hoverRate;
 
@@ -643,17 +949,20 @@ function initHero3D() {
     dragX += (dragTargetX - dragX) * dragRate;
     dragY += (dragTargetY - dragY) * dragRate;
 
-    // Idle Apple Keynote float + subtle display angle showcasing orange side button
-    const floatY = Math.sin(t * 1.15) * 0.036;
-    const idleRotY = -0.17 + Math.sin(t * 0.62) * 0.075;
-    const idleRotX = 0.04 + Math.cos(t * 0.54) * 0.025;
+    // 6. Gentle Keynote floating breath
+    const floatY = Math.sin(t * 1.1) * 0.03;
+    const idleBreathY = Math.sin(t * 0.58) * 0.045;
+    const idleBreathX = Math.cos(t * 0.52) * 0.018;
 
-    phoneRoot.position.y = floatY;
-    phoneRoot.rotation.y = idleRotY + hoverY + dragY;
-    phoneRoot.rotation.x = idleRotX + hoverX + dragX;
+    instrumentRoot.position.y = floatY + camOffsetY;
+    instrumentRoot.rotation.y = camRotY + idleBreathY + hoverY + dragY;
+    instrumentRoot.rotation.x = camRotX + idleBreathX + hoverX + dragX;
 
-    const shadowScale = 1 - floatY * 1.3;
-    shadowPlane.scale.set(shadowScale, shadowScale, 1);
+    camera.position.z = baseCamDist / camZoom;
+
+    const shadowScale = 1 - floatY * 1.1;
+    floorShadow.scale.set(shadowScale, shadowScale, 1);
+    floorShadow.position.y = -H / 2 - 0.17 + camOffsetY * 0.3;
 
     renderer.render(scene, camera);
   }
@@ -679,9 +988,9 @@ function initHero3D() {
         isVisible = entries.some((entry) => entry.isIntersecting);
         if (isVisible) startLoop();
       },
-      { threshold: 0.02 }
+      { threshold: 0.01 }
     );
-    io.observe(heroSection);
+    io.observe(showcaseSection);
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -691,13 +1000,37 @@ function initHero3D() {
   startLoop();
 
   return {
+    setChapter(idx) {
+      const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
+      if (clamped === currentChapter) return;
+      currentChapter = clamped;
+      explodeOverride = null;
+      syncTextureAndGroups(false);
+      if (isVisible && !document.hidden) startLoop();
+    },
     setTheme(mode) {
-      themeTarget = mode === 'dark' ? 1 : 0;
+      currentTheme = mode === 'dark' ? 'dark' : 'light';
+      themeTarget = currentTheme === 'dark' ? 1 : 0;
+      syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
     },
     setLang(lang) {
-      applyLangTexture(lang);
+      const normalized = HERO_LIGHT_SRC[lang] ? lang : 'zh-CN';
+      currentLang = normalized;
+      syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
+    },
+    setExplode(flag) {
+      explodeOverride = flag ? 1.0 : 0.0;
+      if (isVisible && !document.hidden) startLoop();
+    },
+    setStudioMode(mode) {
+      currentStudioMode = mode === 'collection' ? 'collection' : 'workshop';
+      syncTextureAndGroups(false);
+      if (isVisible && !document.hidden) startLoop();
+    },
+    getCurrentLightboxIndex() {
+      return resolveCurrentLightboxIndex();
     },
   };
 }
@@ -841,13 +1174,18 @@ function initAcousticBackdrop() {
 }
 
 if (!prefersReducedMotion) {
-  const heroController = initHero3D();
-  if (heroController) {
-    window.FlashMemo3D = heroController;
-    // Sync immediately with any state already established before module loaded
+  const showcaseController = initShowcase3D();
+  if (showcaseController) {
+    window.FlashMemo3D = showcaseController;
     if (window.FlashMemoState) {
-      if (window.FlashMemoState.lang) heroController.setLang(window.FlashMemoState.lang);
-      if (window.FlashMemoState.theme) heroController.setTheme(window.FlashMemoState.theme);
+      if (window.FlashMemoState.lang) showcaseController.setLang(window.FlashMemoState.lang);
+      if (window.FlashMemoState.theme) showcaseController.setTheme(window.FlashMemoState.theme);
+      if (typeof window.FlashMemoState.chapter === 'number') {
+        showcaseController.setChapter(window.FlashMemoState.chapter);
+      }
+      if (window.FlashMemoState.studioMode) {
+        showcaseController.setStudioMode(window.FlashMemoState.studioMode);
+      }
     }
   }
   initAcousticBackdrop();
