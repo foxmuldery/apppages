@@ -38,6 +38,17 @@ const urlFilmParam = (() => {
   }
 })();
 
+const urlBloomParam = (() => {
+  try {
+    const b = new URLSearchParams(window.location.search).get('bloom');
+    if (b === null || b === '') return null;
+    const n = Number(b);
+    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : null;
+  } catch (_) {
+    return null;
+  }
+})();
+
 function createRoundedRectShape(width, height, radius) {
   const s = new THREE.Shape();
   const x = -width / 2;
@@ -62,45 +73,90 @@ function createCircleShape(radius) {
 }
 
 /**
- * Create a Braun TG60-inspired 3-slot open-reel tape spool geometry.
+ * Create a museum-grade Braun TG60 / Revox CNC aluminum reel flange with 3 smooth
+ * rounded NAB kidney-arc cutouts and centered radial UVs for brushed-metal mapping.
  */
-function createReelSpoolGeo(outerR = 0.255, hubR = 0.072, thickness = 0.022) {
+function createReelFlangeGeo(outerR = 0.245, hubR = 0.088, thickness = 0.012) {
   const s = new THREE.Shape();
   s.absarc(0, 0, outerR, 0, Math.PI * 2, false);
 
-  // Center spindle hole
+  // Center spindle bore
   const centerHole = new THREE.Path();
-  centerHole.absarc(0, 0, hubR * 0.42, 0, Math.PI * 2, true);
+  centerHole.absarc(0, 0, hubR * 0.46, 0, Math.PI * 2, true);
   s.holes.push(centerHole);
 
-  // 3 classic Braun radial trapezoid/slot cutouts
+  // 3 sculpted rounded NAB stadium-arc windows (smooth circular corner fillets — ZERO harsh triangles!)
   const rIn = hubR + 0.024;
-  const rOut = outerR - 0.032;
-  const halfAng = 0.34;
+  const rOut = outerR - 0.036;
+  const halfAngIn = 0.22;
+  const halfAngOut = 0.285;
+  const fillet = 0.017;
+  const rInF = rIn + fillet;
+  const rOutF = rOut - fillet;
+  const dAngIn = fillet / rIn;
+  const dAngOut = fillet / rOut;
+
   for (let i = 0; i < 3; i++) {
-    const baseA = (i * Math.PI * 2) / 3 + Math.PI / 6;
+    const baseA = (i * Math.PI * 2) / 3 + Math.PI / 2;
+    const aInL = baseA - halfAngIn;
+    const aInR = baseA + halfAngIn;
+    const aOutR = baseA + halfAngOut;
+    const aOutL = baseA - halfAngOut;
+
+    const pt = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
     const hole = new THREE.Path();
-    const a1 = baseA - halfAng * 0.72;
-    const a2 = baseA + halfAng * 0.72;
-    const a3 = baseA + halfAng;
-    const a4 = baseA - halfAng;
-    hole.moveTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn);
-    hole.absarc(0, 0, rIn, a1, a2, false);
-    hole.lineTo(Math.cos(a3) * rOut, Math.sin(a3) * rOut);
-    hole.absarc(0, 0, rOut, a3, a4, true);
+    // Clockwise path for Shape hole
+    const pStart = pt(rIn, aInR - dAngIn);
+    hole.moveTo(pStart[0], pStart[1]);
+    // Inner arc right -> left
+    hole.absarc(0, 0, rIn, aInR - dAngIn, aInL + dAngIn, true);
+    // Fillet inner-left -> radial left wall
+    const cInL = pt(rIn, aInL);
+    const pLeftBot = pt(rInF, aInL + (aOutL - aInL) * 0.18);
+    hole.quadraticCurveTo(cInL[0], cInL[1], pLeftBot[0], pLeftBot[1]);
+    // Radial left wall up toward outer-left corner
+    const pLeftTop = pt(rOutF, aOutL - (aOutL - aInL) * 0.16);
+    hole.lineTo(pLeftTop[0], pLeftTop[1]);
+    // Fillet outer-left -> outer arc
+    const cOutL = pt(rOut, aOutL);
+    const pOutStart = pt(rOut, aOutL + dAngOut);
+    hole.quadraticCurveTo(cOutL[0], cOutL[1], pOutStart[0], pOutStart[1]);
+    // Outer arc left -> right
+    hole.absarc(0, 0, rOut, aOutL + dAngOut, aOutR - dAngOut, false);
+    // Fillet outer-right -> radial right wall
+    const cOutR = pt(rOut, aOutR);
+    const pRightTop = pt(rOutF, aOutR - (aOutR - aInR) * 0.16);
+    hole.quadraticCurveTo(cOutR[0], cOutR[1], pRightTop[0], pRightTop[1]);
+    // Radial right wall down toward inner-right corner
+    const pRightBot = pt(rInF, aInR + (aOutR - aInR) * 0.18);
+    hole.lineTo(pRightBot[0], pRightBot[1]);
+    // Fillet inner-right -> close
+    const cInR = pt(rIn, aInR);
+    hole.quadraticCurveTo(cInR[0], cInR[1], pStart[0], pStart[1]);
     hole.closePath();
     s.holes.push(hole);
   }
 
+  const bevel = 0.0028;
+  const core = Math.max(0.003, thickness - bevel * 2);
   const geo = new THREE.ExtrudeGeometry(s, {
-    depth: thickness,
+    depth: core,
     bevelEnabled: true,
-    bevelThickness: 0.004,
-    bevelSize: 0.004,
-    bevelSegments: 2,
-    curveSegments: 36,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 42,
   });
-  geo.translate(0, 0, -thickness / 2);
+  geo.translate(0, 0, -core / 2);
+
+  // Normalize planar UVs to [0, 1] centered strictly on spindle axis (0, 0) for radial brushed aluminum map!
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const invSpan = 1 / (outerR * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, pos.getX(i) * invSpan + 0.5, pos.getY(i) * invSpan + 0.5);
+  }
+  uv.needsUpdate = true;
   return geo;
 }
 
@@ -952,80 +1008,363 @@ function initShowcase3D() {
   recordingSlabs.forEach((s) => recordingGroup.add(s.container));
   const recVuNeedle = attachVuNeedle(recordingSlabs[1], 0.64, -0.34, 0.007);
 
-  // Act 2 Conceptual 3D Transition: Twin Braun TG60 Anodized Reels + 3 Acoustic Pulse Rings
+  // Act 2 Museum-Grade CNC Braun TG60 / Revox 3-Layer Sandwich Open-Reel Tape Transport
   const recAnimGroup = new THREE.Group();
   recAnimGroup.visible = false;
   instrumentRoot.add(recAnimGroup);
 
-  const reelGeo = createReelSpoolGeo(0.245, 0.068, 0.022);
-  const reelMat = new THREE.MeshStandardMaterial({
-    color: 0xded9cf,
-    metalness: 0.88,
-    roughness: 0.24,
-    envMapIntensity: 1.35,
-    transparent: true,
-    opacity: 0.0,
-  });
-  const reelHubMat = new THREE.MeshStandardMaterial({
-    color: 0x1b1e23,
-    metalness: 0.6,
-    roughness: 0.32,
-    transparent: true,
-    opacity: 0.0,
-  });
+  // High-DPI Radial Brushed Anodized Aluminum CanvasTexture (conic anisotropic sheen + micro lathe grooves!)
+  function createBrushedAluFlangeTex() {
+    const size = 512;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
 
-  function makeReelUnit(xPos) {
+    // Luminous champagne-silver brushed metal base with realistic 4-quadrant conic specular sheen
+    const conic = ctx.createConicGradient(0.55, cx, cy);
+    conic.addColorStop(0.00, '#ddd8ce');
+    conic.addColorStop(0.12, '#faf7f1');
+    conic.addColorStop(0.24, '#cfc9be');
+    conic.addColorStop(0.38, '#e6e2d8');
+    conic.addColorStop(0.50, '#d6d1c6');
+    conic.addColorStop(0.62, '#fbf9f4');
+    conic.addColorStop(0.75, '#cac4b9');
+    conic.addColorStop(0.88, '#e8e4db');
+    conic.addColorStop(1.00, '#ddd8ce');
+    ctx.fillStyle = conic;
+    ctx.fillRect(0, 0, size, size);
+
+    // Fine concentric lathe-turned brushed hairlines
+    for (let r = 24; r < size * 0.5; r += 2.2) {
+      const alpha = 0.035 + ((Math.sin(r * 1.7) + 1) * 0.025);
+      ctx.strokeStyle = r % 4.4 < 2.2 ? `rgba(255,255,255,${alpha.toFixed(3)})` : `rgba(40,36,32,${(alpha * 0.85).toFixed(3)})`;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Subtle machined perimeter chamfer ring highlight & engraved micro-ring around NAB hub
+    ctx.strokeStyle = 'rgba(255, 253, 248, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.486, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(55, 52, 48, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.195, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // High-DPI Concentric Wound Magnetic Oxide Tape Pack Texture (deep satin espresso-caramel #1E1510!)
+  function createMagneticTapePackTex() {
+    const size = 512;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+
+    ctx.fillStyle = '#201611';
+    ctx.fillRect(0, 0, size, size);
+
+    // Concentric wound 1/4-inch magnetic tape layer rings
+    for (let r = 64; r < size * 0.5; r += 2.5) {
+      const v = Math.sin(r * 0.9) * 8;
+      const rr = Math.max(16, Math.min(58, Math.round(36 + v)));
+      const gg = Math.max(11, Math.min(40, Math.round(24 + v * 0.7)));
+      const bb = Math.max(8, Math.min(30, Math.round(18 + v * 0.5)));
+      ctx.strokeStyle = `rgb(${rr},${gg},${bb})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Subtle warm satin specular bands across the wound tape surface
+    const sheen = ctx.createConicGradient(0.4, cx, cy);
+    sheen.addColorStop(0.0, 'rgba(255,220,185,0.0)');
+    sheen.addColorStop(0.14, 'rgba(195,142,102,0.22)');
+    sheen.addColorStop(0.28, 'rgba(255,220,185,0.0)');
+    sheen.addColorStop(0.50, 'rgba(255,220,185,0.0)');
+    sheen.addColorStop(0.64, 'rgba(195,142,102,0.18)');
+    sheen.addColorStop(0.78, 'rgba(255,220,185,0.0)');
+    sheen.addColorStop(1.0, 'rgba(255,220,185,0.0)');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.495, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  const brushedAluTex = createBrushedAluFlangeTex();
+  const tapePackTex = createMagneticTapePackTex();
+
+  const reelOuterR = 0.245;
+  const reelHubR = 0.088;
+  const reelFlangeGeo = createReelFlangeGeo(reelOuterR, reelHubR, 0.012);
+
+  // Shared materials registry for clean synchronized opacity fade + Day/Night titanium switching
+  const reelAllMats = [];
+  const regReelMat = (m, baseOp = 1.0) => {
+    m.transparent = true;
+    m.opacity = 0.0;
+    reelAllMats.push({ mat: m, baseOp });
+    return m;
+  };
+
+  const reelLightFlangeColor = new THREE.Color(0xf6f2ea);
+  const reelDarkFlangeColor = new THREE.Color(0x4e5462);
+  const reelFlangeMat = regReelMat(new THREE.MeshStandardMaterial({
+    map: brushedAluTex,
+    color: reelLightFlangeColor.clone(),
+    metalness: 0.56,
+    roughness: 0.27,
+    envMapIntensity: 1.4,
+  }));
+  const reelRimHiMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0xeae6de,
+    metalness: 0.86,
+    roughness: 0.18,
+    envMapIntensity: 1.5,
+  }));
+  const reelSteelMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0xd8dce2,
+    metalness: 0.9,
+    roughness: 0.18,
+    envMapIntensity: 1.5,
+  }));
+  const reelTapePackFaceMat = regReelMat(new THREE.MeshStandardMaterial({
+    map: tapePackTex,
+    color: 0xffffff,
+    metalness: 0.16,
+    roughness: 0.36,
+    envMapIntensity: 0.95,
+  }));
+  const reelTapePackSideMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0x261a13,
+    metalness: 0.22,
+    roughness: 0.32,
+    envMapIntensity: 1.05,
+  }));
+  const reelHubMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0x1b1e24,
+    metalness: 0.55,
+    roughness: 0.32,
+    envMapIntensity: 1.1,
+  }));
+  const reelOrangeAccentMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0xd9681c,
+    metalness: 0.2,
+    roughness: 0.3,
+    envMapIntensity: 1.1,
+  }));
+
+  function makeSandwichReelUnit(xPos, tapePackRadiusRatio) {
     const unit = new THREE.Group();
-    unit.position.set(xPos, 0.56, 0.14);
-    const spool = new THREE.Mesh(reelGeo, reelMat);
-    spool.renderOrder = 72;
-    unit.add(spool);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.032, 24), reelHubMat);
-    hub.rotation.x = Math.PI / 2;
-    hub.renderOrder = 73;
-    unit.add(hub);
-    const dot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.014, 0.014, 0.036, 16),
-      new THREE.MeshStandardMaterial({ color: 0xd9681c, roughness: 0.3, transparent: true, opacity: 1.0 })
+    unit.position.set(xPos, 0.72, -0.72);
+
+    // 1. Rear CNC Aluminum Flange (z = -0.028)
+    const rearFlange = new THREE.Mesh(reelFlangeGeo, reelFlangeMat);
+    rearFlange.position.z = -0.028;
+    rearFlange.renderOrder = 69;
+    unit.add(rearFlange);
+
+    // 2. Center Sandwiched Magnetic Oxide Tape Pack (z = 0.0, thickness = 0.042 — clearly visible at 35° & through NAB windows!)
+    const packR = reelOuterR * tapePackRadiusRatio;
+    const packThick = 0.042;
+    const packCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(packR, packR, packThick, 48, 1, true),
+      reelTapePackSideMat
     );
-    dot.rotation.x = Math.PI / 2;
-    dot.position.set(0, 0.03, 0);
-    dot.renderOrder = 74;
-    unit.add(dot);
-    unit.userData.dotMat = dot.material;
+    packCyl.rotation.x = Math.PI / 2;
+    packCyl.renderOrder = 70;
+    unit.add(packCyl);
+
+    const packCapGeo = new THREE.CircleGeometry(packR, 48);
+    const packFront = new THREE.Mesh(packCapGeo, reelTapePackFaceMat);
+    packFront.position.z = packThick * 0.5;
+    packFront.renderOrder = 70;
+    unit.add(packFront);
+    const packBack = new THREE.Mesh(packCapGeo, reelTapePackFaceMat);
+    packBack.rotation.y = Math.PI;
+    packBack.position.z = -packThick * 0.5;
+    packBack.renderOrder = 70;
+    unit.add(packBack);
+
+    // Inner plastic/metal core hub cylinder visible inside the sandwich
+    const coreHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(reelHubR * 0.96, reelHubR * 0.96, 0.048, 32),
+      reelHubMat
+    );
+    coreHub.rotation.x = Math.PI / 2;
+    coreHub.renderOrder = 70;
+    unit.add(coreHub);
+
+    // 3. Front CNC Anodized Brushed Aluminum Flange (z = +0.028)
+    const frontFlange = new THREE.Mesh(reelFlangeGeo, reelFlangeMat);
+    frontFlange.position.z = 0.028;
+    frontFlange.renderOrder = 72;
+    unit.add(frontFlange);
+
+    // Raised precision chamfered outer perimeter metallic lip ring
+    const outerLip = new THREE.Mesh(new THREE.TorusGeometry(reelOuterR - 0.003, 0.0042, 10, 56), reelRimHiMat);
+    outerLip.position.z = 0.034;
+    outerLip.renderOrder = 73;
+    unit.add(outerLip);
+
+    // 4. Stepped Brushed Stainless NAB Hub Collar + 3 Real 3D Countersunk Micro-Screws
+    const collarOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.088, 0.011, 32), reelSteelMat);
+    collarOuter.rotation.x = Math.PI / 2;
+    collarOuter.position.z = 0.036;
+    collarOuter.renderOrder = 73;
+    unit.add(collarOuter);
+
+    const collarInner = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.012, 28), reelRimHiMat);
+    collarInner.rotation.x = Math.PI / 2;
+    collarInner.position.z = 0.044;
+    collarInner.renderOrder = 74;
+    unit.add(collarInner);
+
+    // 3 Stainless Countersunk Micro-Screws with Machined Slots on the 3 solid spokes
+    for (let i = 0; i < 3; i++) {
+      const sAng = (i * Math.PI * 2) / 3 + Math.PI / 6;
+      const sx = Math.cos(sAng) * 0.072;
+      const sy = Math.sin(sAng) * 0.072;
+      const sHead = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.0085, 0.006, 14), reelSteelMat);
+      sHead.rotation.x = Math.PI / 2;
+      sHead.position.set(sx, sy, 0.043);
+      sHead.renderOrder = 75;
+      unit.add(sHead);
+      const sSlot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0024, 0.003), reelHubMat);
+      sSlot.position.set(sx, sy, 0.0462);
+      sSlot.rotation.z = sAng + 0.5;
+      sSlot.renderOrder = 76;
+      unit.add(sSlot);
+    }
+
+    // 5. Classic NAB 3-Prong Locking Hub Cap + Braun-Orange Index Dot + Center Steel Spindle
+    const nabBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.022, 28), reelHubMat);
+    nabBarrel.rotation.x = Math.PI / 2;
+    nabBarrel.position.z = 0.052;
+    nabBarrel.renderOrder = 75;
+    unit.add(nabBarrel);
+
+    for (let i = 0; i < 3; i++) {
+      const pAng = (i * Math.PI * 2) / 3 + Math.PI / 2;
+      const prong = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.032, 0.014), reelSteelMat);
+      prong.position.set(Math.cos(pAng) * 0.034, Math.sin(pAng) * 0.034, 0.056);
+      prong.rotation.z = pAng - Math.PI / 2;
+      prong.renderOrder = 76;
+      unit.add(prong);
+    }
+
+    const spindlePin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.028, 20), reelSteelMat);
+    spindlePin.rotation.x = Math.PI / 2;
+    spindlePin.position.z = 0.056;
+    spindlePin.renderOrder = 77;
+    unit.add(spindlePin);
+
+    const orangeIdxDot = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 16), reelOrangeAccentMat);
+    orangeIdxDot.rotation.x = Math.PI / 2;
+    orangeIdxDot.position.set(0, 0.025, 0.064);
+    orangeIdxDot.renderOrder = 78;
+    unit.add(orangeIdxDot);
+
     return unit;
   }
 
-  const leftReel = makeReelUnit(-0.61);
-  const rightReel = makeReelUnit(-0.19);
+  // Left supply reel (fuller 0.86R wound tape pack) + Right take-up reel (mid-recording 0.64R wound tape pack)
+  const leftReel = makeSandwichReelUnit(-0.61, 0.86);
+  const rightReel = makeSandwichReelUnit(-0.19, 0.64);
   recAnimGroup.add(leftReel, rightReel);
 
-  // Subtle dark charcoal magnetic tape path + twin brushed-steel guide rollers linking the twin TG60 spools
+  // Precision Flanged CNC Stainless Guide Rollers + True 3D 1/4-Inch Routed Magnetic Tape Ribbon
   const tapeBridgeGroup = new THREE.Group();
-  const tapeRibbonMat = new THREE.MeshStandardMaterial({
-    color: 0x22252b,
-    metalness: 0.25,
-    roughness: 0.45,
-    transparent: true,
-    opacity: 0.0,
-  });
-  const tapePinMat = new THREE.MeshStandardMaterial({
-    color: 0xd8dce2,
-    metalness: 0.9,
-    roughness: 0.2,
-    transparent: true,
-    opacity: 0.0,
-  });
-  const tapeRibbonMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.008, 0.012), tapeRibbonMat);
-  tapeRibbonMesh.position.set(-0.40, 0.535, 0);
-  tapeRibbonMesh.renderOrder = 71;
+  const tapeRibbonMat = regReelMat(new THREE.MeshStandardMaterial({
+    color: 0x2b1c14,
+    metalness: 0.24,
+    roughness: 0.34,
+    envMapIntensity: 1.05,
+  }), 0.96);
+
+  // Build watertight 3D routed 1/4-inch tape ribbon exiting left sandwich -> left roller -> right roller -> right sandwich!
+  function createRoutedTapeRibbonGeo() {
+    const pts = [
+      [-0.742, 0.618],
+      [-0.654, 0.506],
+      [-0.635, 0.488],
+      [-0.165, 0.488],
+      [-0.146, 0.506],
+      [-0.088, 0.635],
+    ];
+    const halfT = 0.0032;
+    const upper = [];
+    const lower = [];
+    for (let i = 0; i < pts.length; i++) {
+      const prev = pts[Math.max(0, i - 1)];
+      const next = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = next[0] - prev[0];
+      const dy = next[1] - prev[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      upper.push([pts[i][0] + nx * halfT, pts[i][1] + ny * halfT]);
+      lower.push([pts[i][0] - nx * halfT, pts[i][1] - ny * halfT]);
+    }
+    const sh = new THREE.Shape();
+    sh.moveTo(upper[0][0], upper[0][1]);
+    for (let i = 1; i < upper.length; i++) sh.lineTo(upper[i][0], upper[i][1]);
+    for (let i = lower.length - 1; i >= 0; i--) sh.lineTo(lower[i][0], lower[i][1]);
+    sh.closePath();
+
+    const widthZ = 0.026;
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: widthZ, bevelEnabled: false });
+    geo.translate(0, 0, -widthZ * 0.5);
+    return geo;
+  }
+
+  const tapeRibbonMesh = new THREE.Mesh(createRoutedTapeRibbonGeo(), tapeRibbonMat);
+  tapeRibbonMesh.renderOrder = 70;
   tapeBridgeGroup.add(tapeRibbonMesh);
-  for (const px of [-0.61, -0.19]) {
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.024, 18), tapePinMat);
-    pin.rotation.x = Math.PI / 2;
-    pin.position.set(px, 0.535, 0);
-    pin.renderOrder = 72;
-    tapeBridgeGroup.add(pin);
+
+  // 2 Precision Flanged CNC Stainless Tape-Guide Rollers (upper/lower flanges + recessed steel barrel + axle cap)
+  for (const gx of [-0.635, -0.165]) {
+    const roller = new THREE.Group();
+    roller.position.set(gx, 0.508, 0);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.036, 22), reelHubMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.renderOrder = 72;
+    roller.add(barrel);
+    for (const fz of [-0.020, 0.020]) {
+      const flg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.006, 24), reelSteelMat);
+      flg.rotation.x = Math.PI / 2;
+      flg.position.z = fz;
+      flg.renderOrder = 73;
+      roller.add(flg);
+    }
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.052, 16), reelRimHiMat);
+    axle.rotation.x = Math.PI / 2;
+    axle.renderOrder = 74;
+    roller.add(axle);
+    tapeBridgeGroup.add(roller);
   }
   recAnimGroup.add(tapeBridgeGroup);
 
@@ -3047,14 +3386,14 @@ function initShowcase3D() {
       defaultExplode: 0.94,
       animDur: 1.20,
     },
-    4: { // Page 5 · Watch & Multi-Device Ecosystem (True Sculpted 3D Dual Smartwatches!)
+    4: { // Page 5 · Watch & Multi-Device Ecosystem (Phone App -> Symmetrical Bloom to Parallel 3D Dual Smartwatches!)
       rotY: -0.18,
       rotX: 0.08,
-      assembledRotY: -0.18,
-      assembledRotX: 0.08,
+      assembledRotY: -0.14,
+      assembledRotX: 0.03,
       offsetY: 0.0,
       assembledOffsetY: 0.0,
-      zoom: 1.0,
+      zoom: 1.03,
       macroZoom: 1.0,
       defaultExplode: 0.0,
       animDur: 1.15,
@@ -3086,44 +3425,59 @@ function initShowcase3D() {
   let themeCurrent = themeTarget;
 
   const initCfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
-  let explodeCurrent = initCfg.defaultExplode;
-  let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
-  let conceptBlend = currentChapter === 0 && conceptOverride ? 1.0 : 0.0;
-  function computeShellTarget() {
-    const c = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
-    const te = explodeOverride !== null ? explodeOverride : c.defaultExplode;
-    if (currentChapter === 4) return 0.0;
-    if (currentChapter === 0) return conceptOverride ? 0.0 : 1.0;
-    return te > 0.5 ? 0.0 : 1.0;
+  function computeWantBloom() {
+    if (currentChapter === 4) return true;
+    if (currentChapter === 0) return Boolean(conceptOverride);
+    return explodeOverride !== null ? explodeOverride > 0.5 : true;
   }
-  let shellAlpha = computeShellTarget();
+  function smoothstep(e0, e1, x) {
+    const u = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return u * u * (3 - 2 * u);
+  }
+
+  // Unified 5-Chapter "Phone App -> Bloom Deconstruction" State Machine (0.0-0.50s App -> 0.50-1.35s Bloom -> 1.35s+ Pure 3D!)
+  let lockedBloom = urlBloomParam;
+  let bloomClock = urlBloomParam !== null ? 99.0 : 0.0;
+  let bloomCurrent = urlBloomParam !== null ? urlBloomParam : 0.0;
+  let explodeCurrent = bloomCurrent * 0.94;
+  let watchBlend = currentChapter === 4 ? bloomCurrent : 0.0;
+  let conceptBlend = currentChapter === 0 ? bloomCurrent : 0.0;
+  let shellAlpha = 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
 
   // Act 4 Film Style state (synced with 01-08 Braun-Orange Fader, interactive click/drag, and ?film=0..3)
   let lockedFilmIdx = urlFilmParam;
   let manualFilmIdx = urlFilmParam;
   let manualFilmLockUntil = 0;
-  let filmStopSmooth = urlFilmParam !== null ? urlFilmParam : 1.0;
-  let currentActiveFilmIdx = urlFilmParam !== null ? urlFilmParam : 1;
+  let filmStopSmooth = urlFilmParam !== null ? urlFilmParam : 0.0;
+  let currentActiveFilmIdx = urlFilmParam !== null ? urlFilmParam : 0;
 
-  const initMacro =
-    currentChapter === 0
-      ? conceptBlend
-      : currentChapter >= 1 && currentChapter <= 3
-        ? Math.min(1, explodeCurrent / 0.85)
-        : 0;
-  let camRotY = initCfg.assembledRotY + (initCfg.rotY - initCfg.assembledRotY) * initMacro;
-  let camRotX = initCfg.assembledRotX + (initCfg.rotX - initCfg.assembledRotX) * initMacro;
-  let camOffsetY = initCfg.assembledOffsetY + (initCfg.offsetY - initCfg.assembledOffsetY) * initMacro;
-  let camZoom = initCfg.zoom + (initCfg.macroZoom - initCfg.zoom) * initMacro;
+  let camRotY = initCfg.assembledRotY + (initCfg.rotY - initCfg.assembledRotY) * bloomCurrent;
+  let camRotX = initCfg.assembledRotX + (initCfg.rotX - initCfg.assembledRotX) * bloomCurrent;
+  let camOffsetY = initCfg.assembledOffsetY + (initCfg.offsetY - initCfg.assembledOffsetY) * bloomCurrent;
+  let camZoom = initCfg.zoom + (initCfg.macroZoom - initCfg.zoom) * bloomCurrent;
 
   // Act conceptual animation state
-  let actAnimClock = urlAnimMode === 'mid' ? 0.5 : 99.0;
+  let actAnimClock = urlAnimMode === 'mid' ? 0.5 : 0.0;
   let lockAnimMid = urlAnimMode === 'mid';
 
-  function triggerActAnim() {
+  function restartChapterBloom(fromAssembled = false) {
+    lockedBloom = null;
     lockAnimMid = false;
     actAnimClock = 0.0;
+    // When clicking "拆解/概念" directly from already-visible assembled App, begin bloom smoothly right away;
+    // on chapter switch or Replay, present the real Phone App for 0.50s before blooming!
+    bloomClock = fromAssembled ? 0.46 : 0.0;
+    if (!fromAssembled) {
+      bloomCurrent = 0.0;
+    }
     if (isVisible && !document.hidden) startLoop();
+  }
+
+  function triggerActAnim() {
+    // Replaying animation resets to Phase A (real Phone App 0..0.50s) -> Phase B (bloom 0.50..1.35s) -> Phase C (3D loop)!
+    if (currentChapter === 0) conceptOverride = true;
+    else if (currentChapter >= 1 && currentChapter <= 3) explodeOverride = 1.0;
+    restartChapterBloom(false);
   }
 
   // Texture loader & cache (NoColorSpace for razor-sharp, zero-washout sRGB!)
@@ -3155,14 +3509,18 @@ function initShowcase3D() {
     );
   }
 
-  // Eagerly preload dedicated Act 2 Recording, Act 4 Workshop & Act 5 Real High-DPI Watch Face textures right at boot!
+  // Eagerly preload ALL 5 chapter textures + both real high-DPI watch faces right at boot -> ZERO black flash on ANY switch!
+  loadTexture(HERO_LIGHT_SRC[currentLang]);
+  loadTexture(SHOTS.heroDark);
   loadTexture(SHOTS.recording, (tex) => { recTexUniform.value = tex; });
+  loadTexture(SHOTS.bigbang);
   loadTexture(SHOTS.shareWorkshop, (tex) => { workshopTexUniform.value = tex; });
+  loadTexture(SHOTS.collectionLong);
   loadTexture(SHOTS.watchUltra, (tex) => { watchUltraTexUniform.value = tex; });
   loadTexture(SHOTS.watchGalaxy, (tex) => { watchGalaxyTexUniform.value = tex; });
 
   function resolveActiveShotUrl() {
-    if (currentChapter === 0) {
+    if (currentChapter === 0 || currentChapter === 4) {
       return currentTheme === 'dark' ? SHOTS.heroDark : HERO_LIGHT_SRC[currentLang];
     }
     if (currentChapter === 1) return SHOTS.recording;
@@ -3211,31 +3569,21 @@ function initShowcase3D() {
     revealed = true;
     renderFrame(performance.now());
     stageVisual.classList.add('is-3d-ready');
-    setTimeout(() => {
-      Object.values(SHOTS).forEach((u) => loadTexture(u));
-    }, 350);
   }
 
   function syncTextureAndGroups(immediate = false) {
     const activeKey = resolveActiveGroupKey();
     ALL_GROUPS.forEach((g) => {
       g.targetWeight = g.key === activeKey ? 1 : 0;
-      if (immediate || !revealed) {
+      if (immediate || !revealed || bloomCurrent < 0.08) {
         g.weight = g.targetWeight;
       }
     });
 
     if (currentChapter === 4) {
       ensureWatchTexturesLoaded(() => {
-        if (!revealed) reveal3DStage();
         if (isVisible && !document.hidden) startLoop();
       });
-      return;
-    }
-
-    // Prologue Concept Sculpture uses instant procedural PBR materials — reveal immediately on frame 1!
-    if (currentChapter === 0 && conceptOverride && !revealed) {
-      reveal3DStage();
     }
 
     const targetUrl = resolveActiveShotUrl();
@@ -3246,12 +3594,20 @@ function initShowcase3D() {
       if (targetUrl === SHOTS.recording) recTexUniform.value = tex;
       if (targetUrl === SHOTS.shareWorkshop) workshopTexUniform.value = tex;
       if (activeTexUrl !== targetUrl) return;
-      if (immediate || !revealed) {
+      // Snap cleanly without stale crossfade if phone shell was hidden or on initial load!
+      const snapDirect = immediate || !revealed || shellAlpha < 0.08;
+      if (snapDirect) {
         sharedTexUniforms.uTexPrev.value = tex;
         sharedTexUniforms.uTexCurr.value = tex;
         sharedTexUniforms.uBlend.value = 1.0;
         blendProgress = 1.0;
-        reveal3DStage();
+        if (!revealed) {
+          if (currentChapter === 4) {
+            ensureWatchTexturesLoaded(() => reveal3DStage());
+          } else {
+            reveal3DStage();
+          }
+        }
       } else {
         sharedTexUniforms.uTexPrev.value = sharedTexUniforms.uTexCurr.value;
         sharedTexUniforms.uTexCurr.value = tex;
@@ -3483,26 +3839,41 @@ function initShowcase3D() {
     rimLight.color.copy(lightRimColor).lerp(darkRimColor, themeCurrent);
     rimLight.intensity = 0.85 + themeCurrent * 0.42;
 
-    // 3. Chapter dynamic macro dolly camera, explode & Act 5 Watch Stage blend
+    // 3. Unified 5-Chapter "Phone App -> Bloom Deconstruction" Timeline (0.00-0.50s App | 0.50-1.35s Bloom | 1.35s+ 3D Loop)
     const cfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
-    const targetExplode = explodeOverride !== null ? explodeOverride : cfg.defaultExplode;
-    const extraExplodeAngle = currentChapter === 0 && targetExplode > 0.65 ? -0.34 : 0;
+    const wantBloom = computeWantBloom();
+    if (lockedBloom !== null) {
+      bloomCurrent = lockedBloom;
+    } else if (reducedMotion) {
+      bloomCurrent = wantBloom ? 1.0 : 0.0;
+    } else if (wantBloom) {
+      if (bloomClock < 1.35) {
+        bloomClock = Math.min(1.35, bloomClock + dt);
+      }
+      const targetBloom =
+        bloomClock <= 0.50
+          ? 0.0
+          : bloomClock >= 1.35
+            ? 1.0
+            : easeInOutCubic((bloomClock - 0.50) / 0.85);
+      // Follow deterministic Apple-damped bloom curve cleanly without lag
+      bloomCurrent = targetBloom;
+    } else {
+      // User switched to Assembled / Full UI -> smoothly fold 3D parts back into the real Phone App!
+      bloomCurrent += (0.0 - bloomCurrent) * (1 - Math.exp(-dt * 7.2));
+      if (bloomCurrent < 0.002) bloomCurrent = 0.0;
+    }
 
-    const poseRate = 1 - Math.exp(-dt * 4.8);
-    const conceptTarget = currentChapter === 0 && conceptOverride ? 1.0 : 0.0;
-    conceptBlend += (conceptTarget - conceptBlend) * (1 - Math.exp(-dt * 6.2));
-    const conceptEase = conceptBlend * conceptBlend * (3 - 2 * conceptBlend);
+    const poseRate = 1 - Math.exp(-dt * 6.2);
+    conceptBlend = currentChapter === 0 ? bloomCurrent : 0.0;
+    const conceptEase = conceptBlend;
+    explodeCurrent = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent * 0.94 : 0.0;
+    const explodeEase = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent : 0.0;
+    watchBlend = currentChapter === 4 ? bloomCurrent : 0.0;
+    const watchEase = watchBlend;
+    const macroFactor = bloomCurrent;
 
-    explodeCurrent += (targetExplode - explodeCurrent) * (1 - Math.exp(-dt * 5.2));
-    const explodeEase = Math.max(0, Math.min(1, explodeCurrent / 0.85));
-    const macroFactor =
-      currentChapter === 0
-        ? conceptEase
-        : currentChapter >= 1 && currentChapter <= 3
-          ? explodeEase
-          : 0;
-
-    const targetRotY = cfg.assembledRotY + (cfg.rotY - cfg.assembledRotY) * macroFactor + extraExplodeAngle;
+    const targetRotY = cfg.assembledRotY + (cfg.rotY - cfg.assembledRotY) * macroFactor;
     const targetRotX = cfg.assembledRotX + (cfg.rotX - cfg.assembledRotX) * macroFactor;
     const targetOffsetY = cfg.assembledOffsetY + (cfg.offsetY - cfg.assembledOffsetY) * macroFactor;
     const targetZoom = cfg.zoom + (cfg.macroZoom - cfg.zoom) * macroFactor;
@@ -3512,50 +3883,47 @@ function initShowcase3D() {
     camOffsetY += (targetOffsetY - camOffsetY) * poseRate;
     camZoom += (targetZoom - camZoom) * poseRate;
 
-    const watchTarget = currentChapter === 4 ? 1.0 : 0.0;
-    watchBlend += (watchTarget - watchBlend) * (1 - Math.exp(-dt * 7.5));
-
-    const watchEase = watchBlend * watchBlend * (3 - 2 * watchBlend);
-    const phoneVis = Math.max(0, (1.0 - watchEase) * (1.0 - conceptEase));
-    // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 needle-free VU!)
+    // Phone shell smoothly stays 100% crisp during Phase A (bloom 0..0.18), dissolves cleanly during Phase B (0.18..0.82), and is strictly 0 & hidden in Phase C!
+    shellAlpha = 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
+    const phoneShellVis = shellAlpha;
+    const phoneVis = currentChapter <= 3 ? 1.0 : phoneShellVis;
+    // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 needle-free VU + Act 5 Real Watches!)
     conceptThemeUniform.value = themeCurrent;
 
-    // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture
-    conceptGroup.visible = conceptEase > 0.012;
+    // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture (Blooms directly from Home Phone App!)
+    const conceptPartOp = smoothstep(0.04, 0.34, conceptEase);
+    conceptGroup.visible = currentChapter === 0 && conceptPartOp > 0.012;
     if (conceptGroup.visible) {
-      conceptAlphaUniform.value = conceptEase;
+      conceptAlphaUniform.value = conceptPartOp;
       conceptAluMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
       conceptAluHiMat.color.copy(lightAluHiColor).lerp(darkAluHiColor, themeCurrent);
       conceptPaperEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
       conceptTickMat.color.setHex(themeCurrent > 0.5 ? 0x9aa0ab : 0x767168);
-      conceptTickMat.opacity = 0.88 * conceptEase;
-      conceptGlassMat.opacity = 0.1 * conceptEase;
-      conceptGlassGlintMat.opacity = 0.032 * conceptEase;
-      conceptNeedleShadowMat.opacity = 0.24 * conceptEase;
-      conceptCardShadowMat.opacity = 0.24 * conceptEase;
+      conceptTickMat.opacity = 0.88 * conceptPartOp;
+      conceptGlassMat.opacity = 0.1 * conceptPartOp;
+      conceptGlassGlintMat.opacity = 0.032 * conceptPartOp;
+      conceptNeedleShadowMat.opacity = 0.24 * conceptPartOp;
+      conceptCardShadowMat.opacity = 0.24 * conceptPartOp;
       for (const m of conceptAllMats) {
-        m.opacity = conceptEase;
+        m.opacity = conceptPartOp;
       }
 
-      // Story-Synchronized 4-Beat Sequential Mechanical Demo (6.4s cycle, 1.6s/beat — 1:1 aligned with Prologue copy!)
+      // Story-Synchronized 4-Beat Sequential Mechanical Demo (6.4s cycle, 1.6s/beat — active once bloom settles)
+      const mechWeight = smoothstep(0.75, 1.0, conceptEase);
       const p1Cycle = reducedMotion ? 0 : (t % 6.4);
-      // Beat 1 (0.0 - 1.6s): Press Concave Vermilion REC Key (-0.09 Z) -> Live Analog VU Needle Surge!
-      const b1Press = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p1Cycle - 0.12) / 1.25)));
-      // Beat 2 (1.6 - 3.2s): Click 3-Rib Aluminum Capsule Toggle cleanly right of Amber LED (ZERO overlap!) -> Warm Radial LED Glow!
+      const b1Press = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p1Cycle - 0.12) / 1.25)))) * mechWeight;
       const b2Phase = reducedMotion ? 0.5 : Math.min(1, Math.max(0, (p1Cycle - 1.75) / 0.72));
       const b2Return = reducedMotion ? 0 : Math.min(1, Math.max(0, (p1Cycle - 2.65) / 0.55));
       const togPos01 = reducedMotion ? 1.0 : easeInOutCubic(b2Phase) * (1 - easeInOutCubic(b2Return) * 0.92);
-      // Beat 3 (3.2 - 4.8s): 5-Rib Braun-Orange Fader Damped Detent Step -> Cotton-Paper Stack Micro-Respond!
       const b3Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 0.95)));
-      const b3Index = Math.floor(t / 6.4) % 3; // cycles stops 0->1->2->3
+      const b3Index = Math.floor(t / 6.4) % 3;
       const faderStopA = stopXs[b3Index];
       const faderStopB = stopXs[b3Index + 1];
-      const cardBreath = reducedMotion ? 0 : Math.sin(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 1.2)) * Math.PI) * 0.042;
-      // Beat 4 (4.8 - 6.4s): 17-Tooth CNC Knurled Side Thumbwheel Ratchet Micro-Rotation!
+      const cardBreath = (reducedMotion ? 0 : Math.sin(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 1.2)) * Math.PI) * 0.042) * mechWeight;
       const b4Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 4.95) / 1.15)));
       const wheelBaseStep = Math.floor(t / 6.4) * 1.05;
 
-      const conv = 1 - conceptEase; // 0 = orthogonal 3-plane sculpture, 1 = converged into full instrument
+      const conv = 1 - conceptEase; // 1 = seated inside Home App screen, 0 = bloomed into 3-plane orthogonal sculpture!
       for (const item of CONCEPT_PIECES) {
         const hoverFloat = reducedMotion ? 0 : Math.sin(t * 1.15 + item.phase) * item.floatAmp * conceptEase;
         const cardExtraZ =
@@ -3567,13 +3935,13 @@ function initShowcase3D() {
         );
         // Strict Dieter Rams orthogonal parallelism: every part stays 0, 0, 0 in local space!
         item.obj.rotation.set(0, 0, 0);
-        const sc = item.restScale * (1 - conv * 0.55);
+        const sc = item.restScale * (1 - conv * 0.48);
         item.obj.scale.setScalar(sc);
       }
 
       // Apply Beat 1: Concave REC Plunger Press (-0.09 Z) + Rim Glow + Synchronized VU Meter Surge
       recPlunger.position.z = -b1Press * 0.09;
-      conceptVermilionGlowMat.opacity = (0.18 + b1Press * 0.42) * conceptEase;
+      conceptVermilionGlowMat.opacity = (0.18 + b1Press * 0.42) * conceptPartOp;
       const idleVu = reducedMotion ? -0.15 : -0.22 + Math.sin(t * 1.8) * 0.14 + Math.cos(t * 3.2) * 0.05;
       const vuAng = idleVu + b1Press * 0.66;
       conceptVuNeedlePivot.rotation.z = -vuAng;
@@ -3581,7 +3949,7 @@ function initShowcase3D() {
 
       // Apply Beat 2: 3-Rib Capsule Toggle Click (100% authentic top-bar switch — flat flush micro-dot, ZERO bulb/halo!)
       togKnob.position.x = -0.025 + togPos01 * 0.12;
-      conceptDotMat.opacity = conceptEase * (0.45 + togPos01 * 0.55);
+      conceptDotMat.opacity = conceptPartOp * (0.45 + togPos01 * 0.55);
 
       // Apply Beat 3: 5-Rib Braun-Orange Fader Damped Step across 4 Metallic Detent Pins
       faderThumb.position.x = reducedMotion ? stopXs[1] : faderStopA + (faderStopB - faderStopA) * b3Step;
@@ -3590,25 +3958,24 @@ function initShowcase3D() {
       wheelSpinner.rotation.y = wheelBaseStep + b4Step * 1.05 + (reducedMotion ? 0 : t * 0.08);
     }
 
-    // Structured 3D encapsulation morph: Dedicated shellAlpha keeps phoneShellVis === 0.000 across ALL exploded switches -> ZERO black flash!
-    instrumentRoot.visible = phoneVis > 0.015;
-    instrumentRoot.position.z = -watchEase * 1.15 - conceptEase * 0.55;
-    instrumentRoot.rotation.y = watchEase * Math.PI * 0.62 - conceptEase * 0.42;
-    const phoneScale = (1.0 - watchEase * 0.34) * (1.0 - conceptEase * 0.24);
-    instrumentRoot.scale.set(phoneScale, phoneScale * (1.0 - watchEase * 0.14), phoneScale);
+    // Phone App Host stays strictly aligned (rotation 0,0,0) right behind blooming parts and fades smoothly 1 -> 0!
+    instrumentRoot.visible = currentChapter <= 3 || phoneShellVis > 0.012;
+    instrumentRoot.position.set(0, 0, 0);
+    instrumentRoot.rotation.set(0, 0, 0);
+    instrumentRoot.scale.setScalar(1.0);
 
-    const shellTarget = computeShellTarget();
-    shellAlpha += (shellTarget - shellAlpha) * (1 - Math.exp(-dt * 8.5));
-    if (shellTarget === 0 && shellAlpha < 0.002) shellAlpha = 0.0;
-    const phoneShellVis = phoneVis * shellAlpha;
     const showPhoneShell = phoneShellVis > 0.012;
+    const shellRecedeZ = currentChapter === 1 ? -bloomCurrent * 0.98 : -bloomCurrent * 0.24;
     baseChassis.visible = showPhoneShell;
     baseScreenMesh.visible = showPhoneShell;
     glintMesh.visible = showPhoneShell;
+    baseChassis.position.z = shellRecedeZ;
+    baseScreenMesh.position.z = Z_FRONT + 0.0012 + shellRecedeZ;
+    glintMesh.position.z = Z_FRONT + 0.0024 + shellRecedeZ;
     baseBodyMat.opacity = phoneShellVis;
     baseAlphaUniform.value = phoneShellVis;
     glintMat.opacity = 0.018 * phoneShellVis;
-    baseDimUniform.value = explodeCurrent * 0.35;
+    baseDimUniform.value = bloomCurrent * 0.22;
 
     // 4. Advance Act Conceptual Transition Animation Progress p ∈ [0, 1]
     const dur = cfg.animDur || 1.2;
@@ -3622,18 +3989,17 @@ function initShowcase3D() {
       }
     }
 
-    // 5. Update Strictly Parallel Floating Hardware Slabs (Zero phone shell when exploded; seamless glide back on Assembled!)
+    // 5. Update Strictly Parallel Floating Hardware Slabs (Bloom smoothly out of Phone App screen!)
     const groupRate = 1 - Math.exp(-dt * 14.0);
-    const rawSlabT = Math.max(0, Math.min(1, (explodeCurrent - 0.02) / 0.16));
-    const slabReveal = rawSlabT * rawSlabT * (3 - 2 * rawSlabT);
+    const slabReveal = smoothstep(0.04, 0.30, explodeEase);
 
     for (const entry of ALL_GROUPS) {
       entry.weight += (entry.targetWeight - entry.weight) * groupRate;
-      const active = entry.weight > 0.008 && phoneVis > 0.02;
+      const active = entry.weight > 0.008 && currentChapter <= 3;
       entry.group.visible = active;
       if (!active) continue;
 
-      const w = entry.weight * phoneVis;
+      const w = entry.weight;
       const liftT = explodeCurrent * entry.weight;
 
       for (let sIdx = 0; sIdx < entry.slabs.length; sIdx++) {
@@ -3646,25 +4012,17 @@ function initShowcase3D() {
         const shiftX = (slab.shiftXY ? slab.shiftXY[0] : 0) * liftT;
         let shiftY = (slab.shiftXY ? slab.shiftXY[1] : 0) * liftT;
 
-        // Act 2 Story Beat 1: Thermal paper gently feeds up during voice capture + arrival slide-out
+        // Act 2 Story Beat 1: Thermal paper gently feeds up during voice capture
         if (entry.key === 'recording' && sIdx === 0) {
-          const slideT = Math.min(1, p / 0.78);
-          const slideEase = 1 - Math.pow(1 - slideT, 3);
           const p2Cycle = reducedMotion ? 0 : (t % 5.4);
           const paperFeed = reducedMotion ? 0 : Math.sin(Math.min(1, p2Cycle / 1.8) * Math.PI) * 0.026 * liftT;
-          shiftY += -(1 - slideEase) * 0.12 + paperFeed;
+          shiftY += paperFeed;
         }
         slab.slabGroup.position.set(shiftX, shiftY, z);
 
         const targetScale = 1.0 + ((slab.explodeScale || 1.0) - 1.0) * liftT;
         slab.slabGroup.scale.setScalar(targetScale);
-
-        const tilt = slab.tilt || [0, 0, 0];
-        slab.slabGroup.rotation.set(
-          tilt[0] * liftT,
-          tilt[1] * liftT,
-          tilt[2] * liftT
-        );
+        slab.slabGroup.rotation.set(0, 0, 0);
 
         const showSlab = slabOpacity > 0.01;
         slab.slabBodyMesh.visible = showSlab;
@@ -3682,7 +4040,6 @@ function initShowcase3D() {
           slab.slabEdgeMat.color.copy(edgeColors.aluLight).lerp(edgeColors.aluDark, themeCurrent);
         }
 
-        // Only cast flat shadows onto the phone screen when the phone shell itself is visible!
         const showShadow = showSlab && phoneShellVis > 0.04;
         slab.shadowMesh.visible = showShadow;
         if (showShadow) {
@@ -3692,8 +4049,8 @@ function initShowcase3D() {
       }
 
       if (entry.key === 'home') {
-        homeVuNeedle.nMat.opacity = w;
-        homeVuNeedle.capMat.opacity = w;
+        homeVuNeedle.nMat.opacity = w * slabReveal;
+        homeVuNeedle.capMat.opacity = w * slabReveal;
         homeVuNeedle.pivot.position.z = (slabReveal > 0.01 ? homeVuNeedle.targetSlab.thickness : 0.003) + 0.0045;
         const ang = -0.12 + Math.sin(t * 2.15) * 0.28 + Math.sin(t * 4.7) * 0.11 + Math.cos(t * 1.35) * 0.08;
         homeVuNeedle.pivot.rotation.z = -ang;
@@ -3706,48 +4063,57 @@ function initShowcase3D() {
       }
     }
 
-    // 6. Act 2 Top-Left Deck (z = -0.75, y = +0.72): Twin CNC TG60 Reels + Charcoal Tape Path (Level with Top-Right VU!) + Bottom 3 ET66 Keys
-    const recHoverWeight = currentChapter === 1 ? explodeEase * phoneVis : 0;
-    const recAnimActive = currentChapter === 1 && (p < 0.995 || recHoverWeight > 0.05) && phoneVis > 0.1;
+    // 6. Act 2 Top-Left Deck: Museum-Grade CNC Braun TG60 3-Layer Sandwich Reels + Flanged Rollers + 1/4-Inch Tape Ribbon
+    const recHoverWeight = currentChapter === 1 ? explodeEase : 0;
+    const recPartOp = smoothstep(0.06, 0.36, recHoverWeight);
+    const recAnimActive = currentChapter === 1 && recPartOp > 0.012;
     recAnimGroup.visible = recAnimActive;
     if (recAnimActive) {
-      const arrivalEnv = p < 0.995 ? Math.sin(p * Math.PI) : 0;
-      const spoolOp = Math.max(recHoverWeight * 0.95, Math.min(1, arrivalEnv * 1.35));
-      const spoolSpin = reducedMotion ? 0 : t * 1.35 + (p < 0.995 ? p * 4.0 : 0);
-      const reelZ = -0.72 * recHoverWeight + 0.08 * (1 - recHoverWeight);
-      leftReel.rotation.z = -spoolSpin;
-      rightReel.rotation.z = -spoolSpin * 1.04 + 0.4;
-      // Top-Left Deck aligned flush with master left edge (-0.82) and strictly level with Top-Right VU (y = +0.72)!
-      leftReel.position.set(-0.61, 0.72, reelZ);
-      rightReel.position.set(-0.19, 0.72, reelZ);
-      leftReel.scale.setScalar(0.79);
-      rightReel.scale.setScalar(0.79);
-      reelMat.opacity = spoolOp;
-      reelHubMat.opacity = spoolOp;
-      leftReel.userData.dotMat.opacity = spoolOp;
-      rightReel.userData.dotMat.opacity = spoolOp;
+      const spoolSpin = reducedMotion ? 0 : t * 1.25;
+      const reelZ = 0.04 + (-0.72 - 0.04) * recHoverWeight;
+      const reelY = 0.56 + (0.72 - 0.56) * recHoverWeight;
+      const reelSc = 0.54 + (0.80 - 0.54) * recHoverWeight;
+      const lx = -0.26 + (-0.61 - (-0.26)) * recHoverWeight;
+      const rx = 0.24 + (-0.19 - 0.24) * recHoverWeight;
 
+      // Strict alignment: rotation.x = 0, rotation.y = 0, ONLY smooth axial Z rotation!
+      leftReel.rotation.set(0, 0, -spoolSpin);
+      rightReel.rotation.set(0, 0, -spoolSpin * 1.18 + 0.45);
+      leftReel.position.set(lx, reelY, reelZ);
+      rightReel.position.set(rx, reelY, reelZ);
+      leftReel.scale.setScalar(reelSc);
+      rightReel.scale.setScalar(reelSc);
+
+      // Day (warm champagne silver aluminum) <-> Night (brushed gunmetal titanium)
+      reelFlangeMat.color.copy(reelLightFlangeColor).lerp(reelDarkFlangeColor, themeCurrent);
+      for (const entry of reelAllMats) {
+        entry.mat.opacity = recPartOp * entry.baseOp;
+      }
+
+      // Tape guide rollers & 1/4-inch routed ribbon appear cleanly once twin reels seat into their Top-Left Golden Grid slot!
+      const bridgeOp = smoothstep(0.72, 0.96, recHoverWeight);
       tapeBridgeGroup.position.set(0, 0, reelZ);
-      tapeRibbonMat.opacity = spoolOp * 0.82;
-      tapePinMat.opacity = spoolOp * 0.92;
+      tapeBridgeGroup.scale.setScalar(1.0);
+      tapeBridgeGroup.visible = bridgeOp > 0.02;
+      tapeRibbonMat.opacity = bridgeOp * 0.96;
 
+      const pulseEnv = recHoverWeight > 0.08 && recHoverWeight < 0.92 ? Math.sin(recHoverWeight * Math.PI) : 0;
       for (const ring of recPulseRings) {
-        const rp = p < 0.995 ? Math.max(0, Math.min(1, (p - ring.phase) / 0.65)) : 0;
-        const rScale = 0.55 + rp * 2.15;
-        ring.mesh.scale.setScalar(rScale);
-        ring.mat.opacity = arrivalEnv > 0.01 ? Math.sin(rp * Math.PI) * 0.65 * arrivalEnv : 0;
+        const rp = Math.max(0, Math.min(1, (recHoverWeight - ring.phase * 0.5) / 0.72));
+        ring.mesh.scale.setScalar(0.55 + rp * 2.05);
+        ring.mat.opacity = pulseEnv * Math.sin(rp * Math.PI) * 0.55;
       }
     }
 
-    const showRecKeys = currentChapter === 1 && recHoverWeight > 0.04;
+    const showRecKeys = currentChapter === 1 && recPartOp > 0.012;
     recKeysGroup.visible = showRecKeys;
     if (showRecKeys) {
       const p2Cycle = reducedMotion ? 0 : (t % 5.4);
-      // Beat 1 (0..1.8s): gentle Cancel micro-breath; Beat 2 (1.8..3.6s): Photo tap; Beat 3 (3.6..5.4s): firm Vermilion Stop REC press!
+      const pressWeight = smoothstep(0.75, 1.0, recHoverWeight);
       const recPresses = [
-        reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 0.5) / 1.05))) * 0.45,
-        reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 1.95) / 1.2))),
-        reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 3.75) / 1.3))),
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 0.5) / 1.05))) * 0.45) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 1.95) / 1.2)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 3.75) / 1.3)))) * pressWeight,
       ];
       for (let i = 0; i < recKeyUnits.length; i++) {
         const u = recKeyUnits[i];
@@ -3758,9 +4124,10 @@ function initShowcase3D() {
         const kz = 0.04 + (sp.openZ - 0.04) * recHoverWeight - press * (i === 2 ? 0.088 : 0.075);
         u.grp.position.set(kx, ky, kz);
         u.grp.rotation.set(0, 0, 0);
-        u.mat.opacity = recHoverWeight;
-        u.capStepMat.opacity = recHoverWeight;
-        u.labelAlpha.value = recHoverWeight;
+        u.grp.scale.setScalar(0.74 + 0.26 * recHoverWeight);
+        u.mat.opacity = recPartOp;
+        u.capStepMat.opacity = recPartOp;
+        u.labelAlpha.value = recPartOp;
         if (i === 2) {
           u.capStepMat.emissive.setHex(0x6e140b);
           u.capStepMat.emissiveIntensity = press * 0.85;
@@ -3771,31 +4138,21 @@ function initShowcase3D() {
       }
     }
 
-    // 7. Act 3 Wide-Spaced Dual-Plane 3x4 Word Keycaps + 4 Independent Bottom ET66 Keys (Story Beats 1-5!)
-    const bbHoverWeight = currentChapter === 2 ? explodeEase * phoneVis : 0;
-    const bbAnimActive = currentChapter === 2 && (p < 0.995 || bbHoverWeight > 0.04) && phoneVis > 0.1;
+    // 7. Act 3 Wide-Spaced Dual-Plane 3x4 Word Keycaps + 4 Independent Bottom ET66 Keys (Bloom directly from Big Bang screen!)
+    const bbHoverWeight = currentChapter === 2 ? explodeEase : 0;
+    const bbPartOp = smoothstep(0.05, 0.34, bbHoverWeight);
+    const bbAnimActive = currentChapter === 2 && bbPartOp > 0.012;
     bigbangAnimGroup.visible = bbAnimActive;
     const p3Cycle = reducedMotion ? 0 : (t % 6.0);
     if (bbAnimActive) {
-      const alphaEnv = Math.max(
-        bbHoverWeight,
-        p < 0.12 ? p / 0.12 : p < 0.995 ? 1.0 : 0
-      );
-
+      const pressWeight = smoothstep(0.75, 1.0, bbHoverWeight);
       for (const kc of bigbangKeycaps) {
-        let arriveT = 1.0;
-        if (p < 0.995) {
-          const delay = kc.col * 0.06 + kc.row * 0.05;
-          const u = Math.max(0, Math.min(1, (p - delay) / 0.52));
-          arriveT = 1 - Math.pow(1 - u, 3);
-        }
-        const spread = bbHoverWeight * arriveT;
+        const spread = bbHoverWeight;
         const waveZ = reducedMotion ? 0 : Math.sin(t * 1.9 - kc.wavePhase) * 0.016 * bbHoverWeight;
-        // Beats 1-4 (0.0 - 4.8s): Sequential fingertip tap across the 4 highlighted Braun-orange word keycaps!
         let tapPress = 0;
         if (kc.isOrange && !reducedMotion) {
           const beatStart = kc.col * 1.15 + 0.1;
-          tapPress = mechPress(Math.min(1, Math.max(0, (p3Cycle - beatStart) / 0.95)));
+          tapPress = mechPress(Math.min(1, Math.max(0, (p3Cycle - beatStart) / 0.95))) * pressWeight;
           kc.mat.emissive.setHex(0x7a3006);
           kc.mat.emissiveIntensity = 0.12 + tapPress * 0.85;
         } else {
@@ -3807,21 +4164,21 @@ function initShowcase3D() {
         const kz = 0.04 + (kc.targetZ - 0.04) * spread + waveZ - tapPress * 0.082;
         kc.mesh.position.set(kx, ky, kz);
         kc.mesh.rotation.set(0, 0, 0);
-        kc.mesh.scale.setScalar(1.0 + 0.34 * spread);
-        kc.mat.opacity = alphaEnv;
-        kc.labelAlpha.value = alphaEnv;
+        kc.mesh.scale.setScalar(0.86 + 0.48 * spread);
+        kc.mat.opacity = bbPartOp;
+        kc.labelAlpha.value = bbPartOp;
       }
     }
 
-    const showBbBottomKeys = currentChapter === 2 && bbHoverWeight > 0.04;
+    const showBbBottomKeys = currentChapter === 2 && bbPartOp > 0.012;
     bbBottomKeysGroup.visible = showBbBottomKeys;
     if (showBbBottomKeys) {
-      // Beat 5 (4.7 - 6.0s): Sequential tactile press of Save (idx 2) -> Share (idx 3) completing recompose!
+      const pressWeight = smoothstep(0.75, 1.0, bbHoverWeight);
       const bbKeyPresses = [
         0,
         0,
-        reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 4.65) / 0.68))),
-        reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 5.15) / 0.78))),
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 4.65) / 0.68)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 5.15) / 0.78)))) * pressWeight,
       ];
       for (let i = 0; i < bbBottomKeyUnits.length; i++) {
         const u = bbBottomKeyUnits[i];
@@ -3832,24 +4189,26 @@ function initShowcase3D() {
         const kz = 0.04 + (sp.openZ - 0.04) * bbHoverWeight - press * 0.078;
         u.grp.position.set(kx, ky, kz);
         u.grp.rotation.set(0, 0, 0);
-        u.mat.opacity = bbHoverWeight;
-        u.capStepMat.opacity = bbHoverWeight;
-        u.labelAlpha.value = bbHoverWeight;
+        u.grp.scale.setScalar(0.78 + 0.22 * bbHoverWeight);
+        u.mat.opacity = bbPartOp;
+        u.capStepMat.opacity = bbPartOp;
+        u.labelAlpha.value = bbPartOp;
         u.capStepMat.emissive.setHex(i === 3 ? 0x7c3105 : 0x164a28);
         u.capStepMat.emissiveIntensity = press * 0.78;
       }
     }
 
-    // 8. Act 4 Zero-Phone-Shell 3 Parallel Darkroom Planes: 35mm Film (-0.75) / 4-Style Live Card (+0.05) / Interactive 01-08 Fader (+0.85)
-    const filmHoverWeight = currentChapter === 3 ? explodeEase * phoneVis : 0;
-    const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmHoverWeight > 0.04;
+    // 8. Act 4 Darkroom Bloom: 35mm Film (-0.75) / 4 Authentic App Share Cards (+0.05) / Interactive 01-08 Fader (+0.85)
+    const filmHoverWeight = currentChapter === 3 ? explodeEase : 0;
+    const filmPartOp = smoothstep(0.05, 0.34, filmHoverWeight);
+    const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmPartOp > 0.012;
 
-    const fCycle = reducedMotion ? 1.0 : (t % 7.2) / 1.8; // 4 unhurried beats (1.8s/style): 01 -> 02 -> 03 -> 04 -> 01
+    const fCycle = reducedMotion ? 0.0 : (t % 7.2) / 1.8;
     const fSeg = Math.floor(fCycle) % 4;
     const fLocal = fCycle - Math.floor(fCycle);
     const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.65) / 0.30)));
     const fSeq = [0, 1, 2, 3, 0];
-    const autoStopPos = reducedMotion ? 1 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
+    const autoStopPos = reducedMotion ? 0 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
 
     const hasManualFilm = lockedFilmIdx !== null || (manualFilmIdx !== null && (isDraggingFader || now < manualFilmLockUntil));
     const targetStopPos = lockedFilmIdx !== null ? lockedFilmIdx : hasManualFilm ? manualFilmIdx : autoStopPos;
@@ -3861,26 +4220,26 @@ function initShowcase3D() {
     const activeFilmIdx = Math.max(0, Math.min(3, Math.round(filmStopSmooth)));
     currentActiveFilmIdx = activeFilmIdx;
 
-    const filmAnimActive = currentChapter === 3 && (p < 0.995 || filmHoverWeight > 0.06) && phoneVis > 0.1;
+    const filmAnimActive = currentChapter === 3 && filmPartOp > 0.012;
     filmAnimGroup.visible = filmAnimActive;
     if (filmAnimActive) {
       const filmAdvanceX = -(filmStopSmooth - 1.5) * 0.14;
-      const sweepOffset = p < 0.995 ? -(1 - p) * 0.65 : 0;
-      filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.20, -0.75 * filmHoverWeight + 0.25 * (1 - filmHoverWeight));
+      const sweepOffset = -(1 - filmHoverWeight) * 0.45;
+      filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.20, 0.02 + (-0.75 - 0.02) * filmHoverWeight);
       filmStripMesh.rotation.set(0, 0, 0);
-      filmStripMesh.scale.setScalar(1.08);
-      filmGlowMesh.position.set(filmAdvanceX + sweepOffset, 0.20, -0.77 * filmHoverWeight + 0.23 * (1 - filmHoverWeight));
+      filmStripMesh.scale.setScalar(0.75 + 0.33 * filmHoverWeight);
+      filmGlowMesh.position.set(filmAdvanceX + sweepOffset, 0.20, 0.0 + (-0.77 - 0.0) * filmHoverWeight);
       filmGlowMesh.rotation.set(0, 0, 0);
-      filmGlowMesh.scale.setScalar(1.08);
-      filmStripMat.opacity = Math.max(filmHoverWeight * 0.88, p < 0.995 ? Math.sin(p * Math.PI) * 0.85 : 0);
-      filmGlowMat.opacity = filmHoverWeight * 0.18;
+      filmGlowMesh.scale.setScalar(0.75 + 0.33 * filmHoverWeight);
+      filmStripMat.opacity = filmPartOp * 0.88;
+      filmGlowMat.opacity = filmPartOp * 0.18;
     }
 
-    // 4-Style Live Dynamic Film Card Switching (01 SX-70 Dusk / 02 Kodak Portra 400 / 03 Kamakura Mist / 04 Braun Swiss Grid — ZERO vinyl!)
     filmStyleCardGroup.visible = isWorkshopExploded;
     if (isWorkshopExploded) {
-      filmStyleCardGroup.position.set(0, 0.22, 0.05 * filmHoverWeight);
+      filmStyleCardGroup.position.set(0, 0.06 + 0.16 * filmHoverWeight, 0.03 + 0.02 * filmHoverWeight);
       filmStyleCardGroup.rotation.set(0, 0, 0);
+      filmStyleCardGroup.scale.setScalar(0.72 + 0.28 * filmHoverWeight);
       const cardRate = 1 - Math.exp(-dt * 10.5);
       for (let i = 0; i < filmStyleCards.length; i++) {
         const card = filmStyleCards[i];
@@ -3889,7 +4248,7 @@ function initShowcase3D() {
         if (lockedFilmIdx !== null && i === activeFilmIdx) card.weight = 1.0;
         if (lockedFilmIdx !== null && i !== activeFilmIdx) card.weight = 0.0;
 
-        const cw = card.weight * filmHoverWeight;
+        const cw = card.weight * filmPartOp;
         card.grp.visible = cw > 0.015;
         if (!card.grp.visible) continue;
 
@@ -3902,19 +4261,20 @@ function initShowcase3D() {
       }
     }
 
-    const showFilmFader = currentChapter === 3 && currentStudioMode === 'workshop' && filmHoverWeight > 0.04;
+    const showFilmFader = currentChapter === 3 && currentStudioMode === 'workshop' && filmPartOp > 0.012;
     filmFaderGroup.visible = showFilmFader;
     if (showFilmFader) {
-      const fOp = filmHoverWeight;
-      filmFaderGroup.position.set(0, -0.72, 0.85 * filmHoverWeight);
+      const fOp = filmPartOp;
+      filmFaderGroup.position.set(0, -0.84 + 0.12 * filmHoverWeight, 0.04 + 0.81 * filmHoverWeight);
       filmFaderGroup.rotation.set(0, 0, 0);
+      filmFaderGroup.scale.setScalar(0.76 + 0.24 * filmHoverWeight);
       ffChassisMat.color.copy(themeCurrent > 0.5 ? darkAluColor : lightAluColor);
       ffChassisMat.opacity = fOp;
       ffSlotMat.opacity = fOp;
       ffTickMat.opacity = fOp * 0.92;
       ffOrangeMat.opacity = fOp;
       ffScaleAlpha.value = fOp;
-      ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[1];
+      ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[0];
 
       const stopFloor = Math.max(0, Math.min(3, Math.floor(filmStopSmooth)));
       const stopCeil = Math.max(0, Math.min(3, Math.ceil(filmStopSmooth)));
@@ -3922,12 +4282,12 @@ function initShowcase3D() {
       filmFaderThumb.position.x = ffStopXs[stopFloor] + (ffStopXs[stopCeil] - ffStopXs[stopFloor]) * stopFrac;
     }
 
-    // 9. Act 5: TRUE SCULPTED 3D DUAL SMARTWATCHES — 100% STRICT PARALLEL ALIGNMENT (rotation = 0,0,0) + 100% REAL HIGH-DPI WATCH FACES!
-    watchStageGroup.visible = watchBlend > 0.015;
+    // 9. Act 5: Seamless Phone App -> Symmetrical Bloom into 100% Parallel [0,0,0] Real-Face 3D Dual Smartwatches!
+    const watchPartOp = smoothstep(0.08, 0.42, watchEase);
+    watchStageGroup.visible = currentChapter === 4 && watchPartOp > 0.012;
     if (watchStageGroup.visible) {
       watchMixUniform.value = themeCurrent;
       const rateW = 1 - Math.exp(-dt * 6.5);
-      // Both watches share exact same centerline Y = +0.02 and exact same Z = +0.08 in 'both' mode!
       const uTarget =
         currentWatchMode === 'ultra'
           ? { x: 0.0, y: 0.02, z: 0.22, s: 1.32, op: 1.0 }
@@ -3954,57 +4314,53 @@ function initShowcase3D() {
       watchState.galaxyScale += (gTarget.s - watchState.galaxyScale) * rateW;
       watchState.galaxyOp += (gTarget.op - watchState.galaxyOp) * rateW;
 
-      const uOp = watchState.ultraOp * watchEase;
-      const gOp = watchState.galaxyOp * watchEase;
+      const uOp = watchState.ultraOp * watchPartOp;
+      const gOp = watchState.galaxyOp * watchPartOp;
       const unfoldInv = 1 - watchEase;
 
-      // Rhythmic tactile wrist-capture actuation (staggered 5.6s loop)
       const wCycle = reducedMotion ? 0 : (t % 5.6);
-      const ultraActionPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.5) / 1.25)));
-      const galaxyPusherPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 3.1) / 1.25)));
+      const pressWeight = smoothstep(0.75, 1.0, watchEase);
+      const ultraActionPress = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.5) / 1.25)))) * pressWeight;
+      const galaxyPusherPress = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 3.1) / 1.25)))) * pressWeight;
 
-      // Update 3D Apple Watch Ultra (strictly rotation 0, 0, 0 — ZERO independent yaw or bobbing!)
+      // Update 3D Apple Watch Ultra (strictly rotation 0, 0, 0 — symmetrical bloom from Phone App center!)
       ultraWatch3D.group.visible = uOp > 0.015;
       if (ultraWatch3D.group.visible) {
         ultraWatch3D.group.position.set(
           watchState.ultraX * watchEase,
-          watchState.ultraY * watchEase,
-          watchState.ultraZ - unfoldInv * 0.45
+          watchState.ultraY,
+          watchState.ultraZ - unfoldInv * 0.16
         );
-        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.76 + watchEase * 0.24));
+        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.58 + watchEase * 0.42));
         ultraWatch3D.group.rotation.set(0, 0, 0);
         ultraWatch3D.faceAlpha.value = uOp;
-        // Match real Day (Natural Silver Titanium) <-> Night (Black Titanium) case finish!
         ultraWatch3D.tiMat.color.setHex(0xcbc4b8).lerp(new THREE.Color(0x282c34), themeCurrent);
         ultraWatch3D.tiBrightMat.color.setHex(0xddd7cc).lerp(new THREE.Color(0x3a3f4a), themeCurrent);
         for (const entry of ultraWatch3D.allMats) {
           entry.mat.opacity = uOp * entry.baseOpacity;
         }
-        // Left International-Orange Action Button presses inward along +X
         ultraWatch3D.actionBtn.position.x = ultraWatch3D.baseActionX + ultraActionPress * 0.022;
         ultraWatch3D.actionOrangeMat.emissiveIntensity = 0.18 + ultraActionPress * 0.85;
         ultraWatch3D.crownGroup.rotation.x = reducedMotion ? 0 : t * 0.35;
       }
 
-      // Update 3D Samsung Galaxy Watch5 Pro (strictly rotation 0, 0, 0 — ZERO independent yaw or bobbing!)
+      // Update 3D Samsung Galaxy Watch5 Pro (strictly rotation 0, 0, 0 — symmetrical bloom from Phone App center!)
       galaxyWatch3D.group.visible = gOp > 0.015;
       if (galaxyWatch3D.group.visible) {
         galaxyWatch3D.group.position.set(
           watchState.galaxyX * watchEase,
-          watchState.galaxyY * watchEase,
-          watchState.galaxyZ - unfoldInv * 0.45
+          watchState.galaxyY,
+          watchState.galaxyZ - unfoldInv * 0.16
         );
-        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.76 + watchEase * 0.24));
+        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.58 + watchEase * 0.42));
         galaxyWatch3D.group.rotation.set(0, 0, 0);
         galaxyWatch3D.dialAlpha.value = gOp;
-        // Match real Day (Warm Silver Titanium + Ceramic Ivory) <-> Night (Obsidian Titanium + Black Vinyl BN0032)!
         galaxyWatch3D.darkTiMat.color.setHex(0xc2bcb1).lerp(new THREE.Color(0x2d313a), themeCurrent);
         galaxyWatch3D.darkTiLipMat.color.setHex(0xd8d2c6).lerp(new THREE.Color(0x464c58), themeCurrent);
         for (const entry of galaxyWatch3D.allMats) {
           entry.mat.opacity = gOp * entry.baseOpacity;
         }
 
-        // Right 2 o'clock orange-ringed quick-capture pusher presses radially inward
         const rNow = galaxyWatch3D.baseR2 - galaxyPusherPress * 0.022;
         galaxyWatch3D.pusher2Group.position.set(
           Math.cos(galaxyWatch3D.ang2) * rNow,
@@ -4014,14 +4370,14 @@ function initShowcase3D() {
         galaxyWatch3D.orangeRingMat.emissiveIntensity = 0.2 + galaxyPusherPress * 0.9;
       }
 
-      // Braun-orange sync pulse arcs during Act 5 arrival
-      const syncEnv = currentChapter === 4 && p < 0.995 ? Math.sin(p * Math.PI) : 0;
+      // Braun-orange handoff sync pulse arcs during mid-bloom handoff (0.10 -> 0.92)
+      const syncEnv = watchEase > 0.08 && watchEase < 0.94 ? Math.sin(watchEase * Math.PI) : 0;
       for (const arc of watchSyncArcs) {
-        const ap = Math.max(0, Math.min(1, (p - arc.phase) / 0.78));
+        const ap = Math.max(0, Math.min(1, (watchEase - arc.phase * 0.5) / 0.78));
         arc.mesh.visible = syncEnv > 0.01;
         arc.mesh.scale.setScalar(0.65 + ap * 1.85);
         arc.mesh.rotation.z = t * 0.7 + ap * 1.4;
-        arc.mat.opacity = Math.sin(ap * Math.PI) * 0.75 * watchBlend;
+        arc.mat.opacity = Math.sin(ap * Math.PI) * 0.65 * syncEnv;
       }
     }
 
@@ -4092,8 +4448,18 @@ function initShowcase3D() {
       const changed = clamped !== currentChapter;
       currentChapter = clamped;
       explodeOverride = null;
-      if (changed && clamped >= 1 && !lockAnimMid) {
-        actAnimClock = 0.0;
+      if (changed) {
+        if (lockedBloom === null) {
+          restartChapterBloom(false);
+        }
+        // Snap camera smoothly toward assembled phone angle if transitioning from hidden phone shell
+        if (shellAlpha < 0.08 && lockedBloom === null) {
+          const nextCfg = CHAPTER_CONFIG[clamped] || CHAPTER_CONFIG[0];
+          camRotY = nextCfg.assembledRotY;
+          camRotX = nextCfg.assembledRotX;
+          camOffsetY = nextCfg.assembledOffsetY;
+          camZoom = nextCfg.zoom;
+        }
       }
       syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
@@ -4112,15 +4478,41 @@ function initShowcase3D() {
       if (isVisible && !document.hidden) startLoop();
     },
     setExplode(flag) {
-      explodeOverride = flag ? 1.0 : 0.0;
+      const want = Boolean(flag);
+      explodeOverride = want ? 1.0 : 0.0;
+      if (want) {
+        restartChapterBloom(bloomCurrent < 0.25);
+      } else {
+        lockedBloom = null;
+      }
       if (isVisible && !document.hidden) startLoop();
     },
     setConceptMode(flag) {
-      conceptOverride = Boolean(flag);
-      if (!conceptOverride) {
+      const next = Boolean(flag);
+      const changed = next !== conceptOverride;
+      conceptOverride = next;
+      if (conceptOverride) {
+        if (changed) restartChapterBloom(bloomCurrent < 0.25);
+      } else {
         explodeOverride = 0.0;
+        lockedBloom = null;
       }
       syncTextureAndGroups(false);
+      if (isVisible && !document.hidden) startLoop();
+    },
+    setBloom(val) {
+      if (val === null || val === undefined) {
+        lockedBloom = null;
+      } else {
+        const clamped = Math.max(0, Math.min(1, Number(val) || 0));
+        lockedBloom = clamped;
+        bloomCurrent = clamped;
+        const c = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
+        camRotY = c.assembledRotY + (c.rotY - c.assembledRotY) * clamped;
+        camRotX = c.assembledRotX + (c.rotX - c.assembledRotX) * clamped;
+        camOffsetY = c.assembledOffsetY + (c.offsetY - c.assembledOffsetY) * clamped;
+        camZoom = c.zoom + (c.macroZoom - c.zoom) * clamped;
+      }
       if (isVisible && !document.hidden) startLoop();
     },
     setStudioMode(mode) {
@@ -4155,6 +4547,7 @@ function initShowcase3D() {
     getKineticSnapshot() {
       return {
         chapter: currentChapter,
+        bloomProgress: Number(bloomCurrent.toFixed(4)),
         shellAlpha: Number(shellAlpha.toFixed(4)),
         phoneShellVisible: Boolean(baseScreenMesh.visible),
         activeFilmIdx: currentActiveFilmIdx,
