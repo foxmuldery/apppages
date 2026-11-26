@@ -296,6 +296,52 @@ function createSingleTexShaderMat(texUniform, alphaUniform) {
   });
 }
 
+/**
+ * Sample two normalized top-down sub-rectangles [x0, x1, y0, y1] from one high-DPI
+ * atlas texture (e.g. real Day & Night watch faces) and crossfade smoothly with zero sRGB washout.
+ */
+function createSubrectDualThemeShaderMat(texUniform, dayRect, nightRect, mixUniform, alphaUniform) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: texUniform,
+      uDayRect: { value: new THREE.Vector4(dayRect[0], dayRect[1], dayRect[2], dayRect[3]) },
+      uNightRect: { value: new THREE.Vector4(nightRect[0], nightRect[1], nightRect[2], nightRect[3]) },
+      uMix: mixUniform,
+      uAlpha: alphaUniform,
+    },
+    toneMapped: false,
+    transparent: true,
+    depthWrite: true,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uTex;
+      uniform vec4 uDayRect;
+      uniform vec4 uNightRect;
+      uniform float uMix;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        vec2 uvDay = vec2(
+          uDayRect.x + vUv.x * (uDayRect.y - uDayRect.x),
+          (1.0 - uDayRect.w) + vUv.y * (uDayRect.w - uDayRect.z)
+        );
+        vec2 uvNight = vec2(
+          uNightRect.x + vUv.x * (uNightRect.y - uNightRect.x),
+          (1.0 - uNightRect.w) + vUv.y * (uNightRect.w - uNightRect.z)
+        );
+        vec3 col = mix(texture2D(uTex, uvDay).rgb, texture2D(uTex, uvNight).rgb, uMix);
+        gl_FragColor = vec4(col, uAlpha);
+      }
+    `,
+  });
+}
+
 function createDualThemeShaderMat(lightTex, darkTex, mixUniform, alphaUniform) {
   return new THREE.ShaderMaterial({
     uniforms: {
@@ -896,11 +942,11 @@ function initShowcase3D() {
   instrumentRoot.add(recordingGroup);
 
   const recordingSlabs = [
-    // Tier 2 (Upper-Mid Plane z = -0.35): Thermal Printout Paper (clean air corridor BELOW twin TG60 tape reels!)
-    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.35, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.59], explodeScale: 1.14, dedicatedTexUniform: recTexUniform }),
-    // Tier 3 (Lower-Mid Plane z = +0.22): Independent Pure Single-Needle CNC Analog VU Meter (0 static screenshot needle!)
-    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.22, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [-0.14, 0.50], explodeScale: 1.32, dedicatedTexUniform: recTexUniform }),
-    // Hidden when exploded (replaced by 3 truly independent floating 3D ET66 keycaps — ZERO connecting tray!)
+    // Row 2 Center Hero (z = -0.22, y = -0.02): Wide Thermal Printout Paper + Black Roller (ZERO phone shell, ZERO black flash!)
+    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.22, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.266], explodeScale: 1.44, dedicatedTexUniform: recTexUniform }),
+    // Row 1 Top-Right (z = +0.20, x = +0.44, y = +0.72): Pure Single-Needle CNC Analog VU Meter level with Top-Left TG60 Reels!
+    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.20, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0.298, 1.559], explodeScale: 1.18, dedicatedTexUniform: recTexUniform }),
+    // Hidden when exploded (replaced by 3 truly independent floating 3D ET66 keycaps spanning [-0.80, +0.80]!)
     createUiSlab({ x0: 0.0500, x1: 0.9511, y0: 0.9080, y1: 0.9750, radius: 0.028, thickness: 0.032, minZ: 0.018, maxZ: 0.25, edgeKind: 'vermilion', shadowScale: 1.16, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true, dedicatedTexUniform: recTexUniform }),
   ];
   recordingSlabs.forEach((s) => recordingGroup.add(s.container));
@@ -950,9 +996,38 @@ function initShowcase3D() {
     return unit;
   }
 
-  const leftReel = makeReelUnit(-0.27);
-  const rightReel = makeReelUnit(0.27);
+  const leftReel = makeReelUnit(-0.61);
+  const rightReel = makeReelUnit(-0.19);
   recAnimGroup.add(leftReel, rightReel);
+
+  // Subtle dark charcoal magnetic tape path + twin brushed-steel guide rollers linking the twin TG60 spools
+  const tapeBridgeGroup = new THREE.Group();
+  const tapeRibbonMat = new THREE.MeshStandardMaterial({
+    color: 0x22252b,
+    metalness: 0.25,
+    roughness: 0.45,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const tapePinMat = new THREE.MeshStandardMaterial({
+    color: 0xd8dce2,
+    metalness: 0.9,
+    roughness: 0.2,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const tapeRibbonMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.008, 0.012), tapeRibbonMat);
+  tapeRibbonMesh.position.set(-0.40, 0.535, 0);
+  tapeRibbonMesh.renderOrder = 71;
+  tapeBridgeGroup.add(tapeRibbonMesh);
+  for (const px of [-0.61, -0.19]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.024, 18), tapePinMat);
+    pin.rotation.x = Math.PI / 2;
+    pin.position.set(px, 0.535, 0);
+    pin.renderOrder = 72;
+    tapeBridgeGroup.add(pin);
+  }
+  recAnimGroup.add(tapeBridgeGroup);
 
   // 3 Vermilion -> Amber Acoustic Pulse Rings
   const recPulseRings = [];
@@ -1230,288 +1305,15 @@ function initShowcase3D() {
     return geo;
   }
 
-  // High-DPI Modular Ultra Braun 3-Slot Watchface CanvasTexture (trilingual, NoColorSpace -> crisp OLED blacks!)
-  function createUltraWatchfaceTex(lang) {
-    const cw = 768;
-    const ch = 944;
-    const c = document.createElement('canvas');
-    c.width = cw;
-    c.height = ch;
-    const ctx = c.getContext('2d');
+  // Exact PIL-measured sub-pixel screen rectangles inside shot-watch-ultra.webp (1280x653) & shot-watch-galaxy.webp (1280x515)
+  const ULTRA_DAY_RECT = [0.58047, 0.86406, 0.16692, 0.83155];   // Right silver-titanium warm-paper real Modular Ultra screen
+  const ULTRA_NIGHT_RECT = [0.13203, 0.41563, 0.16692, 0.83155]; // Left black-titanium dark OLED real Modular Ultra screen
+  const GALAXY_DAY_RECT = [0.41016, 0.65156, 0.19612, 0.79612];  // Middle ceramic warm-ivory BN0032 real dial (vermilion second hand)
+  const GALAXY_NIGHT_RECT = [0.07578, 0.31719, 0.19612, 0.79612];// Left vinyl-black BN0032 real dial (Braun yellow second hand)
 
-    // Deep jet OLED background
-    ctx.fillStyle = '#07080b';
-    ctx.fillRect(0, 0, cw, ch);
+  const watchMixUniform = { value: 0.0 };
 
-    // Subtle Modular Ultra perimeter altitude/minute ticks
-    ctx.save();
-    ctx.strokeStyle = 'rgba(217, 104, 28, 0.36)';
-    ctx.lineWidth = 3;
-    const m = 24;
-    for (let i = 0; i < 24; i++) {
-      const tx = m + 64 + (i / 23) * (cw - (m + 64) * 2);
-      ctx.beginPath();
-      ctx.moveTo(tx, m);
-      ctx.lineTo(tx, m + (i % 4 === 0 ? 14 : 8));
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(tx, ch - m);
-      ctx.lineTo(tx, ch - m - (i % 4 === 0 ? 14 : 8));
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // Top tiny Braun orange status line
-    const topLabel = lang === 'en' ? 'FLASH MEMO · REC' : lang === 'zh-TW' ? '留聲閃記 · 待命' : '留声闪记 · 待命';
-    ctx.fillStyle = '#d9681c';
-    ctx.beginPath();
-    ctx.arc(76, 86, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(244, 240, 232, 0.72)';
-    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(topLabel, 100, 88);
-
-    // Crisp digital Modular Ultra time "09:41"
-    ctx.fillStyle = '#faf8f4';
-    ctx.font = '700 184px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('09:41', cw / 2, 238);
-
-    // Middle Braun-style Voice Memo Card with Vermilion Spine
-    const cardX = 58;
-    const cardY = 374;
-    const cardW = cw - 116;
-    const cardH = 224;
-    ctx.fillStyle = '#14171e';
-    ctx.beginPath();
-    ctx.roundRect(cardX, cardY, cardW, cardH, 32);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    // Vermilion vertical category spine
-    ctx.fillStyle = '#cd3726';
-    ctx.beginPath();
-    ctx.roundRect(cardX + 18, cardY + 24, 14, cardH - 48, 7);
-    ctx.fill();
-
-    const cardTag = lang === 'en' ? 'REMINDER · 15:00' : lang === 'zh-TW' ? '待辦提醒 · 15:00' : '待办提醒 · 15:00';
-    const cardBody =
-      lang === 'en'
-        ? 'Product review with studio'
-        : lang === 'zh-TW'
-          ? '下午三點確認視覺稿'
-          : '下午三点确认视觉稿';
-    ctx.fillStyle = '#f08642';
-    ctx.font = '700 28px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(cardTag, cardX + 54, cardY + 62);
-
-    ctx.fillStyle = '#f5f2ea';
-    ctx.font = '600 42px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText(cardBody, cardX + 54, cardY + 122);
-
-    // Acoustic mini waveform inside card
-    const waveBars = [14, 24, 38, 18, 44, 30, 22, 40, 28, 16, 34, 26, 20, 14];
-    for (let i = 0; i < waveBars.length; i++) {
-      const bx = cardX + 54 + i * 24;
-      const bh = waveBars[i];
-      ctx.fillStyle = i >= 3 && i <= 8 ? '#d9681c' : 'rgba(245, 242, 234, 0.34)';
-      ctx.beginPath();
-      ctx.roundRect(bx, cardY + 180 - bh * 0.5, 10, bh, 5);
-      ctx.fill();
-    }
-
-    // Bottom 3 Modular Ultra Complications (Vermilion REC / 06 Ring / 22° Weather)
-    const compY = 746;
-    const compR = 88;
-    const compXs = [156, cw / 2, cw - 156];
-
-    // Comp 1: Vermilion Instant REC Mic Button
-    ctx.fillStyle = '#cd3726';
-    ctx.beginPath();
-    ctx.arc(compXs[0], compY, compR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fffbf6';
-    ctx.beginPath();
-    ctx.roundRect(compXs[0] - 18, compY - 46, 36, 56, 18);
-    ctx.fill();
-    ctx.strokeStyle = '#fffbf6';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(compXs[0], compY - 8, 34, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(compXs[0], compY + 26);
-    ctx.lineTo(compXs[0], compY + 46);
-    ctx.moveTo(compXs[0] - 20, compY + 46);
-    ctx.lineTo(compXs[0] + 20, compY + 46);
-    ctx.stroke();
-
-    // Comp 2: 06 Daily Capsules Progress Ring
-    ctx.fillStyle = '#15181f';
-    ctx.beginPath();
-    ctx.arc(compXs[1], compY, compR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(compXs[1], compY, compR - 14, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = '#d9681c';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(compXs[1], compY, compR - 14, -Math.PI * 0.5, Math.PI * 0.78);
-    ctx.stroke();
-    ctx.fillStyle = '#faf8f4';
-    ctx.font = '700 54px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('06', compXs[1], compY - 4);
-    ctx.fillStyle = 'rgba(245, 242, 234, 0.56)';
-    ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.fillText(lang === 'en' ? 'NOTES' : lang === 'zh-TW' ? '則' : '条', compXs[1], compY + 38);
-
-    // Comp 3: 22° Swiss Weather Gauge
-    ctx.fillStyle = '#15181f';
-    ctx.beginPath();
-    ctx.arc(compXs[2], compY, compR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(compXs[2], compY, compR - 10, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#faf8f4';
-    ctx.font = '650 56px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif';
-    ctx.fillText('22°', compXs[2] + 4, compY - 2);
-    ctx.fillStyle = '#f2c21a';
-    ctx.beginPath();
-    ctx.arc(compXs[2], compY + 42, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.anisotropy = maxAniso;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  // High-DPI Native Braun BN0032 Circular Dial CanvasTexture (Day: Ceramic Ivory / Night: Vinyl Obsidian)
-  function createGalaxyBraunDialTex(isDark, lang) {
-    const size = 1024;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d');
-    const cx = size / 2;
-    const cy = size / 2;
-
-    // Ceramic Ivory vs Matte Vinyl Obsidian dial surface
-    const bgGrad = ctx.createRadialGradient(cx, cy - 80, 40, cx, cy, size * 0.52);
-    if (isDark) {
-      bgGrad.addColorStop(0, '#181b21');
-      bgGrad.addColorStop(1, '#0d0f13');
-    } else {
-      bgGrad.addColorStop(0, '#f7f3ea');
-      bgGrad.addColorStop(1, '#e8e2d5');
-    }
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, size, size);
-
-    const ink = isDark ? '#f2efe8' : '#181a1f';
-    const subInk = isDark ? 'rgba(242, 239, 232, 0.45)' : 'rgba(24, 26, 31, 0.46)';
-    const accent = isDark ? '#f2c21a' : '#cd3726';
-
-    // Outer precision 60-minute track (Dieter Rams BN0032 geometry)
-    for (let i = 0; i < 60; i++) {
-      const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
-      const isHour = i % 5 === 0;
-      const rOut = 456;
-      const rIn = isHour ? 404 : 426;
-      ctx.strokeStyle = isHour ? ink : subInk;
-      ctx.lineWidth = isHour ? 11 : 4.5;
-      ctx.lineCap = 'butt';
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
-      ctx.lineTo(cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
-      ctx.stroke();
-    }
-
-    // Minimalist Helvetica / Swiss numerals 12, 3, 6, 9
-    ctx.fillStyle = ink;
-    ctx.font = '600 72px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('12', cx, cy - 332);
-    ctx.fillText('3', cx + 332, cy + 4);
-    ctx.fillText('6', cx, cy + 336);
-    ctx.fillText('9', cx - 332, cy + 4);
-
-    // Subtle 24-hour inner ring ticks (authentic BN0032 industrial instrument cue)
-    ctx.fillStyle = subInk;
-    ctx.font = '500 28px ui-monospace, "SF Mono", Menlo, sans-serif';
-    const innerNums = [
-      ['13', 1], ['14', 2], ['16', 4], ['17', 5],
-      ['19', 7], ['20', 8], ['22', 10], ['23', 11],
-    ];
-    for (const [label, hr] of innerNums) {
-      const ang = (hr / 12) * Math.PI * 2 - Math.PI / 2;
-      ctx.fillText(label, cx + Math.cos(ang) * 268, cy + Math.sin(ang) * 268);
-    }
-
-    // Top minimalist wordmark (NOTE: zero '博朗' in zh-TW!)
-    ctx.fillStyle = ink;
-    ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
-    ctx.fillText('FLASH MEMO', cx, cy - 178);
-    ctx.fillStyle = subInk;
-    ctx.font = '600 21px ui-monospace, "SF Mono", Menlo, sans-serif';
-    const subTag = lang === 'zh-TW' ? '百靈 · BN0032' : lang === 'en' ? 'WEAR OS · BN0032' : '博朗 · BN0032';
-    ctx.fillText(subTag, cx, cy - 138);
-
-    // 6 o'clock Date Window + Iconic Braun Accent Chevron
-    ctx.fillStyle = isDark ? '#20242d' : '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(cx - 40, cy + 148, 80, 56, 10);
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(24,26,31,0.18)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    ctx.fillStyle = ink;
-    ctx.font = '700 34px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.fillText('26', cx, cy + 178);
-
-    // Signature Braun accent triangle chevron right above date window
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + 138);
-    ctx.lineTo(cx - 14, cy + 114);
-    ctx.lineTo(cx + 14, cy + 114);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle REC ready pill at 9:30 / left balance
-    ctx.fillStyle = '#cd3726';
-    ctx.beginPath();
-    ctx.arc(cx - 156, cy, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = subInk;
-    ctx.font = '700 22px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.fillText('REC', cx - 114, cy + 1);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.anisotropy = maxAniso;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  // ---- WATCH 1: SCULPTED 3D APPLE WATCH ULTRA ----
+  // ---- WATCH 1: SCULPTED 3D APPLE WATCH ULTRA (100% REAL HIGH-DPI SCREEN TEXTURE!) ----
   const ultraWatch3D = (() => {
     const group = new THREE.Group();
     const allMats = [];
@@ -1572,12 +1374,13 @@ function initShowcase3D() {
       metalness: 0.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
-      envMapIntensity: 1.25,
+      envMapIntensity: 1.15,
       depthWrite: false,
-    }), 0.065);
+    }), 0.045);
 
-    const uw = 0.70;
-    const uh = 0.86;
+    // Exact 0.836 inner screen aspect ratio matching real 363x434 shot-watch-ultra.webp 1:1 (ZERO stretching!)
+    const uw = 0.72;
+    const uh = 0.84;
     const ud = 0.20;
 
     // Main CNC Brushed Titanium Squircle Case
@@ -1592,11 +1395,16 @@ function initShowcase3D() {
     guardMesh.renderOrder = 18;
     group.add(guardMesh);
 
-    // Recessed Flat OLED Display + Modular Ultra Braun Face
+    // Recessed Flat Sapphire OLED Display mapped 1:1 to real shot-watch-ultra.webp (Day: Silver Warm / Night: Black OLED!)
     const faceAlpha = { value: 0.0 };
-    const faceTex = { value: createUltraWatchfaceTex('zh-CN') };
     const faceGeo = createSliceFaceGeo(uw - 0.105, uh - 0.105, 0.118, 0, 1, 0, 1, false);
-    const faceMat = createSingleTexShaderMat(faceTex, faceAlpha);
+    const faceMat = createSubrectDualThemeShaderMat(
+      watchUltraTexUniform,
+      ULTRA_DAY_RECT,
+      ULTRA_NIGHT_RECT,
+      watchMixUniform,
+      faceAlpha
+    );
     const faceMesh = new THREE.Mesh(faceGeo, faceMat);
     faceMesh.position.z = ud * 0.5 + 0.008;
     faceMesh.renderOrder = 16;
@@ -1630,27 +1438,27 @@ function initShowcase3D() {
     }
 
     // Right Side: Iconic Protruding Titanium Crown Guard Bridge
-    const crownGuard = new THREE.Mesh(makeRoundedBoxGeo(0.095, 0.52, ud * 0.86, 0.044, 0.014), tiMat);
+    const crownGuard = new THREE.Mesh(makeRoundedBoxGeo(0.095, 0.50, ud * 0.86, 0.044, 0.014), tiMat);
     crownGuard.position.set(uw * 0.5 + 0.026, -0.02, -0.006);
     crownGuard.renderOrder = 15;
     group.add(crownGuard);
 
     // Right Top: 14-Flute Knurled Digital Crown + International Orange Accent Ring
     const crownGroup = new THREE.Group();
-    crownGroup.position.set(uw * 0.5 + 0.068, 0.145, 0.005);
-    const crownDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.068, 28), tiBrightMat);
+    crownGroup.position.set(uw * 0.5 + 0.068, 0.14, 0.005);
+    const crownDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.068, 28), tiBrightMat);
     crownDrum.rotation.z = Math.PI / 2;
     crownDrum.renderOrder = 16;
     crownGroup.add(crownDrum);
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2;
-      const flute = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.011, 0.011), tiMat);
-      flute.position.set(0, Math.cos(ang) * 0.069, Math.sin(ang) * 0.069);
+      const flute = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.011, 0.011), tiMat);
+      flute.position.set(0, Math.cos(ang) * 0.067, Math.sin(ang) * 0.067);
       flute.rotation.x = ang;
       flute.renderOrder = 17;
       crownGroup.add(flute);
     }
-    const crownOrangeRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0085, 12, 28), actionOrangeMat);
+    const crownOrangeRing = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.0085, 12, 28), actionOrangeMat);
     crownOrangeRing.rotation.y = Math.PI / 2;
     crownOrangeRing.position.x = 0.032;
     crownOrangeRing.renderOrder = 18;
@@ -1658,13 +1466,13 @@ function initShowcase3D() {
     group.add(crownGroup);
 
     // Right Bottom: Flush Titanium Side Button
-    const sideBtn = new THREE.Mesh(makeRoundedBoxGeo(0.036, 0.16, 0.058, 0.016, 0.006), tiBrightMat);
-    sideBtn.position.set(uw * 0.5 + 0.068, -0.155, -0.006);
+    const sideBtn = new THREE.Mesh(makeRoundedBoxGeo(0.036, 0.155, 0.058, 0.016, 0.006), tiBrightMat);
+    sideBtn.position.set(uw * 0.5 + 0.068, -0.15, -0.006);
     sideBtn.renderOrder = 16;
     group.add(sideBtn);
 
     // Left Side: International-Orange Action Button (animated tactile wrist capture press!)
-    const actionBtn = new THREE.Mesh(makeRoundedBoxGeo(0.044, 0.21, 0.072, 0.02, 0.007), actionOrangeMat);
+    const actionBtn = new THREE.Mesh(makeRoundedBoxGeo(0.044, 0.20, 0.072, 0.02, 0.007), actionOrangeMat);
     actionBtn.position.set(-uw * 0.5 - 0.016, -0.04, 0.004);
     actionBtn.renderOrder = 16;
     group.add(actionBtn);
@@ -1672,7 +1480,7 @@ function initShowcase3D() {
     // Left Side: 3 Precision Acoustic Speaker Slots
     for (let i = 0; i < 3; i++) {
       const vent = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.016, 0.042), ceramicBackMat);
-      vent.position.set(-uw * 0.5 - 0.002, 0.15 + i * 0.036, 0.0);
+      vent.position.set(-uw * 0.5 - 0.002, 0.145 + i * 0.036, 0.0);
       vent.renderOrder = 16;
       group.add(vent);
     }
@@ -1703,13 +1511,13 @@ function initShowcase3D() {
 
     // Subtle Orange Trail-Loop Accent Bar + Titanium Loop Buckle on straps
     const topBar = new THREE.Mesh(makeRoundedBoxGeo(0.46, 0.032, 0.056, 0.012, 0.004), strapStripeMat);
-    topBar.position.set(0, uh * 0.5 + 0.16, -0.052);
+    topBar.position.set(0, uh * 0.5 + 0.15, -0.050);
     topBar.rotation.x = 0.28;
     topBar.renderOrder = 13;
     group.add(topBar);
 
     const botBuckle = new THREE.Mesh(makeRoundedBoxGeo(0.48, 0.048, 0.062, 0.016, 0.005), tiMat);
-    botBuckle.position.set(0, -uh * 0.5 - 0.24, -0.095);
+    botBuckle.position.set(0, -uh * 0.5 - 0.22, -0.088);
     botBuckle.rotation.x = -0.38;
     botBuckle.renderOrder = 13;
     group.add(botBuckle);
@@ -1717,8 +1525,9 @@ function initShowcase3D() {
     return {
       group,
       allMats,
+      tiMat,
+      tiBrightMat,
       faceAlpha,
-      faceTex,
       actionBtn,
       actionOrangeMat,
       crownGroup,
@@ -1726,7 +1535,7 @@ function initShowcase3D() {
     };
   })();
 
-  // ---- WATCH 2: SCULPTED 3D SAMSUNG GALAXY WATCH5 PRO (LIVE DAY/NIGHT BRAUN BN0032 + 3D HANDS) ----
+  // ---- WATCH 2: SCULPTED 3D SAMSUNG GALAXY WATCH5 PRO (100% REAL HIGH-DPI BN0032 DIAL TEXTURE!) ----
   const galaxyWatch3D = (() => {
     const group = new THREE.Group();
     const allMats = [];
@@ -1738,13 +1547,13 @@ function initShowcase3D() {
     };
 
     const darkTiMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0x3b4049,
+      color: 0xc2bcb1,
       metalness: 0.88,
       roughness: 0.26,
       envMapIntensity: 1.45,
     }));
     const darkTiLipMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0x565c68,
+      color: 0xd8d2c6,
       metalness: 0.92,
       roughness: 0.18,
       envMapIntensity: 1.55,
@@ -1763,34 +1572,10 @@ function initShowcase3D() {
       roughness: 0.3,
     }));
     const bandMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0x22252b,
+      color: 0x2a2d34,
       metalness: 0.08,
       roughness: 0.68,
       envMapIntensity: 0.75,
-    }));
-    const handMainMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0x181b20,
-      metalness: 0.35,
-      roughness: 0.28,
-    }));
-    const handTipMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0xf7f5ef,
-      emissive: 0xd8d5cc,
-      emissiveIntensity: 0.28,
-      metalness: 0.1,
-      roughness: 0.3,
-    }));
-    const secHandMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0xcd3726,
-      emissive: 0x52120a,
-      emissiveIntensity: 0.34,
-      metalness: 0.2,
-      roughness: 0.28,
-    }));
-    const pinionMat = regMat(new THREE.MeshStandardMaterial({
-      color: 0x2a2e36,
-      metalness: 0.86,
-      roughness: 0.22,
     }));
     const crystalMat = regMat(new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
@@ -1798,14 +1583,14 @@ function initShowcase3D() {
       metalness: 0.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
-      envMapIntensity: 1.28,
+      envMapIntensity: 1.15,
       depthWrite: false,
-    }), 0.075);
+    }), 0.045);
 
     const gR = 0.43;
     const gD = 0.19;
 
-    // Circular Dark-Titanium Main Case Body
+    // Circular Titanium Main Case Body
     const caseGeo = new THREE.CylinderGeometry(gR, gR * 0.96, gD, 56);
     caseGeo.rotateX(Math.PI / 2);
     const caseMesh = new THREE.Mesh(caseGeo, darkTiMat);
@@ -1837,71 +1622,25 @@ function initShowcase3D() {
     backDome.renderOrder = 13;
     group.add(backDome);
 
-    // Recessed Dual Day/Night Native Braun BN0032 Circular Dial (smooth shader crossfade!)
-    const dialDayTex = createGalaxyBraunDialTex(false, 'zh-CN');
-    const dialNightTex = createGalaxyBraunDialTex(true, 'zh-CN');
-    const dialUniforms = {
-      uTexPrev: { value: dialDayTex },
-      uTexCurr: { value: dialNightTex },
-      uBlend: { value: 0.0 },
-    };
+    // Recessed Real High-DPI Native Braun BN0032 Circular Dial (Day: Ceramic Ivory + Vermilion / Night: Obsidian + Yellow!)
     const dialAlpha = { value: 0.0 };
     const dialGeo = createSliceFaceGeo((gR - 0.072) * 2, (gR - 0.072) * 2, 0, 0, 1, 0, 1, true);
-    const dialMat = createCrossfadeShaderMat(dialUniforms, {
-      uAlpha: dialAlpha,
-      transparent: true,
-      depthWrite: true,
-    });
+    const dialMat = createSubrectDualThemeShaderMat(
+      watchGalaxyTexUniform,
+      GALAXY_DAY_RECT,
+      GALAXY_NIGHT_RECT,
+      watchMixUniform,
+      dialAlpha
+    );
     const dialMesh = new THREE.Mesh(dialGeo, dialMat);
     dialMesh.position.z = gD * 0.5 + 0.004;
     dialMesh.renderOrder = 16;
     group.add(dialMesh);
 
-    // REAL 3D Floating Horological Braun BN0032 Hands (Hour / Minute / Live Sweeping Second)
-    const handsRoot = new THREE.Group();
-    handsRoot.position.z = gD * 0.5 + 0.015;
-    group.add(handsRoot);
-
-    const hourPivot = new THREE.Group();
-    const hourBar = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.185, 0.006), handMainMat);
-    hourBar.position.y = 0.078;
-    hourBar.renderOrder = 21;
-    hourPivot.add(hourBar);
-    const hourTip = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.044, 0.007), handTipMat);
-    hourTip.position.set(0, 0.136, 0.0015);
-    hourTip.renderOrder = 22;
-    hourPivot.add(hourTip);
-    handsRoot.add(hourPivot);
-
-    const minPivot = new THREE.Group();
-    minPivot.position.z = 0.007;
-    const minBar = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.275, 0.006), handMainMat);
-    minBar.position.y = 0.122;
-    minBar.renderOrder = 23;
-    minPivot.add(minBar);
-    const minTip = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.056, 0.007), handTipMat);
-    minTip.position.set(0, 0.218, 0.0015);
-    minTip.renderOrder = 24;
-    minPivot.add(minTip);
-    handsRoot.add(minPivot);
-
-    const secPivot = new THREE.Group();
-    secPivot.position.z = 0.014;
-    const secBar = new THREE.Mesh(new THREE.BoxGeometry(0.0085, 0.34, 0.005), secHandMat);
-    secBar.position.y = 0.11;
-    secBar.renderOrder = 25;
-    secPivot.add(secBar);
-    const secCap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 20), pinionMat);
-    secCap.rotation.x = Math.PI / 2;
-    secCap.position.z = 0.004;
-    secCap.renderOrder = 26;
-    secPivot.add(secCap);
-    handsRoot.add(secPivot);
-
     // Recessed Sapphire Crystal Lens
     const crystalMesh = new THREE.Mesh(dialGeo, crystalMat);
-    crystalMesh.position.z = gD * 0.5 + 0.036;
-    crystalMesh.renderOrder = 28;
+    crystalMesh.position.z = gD * 0.5 + 0.022;
+    crystalMesh.renderOrder = 22;
     group.add(crystalMesh);
 
     // Right Side: 2 o'clock (Orange-Ringed Quick-Capture Pusher) & 4 o'clock Titanium Pushers
@@ -1927,7 +1666,7 @@ function initShowcase3D() {
     pusher4Group.add(p4Body);
     group.add(pusher4Group);
 
-    // 4 Sculpted Integrated Dark-Titanium Lugs + Curved Fluoroelastomer D-Buckle Straps
+    // 4 Sculpted Integrated Titanium Lugs + Curved Fluoroelastomer Straps
     const lugCoords = [
       [-0.22,  gR - 0.01,  0.14],
       [ 0.22,  gR - 0.01, -0.14],
@@ -1955,13 +1694,9 @@ function initShowcase3D() {
     return {
       group,
       allMats,
-      dialUniforms,
+      darkTiMat,
+      darkTiLipMat,
       dialAlpha,
-      hourPivot,
-      minPivot,
-      secPivot,
-      handMainMat,
-      secHandMat,
       pusher2Group,
       orangeRingMat,
       ang2,
@@ -2111,42 +1846,12 @@ function initShowcase3D() {
     opacity: 0.035,
     depthWrite: false,
   });
-  const conceptLedMat = new THREE.MeshStandardMaterial({
-    color: 0xffa64d,
-    emissive: 0xe86e18,
-    emissiveIntensity: 1.9,
-    roughness: 0.18,
-    metalness: 0.05,
+  const conceptDotMat = new THREE.MeshStandardMaterial({
+    color: 0xb87446,
+    metalness: 0.25,
+    roughness: 0.42,
     transparent: true,
     opacity: 1.0,
-  });
-  function createRadialLedGlowTex() {
-    const s = 128;
-    const c = document.createElement('canvas');
-    c.width = s;
-    c.height = s;
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, s, s);
-    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.42);
-    g.addColorStop(0.0, 'rgba(255, 176, 86, 1.0)');
-    g.addColorStop(0.32, 'rgba(255, 140, 48, 0.65)');
-    g.addColorStop(0.68, 'rgba(232, 108, 26, 0.16)');
-    g.addColorStop(1.0, 'rgba(232, 108, 26, 0.0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, s, s);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  const conceptLedHaloMat = new THREE.MeshBasicMaterial({
-    map: createRadialLedGlowTex(),
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.55,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
   });
   const conceptTickMat = new THREE.MeshStandardMaterial({
     color: 0x7e7970,
@@ -2371,21 +2076,11 @@ function initShowcase3D() {
   togTrack.renderOrder = 34;
   conceptToggle.add(togTrack);
 
-  const togLedRing = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 12, 24), conceptSteelMat);
-  togLedRing.position.set(-togW * 0.315, 0, togD / 2 + 0.019);
-  togLedRing.renderOrder = 35;
-  conceptToggle.add(togLedRing);
-
-  const togLed = new THREE.Mesh(new THREE.SphereGeometry(0.021, 20, 16), conceptLedMat);
-  togLed.position.set(-togW * 0.315, 0, togD / 2 + 0.02);
-  togLed.scale.set(1, 1, 0.72);
-  togLed.renderOrder = 36;
-  conceptToggle.add(togLed);
-
-  const togLedHalo = new THREE.Mesh(new THREE.CircleGeometry(0.068, 32), conceptLedHaloMat);
-  togLedHalo.position.set(-togW * 0.315, 0, togD / 2 + 0.023);
-  togLedHalo.renderOrder = 36;
-  conceptToggle.add(togLedHalo);
+  // Ultra-restrained flat flush micro status dot inside track (100% authentic Flash Memo top-bar capsule switch — ZERO bulb/halo!)
+  const togMicroDot = new THREE.Mesh(new THREE.CircleGeometry(0.011, 20), conceptDotMat);
+  togMicroDot.position.set(-togW * 0.30, 0, togD / 2 + 0.019);
+  togMicroDot.renderOrder = 35;
+  conceptToggle.add(togMicroDot);
 
   const togKnob = new THREE.Group();
   togKnob.position.set(0.06, 0, togD / 2 + 0.044);
@@ -2544,7 +2239,7 @@ function initShowcase3D() {
     conceptOrangeMat,
     conceptVermilionMat,
     conceptPaperEdgeMat,
-    conceptLedMat,
+    conceptDotMat,
   ];
 
   /* =====================================================================
@@ -2710,17 +2405,17 @@ function initShowcase3D() {
     c.height = ch;
     const ctx = c.getContext('2d');
 
-    // Warm Polaroid SX-70 instant paper stock
-    ctx.fillStyle = '#f6f2e8';
+    // Warm Polaroid SX-70 Dusk instant paper stock (#FAF6EE)
+    ctx.fillStyle = '#faf6ee';
     ctx.fillRect(0, 0, cw, ch);
 
     // Subtle paper fiber grain
-    ctx.fillStyle = 'rgba(130, 118, 98, 0.035)';
+    ctx.fillStyle = 'rgba(130, 118, 98, 0.032)';
     for (let i = 0; i < 900; i++) {
       ctx.fillRect((i * 197) % cw, (i * 313) % ch, 2, 2);
     }
 
-    // Inner recessed darkroom photo frame
+    // Inner recessed dusk darkroom photo frame
     const px = 62;
     const py = 64;
     const pw = cw - 124;
@@ -2734,8 +2429,8 @@ function initShowcase3D() {
 
     // Warm darkroom amber corner vignette glow
     const vGlow = ctx.createRadialGradient(px + pw * 0.78, py + ph * 0.24, 10, px + pw * 0.78, py + ph * 0.24, 340);
-    vGlow.addColorStop(0, 'rgba(217, 104, 28, 0.26)');
-    vGlow.addColorStop(1, 'rgba(217, 104, 28, 0)');
+    vGlow.addColorStop(0, 'rgba(223, 94, 32, 0.26)');
+    vGlow.addColorStop(1, 'rgba(223, 94, 32, 0)');
     ctx.fillStyle = vGlow;
     ctx.fillRect(px, py, pw, ph);
 
@@ -2749,16 +2444,16 @@ function initShowcase3D() {
     ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SX-70 · ISO 640 · 00:14', px + 44, py + 58);
+    ctx.fillText('SX-70 DUSK · ISO 640 · 00:14', px + 44, py + 58);
 
-    // Main quote inside Polaroid darkroom image
+    // Main quote inside Polaroid Dusk frame
     const qLines =
       lang === 'en'
         ? ['“Good design is as little', 'design as possible —', 'keep only the truest voice.”']
         : lang === 'zh-TW'
           ? ['「好設計是盡可能少的設計，', '只保留最真實的那一聲。」']
           : ['「好设计是尽可能少的设计，', '只保留最真实的那一声。」'];
-    ctx.fillStyle = '#f5f1e8';
+    ctx.fillStyle = '#faf6ee';
     ctx.font = lang === 'en'
       ? '600 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
       : '600 48px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif';
@@ -2767,34 +2462,34 @@ function initShowcase3D() {
       ctx.fillText(line, px + 44, startY + idx * 72);
     });
 
-    // Subtle amber acoustic waveform at bottom of darkroom image
+    // Subtle Braun-orange acoustic waveform at bottom of dusk frame
     const bars = [14, 28, 42, 22, 54, 38, 62, 34, 48, 24, 40, 26, 18, 34, 20, 14];
     for (let i = 0; i < bars.length; i++) {
-      ctx.fillStyle = i >= 4 && i <= 9 ? '#d9681c' : 'rgba(245, 241, 232, 0.32)';
+      ctx.fillStyle = i >= 4 && i <= 9 ? '#df5e20' : 'rgba(250, 246, 238, 0.32)';
       ctx.beginPath();
       ctx.roundRect(px + 46 + i * 32, py + ph - 76 - bars[i] * 0.5, 11, bars[i], 5);
       ctx.fill();
     }
 
-    // Iconic wide Polaroid bottom white chin typography
-    ctx.fillStyle = '#222428';
-    ctx.font = '700 32px ui-monospace, "SF Mono", Menlo, sans-serif';
+    // Iconic wide Polaroid Dusk bottom white chin typography (01 · 宝丽来暮色)
+    ctx.fillStyle = '#22211f';
+    ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('NO. 02 · POLAROID SX-70', px, py + ph + 86);
+    const polTitle = lang === 'en' ? '01 · SX-70 DUSK' : lang === 'zh-TW' ? '01 · 寶麗來暮色' : '01 · 宝丽来暮色';
+    ctx.fillText(polTitle, px, py + ph + 88);
 
     ctx.fillStyle = '#6c6860';
-    ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    const subText = lang === 'en' ? 'Instant Darkroom Print' : lang === 'zh-TW' ? '拍立得暗房相紙 · 留聲閃記' : '拍立得暗房相纸 · 留声闪记';
-    ctx.fillText(subText, px, py + ph + 146);
+    ctx.font = '500 26px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText('FLASH MEMO · POLAROID SX-70', px, py + ph + 148);
 
-    ctx.fillStyle = '#cd3726';
+    ctx.fillStyle = '#df5e20';
     ctx.beginPath();
-    ctx.arc(cw - px - 14, py + ph + 86, 10, 0, Math.PI * 2);
+    ctx.arc(cw - px - 14, py + ph + 88, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#7c776d';
     ctx.font = '600 26px ui-monospace, "SF Mono", Menlo, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('2026 · 09:41', cw - px, py + ph + 146);
+    ctx.fillText('2026 · 09:41', cw - px, py + ph + 148);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.NoColorSpace;
@@ -2803,239 +2498,106 @@ function initShowcase3D() {
     return tex;
   }
 
-  function createVinylSleeveTex(lang) {
-    const size = 960;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d');
-
-    // Deep matte vinyl black sleeve
-    const bg = ctx.createLinearGradient(0, 0, size, size);
-    bg.addColorStop(0, '#181a20');
-    bg.addColorStop(1, '#101216');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, size, size);
-
-    // Subtle LP sleeve spine crease along left edge
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.fillRect(34, 0, 3, size);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(37, 0, 4, size);
-
-    // Subtle concentric debossed ring artwork in top-right corner
-    ctx.strokeStyle = 'rgba(217, 104, 28, 0.18)';
-    ctx.lineWidth = 3;
-    for (let r = 120; r <= 320; r += 36) {
-      ctx.beginPath();
-      ctx.arc(size - 60, 120, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Braun-orange catalog badge (generous width for NO. 03 · SIDE A · 33⅓ RPM)
-    ctx.fillStyle = '#d9681c';
-    ctx.beginPath();
-    ctx.roundRect(78, 76, 424, 48, 8);
-    ctx.fill();
-    ctx.fillStyle = '#fffbf6';
-    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('NO. 03 · SIDE A · 33⅓ RPM', 96, 101);
-
-    // Title
-    const title = lang === 'en' ? 'VINYL ARCHIVE' : lang === 'zh-TW' ? '黑膠留聲檔案' : '黑胶留声档案';
-    ctx.fillStyle = '#faf7f0';
-    ctx.font = '700 58px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText(title, 78, 226);
-
-    // Hairline Swiss rule
-    ctx.fillStyle = 'rgba(245, 241, 232, 0.2)';
-    ctx.fillRect(78, 286, size - 156, 2);
-
-    // Quote
-    const lines =
-      lang === 'en'
-        ? ['“Press midnight thoughts', 'into warm vinyl grooves,', 'drop the needle anytime.”']
-        : lang === 'zh-TW'
-          ? ['「把凌晨的靈感壓進紋路裡，', '隨時落針，原聲重播。」']
-          : ['「把凌晨的灵感压进纹路里，', '随时落针，原声重播。」'];
-    ctx.fillStyle = 'rgba(245, 241, 232, 0.88)';
-    ctx.font = lang === 'en'
-      ? '500 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
-      : '500 48px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    lines.forEach((l, idx) => {
-      ctx.fillText(l, 78, 395 + idx * 78);
-    });
-
-    // Bottom catalog footer (ZERO '博朗' in zh-TW!)
-    ctx.fillStyle = 'rgba(245, 241, 232, 0.16)';
-    ctx.fillRect(78, size - 156, size - 156, 2);
-    ctx.fillStyle = '#d9681c';
-    ctx.beginPath();
-    ctx.arc(92, size - 96, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(245, 241, 232, 0.65)';
-    ctx.font = '600 25px ui-monospace, "SF Mono", Menlo, sans-serif';
-    const foot = lang === 'zh-TW' ? 'STEREO · 48kHz · 百靈工業美學' : lang === 'en' ? 'STEREO · 48kHz · FLASH MEMO LP' : 'STEREO · 48kHz · 博朗工业美学';
-    ctx.fillText(foot, 122, size - 95);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.anisotropy = maxAniso;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  function createVinylDiscGrooveTex() {
-    const size = 512;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d');
-    const cx = size / 2;
-    const cy = size / 2;
-
-    ctx.fillStyle = '#111317';
-    ctx.fillRect(0, 0, size, size);
-
-    // Concentric fine micro-grooves + diagonal studio specular highlight sheen
-    for (let r = 84; r < 248; r += 3.2) {
-      const shade = 20 + Math.round(Math.sin(r * 0.45) * 9);
-      ctx.strokeStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Subtle anisotropic vinyl sheen arcs
-    const sheen = ctx.createConicGradient(0.4, cx, cy);
-    sheen.addColorStop(0.0, 'rgba(255,255,255,0.0)');
-    sheen.addColorStop(0.11, 'rgba(255,248,236,0.16)');
-    sheen.addColorStop(0.22, 'rgba(255,255,255,0.0)');
-    sheen.addColorStop(0.50, 'rgba(255,255,255,0.0)');
-    sheen.addColorStop(0.61, 'rgba(255,248,236,0.14)');
-    sheen.addColorStop(0.72, 'rgba(255,255,255,0.0)');
-    sheen.addColorStop(1.0, 'rgba(255,255,255,0.0)');
-    ctx.fillStyle = sheen;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 248, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Braun-Orange center record label
-    ctx.fillStyle = '#d9681c';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255, 250, 242, 0.72)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 70, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#fffbf6';
-    ctx.font = '700 17px ui-monospace, "SF Mono", Menlo, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('SIDE A', cx, cy - 34);
-    ctx.fillText('33⅓ RPM', cx, cy + 38);
-
-    // Spindle hole
-    ctx.fillStyle = '#0c0d10';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-    ctx.fill();
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.anisotropy = maxAniso;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  function createCottonCardTex(lang) {
-    const cw = 1024;
-    const ch = 768;
+  // 03: Fuji Kamakura Mist (富士镰仓海风 — #FCFDFD sea-salt white + #347E99 Kamakura cerulean frame & hairlines)
+  function createKamakuraMistCardTex(lang) {
+    const cw = 920;
+    const ch = 1040;
     const c = document.createElement('canvas');
     c.width = cw;
     c.height = ch;
     const ctx = c.getContext('2d');
 
-    // Warm archival cotton paper
-    ctx.fillStyle = '#f4efe3';
+    // Pure sea-salt white paper stock (#FCFDFD)
+    ctx.fillStyle = '#fcfdfd';
     ctx.fillRect(0, 0, cw, ch);
 
-    // Subtle Swiss architectural hairline grid
-    ctx.strokeStyle = 'rgba(29, 29, 31, 0.065)';
-    ctx.lineWidth = 1.5;
-    for (let x = 140; x < cw; x += 88) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, ch);
-      ctx.stroke();
-    }
-    for (let y = 96; y < ch; y += 88) {
-      ctx.beginPath();
-      ctx.moveTo(76, y);
-      ctx.lineTo(cw, y);
-      ctx.stroke();
-    }
+    // Subtle top coastal sky-mist wash
+    const mistGrad = ctx.createLinearGradient(0, 0, 0, 320);
+    mistGrad.addColorStop(0, 'rgba(52, 126, 153, 0.085)');
+    mistGrad.addColorStop(1, 'rgba(52, 126, 153, 0.0)');
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, 0, cw, 320);
 
-    // Bold Braun-Orange vertical category spine on left
-    ctx.fillStyle = '#d9681c';
-    ctx.fillRect(0, 0, 82, ch);
+    // Crisp Kamakura cerulean architectural double-frame border (#347E99)
+    ctx.strokeStyle = '#347e99';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(42, 42, cw - 84, ch - 84);
+    ctx.strokeStyle = 'rgba(52, 126, 153, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(58, 58, cw - 116, ch - 116);
 
-    ctx.save();
-    ctx.translate(41, ch / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#fffbf6';
-    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const spineWord = lang === 'en' ? 'IDEA · ARCHIVE' : lang === 'zh-TW' ? '靈感 · 棉紙卡' : '灵感 · 棉纸卡';
-    ctx.fillText(spineWord, 0, 0);
-    ctx.restore();
-
-    // Header catalog line
-    ctx.fillStyle = '#7a7469';
-    ctx.font = '700 25px ui-monospace, "SF Mono", Menlo, sans-serif';
+    // Top coastal film metadata
+    ctx.fillStyle = '#347e99';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('NO. 04 · COTTON ARCHIVE · 09:41', 132, 86);
+    ctx.fillText('FUJI PRO 400H · KAMAKURA', 98, 118);
 
-    ctx.fillStyle = 'rgba(29, 29, 31, 0.14)';
-    ctx.fillRect(132, 128, cw - 196, 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(52, 126, 153, 0.72)';
+    ctx.fillText('N 35°18′  E 139°33′', cw - 98, 118);
 
-    // Main cotton card quote
+    // Fine sea-horizon rule
+    ctx.fillStyle = 'rgba(52, 126, 153, 0.22)';
+    ctx.fillRect(98, 162, cw - 196, 2);
+
+    // Minimal geometric Enoden sea-wave motif in upper generous breathing space
+    ctx.strokeStyle = 'rgba(52, 126, 153, 0.35)';
+    ctx.lineWidth = 2.5;
+    for (let row = 0; row < 3; row++) {
+      ctx.beginPath();
+      const baseY = 248 + row * 22;
+      for (let x = 98; x <= cw - 98; x += 8) {
+        const y = baseY + Math.sin((x - 98) * 0.018 + row * 1.1) * 5;
+        if (x === 98) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Poetic breathing quote
     const lines =
       lang === 'en'
-        ? ['“Fleeting sparks vanish like sound.', 'Cotton stock holds them steady.”']
+        ? ['“Sea breeze drifts across', 'the quiet coastal station,', 'holding this moment still.”']
         : lang === 'zh-TW'
-          ? ['「靈感像聲音一樣稍縱即逝，', '棉紙卡把它穩穩留住。」']
-          : ['「灵感像声音一样稍纵即逝，', '棉纸卡把它稳稳留住。」'];
-    ctx.fillStyle = '#1b1d21';
+          ? ['「海風吹過江之電的月台，', '把這一刻的聲音', '輕輕留在紙上。」']
+          : ['「海风吹过江之电的站台，', '把这一刻的声音', '轻轻留在纸上。」'];
+    ctx.fillStyle = '#1b2d36';
     ctx.font = lang === 'en'
-      ? '650 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
-      : '650 50px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ? '500 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '500 50px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif';
+    ctx.textAlign = 'left';
     lines.forEach((l, idx) => {
-      ctx.fillText(l, 132, 266 + idx * 82);
+      ctx.fillText(l, 98, 448 + idx * 84);
     });
 
-    // Bottom Braun acoustic waveform + micro metadata
-    const wBars = [16, 28, 44, 22, 62, 46, 76, 52, 34, 68, 42, 28, 54, 36, 22, 40, 26, 18, 30, 16];
-    for (let i = 0; i < wBars.length; i++) {
-      ctx.fillStyle = i >= 4 && i <= 10 ? '#d9681c' : '#262930';
+    // Bottom delicate cerulean acoustic ticks
+    const kBars = [10, 18, 28, 16, 38, 26, 46, 30, 20, 36, 24, 16, 28, 18, 12, 20];
+    for (let i = 0; i < kBars.length; i++) {
+      ctx.fillStyle = i >= 4 && i <= 9 ? '#347e99' : 'rgba(52, 126, 153, 0.28)';
       ctx.beginPath();
-      ctx.roundRect(134 + i * 38, 548 - wBars[i] * 0.5, 14, wBars[i], 7);
+      ctx.roundRect(98 + i * 32, 792 - kBars[i] * 0.5, 9, kBars[i], 4.5);
       ctx.fill();
     }
 
-    ctx.fillStyle = '#857f74';
+    // Footer bar (03 · 镰仓海风)
+    ctx.fillStyle = 'rgba(52, 126, 153, 0.22)';
+    ctx.fillRect(98, ch - 168, cw - 196, 2);
+
+    ctx.fillStyle = '#347e99';
+    ctx.beginPath();
+    ctx.arc(112, ch - 114, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1e4252';
+    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const kTitle = lang === 'en' ? '03 · KAMAKURA MIST' : lang === 'zh-TW' ? '03 · 鎌倉海風' : '03 · 镰仓海风';
+    ctx.fillText(kTitle, 138, ch - 112);
+
+    ctx.fillStyle = 'rgba(52, 126, 153, 0.78)';
     ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
-    const footLabel = lang === 'zh-TW' ? 'FLASH MEMO · 百靈棉紙典藏' : lang === 'en' ? 'FLASH MEMO · COTTON INDEX CARD' : 'FLASH MEMO · 博朗棉纸典藏';
-    ctx.fillText(footLabel, 132, 676);
+    ctx.textAlign = 'right';
+    ctx.fillText('00:14 · FLASH MEMO', cw - 98, ch - 112);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.NoColorSpace;
@@ -3044,14 +2606,118 @@ function initShowcase3D() {
     return tex;
   }
 
-  // Build the 4 individual floating film style cards inside filmStyleCardGroup
+  // 04: Braun Swiss Grid (博朗瑞士网格 — #EDEAE1 warm gray cotton + #22211F crisp Swiss grid + #DF5A16 signal dot)
+  function createSwissGridCardTex(lang) {
+    const cw = 1024;
+    const ch = 820;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Signature Braun warm-gray archival cotton paper (#EDEAE1)
+    ctx.fillStyle = '#edeae1';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Disciplined charcoal Swiss modular grid lines (#22211F)
+    ctx.strokeStyle = 'rgba(34, 33, 31, 0.14)';
+    ctx.lineWidth = 1.5;
+    const cols = 8;
+    const rows = 6;
+    const padX = 64;
+    const padY = 64;
+    const gridW = cw - padX * 2;
+    const gridH = ch - padY * 2;
+    for (let i = 0; i <= cols; i++) {
+      const gx = padX + (i / cols) * gridW;
+      ctx.beginPath();
+      ctx.moveTo(gx, padY);
+      ctx.lineTo(gx, padY + gridH);
+      ctx.stroke();
+    }
+    for (let j = 0; j <= rows; j++) {
+      const gy = padY + (j / rows) * gridH;
+      ctx.beginPath();
+      ctx.moveTo(padX, gy);
+      ctx.lineTo(padX + gridW, gy);
+      ctx.stroke();
+    }
+
+    // Crisp outer Swiss border rule
+    ctx.strokeStyle = '#22211f';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(padX, padY, gridW, gridH);
+
+    // Header row with Braun-Orange signal dot (#DF5A16)
+    ctx.fillStyle = '#df5a16';
+    ctx.beginPath();
+    ctx.arc(padX + 42, padY + 56, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#22211f';
+    ctx.font = '700 28px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const headerStr = lang === 'zh-TW' ? '04 · 瑞士網格 · 百靈典藏' : lang === 'en' ? '04 · SWISS GRID · BRAUN ARCHIVE' : '04 · 瑞士网格 · 博朗典藏';
+    ctx.fillText(headerStr, padX + 74, padY + 57);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(34, 33, 31, 0.58)';
+    ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText('2026 · 09:41', cw - padX - 32, padY + 57);
+
+    // Strong horizontal divider below header row
+    ctx.fillStyle = '#22211f';
+    ctx.fillRect(padX, padY + gridH / rows, gridW, 2.5);
+
+    // Main disciplined Swiss typography quote
+    const lines =
+      lang === 'en'
+        ? ['“Less, but better —', 'every fleeting thought', 'aligned to order.”']
+        : lang === 'zh-TW'
+          ? ['「少，卻更好。', '把轉瞬即逝的念頭，', '安放進秩序裡。」']
+          : ['「少，却更好。', '把转瞬即逝的念头，', '安放进秩序里。」'];
+    ctx.fillStyle = '#22211f';
+    ctx.textAlign = 'left';
+    ctx.font = lang === 'en'
+      ? '650 48px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '650 52px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, padX + 36, padY + 196 + idx * 82);
+    });
+
+    // Bottom acoustic waveform row inside grid
+    ctx.fillStyle = '#22211f';
+    ctx.fillRect(padX, padY + gridH * (4.55 / rows), gridW, 2);
+
+    const wBars = [18, 30, 48, 24, 64, 44, 78, 54, 34, 66, 42, 28, 56, 36, 22, 42, 28, 18, 32, 16];
+    for (let i = 0; i < wBars.length; i++) {
+      ctx.fillStyle = i >= 4 && i <= 10 ? '#df5a16' : '#22211f';
+      ctx.beginPath();
+      ctx.roundRect(padX + 36 + i * 38, padY + gridH - 78 - wBars[i] * 0.5, 13, wBars[i], 6.5);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#22211f';
+    ctx.font = '700 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('00:14 · 48kHz', cw - padX - 32, padY + gridH - 36);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Build the 4 authentic App share card templates synced 1:1 with the 01-08 Braun-Orange Fader (ZERO vinyl!)
   function createFilmStyleCard(w, h, edgeColor, texUniform, uvRect = null, orderBase = 40) {
     const grp = new THREE.Group();
     const depth = 0.032;
     const bodyMat = new THREE.MeshStandardMaterial({
       color: edgeColor,
-      metalness: edgeColor === 0x181c23 ? 0.38 : 0.08,
-      roughness: edgeColor === 0x181c23 ? 0.34 : 0.68,
+      metalness: edgeColor === 0x15171c ? 0.38 : 0.08,
+      roughness: edgeColor === 0x15171c ? 0.34 : 0.68,
       envMapIntensity: 1.05,
       transparent: true,
       opacity: 0.0,
@@ -3074,51 +2740,19 @@ function initShowcase3D() {
   }
 
   const polaroidTexUniform = { value: createPolaroidCardTex('zh-CN') };
-  const vinylSleeveTexUniform = { value: createVinylSleeveTex('zh-CN') };
-  const cottonTexUniform = { value: createCottonCardTex('zh-CN') };
+  const kamakuraTexUniform = { value: createKamakuraMistCardTex('zh-CN') };
+  const swissGridTexUniform = { value: createSwissGridCardTex('zh-CN') };
 
   const filmStyleCards = [
-    // 01: Kodak Portra 400 (real cropped shot-share-workshop.webp)
-    createFilmStyleCard(1.22, 1.02, 0x181c23, workshopTexUniform, [0.062, 0.938, 0.318, 0.678], 40),
-    // 02: Polaroid SX-70 (wide-chin warm alabaster instant photo frame)
-    createFilmStyleCard(0.96, 1.12, 0xeae5d9, polaroidTexUniform, null, 44),
-    // 03: Vinyl Archive (square matte obsidian LP sleeve + real 3D spinning vinyl disc!)
-    createFilmStyleCard(0.94, 0.94, 0x15171d, vinylSleeveTexUniform, null, 48),
-    // 04: Braun Cotton Card (horizontal archival cotton index card with Braun-orange spine)
-    createFilmStyleCard(1.24, 0.93, 0xe9e3d6, cottonTexUniform, null, 52),
+    // 01: 宝丽来暮色 (Polaroid SX-70 Dusk — #FAF6EE warm stock + dusk darkroom frame)
+    createFilmStyleCard(0.96, 1.12, 0xf2ede3, polaroidTexUniform, null, 40),
+    // 02: 柯达胶片 (Kodak Portra 400 — real cropped shot-share-workshop.webp 35mm darkroom card)
+    createFilmStyleCard(1.22, 1.02, 0x15171c, workshopTexUniform, [0.062, 0.938, 0.318, 0.678], 44),
+    // 03: 富士镰仓海风 (Fuji Kamakura Mist — #FCFDFD sea-salt white + #347E99 cerulean border)
+    createFilmStyleCard(0.98, 1.10, 0xe8eff2, kamakuraTexUniform, null, 48),
+    // 04: 博朗瑞士网格 (Braun Swiss Grid — #EDEAE1 warm-gray cotton + #22211F Swiss grid + #DF5A16 signal dot)
+    createFilmStyleCard(1.22, 0.98, 0xe2dfd5, swissGridTexUniform, null, 52),
   ];
-
-  // Real 3D Spinning Grooved Black Vinyl LP Disc tucked behind Style 03 Sleeve!
-  const vinylDiscGroup = new THREE.Group();
-  const vinylDiscTexUniform = { value: createVinylDiscGrooveTex() };
-  const vinylDiscAlpha = { value: 0.0 };
-  const vinylRimMat = new THREE.MeshStandardMaterial({
-    color: 0x121418,
-    metalness: 0.45,
-    roughness: 0.25,
-    envMapIntensity: 1.25,
-    transparent: true,
-    opacity: 0.0,
-  });
-  const vinylCylGeo = new THREE.CylinderGeometry(0.435, 0.435, 0.016, 48);
-  vinylCylGeo.rotateX(Math.PI / 2);
-  const vinylRimMesh = new THREE.Mesh(vinylCylGeo, vinylRimMat);
-  vinylRimMesh.renderOrder = 45;
-  vinylDiscGroup.add(vinylRimMesh);
-
-  const vinylFaceGeo = createSliceFaceGeo(0.86, 0.86, 0, 0, 1, 0, 1, true);
-  const vinylFaceMat = createSingleTexShaderMat(vinylDiscTexUniform, vinylDiscAlpha);
-  const vinylFrontFace = new THREE.Mesh(vinylFaceGeo, vinylFaceMat);
-  vinylFrontFace.position.z = 0.009;
-  vinylFrontFace.renderOrder = 46;
-  vinylDiscGroup.add(vinylFrontFace);
-  const vinylBackFace = new THREE.Mesh(vinylFaceGeo, vinylFaceMat);
-  vinylBackFace.rotation.y = Math.PI;
-  vinylBackFace.position.z = -0.009;
-  vinylBackFace.renderOrder = 46;
-  vinylDiscGroup.add(vinylBackFace);
-  vinylDiscGroup.position.set(0.0, 0.0, -0.032);
-  filmStyleCards[2].grp.add(vinylDiscGroup);
 
   /* =====================================================================
      ACT 2 & ACT 3 INDIVIDUAL FLOATING 3D ET66 KEYCAPS (ZERO CONNECTING TRAY!)
@@ -3276,25 +2910,25 @@ function initShowcase3D() {
 
   const recKeyUnits = buildIndividualEt66Keys(recKeysGroup, [
     {
-      w: 0.25, h: 0.175, d: 0.068, r: 0.042,
+      w: 0.31, h: 0.195, d: 0.068, r: 0.044,
       bodyColor: 0x262a33, topColor: 0x2f343f, inkColor: '#f2efe8', metalness: 0.42, roughness: 0.34,
       layout: 'stacked', icon: 'close',
       labels: { 'zh-CN': '取消', 'zh-TW': '取消', 'en': 'Cancel' },
-      homeX: -0.36, homeY: -0.97, openX: -0.495, openY: -0.74, openZ: 0.78, phase: 0.0,
+      homeX: -0.36, homeY: -0.97, openX: -0.645, openY: -0.68, openZ: 0.76, phase: 0.0,
     },
     {
-      w: 0.25, h: 0.175, d: 0.068, r: 0.042,
+      w: 0.31, h: 0.195, d: 0.068, r: 0.044,
       bodyColor: 0xe6e0d4, topColor: 0xf4f0e6, inkColor: '#1d1d1f', metalness: 0.12, roughness: 0.42,
       layout: 'stacked', icon: 'camera',
       labels: { 'zh-CN': '拍照', 'zh-TW': '拍照', 'en': 'Photo' },
-      homeX: -0.11, homeY: -0.97, openX: -0.165, openY: -0.74, openZ: 0.84, phase: 0.65,
+      homeX: -0.11, homeY: -0.97, openX: -0.265, openY: -0.68, openZ: 0.82, phase: 0.65,
     },
     {
-      w: 0.58, h: 0.175, d: 0.076, r: 0.042,
+      w: 0.84, h: 0.195, d: 0.076, r: 0.044,
       bodyColor: 0xb92c1d, topColor: 0xcd3726, inkColor: '#fffbf6', metalness: 0.16, roughness: 0.34,
       layout: 'inline-stop', icon: 'stop',
       labels: { 'zh-CN': '结束录音', 'zh-TW': '結束錄音', 'en': 'Stop REC' },
-      homeX: 0.22, homeY: -0.97, openX: 0.33, openY: -0.74, openZ: 0.92, phase: 1.3,
+      homeX: 0.22, homeY: -0.97, openX: 0.38, openY: -0.68, openZ: 0.90, phase: 1.3,
     },
   ], 90);
 
@@ -3347,30 +2981,18 @@ function initShowcase3D() {
       unit.labelTex.value = createEt66KeyLegendTexture(unit.spec, norm);
       if (oldTex && typeof oldTex.dispose === 'function') oldTex.dispose();
     }
-    // Refresh trilingual Act 4 Film Cards (Polaroid / Vinyl / Cotton)
+    // Refresh trilingual Act 4 Film Cards (01 Polaroid Dusk / 03 Kamakura Mist / 04 Braun Swiss Grid — ZERO vinyl!)
     const oldPol = polaroidTexUniform.value;
     polaroidTexUniform.value = createPolaroidCardTex(norm);
     if (oldPol && oldPol.dispose) oldPol.dispose();
 
-    const oldVin = vinylSleeveTexUniform.value;
-    vinylSleeveTexUniform.value = createVinylSleeveTex(norm);
-    if (oldVin && oldVin.dispose) oldVin.dispose();
+    const oldKam = kamakuraTexUniform.value;
+    kamakuraTexUniform.value = createKamakuraMistCardTex(norm);
+    if (oldKam && oldKam.dispose) oldKam.dispose();
 
-    const oldCot = cottonTexUniform.value;
-    cottonTexUniform.value = createCottonCardTex(norm);
-    if (oldCot && oldCot.dispose) oldCot.dispose();
-
-    // Refresh trilingual Act 5 3D Watch Faces (Apple Watch Ultra + Galaxy Watch5 Pro Day/Night BN0032)
-    const oldUltra = ultraWatch3D.faceTex.value;
-    ultraWatch3D.faceTex.value = createUltraWatchfaceTex(norm);
-    if (oldUltra && oldUltra.dispose) oldUltra.dispose();
-
-    const oldGDay = galaxyWatch3D.dialUniforms.uTexPrev.value;
-    const oldGNight = galaxyWatch3D.dialUniforms.uTexCurr.value;
-    galaxyWatch3D.dialUniforms.uTexPrev.value = createGalaxyBraunDialTex(false, norm);
-    galaxyWatch3D.dialUniforms.uTexCurr.value = createGalaxyBraunDialTex(true, norm);
-    if (oldGDay && oldGDay.dispose) oldGDay.dispose();
-    if (oldGNight && oldGNight.dispose) oldGNight.dispose();
+    const oldGrid = swissGridTexUniform.value;
+    swissGridTexUniform.value = createSwissGridCardTex(norm);
+    if (oldGrid && oldGrid.dispose) oldGrid.dispose();
   }
 
   /* =====================================================================
@@ -3389,15 +3011,15 @@ function initShowcase3D() {
       defaultExplode: 0.0,
       animDur: 0.0,
     },
-    1: { // Page 2 · Core Capture: Zero Phone Shell — 3 Wide Parallel Floating Hardware Planes
-      rotY: -0.26,
-      rotX: 0.08,
+    1: { // Page 2 · Core Capture: Braun TG60 3-Row Swiss Golden-Rectangle Grid (Top: Reels+VU / Mid: Paper / Bottom: 3 ET66 Keys)
+      rotY: 0.16,
+      rotX: 0.07,
       assembledRotY: -0.14,
       assembledRotX: 0.03,
-      offsetY: 0.02,
+      offsetY: -0.02,
       assembledOffsetY: 0.0,
       zoom: 1.03,
-      macroZoom: 1.05,
+      macroZoom: 1.02,
       defaultExplode: 0.94,
       animDur: 1.35,
     },
@@ -3533,9 +3155,11 @@ function initShowcase3D() {
     );
   }
 
-  // Eagerly preload dedicated Act 2 Recording & Act 4 Workshop textures right at boot -> ZERO black/blank flash on switch!
+  // Eagerly preload dedicated Act 2 Recording, Act 4 Workshop & Act 5 Real High-DPI Watch Face textures right at boot!
   loadTexture(SHOTS.recording, (tex) => { recTexUniform.value = tex; });
   loadTexture(SHOTS.shareWorkshop, (tex) => { workshopTexUniform.value = tex; });
+  loadTexture(SHOTS.watchUltra, (tex) => { watchUltraTexUniform.value = tex; });
+  loadTexture(SHOTS.watchGalaxy, (tex) => { watchGalaxyTexUniform.value = tex; });
 
   function resolveActiveShotUrl() {
     if (currentChapter === 0) {
@@ -3567,10 +3191,19 @@ function initShowcase3D() {
   }
 
   function ensureWatchTexturesLoaded(onBothReady) {
-    // Act 5 3D Dual Smartwatches use instant procedural PBR + high-DPI Canvas2D faces — ready immediately!
-    if (onBothReady) onBothReady();
-    loadTexture(SHOTS.watchUltra, (tex) => { watchUltraTexUniform.value = tex; });
-    loadTexture(SHOTS.watchGalaxy, (tex) => { watchGalaxyTexUniform.value = tex; });
+    let loaded = 0;
+    const check = () => {
+      loaded++;
+      if (loaded >= 2 && onBothReady) onBothReady();
+    };
+    loadTexture(SHOTS.watchUltra, (tex) => {
+      watchUltraTexUniform.value = tex;
+      check();
+    });
+    loadTexture(SHOTS.watchGalaxy, (tex) => {
+      watchGalaxyTexUniform.value = tex;
+      check();
+    });
   }
 
   function reveal3DStage() {
@@ -3593,8 +3226,10 @@ function initShowcase3D() {
     });
 
     if (currentChapter === 4) {
-      if (!revealed) reveal3DStage();
-      if (isVisible && !document.hidden) startLoop();
+      ensureWatchTexturesLoaded(() => {
+        if (!revealed) reveal3DStage();
+        if (isVisible && !document.hidden) startLoop();
+      });
       return;
     }
 
@@ -3795,10 +3430,10 @@ function initShowcase3D() {
   const ro = new ResizeObserver(resize);
   ro.observe(layer);
 
-  // Smooth dual 3D smartwatch animation state (side-by-side in 'both', centered close-up in 'ultra'/'galaxy')
+  // Smooth dual 3D smartwatch animation state (strictly coplanar & level side-by-side in 'both')
   const watchState = {
-    ultraX: -0.58, ultraY: 0.04, ultraZ: 0.06, ultraScale: 1.02, ultraOp: 1,
-    galaxyX: 0.58, galaxyY: -0.02, galaxyZ: 0.10, galaxyScale: 1.02, galaxyOp: 1,
+    ultraX: -0.58, ultraY: 0.02, ultraZ: 0.08, ultraScale: 1.02, ultraOp: 1,
+    galaxyX: 0.58, galaxyY: 0.02, galaxyZ: 0.08, galaxyScale: 1.02, galaxyOp: 1,
   };
 
   let isVisible = true;
@@ -3944,10 +3579,9 @@ function initShowcase3D() {
       conceptVuNeedlePivot.rotation.z = -vuAng;
       conceptVuShadowPivot.rotation.z = -vuAng;
 
-      // Apply Beat 2: 3-Rib Capsule Toggle Click (left stop +0.005 stays strictly clear of LED ring -0.112!) + Soft Circular Radial LED Glow
-      togKnob.position.x = 0.005 + togPos01 * 0.093;
-      conceptLedMat.emissiveIntensity = 0.65 + togPos01 * 1.95;
-      conceptLedHaloMat.opacity = (0.28 + togPos01 * 0.62) * conceptEase;
+      // Apply Beat 2: 3-Rib Capsule Toggle Click (100% authentic top-bar switch — flat flush micro-dot, ZERO bulb/halo!)
+      togKnob.position.x = -0.025 + togPos01 * 0.12;
+      conceptDotMat.opacity = conceptEase * (0.45 + togPos01 * 0.55);
 
       // Apply Beat 3: 5-Rib Braun-Orange Fader Damped Step across 4 Metallic Detent Pins
       faderThumb.position.x = reducedMotion ? stopXs[1] : faderStopA + (faderStopB - faderStopA) * b3Step;
@@ -4072,25 +3706,30 @@ function initShowcase3D() {
       }
     }
 
-    // 6. Act 2 Tier 1 (Top Back): Twin TG60 Reels 100% Unobstructed ABOVE Thermal Paper + Tier 4: 3 Independent ET66 Keys
+    // 6. Act 2 Top-Left Deck (z = -0.75, y = +0.72): Twin CNC TG60 Reels + Charcoal Tape Path (Level with Top-Right VU!) + Bottom 3 ET66 Keys
     const recHoverWeight = currentChapter === 1 ? explodeEase * phoneVis : 0;
     const recAnimActive = currentChapter === 1 && (p < 0.995 || recHoverWeight > 0.05) && phoneVis > 0.1;
     recAnimGroup.visible = recAnimActive;
     if (recAnimActive) {
       const arrivalEnv = p < 0.995 ? Math.sin(p * Math.PI) : 0;
-      const spoolOp = Math.max(recHoverWeight * 0.92, Math.min(1, arrivalEnv * 1.35));
+      const spoolOp = Math.max(recHoverWeight * 0.95, Math.min(1, arrivalEnv * 1.35));
       const spoolSpin = reducedMotion ? 0 : t * 1.35 + (p < 0.995 ? p * 4.0 : 0);
+      const reelZ = -0.72 * recHoverWeight + 0.08 * (1 - recHoverWeight);
       leftReel.rotation.z = -spoolSpin;
       rightReel.rotation.z = -spoolSpin * 1.04 + 0.4;
-      // Elevated cleanly to y = +0.88 (above Thermal Paper top y = +0.58) -> 100% unobstructed, ZERO top clipping!
-      leftReel.position.set(-0.36, 0.88, -0.82 * recHoverWeight + 0.08 * (1 - recHoverWeight));
-      rightReel.position.set(0.36, 0.88, -0.82 * recHoverWeight + 0.08 * (1 - recHoverWeight));
-      leftReel.scale.setScalar(0.94);
-      rightReel.scale.setScalar(0.94);
+      // Top-Left Deck aligned flush with master left edge (-0.82) and strictly level with Top-Right VU (y = +0.72)!
+      leftReel.position.set(-0.61, 0.72, reelZ);
+      rightReel.position.set(-0.19, 0.72, reelZ);
+      leftReel.scale.setScalar(0.79);
+      rightReel.scale.setScalar(0.79);
       reelMat.opacity = spoolOp;
       reelHubMat.opacity = spoolOp;
       leftReel.userData.dotMat.opacity = spoolOp;
       rightReel.userData.dotMat.opacity = spoolOp;
+
+      tapeBridgeGroup.position.set(0, 0, reelZ);
+      tapeRibbonMat.opacity = spoolOp * 0.82;
+      tapePinMat.opacity = spoolOp * 0.92;
 
       for (const ring of recPulseRings) {
         const rp = p < 0.995 ? Math.max(0, Math.min(1, (p - ring.phase) / 0.65)) : 0;
@@ -4237,7 +3876,7 @@ function initShowcase3D() {
       filmGlowMat.opacity = filmHoverWeight * 0.18;
     }
 
-    // 4-Style Live Dynamic Film Card Switching (01 Kodak / 02 Polaroid SX-70 / 03 Vinyl + 3D Spinning LP / 04 Braun Cotton)
+    // 4-Style Live Dynamic Film Card Switching (01 SX-70 Dusk / 02 Kodak Portra 400 / 03 Kamakura Mist / 04 Braun Swiss Grid — ZERO vinyl!)
     filmStyleCardGroup.visible = isWorkshopExploded;
     if (isWorkshopExploded) {
       filmStyleCardGroup.position.set(0, 0.22, 0.05 * filmHoverWeight);
@@ -4254,20 +3893,12 @@ function initShowcase3D() {
         card.grp.visible = cw > 0.015;
         if (!card.grp.visible) continue;
 
-        const slideIn = (1 - card.weight) * 0.12;
-        const vinylCenterShift = i === 2 ? -0.14 * card.weight : 0;
-        card.grp.position.set(vinylCenterShift + slideIn, 0, (card.weight - 1) * 0.08);
-        card.grp.scale.setScalar(0.94 + card.weight * 0.06);
+        const slideIn = (1 - card.weight) * 0.10;
+        card.grp.position.set(slideIn, 0, (card.weight - 1) * 0.08);
+        card.grp.rotation.set(0, 0, 0);
+        card.grp.scale.setScalar(0.95 + card.weight * 0.05);
         card.bodyMat.opacity = cw;
         card.alphaUniform.value = cw;
-
-        if (i === 2) {
-          // Real 3D Spinning Grooved Black Vinyl LP smoothly slides out right edge of sleeve!
-          vinylDiscGroup.position.set(0.36 * card.weight, 0, -0.028);
-          vinylDiscGroup.rotation.z = reducedMotion ? -0.35 : -(t * 0.65);
-          vinylRimMat.opacity = cw;
-          vinylDiscAlpha.value = cw;
-        }
       }
     }
 
@@ -4291,23 +3922,25 @@ function initShowcase3D() {
       filmFaderThumb.position.x = ffStopXs[stopFloor] + (ffStopXs[stopCeil] - ffStopXs[stopFloor]) * stopFrac;
     }
 
-    // 9. Act 5: TRUE SCULPTED 3D DUAL SMARTWATCHES (Apple Watch Ultra + Samsung Galaxy Watch5 Pro with Live BN0032!)
+    // 9. Act 5: TRUE SCULPTED 3D DUAL SMARTWATCHES — 100% STRICT PARALLEL ALIGNMENT (rotation = 0,0,0) + 100% REAL HIGH-DPI WATCH FACES!
     watchStageGroup.visible = watchBlend > 0.015;
     if (watchStageGroup.visible) {
+      watchMixUniform.value = themeCurrent;
       const rateW = 1 - Math.exp(-dt * 6.5);
+      // Both watches share exact same centerline Y = +0.02 and exact same Z = +0.08 in 'both' mode!
       const uTarget =
         currentWatchMode === 'ultra'
           ? { x: 0.0, y: 0.02, z: 0.22, s: 1.32, op: 1.0 }
           : currentWatchMode === 'galaxy'
-            ? { x: -0.95, y: 0.05, z: -0.45, s: 0.68, op: 0.0 }
-            : { x: -0.57, y: 0.04, z: 0.06, s: 1.02, op: 1.0 };
+            ? { x: -0.95, y: 0.02, z: -0.45, s: 0.68, op: 0.0 }
+            : { x: -0.58, y: 0.02, z: 0.08, s: 1.02, op: 1.0 };
 
       const gTarget =
         currentWatchMode === 'galaxy'
           ? { x: 0.0, y: 0.02, z: 0.22, s: 1.34, op: 1.0 }
           : currentWatchMode === 'ultra'
-            ? { x: 0.95, y: -0.05, z: -0.45, s: 0.68, op: 0.0 }
-            : { x: 0.57, y: -0.02, z: 0.10, s: 1.02, op: 1.0 };
+            ? { x: 0.95, y: 0.02, z: -0.45, s: 0.68, op: 0.0 }
+            : { x: 0.58, y: 0.02, z: 0.08, s: 1.02, op: 1.0 };
 
       watchState.ultraX += (uTarget.x - watchState.ultraX) * rateW;
       watchState.ultraY += (uTarget.y - watchState.ultraY) * rateW;
@@ -4330,21 +3963,20 @@ function initShowcase3D() {
       const ultraActionPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.5) / 1.25)));
       const galaxyPusherPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 3.1) / 1.25)));
 
-      // Update 3D Apple Watch Ultra
+      // Update 3D Apple Watch Ultra (strictly rotation 0, 0, 0 — ZERO independent yaw or bobbing!)
       ultraWatch3D.group.visible = uOp > 0.015;
       if (ultraWatch3D.group.visible) {
         ultraWatch3D.group.position.set(
           watchState.ultraX * watchEase,
-          watchState.ultraY * watchEase + unfoldInv * 0.08 + Math.sin(t * 1.15) * 0.02,
+          watchState.ultraY * watchEase,
           watchState.ultraZ - unfoldInv * 0.45
         );
-        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.72 + watchEase * 0.28));
-        ultraWatch3D.group.rotation.set(
-          0.04,
-          (currentWatchMode === 'both' ? 0.16 : 0.08) + unfoldInv * 0.55,
-          0
-        );
+        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.76 + watchEase * 0.24));
+        ultraWatch3D.group.rotation.set(0, 0, 0);
         ultraWatch3D.faceAlpha.value = uOp;
+        // Match real Day (Natural Silver Titanium) <-> Night (Black Titanium) case finish!
+        ultraWatch3D.tiMat.color.setHex(0xcbc4b8).lerp(new THREE.Color(0x282c34), themeCurrent);
+        ultraWatch3D.tiBrightMat.color.setHex(0xddd7cc).lerp(new THREE.Color(0x3a3f4a), themeCurrent);
         for (const entry of ultraWatch3D.allMats) {
           entry.mat.opacity = uOp * entry.baseOpacity;
         }
@@ -4354,35 +3986,23 @@ function initShowcase3D() {
         ultraWatch3D.crownGroup.rotation.x = reducedMotion ? 0 : t * 0.35;
       }
 
-      // Update 3D Samsung Galaxy Watch5 Pro (Live Day/Night Braun BN0032 Dial + Real 3D Sweeping Hands!)
+      // Update 3D Samsung Galaxy Watch5 Pro (strictly rotation 0, 0, 0 — ZERO independent yaw or bobbing!)
       galaxyWatch3D.group.visible = gOp > 0.015;
       if (galaxyWatch3D.group.visible) {
         galaxyWatch3D.group.position.set(
           watchState.galaxyX * watchEase,
-          watchState.galaxyY * watchEase - unfoldInv * 0.08 + Math.cos(t * 1.05) * 0.02,
+          watchState.galaxyY * watchEase,
           watchState.galaxyZ - unfoldInv * 0.45
         );
-        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.72 + watchEase * 0.28));
-        galaxyWatch3D.group.rotation.set(
-          0.04,
-          (currentWatchMode === 'both' ? -0.16 : -0.06) - unfoldInv * 0.55,
-          0
-        );
+        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.76 + watchEase * 0.24));
+        galaxyWatch3D.group.rotation.set(0, 0, 0);
         galaxyWatch3D.dialAlpha.value = gOp;
-        galaxyWatch3D.dialUniforms.uBlend.value = themeCurrent;
+        // Match real Day (Warm Silver Titanium + Ceramic Ivory) <-> Night (Obsidian Titanium + Black Vinyl BN0032)!
+        galaxyWatch3D.darkTiMat.color.setHex(0xc2bcb1).lerp(new THREE.Color(0x2d313a), themeCurrent);
+        galaxyWatch3D.darkTiLipMat.color.setHex(0xd8d2c6).lerp(new THREE.Color(0x464c58), themeCurrent);
         for (const entry of galaxyWatch3D.allMats) {
           entry.mat.opacity = gOp * entry.baseOpacity;
         }
-
-        // Day (Ceramic Ivory -> charcoal hands + vermilion second) <-> Night (Vinyl Obsidian -> ivory hands + Braun yellow second!)
-        galaxyWatch3D.handMainMat.color.setHex(0x181b20).lerp(new THREE.Color(0xf2efe8), themeCurrent);
-        galaxyWatch3D.secHandMat.color.setHex(0xcd3726).lerp(new THREE.Color(0xf2c21a), themeCurrent);
-        galaxyWatch3D.secHandMat.emissive.setHex(0x52120a).lerp(new THREE.Color(0x634d06), themeCurrent);
-
-        // Classic horological 10:09 angle + real live smooth-sweeping 3D second hand!
-        galaxyWatch3D.hourPivot.rotation.z = 0.54;
-        galaxyWatch3D.minPivot.rotation.z = -0.94;
-        galaxyWatch3D.secPivot.rotation.z = reducedMotion ? -2.35 : -(t * 0.42 + 2.1);
 
         // Right 2 o'clock orange-ringed quick-capture pusher presses radially inward
         const rNow = galaxyWatch3D.baseR2 - galaxyPusherPress * 0.022;
@@ -4549,7 +4169,8 @@ function initShowcase3D() {
         filmFaderX: Number(filmFaderThumb.position.x.toFixed(4)),
         filmStripX: Number(filmStripMesh.position.x.toFixed(4)),
         ultraActionX: Number(ultraWatch3D.actionBtn.position.x.toFixed(4)),
-        galaxySecRotZ: Number(galaxyWatch3D.secPivot.rotation.z.toFixed(4)),
+        ultraRot: [ultraWatch3D.group.rotation.x, ultraWatch3D.group.rotation.y, ultraWatch3D.group.rotation.z],
+        galaxyRot: [galaxyWatch3D.group.rotation.x, galaxyWatch3D.group.rotation.y, galaxyWatch3D.group.rotation.z],
       };
     },
   };
