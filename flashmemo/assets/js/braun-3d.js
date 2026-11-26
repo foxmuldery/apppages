@@ -766,6 +766,7 @@ function initShowcase3D() {
     opacity: 1.0,
   });
   const baseChassis = new THREE.Mesh(baseGeo, baseBodyMat);
+  baseChassis.renderOrder = -20;
   instrumentRoot.add(baseChassis);
 
   const baseDimUniform = { value: 0.0 };
@@ -779,6 +780,7 @@ function initShowcase3D() {
   });
   const baseScreenMesh = new THREE.Mesh(baseScreenGeo, baseScreenMat);
   baseScreenMesh.position.z = Z_FRONT + 0.0012;
+  baseScreenMesh.renderOrder = -19;
   instrumentRoot.add(baseScreenMesh);
 
   // Whisper-subtle pure additive glint on front edge (0x000000, opacity 0.018 -> 100% jet blacks!)
@@ -796,6 +798,7 @@ function initShowcase3D() {
   });
   const glintMesh = new THREE.Mesh(baseScreenGeo, glintMat);
   glintMesh.position.z = Z_FRONT + 0.0024;
+  glintMesh.renderOrder = -18;
   instrumentRoot.add(glintMesh);
 
   const shadowTex = createShadowTex();
@@ -1537,7 +1540,7 @@ function initShowcase3D() {
   });
   const filmStripMesh = new THREE.Mesh(createFilmStripGeo(2.55, 0.84), filmStripMat);
   filmStripMesh.position.set(0, 0.02, 0.36);
-  filmStripMesh.renderOrder = 80;
+  filmStripMesh.renderOrder = 22;
   filmAnimGroup.add(filmStripMesh);
 
   // Subtle warm darkroom amber backlight strip behind film perforations
@@ -1550,7 +1553,7 @@ function initShowcase3D() {
   });
   const filmGlowMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.42, 0.64), filmGlowMat);
   filmGlowMesh.position.set(0, 0.02, 0.345);
-  filmGlowMesh.renderOrder = 79;
+  filmGlowMesh.renderOrder = 21;
   filmAnimGroup.add(filmGlowMesh);
 
   /* =====================================================================
@@ -2279,7 +2282,8 @@ function initShowcase3D() {
   conceptWheel.add(wheelSpinner);
   conceptGroup.add(conceptWheel);
 
-  // Layer 1 Back Plane (z = -0.58 & -0.74): 2 Strictly Parallel Cotton-Paper Voice Cards (Orange & Indigo Spines)
+  // Layer 1 Back Plane (z = -0.92 & -1.10): 2 Strictly Parallel Cotton-Paper Voice Cards (Orange & Indigo Spines)
+  const conceptCardAlphaUniform = { value: 0.0 };
   function makeConceptPaperCard(spineHex, code, dur, orderBase) {
     const grp = new THREE.Group();
     const cw = 1.24;
@@ -2299,7 +2303,7 @@ function initShowcase3D() {
       createConceptCardTexture(false, spineHex, code, dur),
       createConceptCardTexture(true, spineHex, code, dur),
       conceptThemeUniform,
-      conceptAlphaUniform
+      conceptCardAlphaUniform
     );
     const face = new THREE.Mesh(faceGeo, faceMat);
     face.position.z = cd / 2 + 0.0014;
@@ -2464,14 +2468,15 @@ function initShowcase3D() {
     conceptRecBtn.add(tick);
   }
 
-  const recWell = new THREE.Mesh(new THREE.CylinderGeometry(0.214, 0.214, 0.074, 44), conceptRecessMat);
+  // Recessed dark well safely behind concave vermilion dish (front face at z = +0.010, dish center stays >= +0.032 even at max press!)
+  const recWell = new THREE.Mesh(new THREE.CylinderGeometry(0.214, 0.214, 0.048, 44), conceptRecessMat);
   recWell.rotation.x = Math.PI / 2;
-  recWell.position.z = 0.005;
+  recWell.position.z = -0.014;
   recWell.renderOrder = 42;
   conceptRecBtn.add(recWell);
 
-  const recGlowRing = new THREE.Mesh(new THREE.RingGeometry(0.188, 0.21, 44), conceptVermilionGlowMat);
-  recGlowRing.position.z = 0.048;
+  const recGlowRing = new THREE.Mesh(new THREE.RingGeometry(0.194, 0.213, 44), conceptVermilionGlowMat);
+  recGlowRing.position.z = 0.046;
   recGlowRing.renderOrder = 43;
   conceptRecBtn.add(recGlowRing);
 
@@ -2492,7 +2497,7 @@ function initShowcase3D() {
   }
   const concaveCapGeo = new THREE.LatheGeometry(lathePts, 56);
   concaveCapGeo.rotateX(Math.PI / 2);
-  concaveCapGeo.translate(0, 0, -0.012);
+  concaveCapGeo.translate(0, 0, 0.004);
   const recCap = new THREE.Mesh(concaveCapGeo, conceptVermilionMat);
   recCap.renderOrder = 44;
   recPlunger.add(recCap);
@@ -2501,7 +2506,7 @@ function initShowcase3D() {
   const micMat = createSingleTexShaderMat(micTexUniform, conceptAlphaUniform);
   micMat.depthWrite = false;
   const micPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.178, 0.178), micMat);
-  micPlane.position.z = 0.064;
+  micPlane.position.z = 0.078;
   micPlane.renderOrder = 46;
   recPlunger.add(micPlane);
 
@@ -2559,16 +2564,16 @@ function initShowcase3D() {
   conceptGroup.add(conceptFader);
 
   // WIDE-OPEN DIETER RAMS ORTHOGONAL 3-PLANE PARALLEL GRID (+38% XY Air Corridors + 1.92-Unit Z Depth!)
-  // Master X edges: [-0.79 .. +0.79], Wheel flank: +0.94 | Top axis: y = +0.76 | Bottom axis: y = -0.74
-  // Layer 1 (Back Paper Stack): z = -1.16 & -0.96 | Layer 2 (Meters + Vertical Wheel): z = 0.00 | Layer 3 (Controls): z = +0.96
+  // Start (`target`) coordinates & `startScale` match pixel-measured `hero-light.webp` controls 1:1 (ZERO double-vision on takeoff!)
+  // Layer 1 (Back Paper Stack): z = -1.10 & -0.92 | Layer 2 (Meters + Vertical Wheel): z = 0.00 | Layer 3 (Controls): z = +0.96
   const CONCEPT_PIECES = [
-    { obj: conceptCardBack,  rest: [-0.14,  0.09, -1.16], target: [ 0.00,  0.16, -0.08], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.008, phase: 0.0 },
-    { obj: conceptCardFront, rest: [-0.04,  0.00, -0.96], target: [ 0.00,  0.16, -0.05], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.010, phase: 0.6 },
-    { obj: conceptVuPod,     rest: [-0.36,  0.76,  0.00], target: [-0.28,  0.85,  0.04], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.012, phase: 1.2 },
-    { obj: conceptToggle,    rest: [ 0.56,  0.76,  0.00], target: [ 0.36,  0.84,  0.05], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.012, phase: 1.8 },
-    { obj: conceptWheel,     rest: [ 0.94,  0.00,  0.00], target: [ 0.54,  0.05,  0.02], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.010, phase: 2.4 },
-    { obj: conceptRecBtn,    rest: [-0.515,-0.74,  0.96], target: [-0.38, -0.92,  0.08], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.014, phase: 3.0 },
-    { obj: conceptFader,     rest: [ 0.41, -0.74,  0.96], target: [ 0.14, -0.84,  0.06], restRot: [0, 0, 0], restScale: 1.0, floatAmp: 0.014, phase: 3.6 },
+    { obj: conceptCardBack,  rest: [-0.14,  0.09, -1.10], target: [ 0.000,  0.176,  0.018], restRot: [0, 0, 0], startScale: 0.68, restScale: 1.0, floatAmp: 0.008, phase: 0.0 },
+    { obj: conceptCardFront, rest: [-0.04,  0.00, -0.92], target: [ 0.000,  0.176,  0.026], restRot: [0, 0, 0], startScale: 0.68, restScale: 1.0, floatAmp: 0.010, phase: 0.6 },
+    { obj: conceptVuPod,     rest: [-0.36,  0.76,  0.00], target: [-0.286,  0.852,  0.032], restRot: [0, 0, 0], startScale: 0.514, restScale: 1.0, floatAmp: 0.012, phase: 1.2 },
+    { obj: conceptToggle,    rest: [ 0.56,  0.76,  0.00], target: [ 0.437,  1.032,  0.032], restRot: [0, 0, 0], startScale: 0.30, restScale: 1.0, floatAmp: 0.012, phase: 1.8 },
+    { obj: conceptWheel,     rest: [ 0.94,  0.00,  0.00], target: [ 0.513, -0.287,  0.024], restRot: [0, 0, 0], startScale: 0.44, restScale: 1.0, floatAmp: 0.010, phase: 2.4 },
+    { obj: conceptRecBtn,    rest: [-0.515,-0.74,  0.96], target: [-0.385, -0.936,  0.040], restRot: [0, 0, 0], startScale: 0.416, restScale: 1.0, floatAmp: 0.014, phase: 3.0 },
+    { obj: conceptFader,     rest: [ 0.41, -0.74,  0.96], target: [ 0.141, -0.862,  0.040], restRot: [0, 0, 0], startScale: 0.56, restScale: 1.0, floatAmp: 0.014, phase: 3.6 },
   ];
 
   const conceptAllMats = [
@@ -2578,7 +2583,6 @@ function initShowcase3D() {
     conceptRecessMat,
     conceptOrangeMat,
     conceptVermilionMat,
-    conceptPaperEdgeMat,
     conceptDotMat,
   ];
 
@@ -3848,21 +3852,21 @@ function initShowcase3D() {
       bodyColor: 0x262a33, topColor: 0x2f343f, inkColor: '#f2efe8', metalness: 0.42, roughness: 0.34,
       layout: 'stacked', icon: 'close',
       labels: { 'zh-CN': '取消', 'zh-TW': '取消', 'en': 'Cancel' },
-      homeX: -0.36, homeY: -0.97, openX: -0.60, openY: -0.68, openZ: 0.76, phase: 0.0,
+      homeX: -0.389, homeY: -0.970, startScale: 0.56, openX: -0.60, openY: -0.68, openZ: 0.76, phase: 0.0,
     },
     {
       w: 0.30, h: 0.195, d: 0.068, r: 0.044,
       bodyColor: 0xe6e0d4, topColor: 0xf4f0e6, inkColor: '#1d1d1f', metalness: 0.12, roughness: 0.42,
       layout: 'stacked', icon: 'camera',
       labels: { 'zh-CN': '拍照', 'zh-TW': '拍照', 'en': 'Photo' },
-      homeX: -0.11, homeY: -0.97, openX: -0.24, openY: -0.68, openZ: 0.82, phase: 0.65,
+      homeX: -0.173, homeY: -0.970, startScale: 0.56, openX: -0.24, openY: -0.68, openZ: 0.82, phase: 0.65,
     },
     {
       w: 0.78, h: 0.195, d: 0.076, r: 0.044,
       bodyColor: 0xb92c1d, topColor: 0xcd3726, inkColor: '#fffbf6', metalness: 0.16, roughness: 0.34,
       layout: 'inline-stop', icon: 'stop',
       labels: { 'zh-CN': '结束录音', 'zh-TW': '結束錄音', 'en': 'Stop REC' },
-      homeX: 0.22, homeY: -0.97, openX: 0.36, openY: -0.68, openZ: 0.90, phase: 1.3,
+      homeX: 0.240, homeY: -0.970, startScale: 0.58, openX: 0.36, openY: -0.68, openZ: 0.90, phase: 1.3,
     },
   ], 90);
 
@@ -3877,28 +3881,28 @@ function initShowcase3D() {
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'back',
       labels: { 'zh-CN': '返回', 'zh-TW': '返回', 'en': 'Back' },
-      homeX: -0.37, homeY: -0.92, openX: -0.51, openY: -0.72, openZ: 0.76, phase: 0.0,
+      homeX: -0.37, homeY: -0.935, startScale: 0.72, openX: -0.51, openY: -0.72, openZ: 0.76, phase: 0.0,
     },
     {
       w: 0.27, h: 0.135, d: 0.064, r: 0.036,
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'play',
       labels: { 'zh-CN': '播放', 'zh-TW': '播放', 'en': 'Play' },
-      homeX: -0.12, homeY: -0.92, openX: -0.17, openY: -0.72, openZ: 0.79, phase: 0.5,
+      homeX: -0.12, homeY: -0.935, startScale: 0.72, openX: -0.17, openY: -0.72, openZ: 0.79, phase: 0.5,
     },
     {
       w: 0.27, h: 0.135, d: 0.064, r: 0.036,
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'save',
       labels: { 'zh-CN': '保存', 'zh-TW': '儲存', 'en': 'Save' },
-      homeX: 0.12, homeY: -0.92, openX: 0.17, openY: -0.72, openZ: 0.82, phase: 1.0,
+      homeX: 0.12, homeY: -0.935, startScale: 0.72, openX: 0.17, openY: -0.72, openZ: 0.82, phase: 1.0,
     },
     {
       w: 0.27, h: 0.135, d: 0.072, r: 0.036,
       bodyColor: 0xc25914, topColor: 0xd9681c, inkColor: '#fffbf6', metalness: 0.22, roughness: 0.3,
       layout: 'inline', icon: 'share',
       labels: { 'zh-CN': '分享', 'zh-TW': '分享', 'en': 'Share' },
-      homeX: 0.37, homeY: -0.92, openX: 0.51, openY: -0.72, openZ: 0.88, phase: 1.5,
+      homeX: 0.37, homeY: -0.935, startScale: 0.72, openX: 0.51, openY: -0.72, openZ: 0.88, phase: 1.5,
     },
   ], 105);
 
@@ -4042,14 +4046,31 @@ function initShowcase3D() {
   let explodeCurrent = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent * 0.94 : 0.0;
   let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
   let conceptBlend = currentChapter === 0 ? bloomCurrent : 0.0;
-  let shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
+  let shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.14, 0.46, bloomCurrent);
 
-  // Act 4 Film Style state (synced with full 01-08 Braun-Orange Fader, interactive click/drag, and ?film=0..7)
+  // Act 4 Film Style state: ALWAYS starts on index 1 (02 Kodak Film) matching `shot-share-workshop.webp` 100%!
+  // Auto-cycle clock ONLY advances once bloom settles (bloomCurrent >= 0.98) so card NEVER jumps mid-bloom!
   let lockedFilmIdx = urlFilmParam;
   let manualFilmIdx = urlFilmParam;
   let manualFilmLockUntil = 0;
-  let filmStopSmooth = urlFilmParam !== null ? urlFilmParam : 0.0;
-  let currentActiveFilmIdx = urlFilmParam !== null ? urlFilmParam : 0;
+  let filmAutoClock = 0.0;
+  let filmStopSmooth = urlFilmParam !== null ? urlFilmParam : 1.0;
+  let currentActiveFilmIdx = urlFilmParam !== null ? urlFilmParam : 1;
+  let lockedDemoTime = null;
+
+  function resetFilmToKodak() {
+    filmAutoClock = 0.0;
+    if (lockedFilmIdx === null) {
+      manualFilmIdx = null;
+      manualFilmLockUntil = 0;
+      filmStopSmooth = 1.0;
+      currentActiveFilmIdx = 1;
+      for (let i = 0; i < filmStyleCards.length; i++) {
+        filmStyleCards[i].weight = i === 1 ? 1.0 : 0.0;
+      }
+    }
+  }
+  resetFilmToKodak();
 
   let camRotY = initCfg.assembledRotY + (initCfg.rotY - initCfg.assembledRotY) * bloomCurrent;
   let camRotX = initCfg.assembledRotX + (initCfg.rotX - initCfg.assembledRotX) * bloomCurrent;
@@ -4069,6 +4090,9 @@ function initShowcase3D() {
       shellAlpha = 0.0;
       if (isVisible && !document.hidden) startLoop();
       return;
+    }
+    if (currentChapter === 3) {
+      resetFilmToKodak();
     }
     lockedBloom = null;
     lockAnimMid = false;
@@ -4433,7 +4457,7 @@ function initShowcase3D() {
   function renderFrame(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
-    const t = now * 0.001;
+    const t = lockedDemoTime !== null ? lockedDemoTime : now * 0.001;
 
     // 1. Cross-fade screen texture smoothly
     if (blendProgress < 1.0) {
@@ -4495,26 +4519,33 @@ function initShowcase3D() {
     camOffsetY += (targetOffsetY - camOffsetY) * poseRate;
     camZoom += (targetZoom - camZoom) * poseRate;
 
-    // Phone shell stays 100% crisp during Phase A (bloom 0..0.18), dissolves cleanly during Phase B (0.18..0.82), and is strictly 0 on Act 5 & Phase C!
-    shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
+    // Crisp Apple Handoff: Phone shell holds 1.0 during 0..0.14 in-place takeover, recedes rapidly behind ALL 3D parts
+    // with depthWrite=false during 0.14..0.46, and is 100% gone by bloom >= 0.48 (ZERO ghosting, ZERO z-slicing!)
+    shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.14, 0.46, bloomCurrent);
     const phoneShellVis = shellAlpha;
     // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 VU + Act 3 Recompose + Act 5 Real Watches!)
     conceptThemeUniform.value = themeCurrent;
 
-    // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture (Blooms directly from Home Phone App!)
-    const conceptPartOp = smoothstep(0.04, 0.34, conceptEase);
+    // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture (1:1 aligned takeoff from Home Phone App!)
+    const conceptPartOp = smoothstep(0.12, 0.36, conceptEase);
+    const conceptCardOp = smoothstep(0.18, 0.44, conceptEase);
+    const conceptMoveT = smoothstep(0.12, 1.0, conceptEase);
     conceptGroup.visible = currentChapter === 0 && conceptPartOp > 0.012;
     if (conceptGroup.visible) {
       conceptAlphaUniform.value = conceptPartOp;
+      conceptCardAlphaUniform.value = conceptCardOp;
       conceptAluMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
       conceptAluHiMat.color.copy(lightAluHiColor).lerp(darkAluHiColor, themeCurrent);
       conceptPaperEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
+      conceptPaperEdgeMat.opacity = conceptCardOp;
       conceptTickMat.color.setHex(themeCurrent > 0.5 ? 0x9aa0ab : 0x767168);
       conceptTickMat.opacity = 0.88 * conceptPartOp;
       conceptGlassMat.opacity = 0.1 * conceptPartOp;
       conceptGlassGlintMat.opacity = 0.032 * conceptPartOp;
       conceptNeedleShadowMat.opacity = 0.24 * conceptPartOp;
-      conceptCardShadowMat.opacity = 0.24 * conceptPartOp;
+      conceptCardShadowMat.opacity = 0.24 * conceptCardOp;
+      conceptCardBack.visible = conceptCardOp > 0.012;
+      conceptCardFront.visible = conceptCardOp > 0.012;
       for (const m of conceptAllMats) {
         m.opacity = conceptPartOp;
       }
@@ -4534,11 +4565,11 @@ function initShowcase3D() {
       const b4Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 7.70) / 1.80)));
       const wheelBaseStep = Math.floor(t / 10.0) * 1.05;
 
-      const conv = 1 - conceptEase; // 1 = seated inside Home App screen, 0 = bloomed into 3-plane orthogonal sculpture!
+      const conv = 1 - conceptMoveT; // 1 = seated pixel-exact inside Home App screen, 0 = bloomed into 3-plane sculpture!
       for (const item of CONCEPT_PIECES) {
-        const hoverFloat = reducedMotion ? 0 : Math.sin(t * 0.85 + item.phase) * item.floatAmp * conceptEase;
+        const hoverFloat = reducedMotion ? 0 : Math.sin(t * 0.85 + item.phase) * item.floatAmp * conceptMoveT;
         const cardExtraZ =
-          (item.obj === conceptCardFront ? cardBreath : item.obj === conceptCardBack ? cardBreath * 0.5 : 0) * conceptEase;
+          (item.obj === conceptCardFront ? cardBreath : item.obj === conceptCardBack ? cardBreath * 0.5 : 0) * conceptMoveT;
         item.obj.position.set(
           item.rest[0] + (item.target[0] - item.rest[0]) * conv,
           item.rest[1] + (item.target[1] - item.rest[1]) * conv + hoverFloat,
@@ -4546,12 +4577,12 @@ function initShowcase3D() {
         );
         // Strict Dieter Rams orthogonal parallelism: every part stays 0, 0, 0 in local space!
         item.obj.rotation.set(0, 0, 0);
-        const sc = item.restScale * (1 - conv * 0.48);
+        const sc = item.startScale + (item.restScale - item.startScale) * conceptMoveT;
         item.obj.scale.setScalar(sc);
       }
 
-      // Apply Beat 1: Concave REC Plunger Press (-0.09 Z) + Rim Glow + Synchronized VU Meter Surge
-      recPlunger.position.z = -b1Press * 0.09;
+      // Apply Beat 1: Concave REC Plunger Safe Mechanical Travel (-0.038 Z -> dish center >= +0.032, well ahead of recWell +0.010!)
+      recPlunger.position.z = -b1Press * 0.038;
       conceptVermilionGlowMat.opacity = (0.18 + b1Press * 0.42) * conceptPartOp;
       const idleVu = reducedMotion ? -0.15 : -0.22 + Math.sin(t * 1.35) * 0.13 + Math.cos(t * 2.4) * 0.05;
       const vuAng = idleVu + b1Press * 0.66;
@@ -4576,17 +4607,21 @@ function initShowcase3D() {
     instrumentRoot.scale.setScalar(1.0);
 
     const showPhoneShell = currentChapter <= 3 && phoneShellVis > 0.012;
-    const shellRecedeZ = -bloomCurrent * 0.24;
+    const shellSolid = phoneShellVis >= 0.995;
+    // Physically recede phone shell well behind ALL negative-Z back planes (-1.25) starting AFTER 0.16 in-place handoff!
+    const shellRecedeZ = -smoothstep(0.16, 0.52, bloomCurrent) * 1.25;
     baseChassis.visible = showPhoneShell;
     baseScreenMesh.visible = showPhoneShell;
     glintMesh.visible = showPhoneShell;
     baseChassis.position.z = shellRecedeZ;
     baseScreenMesh.position.z = Z_FRONT + 0.0012 + shellRecedeZ;
     glintMesh.position.z = Z_FRONT + 0.0024 + shellRecedeZ;
+    baseBodyMat.depthWrite = shellSolid;
+    baseScreenMat.depthWrite = shellSolid;
     baseBodyMat.opacity = phoneShellVis;
     baseAlphaUniform.value = phoneShellVis;
     glintMat.opacity = 0.018 * phoneShellVis;
-    baseDimUniform.value = bloomCurrent * 0.22;
+    baseDimUniform.value = smoothstep(0.14, 0.44, bloomCurrent) * 0.18;
 
     // 4. Advance Act Conceptual Transition Animation Progress p ∈ [0, 1]
     const dur = cfg.animDur || 1.2;
@@ -4600,9 +4635,10 @@ function initShowcase3D() {
       }
     }
 
-    // 5. Update Strictly Parallel Floating Hardware Slabs (Bloom smoothly out of Phone App screen!)
+    // 5. Update Strictly Parallel Floating Hardware Slabs (In-place takeover 0..0.12, smooth takeoff 0.12..1.00!)
     const groupRate = 1 - Math.exp(-dt * 14.0);
-    const slabReveal = smoothstep(0.04, 0.30, explodeEase);
+    const slabReveal = smoothstep(0.12, 0.34, explodeEase);
+    const slabMoveT = smoothstep(0.12, 1.0, explodeEase);
 
     for (const entry of ALL_GROUPS) {
       entry.weight += (entry.targetWeight - entry.weight) * groupRate;
@@ -4611,13 +4647,12 @@ function initShowcase3D() {
       if (!active) continue;
 
       const w = entry.weight;
-      const liftT = explodeCurrent * entry.weight;
+      const liftT = slabMoveT * 0.94 * entry.weight;
 
       for (let sIdx = 0; sIdx < entry.slabs.length; sIdx++) {
         const slab = entry.slabs[sIdx];
-        const slabOpacity = slab.hideWhenExploded
-          ? w * slabReveal * Math.max(0, 1 - liftT * 2.4)
-          : w * slabReveal;
+        // hideWhenExploded slabs yield immediately to the sculpted 3D replacements (ZERO double-vision ghost slabs!)
+        const slabOpacity = slab.hideWhenExploded ? 0.0 : w * slabReveal;
 
         const z = slab.minZ * slabReveal + (slab.maxZ - slab.minZ * slabReveal) * liftT;
         const shiftX = (slab.shiftXY ? slab.shiftXY[0] : 0) * liftT;
@@ -4676,10 +4711,11 @@ function initShowcase3D() {
 
     // 6. Act 2 Pure 3-Layer Centered Recording Layout (#1696: Open-Reel Tape Spools permanently removed!)
     const recHoverWeight = currentChapter === 1 ? explodeEase : 0;
-    const recPartOp = smoothstep(0.06, 0.36, recHoverWeight);
+    const recMoveT = smoothstep(0.12, 1.0, recHoverWeight);
+    const recKeyOp = smoothstep(0.14, 0.38, recHoverWeight);
     recAnimGroup.visible = false;
 
-    const showRecKeys = currentChapter === 1 && recPartOp > 0.012;
+    const showRecKeys = currentChapter === 1 && recKeyOp > 0.012;
     recKeysGroup.visible = showRecKeys;
     if (showRecKeys) {
       // Unhurried 8.4s loop synced with Thermal Printout + VU Needle
@@ -4694,15 +4730,16 @@ function initShowcase3D() {
         const u = recKeyUnits[i];
         const sp = u.spec;
         const press = recPresses[i];
-        const kx = sp.homeX + (sp.openX - sp.homeX) * recHoverWeight;
-        const ky = sp.homeY + (sp.openY - sp.homeY) * recHoverWeight;
-        const kz = 0.04 + (sp.openZ - 0.04) * recHoverWeight - press * (i === 2 ? 0.088 : 0.075);
+        const kx = sp.homeX + (sp.openX - sp.homeX) * recMoveT;
+        const ky = sp.homeY + (sp.openY - sp.homeY) * recMoveT;
+        const kz = 0.032 + (sp.openZ - 0.032) * recMoveT - press * (i === 2 ? 0.082 : 0.070);
         u.grp.position.set(kx, ky, kz);
         u.grp.rotation.set(0, 0, 0);
-        u.grp.scale.setScalar(0.74 + 0.26 * recHoverWeight);
-        u.mat.opacity = recPartOp;
-        u.capStepMat.opacity = recPartOp;
-        u.labelAlpha.value = recPartOp;
+        const startSc = sp.startScale || 0.58;
+        u.grp.scale.setScalar(startSc + (1.0 - startSc) * recMoveT);
+        u.mat.opacity = recKeyOp;
+        u.capStepMat.opacity = recKeyOp;
+        u.labelAlpha.value = recKeyOp;
         if (i === 2) {
           u.capStepMat.emissive.setHex(0x6e140b);
           u.capStepMat.emissiveIntensity = press * 0.85;
@@ -4713,9 +4750,13 @@ function initShowcase3D() {
       }
     }
 
-    // 7. Act 3 Redesigned 4-Layer Braun Big Bang Workbench (#1699-2: OLED Bar + 3x4 Matrix + Recomposed Card + 4 ET66 Keys)
+    // 7. Act 3 Redesigned 4-Layer Braun Big Bang Workbench (#1699-2 + #1708 clean staggered bloom!)
     const bbHoverWeight = currentChapter === 2 ? explodeEase : 0;
-    const bbPartOp = smoothstep(0.05, 0.34, bbHoverWeight);
+    const bbMoveT = smoothstep(0.12, 1.0, bbHoverWeight);
+    const bbPartOp = smoothstep(0.08, 0.34, bbHoverWeight);
+    const bbOledOp = smoothstep(0.14, 0.40, bbHoverWeight);
+    // Recomposed cotton card emerges cleanly AFTER dark phone screen dissolves (0.26 -> 0.58) -> ZERO messy white-on-black overlap!
+    const bbCardOp = smoothstep(0.26, 0.58, bbHoverWeight);
     const bbAnimActive = currentChapter === 2 && bbPartOp > 0.012;
     bigbangAnimGroup.visible = bbAnimActive;
     const p3Cycle = reducedMotion ? 0 : (t % 9.6);
@@ -4723,8 +4764,8 @@ function initShowcase3D() {
     if (bbAnimActive) {
       const pressWeight = smoothstep(0.75, 1.0, bbHoverWeight);
       for (const kc of bigbangKeycaps) {
-        const spread = bbHoverWeight;
-        const waveZ = reducedMotion ? 0 : Math.sin(t * 1.35 - kc.wavePhase) * 0.014 * bbHoverWeight;
+        const spread = bbMoveT;
+        const waveZ = reducedMotion ? 0 : Math.sin(t * 1.35 - kc.wavePhase) * 0.014 * bbMoveT;
         let tapPress = 0;
         if (kc.isOrange && !reducedMotion) {
           const beatStart = kc.col * 1.80 + 0.25;
@@ -4738,42 +4779,49 @@ function initShowcase3D() {
         }
         const kx = kc.homeX + (kc.openX - kc.homeX) * spread;
         const ky = kc.homeY + (kc.openY - kc.homeY) * spread;
-        const kz = 0.04 + (kc.targetZ - 0.04) * spread + waveZ - tapPress * 0.080;
+        const kz = 0.032 + (kc.targetZ - 0.032) * spread + waveZ - tapPress * 0.076;
         kc.mesh.position.set(kx, ky, kz);
         kc.mesh.rotation.set(0, 0, 0);
-        kc.mesh.scale.setScalar(0.84 + 0.34 * spread);
+        kc.mesh.scale.setScalar(0.76 + 0.42 * spread);
         kc.mat.opacity = bbPartOp;
         kc.labelAlpha.value = bbPartOp;
       }
     }
 
     // Row 1 CNC OLED Status Bar + Row 3 Tactile Recomposed Card & #Tags Preview Board
-    bbWorkbenchGroup.visible = bbAnimActive;
-    if (bbAnimActive) {
-      const wScale = 0.78 + 0.22 * bbHoverWeight;
-      bbOledBarGroup.position.set(
-        0,
-        0.64 + (0.76 - 0.64) * bbHoverWeight,
-        0.02 + (-0.42 - 0.02) * bbHoverWeight
-      );
-      bbOledBarGroup.rotation.set(0, 0, 0);
-      bbOledBarGroup.scale.setScalar(wScale);
-      bbOledBodyMat.opacity = bbPartOp;
-      bbOledAlpha.value = bbPartOp;
+    bbWorkbenchGroup.visible = currentChapter === 2 && (bbOledOp > 0.012 || bbCardOp > 0.012);
+    if (bbWorkbenchGroup.visible) {
+      bbOledBarGroup.visible = bbOledOp > 0.012;
+      if (bbOledBarGroup.visible) {
+        const oScale = 0.72 + 0.28 * bbMoveT;
+        bbOledBarGroup.position.set(
+          0,
+          0.92 + (0.76 - 0.92) * bbMoveT,
+          0.025 + (-0.42 - 0.025) * bbMoveT
+        );
+        bbOledBarGroup.rotation.set(0, 0, 0);
+        bbOledBarGroup.scale.setScalar(oScale);
+        bbOledBodyMat.opacity = bbOledOp;
+        bbOledAlpha.value = bbOledOp;
+      }
 
-      bbRecomposeGroup.position.set(
-        0,
-        -0.18 + (-0.24 - (-0.18)) * bbHoverWeight,
-        0.02 + (0.06 - 0.02) * bbHoverWeight + maxBbTap * 0.032
-      );
-      bbRecomposeGroup.rotation.set(0, 0, 0);
-      bbRecomposeGroup.scale.setScalar(wScale);
-      bbRecomposeEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
-      bbRecomposeEdgeMat.opacity = bbPartOp;
-      bbRecomposeAlpha.value = bbPartOp;
+      bbRecomposeGroup.visible = bbCardOp > 0.012;
+      if (bbRecomposeGroup.visible) {
+        const cScale = 0.78 + 0.22 * bbMoveT;
+        bbRecomposeGroup.position.set(
+          0,
+          -0.26 + (-0.24 - (-0.26)) * bbMoveT,
+          0.025 + (0.06 - 0.025) * bbMoveT + maxBbTap * 0.032
+        );
+        bbRecomposeGroup.rotation.set(0, 0, 0);
+        bbRecomposeGroup.scale.setScalar(cScale);
+        bbRecomposeEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
+        bbRecomposeEdgeMat.opacity = bbCardOp;
+        bbRecomposeAlpha.value = bbCardOp;
+      }
     }
 
-    const showBbBottomKeys = currentChapter === 2 && bbPartOp > 0.012;
+    const showBbBottomKeys = currentChapter === 2 && bbOledOp > 0.012;
     bbBottomKeysGroup.visible = showBbBottomKeys;
     if (showBbBottomKeys) {
       const pressWeight = smoothstep(0.75, 1.0, bbHoverWeight);
@@ -4787,34 +4835,43 @@ function initShowcase3D() {
         const u = bbBottomKeyUnits[i];
         const sp = u.spec;
         const press = bbKeyPresses[i];
-        const kx = sp.homeX + (sp.openX - sp.homeX) * bbHoverWeight;
-        const ky = sp.homeY + (sp.openY - sp.homeY) * bbHoverWeight;
-        const kz = 0.04 + (sp.openZ - 0.04) * bbHoverWeight - press * 0.078;
+        const kx = sp.homeX + (sp.openX - sp.homeX) * bbMoveT;
+        const ky = sp.homeY + (sp.openY - sp.homeY) * bbMoveT;
+        const kz = 0.032 + (sp.openZ - 0.032) * bbMoveT - press * 0.072;
         u.grp.position.set(kx, ky, kz);
         u.grp.rotation.set(0, 0, 0);
-        u.grp.scale.setScalar(0.78 + 0.22 * bbHoverWeight);
-        u.mat.opacity = bbPartOp;
-        u.capStepMat.opacity = bbPartOp;
-        u.labelAlpha.value = bbPartOp;
+        const startSc = sp.startScale || 0.72;
+        u.grp.scale.setScalar(startSc + (1.0 - startSc) * bbMoveT);
+        u.mat.opacity = bbOledOp;
+        u.capStepMat.opacity = bbOledOp;
+        u.labelAlpha.value = bbOledOp;
         u.capStepMat.emissive.setHex(i === 3 ? 0x7c3105 : 0x164a28);
         u.capStepMat.emissiveIntensity = press * 0.78;
       }
     }
 
-    // 8. Act 4 Darkroom Bloom: 35mm Film (-0.75) / ALL 8 Real App Share Cards 01-08 (+0.05) / Full Interactive 01-08 Fader (+0.85)
+    // 8. Act 4 Darkroom Bloom: Starts 100% locked to 02 Kodak Film (idx=1) matching Phone UI; auto-cycle starts ONLY after bloom settles!
     const filmHoverWeight = currentChapter === 3 ? explodeEase : 0;
-    const filmPartOp = smoothstep(0.05, 0.34, filmHoverWeight);
-    const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmPartOp > 0.012;
+    const filmMoveT = smoothstep(0.12, 1.0, filmHoverWeight);
+    const filmCardOp = smoothstep(0.14, 0.38, filmHoverWeight);
+    const filmFaderOp = smoothstep(0.14, 0.38, filmHoverWeight);
+    const filmStripOp = smoothstep(0.36, 0.66, filmHoverWeight);
+    const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmCardOp > 0.012;
 
-    // Unhurried 17.6s cycle across all 8 authentic templates (2.2s per stop!)
-    const fCycle = reducedMotion ? 0.0 : (t % 17.6) / 2.2;
+    const hasManualFilm = lockedFilmIdx !== null || (manualFilmIdx !== null && (isDraggingFader || now < manualFilmLockUntil));
+    // Auto-cycle clock ONLY runs once bloom has completely settled (bloomCurrent >= 0.98) -> ZERO mid-bloom card jumps!
+    if (currentChapter === 3 && bloomCurrent >= 0.98 && !reducedMotion && !hasManualFilm && lockedDemoTime === null) {
+      filmAutoClock += dt;
+    }
+
+    // Unhurried 17.6s cycle starting from index 1 (02 Kodak Film) -> 03 -> 04 -> ... -> 08 -> 01 -> 02 (2.2s/stop!)
+    const fCycle = reducedMotion ? 0.0 : (filmAutoClock % 17.6) / 2.2;
     const fSeg = Math.floor(fCycle) % 8;
     const fLocal = fCycle - Math.floor(fCycle);
     const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.68) / 0.28)));
-    const fSeq = [0, 1, 2, 3, 4, 5, 6, 7, 0];
-    const autoStopPos = reducedMotion ? 0 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
+    const fSeq = [1, 2, 3, 4, 5, 6, 7, 0, 1];
+    const autoStopPos = reducedMotion ? 1.0 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
 
-    const hasManualFilm = lockedFilmIdx !== null || (manualFilmIdx !== null && (isDraggingFader || now < manualFilmLockUntil));
     const targetStopPos = lockedFilmIdx !== null ? lockedFilmIdx : hasManualFilm ? manualFilmIdx : autoStopPos;
     if (hasManualFilm) {
       filmStopSmooth += (targetStopPos - filmStopSmooth) * (1 - Math.exp(-dt * 12.0));
@@ -4824,35 +4881,37 @@ function initShowcase3D() {
     const activeFilmIdx = Math.max(0, Math.min(7, Math.round(filmStopSmooth)));
     currentActiveFilmIdx = activeFilmIdx;
 
-    const filmAnimActive = currentChapter === 3 && filmPartOp > 0.012;
+    // 35mm perforated film strip stays tucked cleanly behind the card while phone is visible, then unfurls symmetrically left & right!
+    const filmAnimActive = currentChapter === 3 && filmStripOp > 0.012;
     filmAnimGroup.visible = filmAnimActive;
     if (filmAnimActive) {
-      const filmAdvanceX = -(filmStopSmooth - 3.5) * 0.085;
-      const sweepOffset = -(1 - filmHoverWeight) * 0.45;
-      filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.20, 0.02 + (-0.75 - 0.02) * filmHoverWeight);
+      const filmAdvanceX = -(filmStopSmooth - 3.5) * 0.042;
+      const stripUnfoldX = 0.30 + 0.78 * smoothstep(0.32, 0.96, filmHoverWeight);
+      const stripScaleY = 0.85 + 0.23 * filmHoverWeight;
+      filmStripMesh.position.set(filmAdvanceX, 0.20, 0.02 + (-0.75 - 0.02) * filmMoveT);
       filmStripMesh.rotation.set(0, 0, 0);
-      filmStripMesh.scale.setScalar(0.75 + 0.33 * filmHoverWeight);
-      filmGlowMesh.position.set(filmAdvanceX + sweepOffset, 0.20, 0.0 + (-0.77 - 0.0) * filmHoverWeight);
+      filmStripMesh.scale.set(stripUnfoldX, stripScaleY, 1.0);
+      filmGlowMesh.position.set(filmAdvanceX, 0.20, 0.0 + (-0.77 - 0.0) * filmMoveT);
       filmGlowMesh.rotation.set(0, 0, 0);
-      filmGlowMesh.scale.setScalar(0.75 + 0.33 * filmHoverWeight);
-      filmStripMat.opacity = filmPartOp * 0.88;
-      filmGlowMat.opacity = filmPartOp * 0.18;
+      filmGlowMesh.scale.set(stripUnfoldX, stripScaleY, 1.0);
+      filmStripMat.opacity = filmStripOp * 0.88;
+      filmGlowMat.opacity = filmStripOp * 0.18;
     }
 
     filmStyleCardGroup.visible = isWorkshopExploded;
     if (isWorkshopExploded) {
-      filmStyleCardGroup.position.set(0, 0.06 + 0.16 * filmHoverWeight, 0.03 + 0.02 * filmHoverWeight);
+      filmStyleCardGroup.position.set(0, 0.004 + 0.216 * filmMoveT, 0.03 + 0.02 * filmMoveT);
       filmStyleCardGroup.rotation.set(0, 0, 0);
-      filmStyleCardGroup.scale.setScalar(0.72 + 0.28 * filmHoverWeight);
+      filmStyleCardGroup.scale.setScalar(0.775 + 0.225 * filmMoveT);
       const cardRate = 1 - Math.exp(-dt * 9.5);
       for (let i = 0; i < filmStyleCards.length; i++) {
         const card = filmStyleCards[i];
         const targetW = i === activeFilmIdx ? 1.0 : 0.0;
         card.weight += (targetW - card.weight) * cardRate;
-        if (lockedFilmIdx !== null && i === activeFilmIdx) card.weight = 1.0;
-        if (lockedFilmIdx !== null && i !== activeFilmIdx) card.weight = 0.0;
+        if ((lockedFilmIdx !== null || bloomCurrent < 0.98) && i === activeFilmIdx) card.weight = 1.0;
+        if ((lockedFilmIdx !== null || bloomCurrent < 0.98) && i !== activeFilmIdx) card.weight = 0.0;
 
-        const cw = card.weight * filmPartOp;
+        const cw = card.weight * filmCardOp;
         card.grp.visible = cw > 0.015;
         if (!card.grp.visible) continue;
 
@@ -4865,20 +4924,20 @@ function initShowcase3D() {
       }
     }
 
-    const showFilmFader = currentChapter === 3 && currentStudioMode === 'workshop' && filmPartOp > 0.012;
+    const showFilmFader = currentChapter === 3 && currentStudioMode === 'workshop' && filmFaderOp > 0.012;
     filmFaderGroup.visible = showFilmFader;
     if (showFilmFader) {
-      const fOp = filmPartOp;
-      filmFaderGroup.position.set(0, -0.84 + 0.12 * filmHoverWeight, 0.04 + 0.81 * filmHoverWeight);
+      const fOp = filmFaderOp;
+      filmFaderGroup.position.set(0, -0.840 + 0.120 * filmMoveT, 0.035 + 0.815 * filmMoveT);
       filmFaderGroup.rotation.set(0, 0, 0);
-      filmFaderGroup.scale.setScalar(0.76 + 0.24 * filmHoverWeight);
+      filmFaderGroup.scale.setScalar(0.72 + 0.28 * filmMoveT);
       ffChassisMat.color.copy(themeCurrent > 0.5 ? darkAluColor : lightAluColor);
       ffChassisMat.opacity = fOp;
       ffSlotMat.opacity = fOp;
       ffTickMat.opacity = fOp * 0.92;
       ffOrangeMat.opacity = fOp;
       ffScaleAlpha.value = fOp;
-      ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[0];
+      ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[1];
 
       const stopFloor = Math.max(0, Math.min(7, Math.floor(filmStopSmooth)));
       const stopCeil = Math.max(0, Math.min(7, Math.ceil(filmStopSmooth)));
@@ -5051,6 +5110,9 @@ function initShowcase3D() {
           camOffsetY = watchCfg.offsetY;
           camZoom = watchCfg.macroZoom;
         } else {
+          if (clamped === 3) {
+            resetFilmToKodak();
+          }
           if (lockedBloom === null) {
             restartChapterBloom(false);
           }
@@ -5110,12 +5172,21 @@ function initShowcase3D() {
         const clamped = Math.max(0, Math.min(1, Number(val) || 0));
         lockedBloom = clamped;
         bloomCurrent = clamped;
+        if (currentChapter === 3 && clamped < 0.98) {
+          resetFilmToKodak();
+        }
         const c = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
         camRotY = c.assembledRotY + (c.rotY - c.assembledRotY) * clamped;
         camRotX = c.assembledRotX + (c.rotX - c.assembledRotX) * clamped;
         camOffsetY = c.assembledOffsetY + (c.offsetY - c.assembledOffsetY) * clamped;
         camZoom = c.zoom + (c.macroZoom - c.zoom) * clamped;
+        renderFrame(performance.now());
       }
+      if (isVisible && !document.hidden) startLoop();
+    },
+    setDemoTime(sec) {
+      lockedDemoTime = sec === null || sec === undefined ? null : Number(sec);
+      renderFrame(performance.now());
       if (isVisible && !document.hidden) startLoop();
     },
     setStudioMode(mode) {
