@@ -32,7 +32,7 @@ const urlAnimMode = (() => {
 const urlFilmParam = (() => {
   try {
     const f = new URLSearchParams(window.location.search).get('film');
-    return f !== null && /^[0-3]$/.test(f) ? Number(f) : null;
+    return f !== null && /^[0-7]$/.test(f) ? Number(f) : null;
   } catch (_) {
     return null;
   }
@@ -998,11 +998,11 @@ function initShowcase3D() {
   instrumentRoot.add(recordingGroup);
 
   const recordingSlabs = [
-    // Row 2 Center Hero (z = -0.22, y = -0.02): Wide Thermal Printout Paper + Black Roller (ZERO phone shell, ZERO black flash!)
-    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.22, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.266], explodeScale: 1.44, dedicatedTexUniform: recTexUniform }),
-    // Row 1 Top-Right (z = +0.20, x = +0.44, y = +0.72): Pure Single-Needle CNC Analog VU Meter level with Top-Left TG60 Reels!
-    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.20, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [0.298, 1.559], explodeScale: 1.18, dedicatedTexUniform: recTexUniform }),
-    // Hidden when exploded (replaced by 3 truly independent floating 3D ET66 keycaps spanning [-0.80, +0.80]!)
+    // Layer 1 Top Hero (z = -0.34, x = 0, y = +0.52): Wide Thermal Printout Paper + Black Roller (ZERO fake reels, ZERO phone shell!)
+    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.028, minZ: 0.010, maxZ: -0.34, edgeKind: 'paper', shadowScale: 1.14, tilt: [0, 0, 0], shiftXY: [0.0, 0.84], explodeScale: 1.48, dedicatedTexUniform: recTexUniform }),
+    // Layer 2 Center Mid (z = +0.24, STRICTLY CENTERED x = 0 via shiftX = -0.1698, y = -0.215): Pure Single-Needle CNC Analog VU Meter!
+    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.034, minZ: 0.014, maxZ: 0.24, edgeKind: 'alu', shadowScale: 1.15, tilt: [0, 0, 0], shiftXY: [-0.1698, 0.564], explodeScale: 1.32, dedicatedTexUniform: recTexUniform }),
+    // Hidden when exploded (replaced by 3 truly independent floating 3D ET66 keycaps aligned cleanly beneath VU!)
     createUiSlab({ x0: 0.0500, x1: 0.9511, y0: 0.9080, y1: 0.9750, radius: 0.028, thickness: 0.032, minZ: 0.018, maxZ: 0.25, edgeKind: 'vermilion', shadowScale: 1.16, tilt: [0, 0, 0], shiftXY: [0, 0], hideWhenExploded: true, dedicatedTexUniform: recTexUniform }),
   ];
   recordingSlabs.forEach((s) => recordingGroup.add(s.container));
@@ -1477,10 +1477,10 @@ function initShowcase3D() {
 
     const homeX = bbOriginX + (col - 1.5) * 0.205;
     const homeY = bbOriginY + (1 - row) * 0.102;
-    // Wide-open architectural exploded grid: generous breathing corridors + 1.0-unit dual-plane Z separation!
-    const openX = (col - 1.5) * 0.35;
-    const openY = 0.48 - row * 0.26;
-    const targetZ = isOrange ? 0.55 : -0.45;
+    // Compact Row 2 Dual-Plane 3x4 Word Keycap Matrix seated cleanly between Row 1 OLED Bar (+0.76) and Row 3 Recomposed Card (-0.24)!
+    const openX = (col - 1.5) * 0.34;
+    const openY = 0.50 - row * 0.175;
+    const targetZ = isOrange ? 0.46 : -0.22;
 
     bigbangKeycaps.push({
       mesh: kGroup,
@@ -2057,6 +2057,7 @@ function initShowcase3D() {
     });
     const aMesh = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.008, 12, 72), aMat);
     aMesh.rotation.set(i === 0 ? 0.55 : -0.45, i === 0 ? -0.35 : 0.4, 0);
+    aMesh.visible = false;
     aMesh.renderOrder = 68 + i;
     watchStageGroup.add(aMesh);
     watchSyncArcs.push({ mesh: aMesh, mat: aMat, phase: i * 0.2 });
@@ -2663,8 +2664,8 @@ function initShowcase3D() {
     tex.needsUpdate = true;
     return tex;
   }
-  const ffScaleTexCache = [0, 1, 2, 3].map((idx) => makeFfScaleTex(idx));
-  const ffScaleTexUniform = { value: ffScaleTexCache[1] };
+  const ffScaleTexCache = [0, 1, 2, 3, 4, 5, 6, 7].map((idx) => makeFfScaleTex(idx));
+  const ffScaleTexUniform = { value: ffScaleTexCache[0] };
   const ffScaleMat = createSingleTexShaderMat(ffScaleTexUniform, ffScaleAlpha);
   ffScaleMat.depthWrite = false;
   const ffScalePlane = new THREE.Mesh(new THREE.PlaneGeometry(ffW * 0.94, 0.075), ffScaleMat);
@@ -3078,20 +3079,614 @@ function initShowcase3D() {
     return { grp, bodyMat, alphaUniform, texUniform, weight: 0 };
   }
 
+  // 05: Sunset Light Leak (落日漏光 — #FAF2E6 warm cream + darkroom caramel-sunset amber leak #832D22 -> #F09A48)
+  function createSunsetLeakCardTex(lang) {
+    const cw = 900;
+    const ch = 1040;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#faf2e6';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const px = 58;
+    const py = 58;
+    const pw = cw - 116;
+    const ph = 720;
+
+    // Caramel-sunset darkroom base gradient
+    const baseG = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    baseG.addColorStop(0.0, '#3a1a16');
+    baseG.addColorStop(0.45, '#832d22');
+    baseG.addColorStop(0.78, '#c85b28');
+    baseG.addColorStop(1.0, '#f09a48');
+    ctx.fillStyle = baseG;
+    ctx.fillRect(px, py, pw, ph);
+
+    // Diagonal analog 35mm amber light-leak flare
+    const leak = ctx.createRadialGradient(px + pw * 0.86, py + ph * 0.72, 24, px + pw * 0.78, py + ph * 0.65, 420);
+    leak.addColorStop(0.0, 'rgba(255, 206, 122, 0.58)');
+    leak.addColorStop(0.45, 'rgba(240, 134, 52, 0.28)');
+    leak.addColorStop(1.0, 'rgba(131, 45, 34, 0.0)');
+    ctx.fillStyle = leak;
+    ctx.fillRect(px, py, pw, ph);
+
+    ctx.fillStyle = 'rgba(255, 240, 218, 0.85)';
+    ctx.font = '700 23px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SUNSET LEAK · 1/60s · f/2.0', px + 44, py + 58);
+
+    const lines =
+      lang === 'en'
+        ? ['“Golden hour light spills', 'across the negative,', 'warming every spoken word.”']
+        : lang === 'zh-TW'
+          ? ['「落日餘暉滲進底片邊緣，', '把此刻的隻言片語', '烘成琥珀色。」']
+          : ['「落日余晖渗进底片边缘，', '把此刻的只言片语', '烘成琥珀色。」'];
+    ctx.fillStyle = '#fff9f2';
+    ctx.font = lang === 'en'
+      ? '600 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '600 48px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, px + 44, py + 270 + idx * 78);
+    });
+
+    // Subtle warm film burn dots along right edge
+    ctx.fillStyle = 'rgba(255, 214, 150, 0.42)';
+    ctx.fillRect(px + pw - 22, py + 44, 6, ph - 88);
+
+    // Bottom cream chin (05 · 落日漏光)
+    ctx.fillStyle = '#d6521e';
+    ctx.beginPath();
+    ctx.arc(px + 12, py + ph + 86, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2d1c16';
+    ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const title = lang === 'en' ? '05 · SUNSET LEAK' : '05 · 落日漏光';
+    ctx.fillText(title, px + 38, py + ph + 88);
+
+    ctx.fillStyle = '#8b6a58';
+    ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.fillText('FLASH MEMO · DARKROOM FLARE', px, py + ph + 148);
+    ctx.textAlign = 'right';
+    ctx.fillText('18:42 · 00:14', cw - px, py + ph + 148);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // 06: Song Woodblock Rice Paper (宋刻宣纸 — #F7F2E6 Xuan paper + vertical ink borders + #B8332A vermilion 闪记 seal!)
+  function createRicePaperCardTex(lang) {
+    const cw = 900;
+    const ch = 1060;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Warm Xuan rice paper (#F7F2E6)
+    ctx.fillStyle = '#f7f2e6';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle tactile rice-paper fiber flecks
+    ctx.fillStyle = 'rgba(120, 102, 74, 0.045)';
+    for (let i = 0; i < 1100; i++) {
+      ctx.fillRect((i * 223) % cw, (i * 389) % ch, (i % 3) + 1, 2);
+    }
+
+    // Classic Song-dynasty woodblock double-line ink frame (外粗内细乌丝栏)
+    ctx.strokeStyle = '#2c2620';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(52, 52, cw - 104, ch - 104);
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(64, 64, cw - 128, ch - 128);
+
+    // Subtle vertical ink column hairlines (乌丝栏)
+    ctx.strokeStyle = 'rgba(44, 38, 32, 0.16)';
+    ctx.lineWidth = 1.5;
+    for (let x = 180; x <= cw - 180; x += 135) {
+      ctx.beginPath();
+      ctx.moveTo(x, 128);
+      ctx.lineTo(x, ch - 210);
+      ctx.stroke();
+    }
+
+    // Top small Song catalog title
+    ctx.fillStyle = '#6f6559';
+    ctx.font = '600 24px "Songti SC", "STSong", Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const topTag = lang === 'en' ? 'NO. 06 · SONG RICE PAPER' : lang === 'zh-TW' ? '卷陸 · 宋刻宣紙' : '卷六 · 宋刻宣纸';
+    ctx.fillText(topTag, 104, 106);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(lang === 'en' ? '2026 · AUTUMN' : '丙午年 · 拾聲', cw - 104, 106);
+
+    // Poetic Song-style quote
+    const lines =
+      lang === 'en'
+        ? ['“Ink settles quietly', 'into warm mulberry fiber,', 'keeping fleeting whispers.”']
+        : lang === 'zh-TW'
+          ? ['「一念起時如風過松林，', '落紙無聲，', '留住片刻清歡。」']
+          : ['「一念起时如风过松林，', '落纸无声，', '留住片刻清欢。」'];
+    ctx.fillStyle = '#231e19';
+    ctx.textAlign = 'left';
+    ctx.font = lang === 'en'
+      ? '500 44px Georgia, "Times New Roman", serif'
+      : '500 52px "Songti SC", "STSong", "Noto Serif CJK SC", serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, 114, 310 + idx * 96);
+    });
+
+    // Classic Vermilion Carved Square Seal Stamp (#B8332A "闪记" / "閃記")
+    const sx = cw - 208;
+    const sy = ch - 304;
+    const sSize = 98;
+    ctx.fillStyle = '#b8332a';
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sSize, sSize, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(247, 242, 230, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(sx + 7, sy + 7, sSize - 14, sSize - 14);
+    ctx.fillStyle = '#f7f2e6';
+    ctx.font = '700 34px "Songti SC", "STSong", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const sealChar1 = lang === 'zh-TW' ? '閃' : '闪';
+    const sealChar2 = lang === 'zh-TW' ? '記' : '记';
+    ctx.fillText(sealChar1, sx + sSize * 0.5, sy + 33);
+    ctx.fillText(sealChar2, sx + sSize * 0.5, sy + 69);
+
+    // Bottom footer rule & title (06 · 宋刻宣纸)
+    ctx.fillStyle = 'rgba(44, 38, 32, 0.22)';
+    ctx.fillRect(104, ch - 168, cw - 208, 1.8);
+    ctx.fillStyle = '#2c2620';
+    ctx.textAlign = 'left';
+    ctx.font = '700 30px "Songti SC", "PingFang SC", serif';
+    const footTitle = lang === 'en' ? '06 · SONG RICE PAPER' : lang === 'zh-TW' ? '06 · 宋刻宣紙' : '06 · 宋刻宣纸';
+    ctx.fillText(footTitle, 104, ch - 116);
+    ctx.fillStyle = '#7e7366';
+    ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('00:14 · FLASH MEMO', cw - 104, ch - 116);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // 07: Buttercream Espresso (奶油黑咖 — #F7ECCF baked cream magazine page + #2E1E16 thick espresso editorial bars)
+  function createEspressoCreamCardTex(lang) {
+    const cw = 960;
+    const ch = 1020;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Warm baked buttercream magazine stock (#F7ECCF)
+    ctx.fillStyle = '#f7eccf';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Bold top espresso masthead bar (#2E1E16)
+    ctx.fillStyle = '#2e1e16';
+    ctx.fillRect(76, 84, 118, 14);
+
+    ctx.fillStyle = '#6c5242';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ISSUE 07 · ESPRESSO CREAM', cw - 76, 91);
+
+    // Generous editorial whitespace + bold espresso quote
+    const lines =
+      lang === 'en'
+        ? ['“A morning espresso', 'and one sharp sentence', 'worth keeping all week.”']
+        : lang === 'zh-TW'
+          ? ['「一杯濃縮黑咖的時間，', '留住今天最清醒的', '那一個靈感。」']
+          : ['「一杯浓缩黑咖的时间，', '留住今天最清醒的', '那一个灵感。」'];
+    ctx.fillStyle = '#2e1e16';
+    ctx.textAlign = 'left';
+    ctx.font = lang === 'en'
+      ? '700 50px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '700 54px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, 76, 330 + idx * 94);
+    });
+
+    // Signature short thick espresso bar under quote
+    ctx.fillStyle = '#2e1e16';
+    ctx.fillRect(76, 650, 84, 10);
+
+    // Editorial audio caption
+    ctx.fillStyle = '#755a49';
+    ctx.font = '500 27px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const sub = lang === 'en' ? 'Morning studio memo · 09:41' : lang === 'zh-TW' ? '晨間咖啡館速記 · 09:41' : '晨间咖啡馆速记 · 09:41';
+    ctx.fillText(sub, 76, 710);
+
+    // Bottom thick espresso editorial rule
+    ctx.fillStyle = '#2e1e16';
+    ctx.fillRect(76, ch - 164, cw - 152, 4);
+
+    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const footTitle = lang === 'en' ? '07 · ESPRESSO CREAM' : '07 · 奶油黑咖';
+    ctx.fillText(footTitle, 76, ch - 102);
+
+    ctx.fillStyle = '#b45320';
+    ctx.beginPath();
+    ctx.arc(cw - 88, ch - 102, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // 08: Midnight Frosted Glass (深夜毛玻璃 — #121620 nocturnal glass + #F8F9FA crisp white + #EA6B20 Braun orange micro dot)
+  function createMidnightGlassCardTex(lang) {
+    const cw = 960;
+    const ch = 980;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    // Deep nocturnal frosted glass surface (#121620)
+    const bg = ctx.createLinearGradient(0, 0, cw, ch);
+    bg.addColorStop(0.0, '#181e2c');
+    bg.addColorStop(0.55, '#121620');
+    bg.addColorStop(1.0, '#0d1018');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle frosted glass upper specular sheen + warm Braun-orange ambient corner glow
+    const glassGlow = ctx.createRadialGradient(210, 160, 20, 210, 160, 480);
+    glassGlow.addColorStop(0.0, 'rgba(130, 165, 225, 0.14)');
+    glassGlow.addColorStop(1.0, 'rgba(130, 165, 225, 0.0)');
+    ctx.fillStyle = glassGlow;
+    ctx.fillRect(0, 0, cw, ch);
+
+    const warmGlow = ctx.createRadialGradient(cw - 140, ch - 160, 16, cw - 140, ch - 160, 320);
+    warmGlow.addColorStop(0.0, 'rgba(234, 107, 32, 0.22)');
+    warmGlow.addColorStop(1.0, 'rgba(234, 107, 32, 0.0)');
+    ctx.fillStyle = warmGlow;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Frosted inner glass card border
+    ctx.strokeStyle = 'rgba(248, 249, 250, 0.16)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(44, 44, cw - 88, ch - 88, 34);
+    ctx.stroke();
+
+    // Top Braun-orange micro signal dot + nocturnal timestamp
+    ctx.fillStyle = '#ea6b20';
+    ctx.beginPath();
+    ctx.arc(98, 114, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(248, 249, 250, 0.65)';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('MIDNIGHT GLASS · 23:48', 126, 115);
+
+    // Crisp pure white typography (#F8F9FA)
+    const lines =
+      lang === 'en'
+        ? ['“Late-night clarity arrives', 'when the whole room', 'finally goes quiet.”']
+        : lang === 'zh-TW'
+          ? ['「所有真正澄澈的念頭，', '往往都在深夜萬籟俱寂時', '悄然浮現。」']
+          : ['「所有真正澄澈的念头，', '往往都在深夜万籁俱寂时', '悄然浮现。」'];
+    ctx.fillStyle = '#f8f9fa';
+    ctx.font = lang === 'en'
+      ? '600 46px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '600 50px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, 92, 316 + idx * 86);
+    });
+
+    // Subtle frosted glass waveform
+    const mBars = [14, 24, 40, 20, 56, 38, 66, 42, 26, 52, 34, 22, 44, 28, 18, 30, 20, 14];
+    for (let i = 0; i < mBars.length; i++) {
+      ctx.fillStyle = i >= 4 && i <= 9 ? '#ea6b20' : 'rgba(248, 249, 250, 0.28)';
+      ctx.beginPath();
+      ctx.roundRect(92 + i * 38, 686 - mBars[i] * 0.5, 11, mBars[i], 5.5);
+      ctx.fill();
+    }
+
+    // Bottom frosted divider & label (08 · 深夜毛玻璃)
+    ctx.fillStyle = 'rgba(248, 249, 250, 0.14)';
+    ctx.fillRect(92, ch - 166, cw - 184, 2);
+
+    ctx.fillStyle = '#f8f9fa';
+    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const footTitle = lang === 'en' ? '08 · MIDNIGHT GLASS' : '08 · 深夜毛玻璃';
+    ctx.fillText(footTitle, 92, ch - 110);
+
+    ctx.fillStyle = 'rgba(248, 249, 250, 0.56)';
+    ctx.font = '600 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('00:14 · FLASH MEMO', cw - 92, ch - 110);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   const polaroidTexUniform = { value: createPolaroidCardTex('zh-CN') };
   const kamakuraTexUniform = { value: createKamakuraMistCardTex('zh-CN') };
   const swissGridTexUniform = { value: createSwissGridCardTex('zh-CN') };
+  const sunsetLeakTexUniform = { value: createSunsetLeakCardTex('zh-CN') };
+  const ricePaperTexUniform = { value: createRicePaperCardTex('zh-CN') };
+  const espressoTexUniform = { value: createEspressoCreamCardTex('zh-CN') };
+  const midnightGlassTexUniform = { value: createMidnightGlassCardTex('zh-CN') };
 
   const filmStyleCards = [
-    // 01: 宝丽来暮色 (Polaroid SX-70 Dusk — #FAF6EE warm stock + dusk darkroom frame)
+    // 01: 宝丽来暮色 (Polaroid SX-70 Dusk)
     createFilmStyleCard(0.96, 1.12, 0xf2ede3, polaroidTexUniform, null, 40),
-    // 02: 柯达胶片 (Kodak Portra 400 — real cropped shot-share-workshop.webp 35mm darkroom card)
-    createFilmStyleCard(1.22, 1.02, 0x15171c, workshopTexUniform, [0.062, 0.938, 0.318, 0.678], 44),
-    // 03: 富士镰仓海风 (Fuji Kamakura Mist — #FCFDFD sea-salt white + #347E99 cerulean border)
-    createFilmStyleCard(0.98, 1.10, 0xe8eff2, kamakuraTexUniform, null, 48),
-    // 04: 博朗瑞士网格 (Braun Swiss Grid — #EDEAE1 warm-gray cotton + #22211F Swiss grid + #DF5A16 signal dot)
-    createFilmStyleCard(1.22, 0.98, 0xe2dfd5, swissGridTexUniform, null, 52),
+    // 02: 柯达胶片 (Kodak Portra 400 — real cropped shot-share-workshop.webp)
+    createFilmStyleCard(1.22, 1.02, 0x15171c, workshopTexUniform, [0.062, 0.938, 0.318, 0.678], 42),
+    // 03: 富士镰仓海风 (Fuji Kamakura Mist)
+    createFilmStyleCard(0.98, 1.10, 0xe8eff2, kamakuraTexUniform, null, 44),
+    // 04: 博朗瑞士网格 (Braun Swiss Grid)
+    createFilmStyleCard(1.22, 0.98, 0xe2dfd5, swissGridTexUniform, null, 46),
+    // 05: 落日漏光 (Sunset Light Leak)
+    createFilmStyleCard(0.96, 1.11, 0xf2e8da, sunsetLeakTexUniform, null, 48),
+    // 06: 宋刻宣纸 (Song Woodblock Rice Paper + Vermilion Seal)
+    createFilmStyleCard(0.95, 1.12, 0xeee8da, ricePaperTexUniform, null, 50),
+    // 07: 奶油黑咖 (Buttercream Espresso Editorial)
+    createFilmStyleCard(1.00, 1.08, 0xede2c5, espressoTexUniform, null, 52),
+    // 08: 深夜毛玻璃 (Midnight Frosted Glass)
+    createFilmStyleCard(1.04, 1.06, 0x151a26, midnightGlassTexUniform, null, 54),
   ];
+
+  /* =====================================================================
+     ACT 3 REDESIGN (#1699-2): CNC OLED STATUS BAR + TACTILE RECOMPOSED CARD & #TAGS PREVIEW BOARD
+     Fills the dead void cleanly between the 3x4 Word Keycap Matrix and Bottom 4 ET66 Keys!
+     ===================================================================== */
+  const bbWorkbenchGroup = new THREE.Group();
+  bbWorkbenchGroup.visible = false;
+  instrumentRoot.add(bbWorkbenchGroup);
+
+  function createBbOledBarTex(lang) {
+    const cw = 1024;
+    const ch = 120;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#14171d';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle etched inner OLED screen border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(14, 14, cw - 28, ch - 28, 16);
+    ctx.stroke();
+
+    // Left Braun-orange live dot + title
+    ctx.fillStyle = '#df5e20';
+    ctx.beginPath();
+    ctx.arc(54, ch / 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f4f0e8';
+    ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const leftTitle = lang === 'en' ? 'BIG BANG · SPLIT' : lang === 'zh-TW' ? 'BIG BANG · 大爆炸拆詞' : 'BIG BANG · 大爆炸拆词';
+    ctx.fillText(leftTitle, 80, ch / 2 + 1);
+
+    // Right status count + mini #Tag pill
+    const selStr = lang === 'en' ? '4 / 12 WORDS' : lang === 'zh-TW' ? '已選 4 / 12 詞' : '已选 4 / 12 词';
+    ctx.fillStyle = '#f08b46';
+    ctx.font = '700 28px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(selStr, cw - 236, ch / 2 + 1);
+
+    // Mini pill badge
+    ctx.fillStyle = 'rgba(217, 104, 28, 0.22)';
+    ctx.beginPath();
+    ctx.roundRect(cw - 210, 32, 168, 56, 28);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(240, 139, 70, 0.52)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffb074';
+    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    const pillTxt = lang === 'en' ? '# Set Tags' : lang === 'zh-TW' ? '# 設為標籤' : '# 设为标签';
+    ctx.fillText(pillTxt, cw - 126, ch / 2 + 1);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createBbRecomposeCardTex(isDark, lang) {
+    const cw = 1024;
+    const ch = 360;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = isDark ? '#1c2028' : '#f5f1e7';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Left signature Braun-Orange vertical spine
+    ctx.fillStyle = '#d9681c';
+    ctx.fillRect(0, 0, 26, ch);
+
+    // Subtle horizontal rule
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(29,29,31,0.08)';
+    ctx.fillRect(58, 110, cw - 108, 2);
+    ctx.fillRect(58, 260, cw - 108, 2);
+
+    // Top row: 2 crisp floating-feel #Tag capsules (ZERO '博朗' in zh-TW!)
+    const tag1 = lang === 'en' ? '# Museum' : lang === 'zh-TW' ? '# 美術館' : '# 美术馆';
+    const tag2 = lang === 'en' ? '# Braun Design' : lang === 'zh-TW' ? '# 百靈設計展' : '# 博朗设计展';
+
+    const drawTag = (tx, label, accentBg, accentInk, borderCol) => {
+      ctx.font = '650 26px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const tw = ctx.measureText(label).width + 44;
+      ctx.fillStyle = accentBg;
+      ctx.beginPath();
+      ctx.roundRect(tx, 34, tw, 48, 24);
+      ctx.fill();
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = accentInk;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, tx + 22, 59);
+      return tx + tw + 16;
+    };
+
+    const nextX = drawTag(
+      58,
+      tag1,
+      isDark ? 'rgba(217, 104, 28, 0.24)' : 'rgba(217, 104, 28, 0.13)',
+      isDark ? '#ff9d57' : '#c65410',
+      isDark ? 'rgba(217, 104, 28, 0.48)' : 'rgba(217, 104, 28, 0.34)'
+    );
+    drawTag(
+      nextX,
+      tag2,
+      isDark ? 'rgba(66, 138, 178, 0.24)' : 'rgba(52, 126, 153, 0.12)',
+      isDark ? '#88cbe8' : '#2a6b84',
+      isDark ? 'rgba(104, 178, 214, 0.45)' : 'rgba(52, 126, 153, 0.32)'
+    );
+
+    // Top-right micro tag indicator
+    ctx.fillStyle = isDark ? 'rgba(244,240,232,0.42)' : 'rgba(29,29,31,0.42)';
+    ctx.font = '600 22px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const reLabel = lang === 'en' ? 'RECOMPOSED CARD' : lang === 'zh-TW' ? '重組閃記卡' : '重组闪记卡';
+    ctx.fillText(reLabel, cw - 54, 59);
+
+    // Middle Hero: Recomposed refined sentence + Braun-orange breathing cursor bar!
+    const sentence =
+      lang === 'en'
+        ? 'Braun Industrial Design Exhibition'
+        : lang === 'zh-TW'
+          ? '美術館看百靈工業設計展'
+          : '美术馆看博朗工业设计展';
+    ctx.fillStyle = isDark ? '#f5f2ea' : '#1b1d21';
+    ctx.font = lang === 'en'
+      ? '650 44px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+      : '650 50px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(sentence, 58, 188);
+    const sw = ctx.measureText(sentence).width;
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.roundRect(58 + sw + 14, 160, 10, 56, 4);
+    ctx.fill();
+
+    // Bottom: Precision Braun acoustic playback ruler (▶ ··|||··|·· 0:09)
+    ctx.fillStyle = '#d9681c';
+    ctx.beginPath();
+    ctx.moveTo(64, 294);
+    ctx.lineTo(64, 326);
+    ctx.lineTo(90, 310);
+    ctx.closePath();
+    ctx.fill();
+
+    const rBars = [10, 18, 28, 14, 38, 24, 44, 30, 18, 36, 22, 16, 32, 24, 14, 26, 18, 12, 22, 14, 10, 18, 12];
+    for (let i = 0; i < rBars.length; i++) {
+      ctx.fillStyle = i <= 11 ? '#d9681c' : isDark ? 'rgba(244,240,232,0.28)' : 'rgba(29,29,31,0.26)';
+      ctx.beginPath();
+      ctx.roundRect(114 + i * 30, 310 - rBars[i] * 0.5, 9, rBars[i], 4.5);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = isDark ? 'rgba(244,240,232,0.58)' : 'rgba(29,29,31,0.56)';
+    ctx.font = '700 24px ui-monospace, "SF Mono", Menlo, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('0:09', cw - 54, 311);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Build Row 1 OLED Status Bar (w=1.32, h=0.145, d=0.044)
+  const bbOledBarGroup = new THREE.Group();
+  const bbOledBodyMat = new THREE.MeshStandardMaterial({
+    color: 0x22262e,
+    metalness: 0.78,
+    roughness: 0.26,
+    envMapIntensity: 1.25,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const bbOledBody = new THREE.Mesh(makeRoundedBoxGeo(1.32, 0.148, 0.044, 0.032, 0.008), bbOledBodyMat);
+  bbOledBody.renderOrder = 56;
+  bbOledBarGroup.add(bbOledBody);
+
+  const bbOledAlpha = { value: 0.0 };
+  const bbOledTexUniform = { value: createBbOledBarTex('zh-CN') };
+  const bbOledFace = new THREE.Mesh(
+    createSliceFaceGeo(1.27, 0.128, 0.022, 0, 1, 0, 1, false),
+    createSingleTexShaderMat(bbOledTexUniform, bbOledAlpha)
+  );
+  bbOledFace.position.z = 0.024;
+  bbOledFace.renderOrder = 57;
+  bbOledBarGroup.add(bbOledFace);
+  bbWorkbenchGroup.add(bbOledBarGroup);
+
+  // Build Row 3 Tactile Recomposed Card & #Tags Preview Board (w=1.32, h=0.45, d=0.036)
+  const bbRecomposeGroup = new THREE.Group();
+  const bbRecomposeEdgeMat = new THREE.MeshStandardMaterial({
+    color: edgeColors.paperLight.clone(),
+    metalness: 0.08,
+    roughness: 0.68,
+    envMapIntensity: 0.9,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const bbRecomposeBody = new THREE.Mesh(makeRoundedBoxGeo(1.32, 0.455, 0.034, 0.032, 0.006), bbRecomposeEdgeMat);
+  bbRecomposeBody.renderOrder = 58;
+  bbRecomposeGroup.add(bbRecomposeBody);
+
+  const bbRecomposeAlpha = { value: 0.0 };
+  const bbRecomposeLightTex = { value: createBbRecomposeCardTex(false, 'zh-CN') };
+  const bbRecomposeDarkTex = { value: createBbRecomposeCardTex(true, 'zh-CN') };
+  const bbRecomposeMat = createCrossfadeShaderMat(
+    { uTexPrev: bbRecomposeLightTex, uTexCurr: bbRecomposeDarkTex, uBlend: conceptThemeUniform },
+    { uAlpha: bbRecomposeAlpha, transparent: true, depthWrite: true }
+  );
+  const bbRecomposeFace = new THREE.Mesh(
+    createSliceFaceGeo(1.305, 0.44, 0.028, 0, 1, 0, 1, false),
+    bbRecomposeMat
+  );
+  bbRecomposeFace.position.z = 0.019;
+  bbRecomposeFace.renderOrder = 59;
+  bbRecomposeGroup.add(bbRecomposeFace);
+  bbWorkbenchGroup.add(bbRecomposeGroup);
 
   /* =====================================================================
      ACT 2 & ACT 3 INDIVIDUAL FLOATING 3D ET66 KEYCAPS (ZERO CONNECTING TRAY!)
@@ -3249,29 +3844,29 @@ function initShowcase3D() {
 
   const recKeyUnits = buildIndividualEt66Keys(recKeysGroup, [
     {
-      w: 0.31, h: 0.195, d: 0.068, r: 0.044,
+      w: 0.30, h: 0.195, d: 0.068, r: 0.044,
       bodyColor: 0x262a33, topColor: 0x2f343f, inkColor: '#f2efe8', metalness: 0.42, roughness: 0.34,
       layout: 'stacked', icon: 'close',
       labels: { 'zh-CN': '取消', 'zh-TW': '取消', 'en': 'Cancel' },
-      homeX: -0.36, homeY: -0.97, openX: -0.645, openY: -0.68, openZ: 0.76, phase: 0.0,
+      homeX: -0.36, homeY: -0.97, openX: -0.60, openY: -0.68, openZ: 0.76, phase: 0.0,
     },
     {
-      w: 0.31, h: 0.195, d: 0.068, r: 0.044,
+      w: 0.30, h: 0.195, d: 0.068, r: 0.044,
       bodyColor: 0xe6e0d4, topColor: 0xf4f0e6, inkColor: '#1d1d1f', metalness: 0.12, roughness: 0.42,
       layout: 'stacked', icon: 'camera',
       labels: { 'zh-CN': '拍照', 'zh-TW': '拍照', 'en': 'Photo' },
-      homeX: -0.11, homeY: -0.97, openX: -0.265, openY: -0.68, openZ: 0.82, phase: 0.65,
+      homeX: -0.11, homeY: -0.97, openX: -0.24, openY: -0.68, openZ: 0.82, phase: 0.65,
     },
     {
-      w: 0.84, h: 0.195, d: 0.076, r: 0.044,
+      w: 0.78, h: 0.195, d: 0.076, r: 0.044,
       bodyColor: 0xb92c1d, topColor: 0xcd3726, inkColor: '#fffbf6', metalness: 0.16, roughness: 0.34,
       layout: 'inline-stop', icon: 'stop',
       labels: { 'zh-CN': '结束录音', 'zh-TW': '結束錄音', 'en': 'Stop REC' },
-      homeX: 0.22, homeY: -0.97, openX: 0.38, openY: -0.68, openZ: 0.90, phase: 1.3,
+      homeX: 0.22, homeY: -0.97, openX: 0.36, openY: -0.68, openZ: 0.90, phase: 1.3,
     },
   ], 90);
 
-  // Act 3: 4 Truly Independent Floating 3D ET66 Function Keycaps (Aligned with the 4 Word Columns above — ZERO tray!)
+  // Act 3: 4 Truly Independent Floating 3D ET66 Function Keycaps (Aligned flush with 1.32-wide OLED Bar & Recomposed Card!)
   const bbBottomKeysGroup = new THREE.Group();
   bbBottomKeysGroup.visible = false;
   instrumentRoot.add(bbBottomKeysGroup);
@@ -3282,28 +3877,28 @@ function initShowcase3D() {
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'back',
       labels: { 'zh-CN': '返回', 'zh-TW': '返回', 'en': 'Back' },
-      homeX: -0.37, homeY: -0.92, openX: -0.51, openY: -0.62, openZ: 0.76, phase: 0.0,
+      homeX: -0.37, homeY: -0.92, openX: -0.51, openY: -0.72, openZ: 0.76, phase: 0.0,
     },
     {
       w: 0.27, h: 0.135, d: 0.064, r: 0.036,
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'play',
       labels: { 'zh-CN': '播放', 'zh-TW': '播放', 'en': 'Play' },
-      homeX: -0.12, homeY: -0.92, openX: -0.17, openY: -0.62, openZ: 0.79, phase: 0.5,
+      homeX: -0.12, homeY: -0.92, openX: -0.17, openY: -0.72, openZ: 0.79, phase: 0.5,
     },
     {
       w: 0.27, h: 0.135, d: 0.064, r: 0.036,
       bodyColor: 0x22262e, topColor: 0x2c303a, inkColor: '#ebe7df', metalness: 0.42, roughness: 0.34,
       layout: 'inline', icon: 'save',
       labels: { 'zh-CN': '保存', 'zh-TW': '儲存', 'en': 'Save' },
-      homeX: 0.12, homeY: -0.92, openX: 0.17, openY: -0.62, openZ: 0.82, phase: 1.0,
+      homeX: 0.12, homeY: -0.92, openX: 0.17, openY: -0.72, openZ: 0.82, phase: 1.0,
     },
     {
       w: 0.27, h: 0.135, d: 0.072, r: 0.036,
       bodyColor: 0xc25914, topColor: 0xd9681c, inkColor: '#fffbf6', metalness: 0.22, roughness: 0.3,
       layout: 'inline', icon: 'share',
       labels: { 'zh-CN': '分享', 'zh-TW': '分享', 'en': 'Share' },
-      homeX: 0.37, homeY: -0.92, openX: 0.51, openY: -0.62, openZ: 0.88, phase: 1.5,
+      homeX: 0.37, homeY: -0.92, openX: 0.51, openY: -0.72, openZ: 0.88, phase: 1.5,
     },
   ], 105);
 
@@ -3320,18 +3915,22 @@ function initShowcase3D() {
       unit.labelTex.value = createEt66KeyLegendTexture(unit.spec, norm);
       if (oldTex && typeof oldTex.dispose === 'function') oldTex.dispose();
     }
-    // Refresh trilingual Act 4 Film Cards (01 Polaroid Dusk / 03 Kamakura Mist / 04 Braun Swiss Grid — ZERO vinyl!)
-    const oldPol = polaroidTexUniform.value;
-    polaroidTexUniform.value = createPolaroidCardTex(norm);
-    if (oldPol && oldPol.dispose) oldPol.dispose();
-
-    const oldKam = kamakuraTexUniform.value;
-    kamakuraTexUniform.value = createKamakuraMistCardTex(norm);
-    if (oldKam && oldKam.dispose) oldKam.dispose();
-
-    const oldGrid = swissGridTexUniform.value;
-    swissGridTexUniform.value = createSwissGridCardTex(norm);
-    if (oldGrid && oldGrid.dispose) oldGrid.dispose();
+    // Refresh all 7 trilingual Act 4 Film Cards (01, 03, 04, 05, 06, 07, 08) + Act 3 OLED Bar & Recomposed Card!
+    const swapTex = (uniform, nextTex) => {
+      const oldTex = uniform.value;
+      uniform.value = nextTex;
+      if (oldTex && oldTex.dispose) oldTex.dispose();
+    };
+    swapTex(polaroidTexUniform, createPolaroidCardTex(norm));
+    swapTex(kamakuraTexUniform, createKamakuraMistCardTex(norm));
+    swapTex(swissGridTexUniform, createSwissGridCardTex(norm));
+    swapTex(sunsetLeakTexUniform, createSunsetLeakCardTex(norm));
+    swapTex(ricePaperTexUniform, createRicePaperCardTex(norm));
+    swapTex(espressoTexUniform, createEspressoCreamCardTex(norm));
+    swapTex(midnightGlassTexUniform, createMidnightGlassCardTex(norm));
+    swapTex(bbOledTexUniform, createBbOledBarTex(norm));
+    swapTex(bbRecomposeLightTex, createBbRecomposeCardTex(false, norm));
+    swapTex(bbRecomposeDarkTex, createBbRecomposeCardTex(true, norm));
   }
 
   /* =====================================================================
@@ -3350,15 +3949,15 @@ function initShowcase3D() {
       defaultExplode: 0.0,
       animDur: 0.0,
     },
-    1: { // Page 2 · Core Capture: Braun TG60 3-Row Swiss Golden-Rectangle Grid (Top: Reels+VU / Mid: Paper / Bottom: 3 ET66 Keys)
-      rotY: 0.16,
+    1: { // Page 2 · Core Capture: Pure 3-Layer Centered Essentialist Layout (Thermal Paper -> Centered VU -> 3 ET66 Keys, ZERO fake reels!)
+      rotY: -0.22,
       rotX: 0.07,
       assembledRotY: -0.14,
       assembledRotX: 0.03,
-      offsetY: -0.02,
+      offsetY: 0.0,
       assembledOffsetY: 0.0,
       zoom: 1.03,
-      macroZoom: 1.02,
+      macroZoom: 1.04,
       defaultExplode: 0.94,
       animDur: 1.35,
     },
@@ -3386,17 +3985,17 @@ function initShowcase3D() {
       defaultExplode: 0.94,
       animDur: 1.20,
     },
-    4: { // Page 5 · Watch & Multi-Device Ecosystem (Phone App -> Symmetrical Bloom to Parallel 3D Dual Smartwatches!)
+    4: { // Page 5 · Watch & Multi-Device Ecosystem (Direct Clean Dual 3D Parallel Smartwatches — ZERO phone shell, ZERO halos!)
       rotY: -0.18,
       rotX: 0.08,
-      assembledRotY: -0.14,
-      assembledRotX: 0.03,
+      assembledRotY: -0.18,
+      assembledRotX: 0.08,
       offsetY: 0.0,
       assembledOffsetY: 0.0,
-      zoom: 1.03,
+      zoom: 1.0,
       macroZoom: 1.0,
       defaultExplode: 0.0,
-      animDur: 1.15,
+      animDur: 0.0,
     },
   };
 
@@ -3435,16 +4034,17 @@ function initShowcase3D() {
     return u * u * (3 - 2 * u);
   }
 
-  // Unified 5-Chapter "Phone App -> Bloom Deconstruction" State Machine (0.0-0.50s App -> 0.50-1.35s Bloom -> 1.35s+ Pure 3D!)
+  // Unified 4-Chapter "Phone App -> Bloom Deconstruction" State Machine (0.00-0.90s App -> 0.90-2.45s Bloom -> 2.45s+ Pure 3D!)
+  // Act 5 (Watch) ALWAYS presents clean direct Dual 3D Smartwatches with ZERO phone shell / ZERO handoff bloom!
   let lockedBloom = urlBloomParam;
-  let bloomClock = urlBloomParam !== null ? 99.0 : 0.0;
-  let bloomCurrent = urlBloomParam !== null ? urlBloomParam : 0.0;
-  let explodeCurrent = bloomCurrent * 0.94;
-  let watchBlend = currentChapter === 4 ? bloomCurrent : 0.0;
+  let bloomClock = currentChapter === 4 || urlBloomParam !== null ? 99.0 : 0.0;
+  let bloomCurrent = currentChapter === 4 ? 1.0 : urlBloomParam !== null ? urlBloomParam : 0.0;
+  let explodeCurrent = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent * 0.94 : 0.0;
+  let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
   let conceptBlend = currentChapter === 0 ? bloomCurrent : 0.0;
-  let shellAlpha = 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
+  let shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
 
-  // Act 4 Film Style state (synced with 01-08 Braun-Orange Fader, interactive click/drag, and ?film=0..3)
+  // Act 4 Film Style state (synced with full 01-08 Braun-Orange Fader, interactive click/drag, and ?film=0..7)
   let lockedFilmIdx = urlFilmParam;
   let manualFilmIdx = urlFilmParam;
   let manualFilmLockUntil = 0;
@@ -3461,12 +4061,21 @@ function initShowcase3D() {
   let lockAnimMid = urlAnimMode === 'mid';
 
   function restartChapterBloom(fromAssembled = false) {
+    if (currentChapter === 4) {
+      // Chapter 5: direct clean Dual 3D Watches — never trigger Phone App handoff bloom
+      lockedBloom = null;
+      bloomClock = 99.0;
+      bloomCurrent = 1.0;
+      shellAlpha = 0.0;
+      if (isVisible && !document.hidden) startLoop();
+      return;
+    }
     lockedBloom = null;
     lockAnimMid = false;
     actAnimClock = 0.0;
     // When clicking "拆解/概念" directly from already-visible assembled App, begin bloom smoothly right away;
-    // on chapter switch or Replay, present the real Phone App for 0.50s before blooming!
-    bloomClock = fromAssembled ? 0.46 : 0.0;
+    // on chapter switch or Replay, present the real Phone App for 0.90s before blooming smoothly over 1.55s!
+    bloomClock = fromAssembled ? 0.85 : 0.0;
     if (!fromAssembled) {
       bloomCurrent = 0.0;
     }
@@ -3474,7 +4083,8 @@ function initShowcase3D() {
   }
 
   function triggerActAnim() {
-    // Replaying animation resets to Phase A (real Phone App 0..0.50s) -> Phase B (bloom 0.50..1.35s) -> Phase C (3D loop)!
+    if (currentChapter === 4) return;
+    // Replaying animation resets to Phase A (real Phone App 0..0.90s) -> Phase B (bloom 0.90..2.45s) -> Phase C (3D loop)!
     if (currentChapter === 0) conceptOverride = true;
     else if (currentChapter >= 1 && currentChapter <= 3) explodeOverride = 1.0;
     restartChapterBloom(false);
@@ -3635,10 +4245,10 @@ function initShowcase3D() {
     if (!hits.length) return null;
     faderLocalPt.copy(hits[0].point);
     filmFaderGroup.worldToLocal(faderLocalPt);
-    // Map local X along stops 0..3 (or clamp across 0..3 stops cleanly)
+    // Map local X along ALL 8 real App film stops 0..7 (01..08)
     let bestIdx = 0;
     let bestDist = Infinity;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 8; i++) {
       const d = Math.abs(faderLocalPt.x - ffStopXs[i]);
       if (d < bestDist) {
         bestDist = d;
@@ -3839,37 +4449,39 @@ function initShowcase3D() {
     rimLight.color.copy(lightRimColor).lerp(darkRimColor, themeCurrent);
     rimLight.intensity = 0.85 + themeCurrent * 0.42;
 
-    // 3. Unified 5-Chapter "Phone App -> Bloom Deconstruction" Timeline (0.00-0.50s App | 0.50-1.35s Bloom | 1.35s+ 3D Loop)
+    // 3. Unhurried Apple Keynote Timeline (0.00-0.90s Real Phone App | 0.90-2.45s Smooth Bloom | 2.45s+ Pure 3D)
+    // Chapter 5 (Watch) ALWAYS displays clean direct Dual 3D Watches with ZERO phone shell!
     const cfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
     const wantBloom = computeWantBloom();
-    if (lockedBloom !== null) {
+    if (currentChapter === 4) {
+      bloomCurrent = 1.0;
+    } else if (lockedBloom !== null) {
       bloomCurrent = lockedBloom;
     } else if (reducedMotion) {
       bloomCurrent = wantBloom ? 1.0 : 0.0;
     } else if (wantBloom) {
-      if (bloomClock < 1.35) {
-        bloomClock = Math.min(1.35, bloomClock + dt);
+      if (bloomClock < 2.45) {
+        bloomClock = Math.min(2.45, bloomClock + dt);
       }
       const targetBloom =
-        bloomClock <= 0.50
+        bloomClock <= 0.90
           ? 0.0
-          : bloomClock >= 1.35
+          : bloomClock >= 2.45
             ? 1.0
-            : easeInOutCubic((bloomClock - 0.50) / 0.85);
-      // Follow deterministic Apple-damped bloom curve cleanly without lag
+            : easeInOutCubic((bloomClock - 0.90) / 1.55);
       bloomCurrent = targetBloom;
     } else {
       // User switched to Assembled / Full UI -> smoothly fold 3D parts back into the real Phone App!
-      bloomCurrent += (0.0 - bloomCurrent) * (1 - Math.exp(-dt * 7.2));
+      bloomCurrent += (0.0 - bloomCurrent) * (1 - Math.exp(-dt * 5.8));
       if (bloomCurrent < 0.002) bloomCurrent = 0.0;
     }
 
-    const poseRate = 1 - Math.exp(-dt * 6.2);
+    const poseRate = 1 - Math.exp(-dt * 5.6);
     conceptBlend = currentChapter === 0 ? bloomCurrent : 0.0;
     const conceptEase = conceptBlend;
     explodeCurrent = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent * 0.94 : 0.0;
     const explodeEase = currentChapter >= 1 && currentChapter <= 3 ? bloomCurrent : 0.0;
-    watchBlend = currentChapter === 4 ? bloomCurrent : 0.0;
+    watchBlend = currentChapter === 4 ? 1.0 : 0.0;
     const watchEase = watchBlend;
     const macroFactor = bloomCurrent;
 
@@ -3883,11 +4495,10 @@ function initShowcase3D() {
     camOffsetY += (targetOffsetY - camOffsetY) * poseRate;
     camZoom += (targetZoom - camZoom) * poseRate;
 
-    // Phone shell smoothly stays 100% crisp during Phase A (bloom 0..0.18), dissolves cleanly during Phase B (0.18..0.82), and is strictly 0 & hidden in Phase C!
-    shellAlpha = 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
+    // Phone shell stays 100% crisp during Phase A (bloom 0..0.18), dissolves cleanly during Phase B (0.18..0.82), and is strictly 0 on Act 5 & Phase C!
+    shellAlpha = currentChapter === 4 ? 0.0 : 1.0 - smoothstep(0.18, 0.82, bloomCurrent);
     const phoneShellVis = shellAlpha;
-    const phoneVis = currentChapter <= 3 ? 1.0 : phoneShellVis;
-    // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 needle-free VU + Act 5 Real Watches!)
+    // Keep shared dual-theme uniform live across ALL chapters (Act 1 VU + Act 2 VU + Act 3 Recompose + Act 5 Real Watches!)
     conceptThemeUniform.value = themeCurrent;
 
     // Update Prologue Ultra-Crafted Multi-Plane Braun CNC Concept Sculpture (Blooms directly from Home Phone App!)
@@ -3908,24 +4519,24 @@ function initShowcase3D() {
         m.opacity = conceptPartOp;
       }
 
-      // Story-Synchronized 4-Beat Sequential Mechanical Demo (6.4s cycle, 1.6s/beat — active once bloom settles)
+      // Unhurried Story-Synchronized 4-Beat Sequential Mechanical Demo (10.0s cycle, 2.5s/beat)
       const mechWeight = smoothstep(0.75, 1.0, conceptEase);
-      const p1Cycle = reducedMotion ? 0 : (t % 6.4);
-      const b1Press = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p1Cycle - 0.12) / 1.25)))) * mechWeight;
-      const b2Phase = reducedMotion ? 0.5 : Math.min(1, Math.max(0, (p1Cycle - 1.75) / 0.72));
-      const b2Return = reducedMotion ? 0 : Math.min(1, Math.max(0, (p1Cycle - 2.65) / 0.55));
+      const p1Cycle = reducedMotion ? 0 : (t % 10.0);
+      const b1Press = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p1Cycle - 0.20) / 1.95)))) * mechWeight;
+      const b2Phase = reducedMotion ? 0.5 : Math.min(1, Math.max(0, (p1Cycle - 2.70) / 1.10));
+      const b2Return = reducedMotion ? 0 : Math.min(1, Math.max(0, (p1Cycle - 4.10) / 0.85));
       const togPos01 = reducedMotion ? 1.0 : easeInOutCubic(b2Phase) * (1 - easeInOutCubic(b2Return) * 0.92);
-      const b3Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 0.95)));
-      const b3Index = Math.floor(t / 6.4) % 3;
+      const b3Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 5.20) / 1.45)));
+      const b3Index = Math.floor(t / 10.0) % 3;
       const faderStopA = stopXs[b3Index];
       const faderStopB = stopXs[b3Index + 1];
-      const cardBreath = (reducedMotion ? 0 : Math.sin(Math.min(1, Math.max(0, (p1Cycle - 3.35) / 1.2)) * Math.PI) * 0.042) * mechWeight;
-      const b4Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 4.95) / 1.15)));
-      const wheelBaseStep = Math.floor(t / 6.4) * 1.05;
+      const cardBreath = (reducedMotion ? 0 : Math.sin(Math.min(1, Math.max(0, (p1Cycle - 5.20) / 1.85)) * Math.PI) * 0.040) * mechWeight;
+      const b4Step = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (p1Cycle - 7.70) / 1.80)));
+      const wheelBaseStep = Math.floor(t / 10.0) * 1.05;
 
       const conv = 1 - conceptEase; // 1 = seated inside Home App screen, 0 = bloomed into 3-plane orthogonal sculpture!
       for (const item of CONCEPT_PIECES) {
-        const hoverFloat = reducedMotion ? 0 : Math.sin(t * 1.15 + item.phase) * item.floatAmp * conceptEase;
+        const hoverFloat = reducedMotion ? 0 : Math.sin(t * 0.85 + item.phase) * item.floatAmp * conceptEase;
         const cardExtraZ =
           (item.obj === conceptCardFront ? cardBreath : item.obj === conceptCardBack ? cardBreath * 0.5 : 0) * conceptEase;
         item.obj.position.set(
@@ -3942,7 +4553,7 @@ function initShowcase3D() {
       // Apply Beat 1: Concave REC Plunger Press (-0.09 Z) + Rim Glow + Synchronized VU Meter Surge
       recPlunger.position.z = -b1Press * 0.09;
       conceptVermilionGlowMat.opacity = (0.18 + b1Press * 0.42) * conceptPartOp;
-      const idleVu = reducedMotion ? -0.15 : -0.22 + Math.sin(t * 1.8) * 0.14 + Math.cos(t * 3.2) * 0.05;
+      const idleVu = reducedMotion ? -0.15 : -0.22 + Math.sin(t * 1.35) * 0.13 + Math.cos(t * 2.4) * 0.05;
       const vuAng = idleVu + b1Press * 0.66;
       conceptVuNeedlePivot.rotation.z = -vuAng;
       conceptVuShadowPivot.rotation.z = -vuAng;
@@ -3955,17 +4566,17 @@ function initShowcase3D() {
       faderThumb.position.x = reducedMotion ? stopXs[1] : faderStopA + (faderStopB - faderStopA) * b3Step;
 
       // Apply Beat 4: 17-Tooth CNC Knurled Side Thumbwheel Ratchet Micro-Turn
-      wheelSpinner.rotation.y = wheelBaseStep + b4Step * 1.05 + (reducedMotion ? 0 : t * 0.08);
+      wheelSpinner.rotation.y = wheelBaseStep + b4Step * 1.05 + (reducedMotion ? 0 : t * 0.05);
     }
 
-    // Phone App Host stays strictly aligned (rotation 0,0,0) right behind blooming parts and fades smoothly 1 -> 0!
-    instrumentRoot.visible = currentChapter <= 3 || phoneShellVis > 0.012;
+    // Phone App Host stays strictly aligned (rotation 0,0,0) on Acts 1-4 and is completely hidden on Act 5!
+    instrumentRoot.visible = currentChapter <= 3;
     instrumentRoot.position.set(0, 0, 0);
     instrumentRoot.rotation.set(0, 0, 0);
     instrumentRoot.scale.setScalar(1.0);
 
-    const showPhoneShell = phoneShellVis > 0.012;
-    const shellRecedeZ = currentChapter === 1 ? -bloomCurrent * 0.98 : -bloomCurrent * 0.24;
+    const showPhoneShell = currentChapter <= 3 && phoneShellVis > 0.012;
+    const shellRecedeZ = -bloomCurrent * 0.24;
     baseChassis.visible = showPhoneShell;
     baseScreenMesh.visible = showPhoneShell;
     glintMesh.visible = showPhoneShell;
@@ -4012,10 +4623,10 @@ function initShowcase3D() {
         const shiftX = (slab.shiftXY ? slab.shiftXY[0] : 0) * liftT;
         let shiftY = (slab.shiftXY ? slab.shiftXY[1] : 0) * liftT;
 
-        // Act 2 Story Beat 1: Thermal paper gently feeds up during voice capture
+        // Act 2 Story Beat 1 (unhurried 8.4s loop): Thermal paper gently feeds up during voice capture
         if (entry.key === 'recording' && sIdx === 0) {
-          const p2Cycle = reducedMotion ? 0 : (t % 5.4);
-          const paperFeed = reducedMotion ? 0 : Math.sin(Math.min(1, p2Cycle / 1.8) * Math.PI) * 0.026 * liftT;
+          const p2Cycle = reducedMotion ? 0 : (t % 8.4);
+          const paperFeed = reducedMotion ? 0 : Math.sin(Math.min(1, p2Cycle / 2.8) * Math.PI) * 0.024 * liftT;
           shiftY += paperFeed;
         }
         slab.slabGroup.position.set(shiftX, shiftY, z);
@@ -4052,68 +4663,32 @@ function initShowcase3D() {
         homeVuNeedle.nMat.opacity = w * slabReveal;
         homeVuNeedle.capMat.opacity = w * slabReveal;
         homeVuNeedle.pivot.position.z = (slabReveal > 0.01 ? homeVuNeedle.targetSlab.thickness : 0.003) + 0.0045;
-        const ang = -0.12 + Math.sin(t * 2.15) * 0.28 + Math.sin(t * 4.7) * 0.11 + Math.cos(t * 1.35) * 0.08;
+        const ang = -0.12 + Math.sin(t * 1.65) * 0.25 + Math.sin(t * 3.4) * 0.10 + Math.cos(t * 1.05) * 0.07;
         homeVuNeedle.pivot.rotation.z = -ang;
       } else if (entry.key === 'recording') {
         recVuNeedle.nMat.opacity = w * slabReveal;
         recVuNeedle.capMat.opacity = w * slabReveal;
         recVuNeedle.pivot.position.z = recVuNeedle.targetSlab.thickness + 0.011;
-        const ang = 0.06 + Math.sin(t * 4.2) * 0.34 + Math.sin(t * 9.3) * 0.14 + Math.cos(t * 2.4) * 0.12;
+        const ang = 0.06 + Math.sin(t * 2.8) * 0.30 + Math.sin(t * 6.2) * 0.12 + Math.cos(t * 1.6) * 0.10;
         recVuNeedle.pivot.rotation.z = -ang;
       }
     }
 
-    // 6. Act 2 Top-Left Deck: Museum-Grade CNC Braun TG60 3-Layer Sandwich Reels + Flanged Rollers + 1/4-Inch Tape Ribbon
+    // 6. Act 2 Pure 3-Layer Centered Recording Layout (#1696: Open-Reel Tape Spools permanently removed!)
     const recHoverWeight = currentChapter === 1 ? explodeEase : 0;
     const recPartOp = smoothstep(0.06, 0.36, recHoverWeight);
-    const recAnimActive = currentChapter === 1 && recPartOp > 0.012;
-    recAnimGroup.visible = recAnimActive;
-    if (recAnimActive) {
-      const spoolSpin = reducedMotion ? 0 : t * 1.25;
-      const reelZ = 0.04 + (-0.72 - 0.04) * recHoverWeight;
-      const reelY = 0.56 + (0.72 - 0.56) * recHoverWeight;
-      const reelSc = 0.54 + (0.80 - 0.54) * recHoverWeight;
-      const lx = -0.26 + (-0.61 - (-0.26)) * recHoverWeight;
-      const rx = 0.24 + (-0.19 - 0.24) * recHoverWeight;
-
-      // Strict alignment: rotation.x = 0, rotation.y = 0, ONLY smooth axial Z rotation!
-      leftReel.rotation.set(0, 0, -spoolSpin);
-      rightReel.rotation.set(0, 0, -spoolSpin * 1.18 + 0.45);
-      leftReel.position.set(lx, reelY, reelZ);
-      rightReel.position.set(rx, reelY, reelZ);
-      leftReel.scale.setScalar(reelSc);
-      rightReel.scale.setScalar(reelSc);
-
-      // Day (warm champagne silver aluminum) <-> Night (brushed gunmetal titanium)
-      reelFlangeMat.color.copy(reelLightFlangeColor).lerp(reelDarkFlangeColor, themeCurrent);
-      for (const entry of reelAllMats) {
-        entry.mat.opacity = recPartOp * entry.baseOp;
-      }
-
-      // Tape guide rollers & 1/4-inch routed ribbon appear cleanly once twin reels seat into their Top-Left Golden Grid slot!
-      const bridgeOp = smoothstep(0.72, 0.96, recHoverWeight);
-      tapeBridgeGroup.position.set(0, 0, reelZ);
-      tapeBridgeGroup.scale.setScalar(1.0);
-      tapeBridgeGroup.visible = bridgeOp > 0.02;
-      tapeRibbonMat.opacity = bridgeOp * 0.96;
-
-      const pulseEnv = recHoverWeight > 0.08 && recHoverWeight < 0.92 ? Math.sin(recHoverWeight * Math.PI) : 0;
-      for (const ring of recPulseRings) {
-        const rp = Math.max(0, Math.min(1, (recHoverWeight - ring.phase * 0.5) / 0.72));
-        ring.mesh.scale.setScalar(0.55 + rp * 2.05);
-        ring.mat.opacity = pulseEnv * Math.sin(rp * Math.PI) * 0.55;
-      }
-    }
+    recAnimGroup.visible = false;
 
     const showRecKeys = currentChapter === 1 && recPartOp > 0.012;
     recKeysGroup.visible = showRecKeys;
     if (showRecKeys) {
-      const p2Cycle = reducedMotion ? 0 : (t % 5.4);
+      // Unhurried 8.4s loop synced with Thermal Printout + VU Needle
+      const p2Cycle = reducedMotion ? 0 : (t % 8.4);
       const pressWeight = smoothstep(0.75, 1.0, recHoverWeight);
       const recPresses = [
-        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 0.5) / 1.05))) * 0.45) * pressWeight,
-        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 1.95) / 1.2)))) * pressWeight,
-        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 3.75) / 1.3)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 0.85) / 1.55))) * 0.45) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 3.10) / 1.75)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p2Cycle - 5.85) / 1.95)))) * pressWeight,
       ];
       for (let i = 0; i < recKeyUnits.length; i++) {
         const u = recKeyUnits[i];
@@ -4138,21 +4713,23 @@ function initShowcase3D() {
       }
     }
 
-    // 7. Act 3 Wide-Spaced Dual-Plane 3x4 Word Keycaps + 4 Independent Bottom ET66 Keys (Bloom directly from Big Bang screen!)
+    // 7. Act 3 Redesigned 4-Layer Braun Big Bang Workbench (#1699-2: OLED Bar + 3x4 Matrix + Recomposed Card + 4 ET66 Keys)
     const bbHoverWeight = currentChapter === 2 ? explodeEase : 0;
     const bbPartOp = smoothstep(0.05, 0.34, bbHoverWeight);
     const bbAnimActive = currentChapter === 2 && bbPartOp > 0.012;
     bigbangAnimGroup.visible = bbAnimActive;
-    const p3Cycle = reducedMotion ? 0 : (t % 6.0);
+    const p3Cycle = reducedMotion ? 0 : (t % 9.6);
+    let maxBbTap = 0;
     if (bbAnimActive) {
       const pressWeight = smoothstep(0.75, 1.0, bbHoverWeight);
       for (const kc of bigbangKeycaps) {
         const spread = bbHoverWeight;
-        const waveZ = reducedMotion ? 0 : Math.sin(t * 1.9 - kc.wavePhase) * 0.016 * bbHoverWeight;
+        const waveZ = reducedMotion ? 0 : Math.sin(t * 1.35 - kc.wavePhase) * 0.014 * bbHoverWeight;
         let tapPress = 0;
         if (kc.isOrange && !reducedMotion) {
-          const beatStart = kc.col * 1.15 + 0.1;
-          tapPress = mechPress(Math.min(1, Math.max(0, (p3Cycle - beatStart) / 0.95))) * pressWeight;
+          const beatStart = kc.col * 1.80 + 0.25;
+          tapPress = mechPress(Math.min(1, Math.max(0, (p3Cycle - beatStart) / 1.45))) * pressWeight;
+          if (tapPress > maxBbTap) maxBbTap = tapPress;
           kc.mat.emissive.setHex(0x7a3006);
           kc.mat.emissiveIntensity = 0.12 + tapPress * 0.85;
         } else {
@@ -4161,13 +4738,39 @@ function initShowcase3D() {
         }
         const kx = kc.homeX + (kc.openX - kc.homeX) * spread;
         const ky = kc.homeY + (kc.openY - kc.homeY) * spread;
-        const kz = 0.04 + (kc.targetZ - 0.04) * spread + waveZ - tapPress * 0.082;
+        const kz = 0.04 + (kc.targetZ - 0.04) * spread + waveZ - tapPress * 0.080;
         kc.mesh.position.set(kx, ky, kz);
         kc.mesh.rotation.set(0, 0, 0);
-        kc.mesh.scale.setScalar(0.86 + 0.48 * spread);
+        kc.mesh.scale.setScalar(0.84 + 0.34 * spread);
         kc.mat.opacity = bbPartOp;
         kc.labelAlpha.value = bbPartOp;
       }
+    }
+
+    // Row 1 CNC OLED Status Bar + Row 3 Tactile Recomposed Card & #Tags Preview Board
+    bbWorkbenchGroup.visible = bbAnimActive;
+    if (bbAnimActive) {
+      const wScale = 0.78 + 0.22 * bbHoverWeight;
+      bbOledBarGroup.position.set(
+        0,
+        0.64 + (0.76 - 0.64) * bbHoverWeight,
+        0.02 + (-0.42 - 0.02) * bbHoverWeight
+      );
+      bbOledBarGroup.rotation.set(0, 0, 0);
+      bbOledBarGroup.scale.setScalar(wScale);
+      bbOledBodyMat.opacity = bbPartOp;
+      bbOledAlpha.value = bbPartOp;
+
+      bbRecomposeGroup.position.set(
+        0,
+        -0.18 + (-0.24 - (-0.18)) * bbHoverWeight,
+        0.02 + (0.06 - 0.02) * bbHoverWeight + maxBbTap * 0.032
+      );
+      bbRecomposeGroup.rotation.set(0, 0, 0);
+      bbRecomposeGroup.scale.setScalar(wScale);
+      bbRecomposeEdgeMat.color.copy(edgeColors.paperLight).lerp(edgeColors.paperDark, themeCurrent);
+      bbRecomposeEdgeMat.opacity = bbPartOp;
+      bbRecomposeAlpha.value = bbPartOp;
     }
 
     const showBbBottomKeys = currentChapter === 2 && bbPartOp > 0.012;
@@ -4177,8 +4780,8 @@ function initShowcase3D() {
       const bbKeyPresses = [
         0,
         0,
-        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 4.65) / 0.68)))) * pressWeight,
-        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 5.15) / 0.78)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 7.35) / 1.05)))) * pressWeight,
+        (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (p3Cycle - 8.20) / 1.15)))) * pressWeight,
       ];
       for (let i = 0; i < bbBottomKeyUnits.length; i++) {
         const u = bbBottomKeyUnits[i];
@@ -4198,32 +4801,33 @@ function initShowcase3D() {
       }
     }
 
-    // 8. Act 4 Darkroom Bloom: 35mm Film (-0.75) / 4 Authentic App Share Cards (+0.05) / Interactive 01-08 Fader (+0.85)
+    // 8. Act 4 Darkroom Bloom: 35mm Film (-0.75) / ALL 8 Real App Share Cards 01-08 (+0.05) / Full Interactive 01-08 Fader (+0.85)
     const filmHoverWeight = currentChapter === 3 ? explodeEase : 0;
     const filmPartOp = smoothstep(0.05, 0.34, filmHoverWeight);
     const isWorkshopExploded = currentChapter === 3 && currentStudioMode === 'workshop' && filmPartOp > 0.012;
 
-    const fCycle = reducedMotion ? 0.0 : (t % 7.2) / 1.8;
-    const fSeg = Math.floor(fCycle) % 4;
+    // Unhurried 17.6s cycle across all 8 authentic templates (2.2s per stop!)
+    const fCycle = reducedMotion ? 0.0 : (t % 17.6) / 2.2;
+    const fSeg = Math.floor(fCycle) % 8;
     const fLocal = fCycle - Math.floor(fCycle);
-    const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.65) / 0.30)));
-    const fSeq = [0, 1, 2, 3, 0];
+    const fMove = reducedMotion ? 0 : easeInOutCubic(Math.min(1, Math.max(0, (fLocal - 0.68) / 0.28)));
+    const fSeq = [0, 1, 2, 3, 4, 5, 6, 7, 0];
     const autoStopPos = reducedMotion ? 0 : fSeq[fSeg] + (fSeq[fSeg + 1] - fSeq[fSeg]) * fMove;
 
     const hasManualFilm = lockedFilmIdx !== null || (manualFilmIdx !== null && (isDraggingFader || now < manualFilmLockUntil));
     const targetStopPos = lockedFilmIdx !== null ? lockedFilmIdx : hasManualFilm ? manualFilmIdx : autoStopPos;
     if (hasManualFilm) {
-      filmStopSmooth += (targetStopPos - filmStopSmooth) * (1 - Math.exp(-dt * 14.0));
+      filmStopSmooth += (targetStopPos - filmStopSmooth) * (1 - Math.exp(-dt * 12.0));
     } else {
       filmStopSmooth = autoStopPos;
     }
-    const activeFilmIdx = Math.max(0, Math.min(3, Math.round(filmStopSmooth)));
+    const activeFilmIdx = Math.max(0, Math.min(7, Math.round(filmStopSmooth)));
     currentActiveFilmIdx = activeFilmIdx;
 
     const filmAnimActive = currentChapter === 3 && filmPartOp > 0.012;
     filmAnimGroup.visible = filmAnimActive;
     if (filmAnimActive) {
-      const filmAdvanceX = -(filmStopSmooth - 1.5) * 0.14;
+      const filmAdvanceX = -(filmStopSmooth - 3.5) * 0.085;
       const sweepOffset = -(1 - filmHoverWeight) * 0.45;
       filmStripMesh.position.set(filmAdvanceX + sweepOffset, 0.20, 0.02 + (-0.75 - 0.02) * filmHoverWeight);
       filmStripMesh.rotation.set(0, 0, 0);
@@ -4240,7 +4844,7 @@ function initShowcase3D() {
       filmStyleCardGroup.position.set(0, 0.06 + 0.16 * filmHoverWeight, 0.03 + 0.02 * filmHoverWeight);
       filmStyleCardGroup.rotation.set(0, 0, 0);
       filmStyleCardGroup.scale.setScalar(0.72 + 0.28 * filmHoverWeight);
-      const cardRate = 1 - Math.exp(-dt * 10.5);
+      const cardRate = 1 - Math.exp(-dt * 9.5);
       for (let i = 0; i < filmStyleCards.length; i++) {
         const card = filmStyleCards[i];
         const targetW = i === activeFilmIdx ? 1.0 : 0.0;
@@ -4276,15 +4880,15 @@ function initShowcase3D() {
       ffScaleAlpha.value = fOp;
       ffScaleTexUniform.value = ffScaleTexCache[activeFilmIdx] || ffScaleTexCache[0];
 
-      const stopFloor = Math.max(0, Math.min(3, Math.floor(filmStopSmooth)));
-      const stopCeil = Math.max(0, Math.min(3, Math.ceil(filmStopSmooth)));
+      const stopFloor = Math.max(0, Math.min(7, Math.floor(filmStopSmooth)));
+      const stopCeil = Math.max(0, Math.min(7, Math.ceil(filmStopSmooth)));
       const stopFrac = filmStopSmooth - stopFloor;
       filmFaderThumb.position.x = ffStopXs[stopFloor] + (ffStopXs[stopCeil] - ffStopXs[stopFloor]) * stopFrac;
     }
 
-    // 9. Act 5: Seamless Phone App -> Symmetrical Bloom into 100% Parallel [0,0,0] Real-Face 3D Dual Smartwatches!
-    const watchPartOp = smoothstep(0.08, 0.42, watchEase);
-    watchStageGroup.visible = currentChapter === 4 && watchPartOp > 0.012;
+    // 9. Act 5 (#1695): Direct Clean 100% Parallel [0,0,0] Real-Face 3D Dual Smartwatches (ZERO phone shell, ZERO bloom, ZERO halos!)
+    const watchPartOp = currentChapter === 4 ? 1.0 : 0.0;
+    watchStageGroup.visible = currentChapter === 4;
     if (watchStageGroup.visible) {
       watchMixUniform.value = themeCurrent;
       const rateW = 1 - Math.exp(-dt * 6.5);
@@ -4316,22 +4920,16 @@ function initShowcase3D() {
 
       const uOp = watchState.ultraOp * watchPartOp;
       const gOp = watchState.galaxyOp * watchPartOp;
-      const unfoldInv = 1 - watchEase;
 
-      const wCycle = reducedMotion ? 0 : (t % 5.6);
-      const pressWeight = smoothstep(0.75, 1.0, watchEase);
-      const ultraActionPress = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.5) / 1.25)))) * pressWeight;
-      const galaxyPusherPress = (reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 3.1) / 1.25)))) * pressWeight;
+      const wCycle = reducedMotion ? 0 : (t % 8.4);
+      const ultraActionPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 0.8) / 1.85)));
+      const galaxyPusherPress = reducedMotion ? 0 : mechPress(Math.min(1, Math.max(0, (wCycle - 4.8) / 1.85)));
 
-      // Update 3D Apple Watch Ultra (strictly rotation 0, 0, 0 — symmetrical bloom from Phone App center!)
+      // Update 3D Apple Watch Ultra (strictly rotation 0, 0, 0 — direct clean presentation!)
       ultraWatch3D.group.visible = uOp > 0.015;
       if (ultraWatch3D.group.visible) {
-        ultraWatch3D.group.position.set(
-          watchState.ultraX * watchEase,
-          watchState.ultraY,
-          watchState.ultraZ - unfoldInv * 0.16
-        );
-        ultraWatch3D.group.scale.setScalar(watchState.ultraScale * (0.58 + watchEase * 0.42));
+        ultraWatch3D.group.position.set(watchState.ultraX, watchState.ultraY, watchState.ultraZ);
+        ultraWatch3D.group.scale.setScalar(watchState.ultraScale);
         ultraWatch3D.group.rotation.set(0, 0, 0);
         ultraWatch3D.faceAlpha.value = uOp;
         ultraWatch3D.tiMat.color.setHex(0xcbc4b8).lerp(new THREE.Color(0x282c34), themeCurrent);
@@ -4341,18 +4939,14 @@ function initShowcase3D() {
         }
         ultraWatch3D.actionBtn.position.x = ultraWatch3D.baseActionX + ultraActionPress * 0.022;
         ultraWatch3D.actionOrangeMat.emissiveIntensity = 0.18 + ultraActionPress * 0.85;
-        ultraWatch3D.crownGroup.rotation.x = reducedMotion ? 0 : t * 0.35;
+        ultraWatch3D.crownGroup.rotation.x = reducedMotion ? 0 : t * 0.22;
       }
 
-      // Update 3D Samsung Galaxy Watch5 Pro (strictly rotation 0, 0, 0 — symmetrical bloom from Phone App center!)
+      // Update 3D Samsung Galaxy Watch5 Pro (strictly rotation 0, 0, 0 — direct clean presentation!)
       galaxyWatch3D.group.visible = gOp > 0.015;
       if (galaxyWatch3D.group.visible) {
-        galaxyWatch3D.group.position.set(
-          watchState.galaxyX * watchEase,
-          watchState.galaxyY,
-          watchState.galaxyZ - unfoldInv * 0.16
-        );
-        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale * (0.58 + watchEase * 0.42));
+        galaxyWatch3D.group.position.set(watchState.galaxyX, watchState.galaxyY, watchState.galaxyZ);
+        galaxyWatch3D.group.scale.setScalar(watchState.galaxyScale);
         galaxyWatch3D.group.rotation.set(0, 0, 0);
         galaxyWatch3D.dialAlpha.value = gOp;
         galaxyWatch3D.darkTiMat.color.setHex(0xc2bcb1).lerp(new THREE.Color(0x2d313a), themeCurrent);
@@ -4370,14 +4964,10 @@ function initShowcase3D() {
         galaxyWatch3D.orangeRingMat.emissiveIntensity = 0.2 + galaxyPusherPress * 0.9;
       }
 
-      // Braun-orange handoff sync pulse arcs during mid-bloom handoff (0.10 -> 0.92)
-      const syncEnv = watchEase > 0.08 && watchEase < 0.94 ? Math.sin(watchEase * Math.PI) : 0;
+      // Sync pulse halos permanently hidden on Act 5 for pure clean watch showcase!
       for (const arc of watchSyncArcs) {
-        const ap = Math.max(0, Math.min(1, (watchEase - arc.phase * 0.5) / 0.78));
-        arc.mesh.visible = syncEnv > 0.01;
-        arc.mesh.scale.setScalar(0.65 + ap * 1.85);
-        arc.mesh.rotation.z = t * 0.7 + ap * 1.4;
-        arc.mat.opacity = Math.sin(ap * Math.PI) * 0.65 * syncEnv;
+        arc.mesh.visible = false;
+        arc.mat.opacity = 0;
       }
     }
 
@@ -4449,16 +5039,29 @@ function initShowcase3D() {
       currentChapter = clamped;
       explodeOverride = null;
       if (changed) {
-        if (lockedBloom === null) {
-          restartChapterBloom(false);
-        }
-        // Snap camera smoothly toward assembled phone angle if transitioning from hidden phone shell
-        if (shellAlpha < 0.08 && lockedBloom === null) {
-          const nextCfg = CHAPTER_CONFIG[clamped] || CHAPTER_CONFIG[0];
-          camRotY = nextCfg.assembledRotY;
-          camRotX = nextCfg.assembledRotX;
-          camOffsetY = nextCfg.assembledOffsetY;
-          camZoom = nextCfg.zoom;
+        if (clamped === 4) {
+          // Act 5 (#1695): immediate clean Dual 3D Watches — ZERO phone shell, ZERO bloom!
+          lockedBloom = null;
+          bloomClock = 99.0;
+          bloomCurrent = 1.0;
+          shellAlpha = 0.0;
+          const watchCfg = CHAPTER_CONFIG[4];
+          camRotY = watchCfg.rotY;
+          camRotX = watchCfg.rotX;
+          camOffsetY = watchCfg.offsetY;
+          camZoom = watchCfg.macroZoom;
+        } else {
+          if (lockedBloom === null) {
+            restartChapterBloom(false);
+          }
+          // Snap camera cleanly toward assembled phone angle if transitioning from hidden phone shell
+          if (shellAlpha < 0.08 && lockedBloom === null) {
+            const nextCfg = CHAPTER_CONFIG[clamped] || CHAPTER_CONFIG[0];
+            camRotY = nextCfg.assembledRotY;
+            camRotX = nextCfg.assembledRotX;
+            camOffsetY = nextCfg.assembledOffsetY;
+            camZoom = nextCfg.zoom;
+          }
         }
       }
       syncTextureAndGroups(false);
@@ -4530,7 +5133,7 @@ function initShowcase3D() {
         manualFilmIdx = null;
         manualFilmLockUntil = 0;
       } else {
-        const clamped = Math.max(0, Math.min(3, Math.round(Number(idx) || 0)));
+        const clamped = Math.max(0, Math.min(7, Math.round(Number(idx) || 0)));
         lockedFilmIdx = clamped;
         manualFilmIdx = clamped;
         filmStopSmooth = clamped;
@@ -4550,7 +5153,11 @@ function initShowcase3D() {
         bloomProgress: Number(bloomCurrent.toFixed(4)),
         shellAlpha: Number(shellAlpha.toFixed(4)),
         phoneShellVisible: Boolean(baseScreenMesh.visible),
+        recAnimVisible: Boolean(recAnimGroup.visible),
+        bbWorkbenchVisible: Boolean(bbWorkbenchGroup.visible),
+        watchSyncVisible: watchSyncArcs.some((a) => a.mesh.visible),
         activeFilmIdx: currentActiveFilmIdx,
+        filmCardCount: filmStyleCards.length,
         recPlungerZ: Number(recPlunger.position.z.toFixed(4)),
         vuNeedleRotZ: Number(conceptVuNeedlePivot.rotation.z.toFixed(4)),
         toggleKnobX: Number(togKnob.position.x.toFixed(4)),
