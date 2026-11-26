@@ -8,17 +8,26 @@ const HERO_LIGHT_SRC = {
 
 const SHOTS = {
   heroDark: '/flashmemo/assets/shots/hero-dark.webp',
-  multiDelete: '/flashmemo/assets/shots/shot-multi-delete.webp',
+  recording: '/flashmemo/assets/shots/shot-recording.webp',
+  bigbang: '/flashmemo/assets/shots/shot-bigbang.webp',
   shareWorkshop: '/flashmemo/assets/shots/shot-share-workshop.webp',
   collectionLong: '/flashmemo/assets/shots/shot-collection-long.webp',
-  settingsLight: '/flashmemo/assets/shots/shot-settings-light.webp',
-  settingsDark: '/flashmemo/assets/shots/shot-settings-dark.webp',
+  watchUltra: '/flashmemo/assets/shots/shot-watch-ultra.webp',
+  watchGalaxy: '/flashmemo/assets/shots/shot-watch-galaxy.webp',
 };
 
 const prefersReducedMotion =
   typeof window !== 'undefined' &&
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const urlAnimMode = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get('anim') || '';
+  } catch (_) {
+    return '';
+  }
+})();
 
 function createRoundedRectShape(width, height, radius) {
   const s = new THREE.Shape();
@@ -41,6 +50,84 @@ function createCircleShape(radius) {
   const s = new THREE.Shape();
   s.absarc(0, 0, radius, 0, Math.PI * 2, false);
   return s;
+}
+
+/**
+ * Create a Braun TG60-inspired 3-slot open-reel tape spool geometry.
+ */
+function createReelSpoolGeo(outerR = 0.255, hubR = 0.072, thickness = 0.022) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+
+  // Center spindle hole
+  const centerHole = new THREE.Path();
+  centerHole.absarc(0, 0, hubR * 0.42, 0, Math.PI * 2, true);
+  s.holes.push(centerHole);
+
+  // 3 classic Braun radial trapezoid/slot cutouts
+  const rIn = hubR + 0.024;
+  const rOut = outerR - 0.032;
+  const halfAng = 0.34;
+  for (let i = 0; i < 3; i++) {
+    const baseA = (i * Math.PI * 2) / 3 + Math.PI / 6;
+    const hole = new THREE.Path();
+    const a1 = baseA - halfAng * 0.72;
+    const a2 = baseA + halfAng * 0.72;
+    const a3 = baseA + halfAng;
+    const a4 = baseA - halfAng;
+    hole.moveTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn);
+    hole.absarc(0, 0, rIn, a1, a2, false);
+    hole.lineTo(Math.cos(a3) * rOut, Math.sin(a3) * rOut);
+    hole.absarc(0, 0, rOut, a3, a4, true);
+    hole.closePath();
+    s.holes.push(hole);
+  }
+
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+    curveSegments: 36,
+  });
+  geo.translate(0, 0, -thickness / 2);
+  return geo;
+}
+
+/**
+ * Create a perforated 35mm darkroom film strip with real sprocket holes.
+ */
+function createFilmStripGeo(stripW = 2.55, stripH = 0.84) {
+  const s = createRoundedRectShape(stripW, stripH, 0.025);
+  const sprocketW = 0.072;
+  const sprocketH = 0.048;
+  const count = 14;
+  const span = stripW - 0.22;
+  for (let i = 0; i < count; i++) {
+    const cx = -span / 2 + (i / (count - 1)) * span;
+    for (const cy of [stripH / 2 - 0.068, -stripH / 2 + 0.068]) {
+      const hole = new THREE.Path();
+      const x = cx - sprocketW / 2;
+      const y = cy - sprocketH / 2;
+      hole.moveTo(x, y);
+      hole.lineTo(x + sprocketW, y);
+      hole.lineTo(x + sprocketW, y + sprocketH);
+      hole.lineTo(x, y + sprocketH);
+      hole.closePath();
+      s.holes.push(hole);
+    }
+  }
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.012,
+    bevelEnabled: true,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 2,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -0.006);
+  return geo;
 }
 
 /**
@@ -72,7 +159,6 @@ function createShadowTex() {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  // Soft rounded-rect elevation shadow (deep neutral slate, never milky)
   ctx.clearRect(0, 0, w, h);
   ctx.save();
   ctx.filter = 'blur(22px)';
@@ -134,6 +220,9 @@ function createStudioEnvironment(renderer) {
   return envRT.texture;
 }
 
+/**
+ * Zero-washout sRGB ShaderMaterial (pairs with tex.colorSpace = THREE.NoColorSpace).
+ */
 function createCrossfadeShaderMat(sharedUniforms, extraUniforms = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
@@ -165,6 +254,34 @@ function createCrossfadeShaderMat(sharedUniforms, extraUniforms = {}) {
         vec4 cCurr = texture2D(uTexCurr, vUv);
         vec3 col = mix(cPrev.rgb, cCurr.rgb, uBlend) * (1.0 - uDim);
         gl_FragColor = vec4(col, uAlpha);
+      }
+    `,
+  });
+}
+
+function createSingleTexShaderMat(texUniform, alphaUniform) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: texUniform,
+      uAlpha: alphaUniform,
+    },
+    toneMapped: false,
+    transparent: true,
+    depthWrite: true,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uTex;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(uTex, vUv);
+        gl_FragColor = vec4(c.rgb, uAlpha);
       }
     `,
   });
@@ -220,7 +337,6 @@ function initShowcase3D() {
   const envTexture = createStudioEnvironment(renderer);
   scene.environment = envTexture;
 
-  // Clean studio lighting for aluminum bevels & extruded slab edges
   scene.add(new THREE.AmbientLight(0xfffaf2, 0.65));
 
   const keyLight = new THREE.DirectionalLight(0xfffaf4, 1.35);
@@ -235,21 +351,24 @@ function initShowcase3D() {
   backLight.position.set(0.4, 1.6, -4.0);
   scene.add(backLight);
 
-  // Instrument master dimensions (strictly 900 / 1837 — NO smartphone bezel!)
+  // Instrument master dimensions (strictly 900 / 1837 — NO smartphone shell!)
   const W = 1.08;
   const H = W * (1837 / 900); // 2.2044
   const R = 0.088;
   const BASE_DEPTH = 0.036;
   const BASE_BEVEL = 0.008;
   const BASE_CORE = BASE_DEPTH - BASE_BEVEL * 2;
-  const Z_FRONT = BASE_DEPTH / 2; // +0.018
+  const Z_FRONT = BASE_DEPTH / 2;
+
+  const stagePivot = new THREE.Group();
+  scene.add(stagePivot);
 
   const instrumentRoot = new THREE.Group();
-  scene.add(instrumentRoot);
+  stagePivot.add(instrumentRoot);
 
-  // Shared cross-fade texture uniforms
+  // Shared cross-fade texture uniforms (NoColorSpace for razor-sharp sRGB!)
   const placeholderTex = new THREE.DataTexture(new Uint8Array([243, 239, 230, 255]), 1, 1);
-  placeholderTex.colorSpace = THREE.SRGBColorSpace;
+  placeholderTex.colorSpace = THREE.NoColorSpace;
   placeholderTex.needsUpdate = true;
 
   const sharedTexUniforms = {
@@ -258,7 +377,7 @@ function initShowcase3D() {
     uBlend: { value: 1.0 },
   };
 
-  // 1. Layer Z0 — Ultra-slim CNC Chamfered Aluminum Card-Instrument Base (no phone shell!)
+  // 1. Layer Z0 — Ultra-slim CNC Chamfered Aluminum Software Card-Instrument Base
   const baseShape = createRoundedRectShape(W - BASE_BEVEL * 2, H - BASE_BEVEL * 2, R - BASE_BEVEL);
   const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
     depth: BASE_CORE,
@@ -277,16 +396,19 @@ function initShowcase3D() {
     metalness: 0.8,
     roughness: 0.3,
     envMapIntensity: 1.1,
+    transparent: true,
+    opacity: 1.0,
   });
   const baseChassis = new THREE.Mesh(baseGeo, baseBodyMat);
   instrumentRoot.add(baseChassis);
 
-  // Base full-UI screen face (exact 0..1 UV, toneMapped: false -> zero grey washout)
   const baseDimUniform = { value: 0.0 };
+  const baseAlphaUniform = { value: 1.0 };
   const baseScreenGeo = createSliceFaceGeo(W - 0.006, H - 0.006, R - 0.003, 0, 1, 0, 1, false);
   const baseScreenMat = createCrossfadeShaderMat(sharedTexUniforms, {
     uDim: baseDimUniform,
-    transparent: false,
+    uAlpha: baseAlphaUniform,
+    transparent: true,
     depthWrite: true,
   });
   const baseScreenMesh = new THREE.Mesh(baseScreenGeo, baseScreenMat);
@@ -310,10 +432,8 @@ function initShowcase3D() {
   glintMesh.position.z = Z_FRONT + 0.0024;
   instrumentRoot.add(glintMesh);
 
-  // Shared shadow texture for floating physical UI layers
   const shadowTex = createShadowTex();
 
-  // Palette for slab edges (dynamically adapts light <-> dark where appropriate)
   const edgeColors = {
     paperLight: new THREE.Color(0xe9e4d8),
     paperDark: new THREE.Color(0x2a2f3a),
@@ -324,13 +444,6 @@ function initShowcase3D() {
     vermilion: new THREE.Color(0xcd3726),
   };
 
-  /**
-   * Factory for a real 3D physical UI functional module sliced 1:1 from the 900x1837 screen.
-   * Each module has:
-   * - Real extruded thickness & chamfered physical edge
-   * - Exact UV-mapped true-color front face
-   * - Elevation-linked soft dark drop shadow
-   */
   function createUiSlab(spec) {
     const {
       x0,
@@ -354,7 +467,6 @@ function initShowcase3D() {
     const container = new THREE.Group();
     container.position.set(cx, cy, Z_FRONT + 0.003);
 
-    // Elevation shadow anchored behind the lifted slab
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -368,7 +480,6 @@ function initShowcase3D() {
     shadowMesh.position.set(0, 0, 0.0005);
     container.add(shadowMesh);
 
-    // Moving 3D slab group
     const slabGroup = new THREE.Group();
     container.add(slabGroup);
 
@@ -376,7 +487,11 @@ function initShowcase3D() {
     const coreThick = Math.max(0.003, thickness - bevel * 2);
     const slabShape = isCircle
       ? createCircleShape(Math.min(sw, sh) * 0.5 - bevel)
-      : createRoundedRectShape(Math.max(0.01, sw - bevel * 2), Math.max(0.01, sh - bevel * 2), Math.max(0.004, radius - bevel));
+      : createRoundedRectShape(
+          Math.max(0.01, sw - bevel * 2),
+          Math.max(0.01, sh - bevel * 2),
+          Math.max(0.004, radius - bevel)
+        );
 
     const slabBodyGeo = new THREE.ExtrudeGeometry(slabShape, {
       depth: coreThick,
@@ -386,7 +501,6 @@ function initShowcase3D() {
       bevelSegments: 3,
       curveSegments: isCircle ? 32 : 16,
     });
-    // Back of slab at local z = 0, front at local z = thickness
     slabBodyGeo.translate(0, 0, bevel);
 
     const initEdgeColor =
@@ -411,7 +525,6 @@ function initShowcase3D() {
     const slabBodyMesh = new THREE.Mesh(slabBodyGeo, slabEdgeMat);
     slabGroup.add(slabBodyMesh);
 
-    // Exact UV-cropped front UI surface
     const alphaUniform = { value: 1.0 };
     const faceGeo = createSliceFaceGeo(sw, sh, radius, x0, x1, y0, y1, isCircle);
     const faceMat = createCrossfadeShaderMat(sharedTexUniforms, {
@@ -445,80 +558,223 @@ function initShowcase3D() {
   }
 
   /* =====================================================================
-     CHAPTER MODULE GROUPS (1-PIXEL EXACT COORDINATES ON 900x1837)
+     ACT 1 (PROLOGUE): HOME CONSOLE 5-LAYER SLABS + LIVE 3D VU NEEDLE
      ===================================================================== */
-
-  // --- Home Console Layers (Active in Ch 0 Overview & Ch 1 Exploded Architecture) ---
   const homeGroup = new THREE.Group();
   instrumentRoot.add(homeGroup);
 
   const homeSlabs = [
-    // Layer A: Top Dual Instrument Bay (Analog VU Meter + Dark OLED Screen)
     createUiSlab({ x0: 0.031, x1: 0.440, y0: 0.056, y1: 0.171, radius: 0.026, thickness: 0.022, minZ: 0.010, maxZ: 0.16, edgeKind: 'alu' }),
     createUiSlab({ x0: 0.468, x1: 0.967, y0: 0.056, y1: 0.171, radius: 0.026, thickness: 0.024, minZ: 0.012, maxZ: 0.20, edgeKind: 'slate' }),
-
-    // Layer B: 4 Stepped Colored-Spine Paper Cards (Back to Front!)
     createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.195, y1: 0.252, radius: 0.022, thickness: 0.012, minZ: 0.006, maxZ: 0.08, edgeKind: 'paper', shadowScale: 1.1 }),
     createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.249, y1: 0.298, radius: 0.022, thickness: 0.012, minZ: 0.010, maxZ: 0.14, edgeKind: 'paper', shadowScale: 1.1 }),
     createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.296, y1: 0.425, radius: 0.026, thickness: 0.014, minZ: 0.015, maxZ: 0.23, edgeKind: 'paper', shadowScale: 1.12 }),
     createUiSlab({ x0: 0.061, x1: 0.938, y0: 0.431, y1: 0.548, radius: 0.028, thickness: 0.016, minZ: 0.022, maxZ: 0.34, edgeKind: 'paper', shadowScale: 1.14 }),
-
-    // Layer C: Bottom 4-Stop Braun-Orange Category Slider Track + Protruding 5-Rib Thumb
     createUiSlab({ x0: 0.294, x1: 0.967, y0: 0.860, y1: 0.922, radius: 0.024, thickness: 0.018, minZ: 0.008, maxZ: 0.16, edgeKind: 'alu' }),
     createUiSlab({ x0: 0.297, x1: 0.464, y0: 0.864, y1: 0.898, radius: 0.016, thickness: 0.026, minZ: 0.022, maxZ: 0.28, edgeKind: 'orange', shadowScale: 1.24 }),
-
-    // Layer D: Circular Vermilion REC Key + Play / Search / Delete Deck
     createUiSlab({ x0: 0.038, x1: 0.250, y0: 0.869, y1: 0.980, radius: 0.11, thickness: 0.032, minZ: 0.024, maxZ: 0.30, edgeKind: 'vermilion', isCircle: true, shadowScale: 1.24 }),
     createUiSlab({ x0: 0.295, x1: 0.968, y0: 0.938, y1: 0.986, radius: 0.022, thickness: 0.020, minZ: 0.012, maxZ: 0.20, edgeKind: 'alu' }),
   ];
-
   homeSlabs.forEach((s) => homeGroup.add(s.container));
 
-  // Real 3D Vermilion Analog VU Needle mounted directly onto the VU Meter Slab!
-  const vuSlab = homeSlabs[0];
-  const vuNeedlePivot = new THREE.Group();
-  // Position pivot at lower-center of VU dial window
-  vuNeedlePivot.position.set(0, -vuSlab.sh * 0.34, vuSlab.thickness + 0.0065);
-  vuSlab.slabGroup.add(vuNeedlePivot);
+  function attachVuNeedle(targetSlab, lenRatio = 0.62, pivotYRatio = -0.34, width = 0.0055) {
+    const pivot = new THREE.Group();
+    pivot.position.set(0, targetSlab.sh * pivotYRatio, targetSlab.thickness + 0.0065);
+    targetSlab.slabGroup.add(pivot);
 
-  const vuNeedleMat = new THREE.MeshStandardMaterial({
-    color: 0xcd3726,
-    emissive: 0x5c1108,
-    emissiveIntensity: 0.35,
-    metalness: 0.2,
+    const nMat = new THREE.MeshStandardMaterial({
+      color: 0xcd3726,
+      emissive: 0x5c1108,
+      emissiveIntensity: 0.38,
+      metalness: 0.2,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 1.0,
+    });
+    const len = targetSlab.sh * lenRatio;
+    const nMesh = new THREE.Mesh(new THREE.BoxGeometry(width, len, 0.0045), nMat);
+    nMesh.position.y = len * 0.5;
+    nMesh.renderOrder = 60;
+    pivot.add(nMesh);
+
+    const capMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1e23,
+      metalness: 0.72,
+      roughness: 0.26,
+      transparent: true,
+      opacity: 1.0,
+    });
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(width * 2.7, width * 2.7, 0.007, 18), capMat);
+    cap.rotation.x = Math.PI / 2;
+    cap.renderOrder = 61;
+    pivot.add(cap);
+
+    return { pivot, nMat, capMat, targetSlab };
+  }
+
+  const homeVuNeedle = attachVuNeedle(homeSlabs[0], 0.62, -0.34, 0.0055);
+
+  /* =====================================================================
+     ACT 2 (CORE CAPTURE): RECORDING DECK SLABS + BIG VU NEEDLE + TG60 REELS
+     ===================================================================== */
+  const recordingGroup = new THREE.Group();
+  instrumentRoot.add(recordingGroup);
+
+  const recordingSlabs = [
+    // Thermal printout paper & black roller
+    createUiSlab({ x0: 0.0389, x1: 0.9600, y0: 0.5084, y1: 0.7365, radius: 0.026, thickness: 0.018, minZ: 0.010, maxZ: 0.24, edgeKind: 'paper', shadowScale: 1.12 }),
+    // Large Analog VU Meter Dial
+    createUiSlab({ x0: 0.3533, x1: 0.9422, y0: 0.7746, y1: 0.9015, radius: 0.024, thickness: 0.022, minZ: 0.014, maxZ: 0.28, edgeKind: 'alu', shadowScale: 1.14 }),
+    // Bottom 3-Key Braun Deck (Cancel / Photo / Vermilion Stop REC)
+    createUiSlab({ x0: 0.0500, x1: 0.9511, y0: 0.9080, y1: 0.9750, radius: 0.028, thickness: 0.026, minZ: 0.018, maxZ: 0.32, edgeKind: 'vermilion', shadowScale: 1.15 }),
+  ];
+  recordingSlabs.forEach((s) => recordingGroup.add(s.container));
+  const recVuNeedle = attachVuNeedle(recordingSlabs[1], 0.64, -0.34, 0.007);
+
+  // Act 2 Conceptual 3D Transition: Twin Braun TG60 Anodized Reels + 3 Acoustic Pulse Rings
+  const recAnimGroup = new THREE.Group();
+  recAnimGroup.visible = false;
+  instrumentRoot.add(recAnimGroup);
+
+  const reelGeo = createReelSpoolGeo(0.245, 0.068, 0.022);
+  const reelMat = new THREE.MeshStandardMaterial({
+    color: 0xded9cf,
+    metalness: 0.88,
+    roughness: 0.24,
+    envMapIntensity: 1.35,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const reelHubMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1e23,
+    metalness: 0.6,
     roughness: 0.32,
     transparent: true,
-    opacity: 1.0,
+    opacity: 0.0,
   });
-  const needleLen = vuSlab.sh * 0.62;
-  const needleMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.0055, needleLen, 0.0045),
-    vuNeedleMat
-  );
-  needleMesh.position.y = needleLen * 0.5;
-  vuNeedlePivot.add(needleMesh);
 
-  const pivotCapMat = new THREE.MeshStandardMaterial({
-    color: 0x1b1e23,
-    metalness: 0.7,
-    roughness: 0.28,
-    transparent: true,
-    opacity: 1.0,
-  });
-  const pivotCap = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.007, 18), pivotCapMat);
-  pivotCap.rotation.x = Math.PI / 2;
-  vuNeedlePivot.add(pivotCap);
+  function makeReelUnit(xPos) {
+    const unit = new THREE.Group();
+    unit.position.set(xPos, 0.56, 0.14);
+    const spool = new THREE.Mesh(reelGeo, reelMat);
+    spool.renderOrder = 72;
+    unit.add(spool);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.032, 24), reelHubMat);
+    hub.rotation.x = Math.PI / 2;
+    hub.renderOrder = 73;
+    unit.add(hub);
+    const dot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.014, 0.036, 16),
+      new THREE.MeshStandardMaterial({ color: 0xd9681c, roughness: 0.3, transparent: true, opacity: 1.0 })
+    );
+    dot.rotation.x = Math.PI / 2;
+    dot.position.set(0, 0.03, 0);
+    dot.renderOrder = 74;
+    unit.add(dot);
+    unit.userData.dotMat = dot.material;
+    return unit;
+  }
 
-  // --- Chapter 2: Multi-Select & Vermilion Slide-to-Delete Safety Mechanism ---
-  const deleteGroup = new THREE.Group();
-  instrumentRoot.add(deleteGroup);
-  const deleteSlabs = [
-    createUiSlab({ x0: 0.055, x1: 0.945, y0: 0.195, y1: 0.565, radius: 0.028, thickness: 0.016, minZ: 0.012, maxZ: 0.16, edgeKind: 'paper', shadowScale: 1.12 }),
-    createUiSlab({ x0: 0.460, x1: 0.970, y0: 0.935, y1: 0.988, radius: 0.024, thickness: 0.028, minZ: 0.022, maxZ: 0.28, edgeKind: 'vermilion', shadowScale: 1.22 }),
+  const leftReel = makeReelUnit(-0.27);
+  const rightReel = makeReelUnit(0.27);
+  recAnimGroup.add(leftReel, rightReel);
+
+  // 3 Vermilion -> Amber Acoustic Pulse Rings
+  const recPulseRings = [];
+  const recRingColors = [0xcd3726, 0xd9681c, 0xee8a38];
+  for (let i = 0; i < 3; i++) {
+    const rMat = new THREE.MeshBasicMaterial({
+      color: recRingColors[i],
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.0085, 12, 64), rMat);
+    rMesh.position.set(0, -0.35, 0.22 + i * 0.03);
+    rMesh.renderOrder = 70 + i;
+    recAnimGroup.add(rMesh);
+    recPulseRings.push({ mesh: rMesh, mat: rMat, phase: i * 0.22 });
+  }
+
+  /* =====================================================================
+     ACT 3 (BIG BANG): WORD-MATRIX SLABS + 12 FLYING 3D MECHANICAL KEYCAPS
+     ===================================================================== */
+  const bigbangGroup = new THREE.Group();
+  instrumentRoot.add(bigbangGroup);
+
+  const bigbangSlabs = [
+    // 15-Keycap Big Bang Matrix + Word Micro-Action Bar
+    createUiSlab({ x0: 0.0556, x1: 0.9444, y0: 0.1949, y1: 0.3604, radius: 0.026, thickness: 0.024, minZ: 0.014, maxZ: 0.30, edgeKind: 'orange', shadowScale: 1.15 }),
+    // Bottom 4 ET66 Physical Keys (Back / Play / Save / Share)
+    createUiSlab({ x0: 0.0300, x1: 0.9722, y0: 0.8922, y1: 0.9483, radius: 0.022, thickness: 0.020, minZ: 0.012, maxZ: 0.22, edgeKind: 'alu', shadowScale: 1.12 }),
   ];
-  deleteSlabs.forEach((s) => deleteGroup.add(s.container));
+  bigbangSlabs.forEach((s) => bigbangGroup.add(s.container));
 
-  // --- Chapter 3A: Kodak 35mm Film Share Workshop ---
+  // Act 3 Conceptual 3D Transition: 12 Sculpted 3D Braun Mechanical Keycaps Exploding & Magnetically Snapping Home
+  const bigbangAnimGroup = new THREE.Group();
+  bigbangAnimGroup.visible = false;
+  instrumentRoot.add(bigbangAnimGroup);
+
+  const keycapGeo = (() => {
+    const s = createRoundedRectShape(0.165, 0.074, 0.016);
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.009,
+      bevelSize: 0.008,
+      bevelSegments: 3,
+      curveSegments: 10,
+    });
+    g.center();
+    return g;
+  })();
+
+  const orangeKeyIndices = new Set([1, 4, 6, 9]);
+  const bigbangKeycaps = [];
+  const bbOriginX = 0;
+  const bbOriginY = (0.5 - (0.1949 + 0.3604) * 0.5) * H; // exact center of Big Bang matrix
+
+  for (let i = 0; i < 12; i++) {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const isOrange = orangeKeyIndices.has(i);
+    const kMat = new THREE.MeshStandardMaterial({
+      color: isOrange ? 0xd9681c : 0x252932,
+      metalness: isOrange ? 0.25 : 0.42,
+      roughness: isOrange ? 0.32 : 0.38,
+      envMapIntensity: 1.15,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const kMesh = new THREE.Mesh(keycapGeo, kMat);
+    kMesh.renderOrder = 75 + i;
+    bigbangAnimGroup.add(kMesh);
+
+    const homeX = bbOriginX + (col - 1.5) * 0.21;
+    const homeY = bbOriginY + (1 - row) * 0.105;
+    const angle = ((col - 1.5) * 0.62) + (row - 1) * 0.35;
+    const burstDistX = (col - 1.5) * 0.34 + Math.sin(i * 1.9) * 0.12;
+    const burstDistY = (1 - row) * 0.28 + Math.cos(i * 2.3) * 0.11;
+    const burstZ = 0.44 + (i % 3) * 0.14;
+
+    bigbangKeycaps.push({
+      mesh: kMesh,
+      mat: kMat,
+      homeX,
+      homeY,
+      burstX: homeX + burstDistX,
+      burstY: homeY + burstDistY,
+      burstZ,
+      spinX: (row - 1) * 1.15 + Math.sin(i) * 0.6,
+      spinY: angle * 1.4,
+      spinZ: ((i % 2 === 0 ? 1 : -1) * 0.65),
+    });
+  }
+
+  /* =====================================================================
+     ACT 4 (FILM WORKSHOP): KODAK FRAME / COLLECTION STRIP + 35MM FILM SWEEP
+     ===================================================================== */
   const workshopGroup = new THREE.Group();
   instrumentRoot.add(workshopGroup);
   const workshopSlabs = [
@@ -527,7 +783,6 @@ function initShowcase3D() {
   ];
   workshopSlabs.forEach((s) => workshopGroup.add(s.container));
 
-  // --- Chapter 3B: Collection Long Card Strip ---
   const collectionGroup = new THREE.Group();
   instrumentRoot.add(collectionGroup);
   const collectionSlabs = [
@@ -535,23 +790,149 @@ function initShowcase3D() {
   ];
   collectionSlabs.forEach((s) => collectionGroup.add(s.container));
 
-  // --- Chapter 4: Braun Tactile V3 Settings Panel ---
-  const settingsGroup = new THREE.Group();
-  instrumentRoot.add(settingsGroup);
-  const settingsSlabs = [
-    createUiSlab({ x0: 0.040, x1: 0.960, y0: 0.500, y1: 0.890, radius: 0.028, thickness: 0.022, minZ: 0.016, maxZ: 0.25, edgeKind: 'alu', shadowScale: 1.12 }),
-  ];
-  settingsSlabs.forEach((s) => settingsGroup.add(s.container));
+  // Act 4 Conceptual 3D Transition: 35mm Perforated Darkroom Film Strip Sweeping Across
+  const filmAnimGroup = new THREE.Group();
+  filmAnimGroup.visible = false;
+  instrumentRoot.add(filmAnimGroup);
 
+  const filmStripMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1410,
+    emissive: 0x3a1c08,
+    emissiveIntensity: 0.45,
+    metalness: 0.35,
+    roughness: 0.22,
+    transparent: true,
+    opacity: 0.0,
+  });
+  const filmStripMesh = new THREE.Mesh(createFilmStripGeo(2.55, 0.84), filmStripMat);
+  filmStripMesh.position.set(0, 0.02, 0.36);
+  filmStripMesh.renderOrder = 80;
+  filmAnimGroup.add(filmStripMesh);
+
+  // Subtle warm darkroom amber backlight strip behind film perforations
+  const filmGlowMat = new THREE.MeshBasicMaterial({
+    color: 0xd9681c,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const filmGlowMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.42, 0.64), filmGlowMat);
+  filmGlowMesh.position.set(0, 0.02, 0.345);
+  filmGlowMesh.renderOrder = 79;
+  filmAnimGroup.add(filmGlowMesh);
+
+  /* =====================================================================
+     ACT 5 (WATCH & ECOSYSTEM): DUAL 3D OBSIDIAN WATCH PLAQUES + SYNC ARCS
+     ===================================================================== */
+  const watchStageGroup = new THREE.Group();
+  watchStageGroup.visible = false;
+  stagePivot.add(watchStageGroup);
+
+  const watchUltraTexUniform = { value: placeholderTex };
+  const watchGalaxyTexUniform = { value: placeholderTex };
+
+  function createWatchPlaque(aspect, texUniform, accentColor) {
+    const pw = 1.62;
+    const ph = pw / aspect;
+    const radius = 0.082;
+    const depth = 0.044;
+    const bevel = 0.01;
+    const core = depth - bevel * 2;
+
+    const group = new THREE.Group();
+
+    const pShadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+    });
+    const pShadow = new THREE.Mesh(new THREE.PlaneGeometry(pw * 1.18, ph * 1.24), pShadowMat);
+    pShadow.position.set(0.04, -0.06, -0.04);
+    pShadow.renderOrder = 10;
+    group.add(pShadow);
+
+    const frameShape = createRoundedRectShape(pw - bevel * 2, ph - bevel * 2, radius - bevel);
+    const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
+      depth: core,
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 4,
+      curveSegments: 22,
+    });
+    frameGeo.translate(0, 0, -core / 2);
+
+    const frameMat = new THREE.MeshStandardMaterial({
+      color: 0x191d24,
+      metalness: 0.82,
+      roughness: 0.28,
+      envMapIntensity: 1.25,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+    frameMesh.renderOrder = 12;
+    group.add(frameMesh);
+
+    // Subtle hairline accent trim along top edge
+    const trimMat = new THREE.MeshBasicMaterial({
+      color: accentColor,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const trimMesh = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.26, 0.008), trimMat);
+    trimMesh.position.set(0, ph / 2 - 0.022, depth / 2 + 0.0025);
+    trimMesh.renderOrder = 15;
+    group.add(trimMesh);
+
+    const alphaUniform = { value: 0.0 };
+    const padX = 0.036;
+    const padY = 0.036;
+    const imgGeo = createSliceFaceGeo(pw - padX * 2, ph - padY * 2, radius - 0.022, 0, 1, 0, 1, false);
+    const imgMat = createSingleTexShaderMat(texUniform, alphaUniform);
+    const imgMesh = new THREE.Mesh(imgGeo, imgMat);
+    imgMesh.position.z = depth / 2 + 0.0018;
+    imgMesh.renderOrder = 14;
+    group.add(imgMesh);
+
+    return { group, frameMat, trimMat, pShadowMat, alphaUniform };
+  }
+
+  // Exact native aspect ratios: 1280/653 (Ultra) and 1280/515 (Galaxy) -> ZERO cropping!
+  const ultraPlaque = createWatchPlaque(1280 / 653, watchUltraTexUniform, 0xd9681c);
+  const galaxyPlaque = createWatchPlaque(1280 / 515, watchGalaxyTexUniform, 0xcd3726);
+  watchStageGroup.add(ultraPlaque.group, galaxyPlaque.group);
+
+  // Act 5 Conceptual 3D Transition: Braun-Orange Cross-Device Sync Pulse Arcs
+  const watchSyncArcs = [];
+  for (let i = 0; i < 2; i++) {
+    const aMat = new THREE.MeshBasicMaterial({
+      color: i === 0 ? 0xd9681c : 0xf09348,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const aMesh = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.009, 12, 72), aMat);
+    aMesh.rotation.set(i === 0 ? 0.55 : -0.45, i === 0 ? -0.35 : 0.4, 0);
+    aMesh.renderOrder = 68 + i;
+    watchStageGroup.add(aMesh);
+    watchSyncArcs.push({ mesh: aMesh, mat: aMat, phase: i * 0.2 });
+  }
+
+  /* =====================================================================
+     SLAB GROUP REGISTRY & DETERMINISTIC RENDER ORDER
+     ===================================================================== */
   const ALL_GROUPS = [
     { key: 'home', group: homeGroup, slabs: homeSlabs, weight: 1, targetWeight: 1 },
-    { key: 'delete', group: deleteGroup, slabs: deleteSlabs, weight: 0, targetWeight: 0 },
+    { key: 'recording', group: recordingGroup, slabs: recordingSlabs, weight: 0, targetWeight: 0 },
+    { key: 'bigbang', group: bigbangGroup, slabs: bigbangSlabs, weight: 0, targetWeight: 0 },
     { key: 'workshop', group: workshopGroup, slabs: workshopSlabs, weight: 0, targetWeight: 0 },
     { key: 'collection', group: collectionGroup, slabs: collectionSlabs, weight: 0, targetWeight: 0 },
-    { key: 'settings', group: settingsGroup, slabs: settingsSlabs, weight: 0, targetWeight: 0 },
   ];
 
-  // Assign deterministic back-to-front renderOrder by maxZ within each group
   ALL_GROUPS.forEach((entry) => {
     const ordered = [...entry.slabs].sort((a, b) => a.maxZ - b.maxZ);
     ordered.forEach((slab, idx) => {
@@ -561,8 +942,6 @@ function initShowcase3D() {
       slab.faceMesh.renderOrder = baseOrder + 2;
     });
   });
-  needleMesh.renderOrder = 60;
-  pivotCap.renderOrder = 61;
 
   // Soft floor contact shadow
   const floorShadowMat = new THREE.MeshBasicMaterial({
@@ -571,49 +950,54 @@ function initShowcase3D() {
     opacity: 0.66,
     depthWrite: false,
   });
-  const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), floorShadowMat);
+  const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.58), floorShadowMat);
   floorShadow.rotation.x = -Math.PI / 2;
   floorShadow.position.set(0, -H / 2 - 0.18, 0);
   scene.add(floorShadow);
 
   /* =====================================================================
-     CHAPTER CHOREOGRAPHY & STATE MACHINE
+     5-ACT CHOREOGRAPHY & STATE MACHINE
      ===================================================================== */
   const CHAPTER_CONFIG = {
-    0: { // Overview (Hero — flush razor-sharp assembled 3D software instrument)
+    0: { // Prologue: Core Concept (razor-sharp assembled Braun instrument + live VU needle)
       rotY: -0.18,
       rotX: 0.04,
       offsetY: 0.0,
       zoom: 1.03,
       defaultExplode: 0.0,
+      animDur: 0.0,
     },
-    1: { // 5-Layer Architecture Explosion (dramatic architectural oblique angle)
-      rotY: -0.54,
-      rotX: 0.15,
-      offsetY: 0.0,
-      zoom: 0.94,
-      defaultExplode: 1.0,
+    1: { // Act 2: Core Capture & Offline Reminders (shot-recording.webp)
+      rotY: -0.32,
+      rotX: 0.07,
+      offsetY: 0.03,
+      zoom: 1.03,
+      defaultExplode: 0.90,
+      animDur: 1.35,
     },
-    2: { // Multi-select Slide-to-Delete
-      rotY: 0.34,
-      rotX: -0.09,
-      offsetY: 0.12,
-      zoom: 1.05,
+    2: { // Act 3: Big Bang Word Explosion (shot-bigbang.webp)
+      rotY: 0.30,
+      rotX: 0.07,
+      offsetY: -0.02,
+      zoom: 1.04,
       defaultExplode: 0.92,
+      animDur: 1.30,
     },
-    3: { // Film Share Studio / Collection Long
-      rotY: -0.34,
+    3: { // Act 4: Film Share Workshop / Collection Strip
+      rotY: -0.32,
       rotX: 0.06,
       offsetY: 0.02,
       zoom: 1.03,
       defaultExplode: 0.92,
+      animDur: 1.20,
     },
-    4: { // Braun Tactile V3 Settings
-      rotY: 0.32,
-      rotX: 0.08,
-      offsetY: -0.04,
-      zoom: 1.04,
-      defaultExplode: 0.92,
+    4: { // Act 5: Watch & Multi-Device Ecosystem (Dual 3D Obsidian Watch Plaques)
+      rotY: -0.12,
+      rotX: 0.05,
+      offsetY: 0.0,
+      zoom: 0.96,
+      defaultExplode: 0.0,
+      animDur: 1.15,
     },
   };
 
@@ -628,7 +1012,11 @@ function initShowcase3D() {
     window.FlashMemoState && window.FlashMemoState.studioMode === 'collection'
       ? 'collection'
       : 'workshop';
-  let explodeOverride = null; // null | 0 | 1
+  let currentWatchMode =
+    window.FlashMemoState && ['both', 'ultra', 'galaxy'].includes(window.FlashMemoState.watchMode)
+      ? window.FlashMemoState.watchMode
+      : 'both';
+  let explodeOverride = null;
 
   let themeTarget = currentTheme === 'dark' ? 1 : 0;
   let themeCurrent = themeTarget;
@@ -639,8 +1027,19 @@ function initShowcase3D() {
   let camOffsetY = initCfg.offsetY;
   let camZoom = initCfg.zoom;
   let explodeCurrent = initCfg.defaultExplode;
+  let watchBlend = currentChapter === 4 ? 1.0 : 0.0;
 
-  // Texture loader & crossfade state
+  // Act conceptual animation state
+  let actAnimClock = urlAnimMode === 'mid' ? 0.5 : 99.0;
+  let lockAnimMid = urlAnimMode === 'mid';
+
+  function triggerActAnim() {
+    lockAnimMid = false;
+    actAnimClock = 0.0;
+    if (isVisible && !document.hidden) startLoop();
+  }
+
+  // Texture loader & cache (NoColorSpace for razor-sharp, zero-washout sRGB!)
   const loader = new THREE.TextureLoader();
   const texCache = new Map();
   let activeTexUrl = '';
@@ -670,32 +1069,48 @@ function initShowcase3D() {
   }
 
   function resolveActiveShotUrl() {
-    if (currentChapter === 0 || currentChapter === 1) {
+    if (currentChapter === 0) {
       return currentTheme === 'dark' ? SHOTS.heroDark : HERO_LIGHT_SRC[currentLang];
     }
-    if (currentChapter === 2) return SHOTS.multiDelete;
+    if (currentChapter === 1) return SHOTS.recording;
+    if (currentChapter === 2) return SHOTS.bigbang;
     if (currentChapter === 3) {
       return currentStudioMode === 'collection' ? SHOTS.collectionLong : SHOTS.shareWorkshop;
-    }
-    if (currentChapter === 4) {
-      return currentTheme === 'dark' ? SHOTS.settingsDark : SHOTS.settingsLight;
     }
     return HERO_LIGHT_SRC[currentLang];
   }
 
   function resolveActiveGroupKey() {
-    if (currentChapter === 0 || currentChapter === 1) return 'home';
-    if (currentChapter === 2) return 'delete';
+    if (currentChapter === 0) return 'home';
+    if (currentChapter === 1) return 'recording';
+    if (currentChapter === 2) return 'bigbang';
     if (currentChapter === 3) return currentStudioMode === 'collection' ? 'collection' : 'workshop';
-    return 'settings';
+    return 'none';
   }
 
   function resolveCurrentLightboxIndex() {
-    if (currentChapter === 0 || currentChapter === 1) return currentTheme === 'dark' ? 1 : 0;
-    if (currentChapter === 2) return 2;
-    if (currentChapter === 3) return currentStudioMode === 'collection' ? 4 : 3;
-    if (currentChapter === 4) return currentTheme === 'dark' ? 6 : 5;
+    if (currentChapter === 0) return currentTheme === 'dark' ? 1 : 0;
+    if (currentChapter === 1) return 2;
+    if (currentChapter === 2) return 3;
+    if (currentChapter === 3) return currentStudioMode === 'collection' ? 5 : 4;
+    if (currentChapter === 4) return currentWatchMode === 'galaxy' ? 7 : 6;
     return 0;
+  }
+
+  function ensureWatchTexturesLoaded(onBothReady) {
+    let loaded = 0;
+    const check = () => {
+      loaded++;
+      if (loaded >= 2 && onBothReady) onBothReady();
+    };
+    loadTexture(SHOTS.watchUltra, (tex) => {
+      watchUltraTexUniform.value = tex;
+      check();
+    });
+    loadTexture(SHOTS.watchGalaxy, (tex) => {
+      watchGalaxyTexUniform.value = tex;
+      check();
+    });
   }
 
   function reveal3DStage() {
@@ -705,6 +1120,7 @@ function initShowcase3D() {
     stageVisual.classList.add('is-3d-ready');
     setTimeout(() => {
       Object.values(SHOTS).forEach((u) => loadTexture(u));
+      ensureWatchTexturesLoaded();
     }, 350);
   }
 
@@ -716,6 +1132,14 @@ function initShowcase3D() {
         g.weight = g.targetWeight;
       }
     });
+
+    if (currentChapter === 4) {
+      ensureWatchTexturesLoaded(() => {
+        if (!revealed) reveal3DStage();
+        if (isVisible && !document.hidden) startLoop();
+      });
+      return;
+    }
 
     const targetUrl = resolveActiveShotUrl();
     if (targetUrl === activeTexUrl && revealed) return;
@@ -739,7 +1163,7 @@ function initShowcase3D() {
     });
   }
 
-  // Initial load of active chapter texture first (other textures preload only after first paint!)
+  // First-frame priority load of initial chapter texture!
   syncTextureAndGroups(true);
 
   // Pointer hover parallax + 3D drag rotation + click-to-lightbox
@@ -828,24 +1252,35 @@ function initShowcase3D() {
     stageVisual.classList.remove('is-3d-ready');
   });
 
-  // Responsive camera framing
+  // Responsive camera framing (avoid redundant setSize wipes & always re-render synchronously after resize!)
   let baseCamDist = 5.15;
+  let lastCanvasW = 0;
+  let lastCanvasH = 0;
   function resize() {
     const w = Math.max(1, layer.clientWidth);
     const h = Math.max(1, layer.clientHeight);
+    if (w === lastCanvasW && h === lastCanvasH) return;
+    lastCanvasW = w;
+    lastCanvasH = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const fovRad = camera.fov * (Math.PI / 180);
     const fitH = (H * 1.24) / (2 * Math.tan(fovRad / 2));
-    const fitW = (W * 1.65) / (2 * Math.tan(fovRad / 2) * camera.aspect);
+    const fitW = (W * 1.82) / (2 * Math.tan(fovRad / 2) * camera.aspect);
     baseCamDist = Math.max(4.65, fitH, fitW);
     camera.updateProjectionMatrix();
+    if (revealed) renderFrame(performance.now());
   }
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(layer);
 
-  // Render loop with viewport & tab visibility pause
+  // Smooth watch plaque animation state
+  const watchState = {
+    ultraX: -0.06, ultraY: 0.47, ultraZ: 0.1, ultraScale: 0.94, ultraOp: 1,
+    galaxyX: 0.06, galaxyY: -0.45, galaxyZ: 0.16, galaxyScale: 0.94, galaxyOp: 1,
+  };
+
   let isVisible = true;
   let rafId = 0;
   let lastTs = performance.now();
@@ -859,51 +1294,69 @@ function initShowcase3D() {
 
     // 1. Cross-fade screen texture smoothly
     if (blendProgress < 1.0) {
-      blendProgress = Math.min(1.0, blendProgress + dt * 3.6);
-      // Smoothstep easing
+      blendProgress = Math.min(1.0, blendProgress + dt * 4.0);
       const ease = blendProgress * blendProgress * (3 - 2 * blendProgress);
       sharedTexUniforms.uBlend.value = ease;
     }
 
-    // 2. Smooth theme transition for chassis aluminum & paper edges
+    // 2. Smooth theme transition
     const themeRate = 1 - Math.exp(-dt * 6.0);
     themeCurrent += (themeTarget - themeCurrent) * themeRate;
     baseBodyMat.color.copy(lightAluColor).lerp(darkAluColor, themeCurrent);
     rimLight.color.copy(lightRimColor).lerp(darkRimColor, themeCurrent);
     rimLight.intensity = 0.85 + themeCurrent * 0.42;
 
-    // 3. Chapter camera pose & explode interpolation
+    // 3. Chapter camera pose, explode & Act 5 Watch Stage blend
     const cfg = CHAPTER_CONFIG[currentChapter] || CHAPTER_CONFIG[0];
     const targetExplode = explodeOverride !== null ? explodeOverride : cfg.defaultExplode;
-    // If user forces explode on Chapter 0, give a gentle extra angle so Z layers shine clearly
-    const extraExplodeAngle =
-      currentChapter === 0 && targetExplode > 0.65 ? -0.24 : 0;
+    const extraExplodeAngle = currentChapter === 0 && targetExplode > 0.65 ? -0.34 : 0;
 
-    const poseRate = 1 - Math.exp(-dt * 4.8);
+    const poseRate = 1 - Math.exp(-dt * 5.0);
     camRotY += (cfg.rotY + extraExplodeAngle - camRotY) * poseRate;
     camRotX += (cfg.rotX - camRotX) * poseRate;
     camOffsetY += (cfg.offsetY - camOffsetY) * poseRate;
     camZoom += (cfg.zoom - camZoom) * poseRate;
-    explodeCurrent += (targetExplode - explodeCurrent) * (1 - Math.exp(-dt * 5.2));
+    explodeCurrent += (targetExplode - explodeCurrent) * (1 - Math.exp(-dt * 5.4));
 
-    // Dim the underlying base plate cleanly when modules lift out so foreground 3D layers pop with zero visual noise
-    baseDimUniform.value = explodeCurrent * 0.54;
+    const watchTarget = currentChapter === 4 ? 1.0 : 0.0;
+    watchBlend += (watchTarget - watchBlend) * (1 - Math.exp(-dt * 7.5));
+    const phoneVis = 1.0 - watchBlend;
 
-    // 4. Update all chapter module groups (zero double-ghosting when assembled; crisp solid lift when exploded!)
+    // Phone instrument gracefully recedes into depth when Act 5 Dual Watch Stage takes over
+    instrumentRoot.visible = phoneVis > 0.015;
+    instrumentRoot.position.z = -watchBlend * 1.45;
+    const phoneScale = 1.0 - watchBlend * 0.28;
+    instrumentRoot.scale.set(phoneScale, phoneScale, phoneScale);
+    baseBodyMat.opacity = phoneVis;
+    baseAlphaUniform.value = phoneVis;
+    baseDimUniform.value = explodeCurrent * 0.52;
+
+    // 4. Advance Act Conceptual Transition Animation Progress p ∈ [0, 1]
+    const dur = cfg.animDur || 1.2;
+    let p = 1.0;
+    if (currentChapter >= 1 && dur > 0) {
+      if (lockAnimMid) {
+        p = 0.46;
+      } else if (actAnimClock < dur) {
+        actAnimClock = Math.min(dur, actAnimClock + dt);
+        p = actAnimClock / dur;
+      }
+    }
+
+    // 5. Update Functional UI Slabs (Zero double-ghosting when assembled!)
     const groupRate = 1 - Math.exp(-dt * 14.0);
-    // Smooth fade-in of extruded UI slabs only once explosion begins (> 0.02), keeping Assembled mode 100% razor sharp!
     const rawSlabT = Math.max(0, Math.min(1, (explodeCurrent - 0.02) / 0.16));
     const slabReveal = rawSlabT * rawSlabT * (3 - 2 * rawSlabT);
 
     for (const entry of ALL_GROUPS) {
       entry.weight += (entry.targetWeight - entry.weight) * groupRate;
-      const active = entry.weight > 0.008;
+      const active = entry.weight > 0.008 && phoneVis > 0.02;
       entry.group.visible = active;
       if (!active) continue;
 
-      const w = entry.weight;
+      const w = entry.weight * phoneVis;
       const slabOpacity = w * slabReveal;
-      const liftT = explodeCurrent * w;
+      const liftT = explodeCurrent * entry.weight;
 
       for (const slab of entry.slabs) {
         const z = slab.minZ * slabReveal + (slab.maxZ - slab.minZ * slabReveal) * liftT;
@@ -920,27 +1373,162 @@ function initShowcase3D() {
           slab.slabEdgeMat.color.copy(edgeColors.aluLight).lerp(edgeColors.aluDark, themeCurrent);
         }
 
-        // Physical elevation drop shadow behind the lifted slab (clean 0 when assembled)
         slab.shadowMesh.visible = showSlab;
         slab.shadowMesh.position.set(z * 0.09, -z * 0.11, Math.max(0.0004, z * 0.08));
         slab.shadowMat.opacity = Math.min(0.48, z * 1.9) * slabOpacity;
       }
 
       if (entry.key === 'home') {
-        // Keep the live 3D analog VU needle alive & crisp in BOTH Assembled and Exploded states!
-        vuNeedleMat.opacity = w;
-        pivotCapMat.opacity = w;
-        vuNeedlePivot.position.z = (slabReveal > 0.01 ? vuSlab.thickness : 0.003) + 0.0045;
-        const needleAngle =
-          -0.12 +
-          Math.sin(t * 2.15) * 0.28 +
-          Math.sin(t * 4.7) * 0.11 +
-          Math.cos(t * 1.35) * 0.08;
-        vuNeedlePivot.rotation.z = -needleAngle;
+        homeVuNeedle.nMat.opacity = w;
+        homeVuNeedle.capMat.opacity = w;
+        homeVuNeedle.pivot.position.z = (slabReveal > 0.01 ? homeVuNeedle.targetSlab.thickness : 0.003) + 0.0045;
+        const ang = -0.12 + Math.sin(t * 2.15) * 0.28 + Math.sin(t * 4.7) * 0.11 + Math.cos(t * 1.35) * 0.08;
+        homeVuNeedle.pivot.rotation.z = -ang;
+      } else if (entry.key === 'recording') {
+        recVuNeedle.nMat.opacity = w;
+        recVuNeedle.capMat.opacity = w;
+        recVuNeedle.pivot.position.z = (slabReveal > 0.01 ? recVuNeedle.targetSlab.thickness : 0.003) + 0.0055;
+        // Livelier voice-capture VU oscillation on the large recording meter
+        const ang = 0.06 + Math.sin(t * 4.2) * 0.34 + Math.sin(t * 9.3) * 0.14 + Math.cos(t * 2.4) * 0.12;
+        recVuNeedle.pivot.rotation.z = -ang;
       }
     }
 
-    // 5. Hover parallax + 3D drag spring damping
+    // 6. Act 2 Conceptual Animation: Twin TG60 Anodized Reels + 3 Acoustic Pulse Rings
+    const recAnimActive = currentChapter === 1 && p < 0.995 && phoneVis > 0.1;
+    recAnimGroup.visible = recAnimActive;
+    if (recAnimActive) {
+      const env = Math.sin(p * Math.PI); // 0 -> 1 (at 0.5) -> 0
+      const spoolScale = 0.72 + env * 0.32;
+      const spoolSpin = lockAnimMid ? 0.85 + t * 2.4 : p * 5.2 + t * 1.2;
+      leftReel.rotation.z = -spoolSpin;
+      rightReel.rotation.z = -spoolSpin * 1.05 + 0.4;
+      leftReel.scale.setScalar(spoolScale);
+      rightReel.scale.setScalar(spoolScale);
+      leftReel.position.z = 0.06 + env * 0.16;
+      rightReel.position.z = 0.06 + env * 0.16;
+      reelMat.opacity = Math.min(1, env * 1.35);
+      reelHubMat.opacity = Math.min(1, env * 1.35);
+      leftReel.userData.dotMat.opacity = Math.min(1, env * 1.35);
+      rightReel.userData.dotMat.opacity = Math.min(1, env * 1.35);
+
+      for (const ring of recPulseRings) {
+        const rp = Math.max(0, Math.min(1, (p - ring.phase) / 0.65));
+        const rScale = 0.55 + rp * 2.35;
+        ring.mesh.scale.setScalar(rScale);
+        ring.mat.opacity = Math.sin(rp * Math.PI) * 0.72 * env;
+      }
+    }
+
+    // 7. Act 3 Conceptual Animation: 12 3D Mechanical Keycaps Exploding & Magnetically Snapping Home
+    const bbAnimActive = currentChapter === 2 && p < 0.995 && phoneVis > 0.1;
+    bigbangAnimGroup.visible = bbAnimActive;
+    if (bbAnimActive) {
+      // Burst out fast (0 -> 0.42), magnetic spring return home (0.42 -> 0.95)
+      let burstAmt;
+      if (p < 0.42) {
+        const u = p / 0.42;
+        burstAmt = 1 - Math.pow(1 - u, 3);
+      } else {
+        const u = Math.min(1, (p - 0.42) / 0.52);
+        burstAmt = 1 - (u * u * (3 - 2 * u));
+      }
+      const alphaEnv = p < 0.1 ? p / 0.1 : p > 0.84 ? Math.max(0, (1 - p) / 0.16) : 1.0;
+
+      for (const kc of bigbangKeycaps) {
+        kc.mesh.position.set(
+          kc.homeX + (kc.burstX - kc.homeX) * burstAmt,
+          kc.homeY + (kc.burstY - kc.homeY) * burstAmt,
+          0.18 + kc.burstZ * burstAmt
+        );
+        kc.mesh.rotation.set(
+          kc.spinX * burstAmt,
+          kc.spinY * burstAmt,
+          kc.spinZ * burstAmt
+        );
+        kc.mat.opacity = alphaEnv;
+      }
+    }
+
+    // 8. Act 4 Conceptual Animation: 35mm Perforated Darkroom Film Strip Sweeping Across
+    const filmAnimActive = currentChapter === 3 && p < 0.995 && phoneVis > 0.1;
+    filmAnimGroup.visible = filmAnimActive;
+    if (filmAnimActive) {
+      // S-curve sweep from left (-1.55) pause at center (0.0) to right (+1.55)
+      const centered = p - 0.5;
+      const sweepX = (centered * 2.2 + Math.pow(centered * 2.0, 3) * 0.95) * 1.15;
+      const env = Math.sin(p * Math.PI);
+      filmStripMesh.position.x = sweepX;
+      filmStripMesh.rotation.z = -0.06 + centered * 0.08;
+      filmGlowMesh.position.x = sweepX;
+      filmGlowMesh.rotation.z = filmStripMesh.rotation.z;
+      filmStripMat.opacity = Math.min(0.92, env * 1.35);
+      filmGlowMat.opacity = env * 0.24;
+    }
+
+    // 9. Act 5: Dual 3D Obsidian Watch Stage + Braun-Orange Sync Pulse Arcs
+    watchStageGroup.visible = watchBlend > 0.015;
+    if (watchStageGroup.visible) {
+      const rateW = 1 - Math.exp(-dt * 6.5);
+      const uTarget =
+        currentWatchMode === 'ultra'
+          ? { x: 0, y: 0.03, z: 0.26, s: 1.14, op: 1.0 }
+          : currentWatchMode === 'galaxy'
+            ? { x: -0.35, y: 0.56, z: -0.45, s: 0.72, op: 0.0 }
+            : { x: -0.05, y: 0.48, z: 0.10, s: 0.94, op: 1.0 };
+
+      const gTarget =
+        currentWatchMode === 'galaxy'
+          ? { x: 0, y: 0.03, z: 0.26, s: 1.16, op: 1.0 }
+          : currentWatchMode === 'ultra'
+            ? { x: 0.35, y: -0.56, z: -0.45, s: 0.72, op: 0.0 }
+            : { x: 0.05, y: -0.44, z: 0.16, s: 0.94, op: 1.0 };
+
+      watchState.ultraX += (uTarget.x - watchState.ultraX) * rateW;
+      watchState.ultraY += (uTarget.y - watchState.ultraY) * rateW;
+      watchState.ultraZ += (uTarget.z - watchState.ultraZ) * rateW;
+      watchState.ultraScale += (uTarget.s - watchState.ultraScale) * rateW;
+      watchState.ultraOp += (uTarget.op - watchState.ultraOp) * rateW;
+
+      watchState.galaxyX += (gTarget.x - watchState.galaxyX) * rateW;
+      watchState.galaxyY += (gTarget.y - watchState.galaxyY) * rateW;
+      watchState.galaxyZ += (gTarget.z - watchState.galaxyZ) * rateW;
+      watchState.galaxyScale += (gTarget.s - watchState.galaxyScale) * rateW;
+      watchState.galaxyOp += (gTarget.op - watchState.galaxyOp) * rateW;
+
+      const uOp = watchState.ultraOp * watchBlend;
+      const gOp = watchState.galaxyOp * watchBlend;
+
+      ultraPlaque.group.visible = uOp > 0.015;
+      ultraPlaque.group.position.set(watchState.ultraX, watchState.ultraY + Math.sin(t * 1.15) * 0.018, watchState.ultraZ);
+      ultraPlaque.group.scale.setScalar(watchState.ultraScale * (0.82 + watchBlend * 0.18));
+      ultraPlaque.group.rotation.y = currentWatchMode === 'both' ? -0.09 : 0;
+      ultraPlaque.frameMat.opacity = uOp;
+      ultraPlaque.trimMat.opacity = uOp * 0.85;
+      ultraPlaque.pShadowMat.opacity = uOp * 0.45;
+      ultraPlaque.alphaUniform.value = uOp;
+
+      galaxyPlaque.group.visible = gOp > 0.015;
+      galaxyPlaque.group.position.set(watchState.galaxyX, watchState.galaxyY + Math.cos(t * 1.05) * 0.018, watchState.galaxyZ);
+      galaxyPlaque.group.scale.setScalar(watchState.galaxyScale * (0.82 + watchBlend * 0.18));
+      galaxyPlaque.group.rotation.y = currentWatchMode === 'both' ? 0.08 : 0;
+      galaxyPlaque.frameMat.opacity = gOp;
+      galaxyPlaque.trimMat.opacity = gOp * 0.85;
+      galaxyPlaque.pShadowMat.opacity = gOp * 0.45;
+      galaxyPlaque.alphaUniform.value = gOp;
+
+      // Braun-orange sync pulse arcs during Act 5 arrival
+      const syncEnv = currentChapter === 4 && p < 0.995 ? Math.sin(p * Math.PI) : 0;
+      for (const arc of watchSyncArcs) {
+        const ap = Math.max(0, Math.min(1, (p - arc.phase) / 0.78));
+        arc.mesh.visible = syncEnv > 0.01;
+        arc.mesh.scale.setScalar(0.65 + ap * 1.85);
+        arc.mesh.rotation.z = t * 0.7 + ap * 1.4;
+        arc.mat.opacity = Math.sin(ap * Math.PI) * 0.75 * watchBlend;
+      }
+    }
+
+    // 10. Hover parallax + 3D drag spring damping
     const hoverRate = 1 - Math.exp(-dt * 7.2);
     hoverX += (hoverTargetX - hoverX) * hoverRate;
     hoverY += (hoverTargetY - hoverY) * hoverRate;
@@ -949,20 +1537,20 @@ function initShowcase3D() {
     dragX += (dragTargetX - dragX) * dragRate;
     dragY += (dragTargetY - dragY) * dragRate;
 
-    // 6. Gentle Keynote floating breath
-    const floatY = Math.sin(t * 1.1) * 0.03;
-    const idleBreathY = Math.sin(t * 0.58) * 0.045;
-    const idleBreathX = Math.cos(t * 0.52) * 0.018;
+    const floatY = Math.sin(t * 1.1) * 0.028;
+    const idleBreathY = Math.sin(t * 0.58) * 0.04;
+    const idleBreathX = Math.cos(t * 0.52) * 0.016;
 
-    instrumentRoot.position.y = floatY + camOffsetY;
-    instrumentRoot.rotation.y = camRotY + idleBreathY + hoverY + dragY;
-    instrumentRoot.rotation.x = camRotX + idleBreathX + hoverX + dragX;
+    stagePivot.position.y = floatY + camOffsetY;
+    stagePivot.rotation.y = camRotY + idleBreathY + hoverY + dragY;
+    stagePivot.rotation.x = camRotX + idleBreathX + hoverX + dragX;
 
     camera.position.z = baseCamDist / camZoom;
 
     const shadowScale = 1 - floatY * 1.1;
     floorShadow.scale.set(shadowScale, shadowScale, 1);
     floorShadow.position.y = -H / 2 - 0.17 + camOffsetY * 0.3;
+    floorShadowMat.opacity = 0.64 * (1 - watchBlend * 0.35);
 
     renderer.render(scene, camera);
   }
@@ -1002,9 +1590,12 @@ function initShowcase3D() {
   return {
     setChapter(idx) {
       const clamped = Math.max(0, Math.min(4, Number(idx) || 0));
-      if (clamped === currentChapter) return;
+      const changed = clamped !== currentChapter;
       currentChapter = clamped;
       explodeOverride = null;
+      if (changed && clamped >= 1 && !lockAnimMid) {
+        actAnimClock = 0.0;
+      }
       syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
     },
@@ -1029,6 +1620,13 @@ function initShowcase3D() {
       syncTextureAndGroups(false);
       if (isVisible && !document.hidden) startLoop();
     },
+    setWatchMode(mode) {
+      currentWatchMode = ['both', 'ultra', 'galaxy'].includes(mode) ? mode : 'both';
+      if (isVisible && !document.hidden) startLoop();
+    },
+    replayActAnim() {
+      triggerActAnim();
+    },
     getCurrentLightboxIndex() {
       return resolveCurrentLightboxIndex();
     },
@@ -1036,7 +1634,7 @@ function initShowcase3D() {
 }
 
 function initAcousticBackdrop() {
-  const section = document.getElementById('horology');
+  const section = document.getElementById('acousticRibbon');
   const canvas = document.getElementById('acoustic3dCanvas');
   if (!section || !canvas) return;
 
@@ -1046,6 +1644,7 @@ function initAcousticBackdrop() {
       canvas,
       antialias: true,
       alpha: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'low-power',
     });
   } catch (_) {
@@ -1054,23 +1653,23 @@ function initAcousticBackdrop() {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
-  camera.position.set(0, 1.25, 8.6);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
+  camera.position.set(0, 0.65, 7.6);
   camera.lookAt(0, 0, 0);
 
   const COUNT = 44;
-  const barGeo = new THREE.BoxGeometry(0.056, 1.0, 0.056);
+  const barGeo = new THREE.BoxGeometry(0.052, 1.0, 0.052);
   const barMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.85,
   });
   const mesh = new THREE.InstancedMesh(barGeo, barMat, COUNT);
   scene.add(mesh);
 
   const dummy = new THREE.Object3D();
   const baseColor = new THREE.Color(0x3a404c);
-  const midColor = new THREE.Color(0x6d7482);
+  const midColor = new THREE.Color(0x707786);
   const accentColor = new THREE.Color(0xd9681c);
   const tmpColor = new THREE.Color();
 
@@ -1106,11 +1705,11 @@ function initAcousticBackdrop() {
     const scrollPhase = (window.scrollY || 0) * 0.0022;
     const focusIdx = smoothPointerX * (COUNT - 1);
 
-    const span = 12.2;
+    const span = 12.6;
     for (let i = 0; i < COUNT; i++) {
       const frac = i / (COUNT - 1);
       const x = (frac - 0.5) * span;
-      const z = -Math.pow((frac - 0.5) * 2, 2) * 1.35;
+      const z = -Math.pow((frac - 0.5) * 2, 2) * 1.1;
 
       const distFocus = Math.abs(i - focusIdx);
       const focusBoost = Math.exp(-(distFocus * distFocus) / 18);
@@ -1118,15 +1717,15 @@ function initAcousticBackdrop() {
       const waveA = Math.sin(i * 0.34 + t * 1.1 + scrollPhase);
       const waveB = Math.cos(i * 0.19 - t * 0.72);
       const envelope = 0.35 + 0.65 * Math.sin(frac * Math.PI);
-      const h = (0.36 + Math.abs(waveA * 0.55 + waveB * 0.45) * 1.55 + focusBoost * 0.85) * envelope;
+      const h = (0.3 + Math.abs(waveA * 0.55 + waveB * 0.45) * 1.15 + focusBoost * 0.65) * envelope;
 
-      dummy.position.set(x, -0.35 + h * 0.22, z);
+      dummy.position.set(x, -0.15 + h * 0.14, z);
       dummy.scale.set(1, h, 1);
-      dummy.rotation.y = (frac - 0.5) * 0.25;
+      dummy.rotation.y = (frac - 0.5) * 0.22;
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
 
-      const crest = Math.min(1, Math.max(0, (h - 0.65) * 0.75 + focusBoost * 0.55));
+      const crest = Math.min(1, Math.max(0, (h - 0.52) * 0.85 + focusBoost * 0.55));
       if (crest > 0.55) {
         tmpColor.copy(midColor).lerp(accentColor, (crest - 0.55) / 0.45);
       } else {
@@ -1185,6 +1784,9 @@ if (!prefersReducedMotion) {
       }
       if (window.FlashMemoState.studioMode) {
         showcaseController.setStudioMode(window.FlashMemoState.studioMode);
+      }
+      if (window.FlashMemoState.watchMode) {
+        showcaseController.setWatchMode(window.FlashMemoState.watchMode);
       }
     }
   }

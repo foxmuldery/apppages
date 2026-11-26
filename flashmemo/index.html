@@ -470,12 +470,37 @@
       letter-spacing: 0.06em;
     }
 
-    /* Inline Chapter Controls (Ch 3 Studio Mode Pill) */
+    /* Inline Chapter Controls (Replay Button + Studio/Watch Spring Pills) */
     .ch-control-row {
       margin-top: 22px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px 12px;
+    }
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--line);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s var(--spring);
+    }
+    .replay-btn:hover {
+      background: #ffffff;
+      border-color: var(--orange);
+      color: var(--orange-lo);
+      transform: translateY(-1px);
+    }
+    .replay-btn:active { transform: scale(0.97); }
+    .stage-dock.is-watch-act #heroThemeToggle,
+    .stage-dock.is-watch-act #explodeToggle {
+      display: none;
     }
 
     /* Right Column: Sticky 3D Instrument Stage */
@@ -617,23 +642,18 @@
     }
 
     /* =====================================================================
-       SECTION 2: OBSIDIAN DARK HOROLOGY BAND (DUAL WATCHES + 3D ACOUSTIC)
+       SLIM DARK ACOUSTIC TRANSITION RIBBON (3D 44-BAR SPECTRUM)
        ===================================================================== */
-    .dark-band {
-      background: var(--dark-bg);
-      color: var(--dark-ink);
-      padding: clamp(72px, 9vw, 118px) 0;
+    .acoustic-ribbon {
       position: relative;
+      height: 92px;
+      background: var(--dark-bg);
       overflow: hidden;
-    }
-    .dark-band::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(640px 400px at 22% 10%, rgba(217, 104, 28, 0.11), transparent 68%),
-        radial-gradient(560px 380px at 82% 85%, rgba(205, 55, 38, 0.08), transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .acoustic-3d-canvas {
       position: absolute;
@@ -641,82 +661,19 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.38;
+      opacity: 0.62;
       z-index: 0;
     }
-    .dark-band .wrap { position: relative; z-index: 1; }
-    .dark-band .sec-kicker { color: var(--orange-hi); }
-    .dark-band .sec-title { color: var(--dark-ink); }
-    .dark-band .sec-sub { color: var(--dark-muted); }
-
-    .dark-bento {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
-    }
-    .dark-card {
-      background: linear-gradient(165deg, #1c2028 0%, #15181e 100%);
-      border: 1px solid var(--dark-line);
-      border-radius: 26px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      text-align: left;
-      cursor: zoom-in;
-      transition: transform 0.45s var(--spring), border-color 0.3s ease, box-shadow 0.45s var(--spring);
-    }
-    .dark-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
-    }
-    .watch-frame {
-      border-radius: 18px;
-      overflow: hidden;
-      background: #15181e;
-      aspect-ratio: 16 / 9;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .watch-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      transition: transform 0.65s var(--spring);
-    }
-    .dark-card:hover .watch-frame img {
-      transform: scale(1.028);
-    }
-    .dark-card-foot {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .dark-card-title {
-      margin: 0 0 4px;
-      font-size: 18px;
-      font-weight: 680;
-      color: var(--dark-ink);
-      letter-spacing: -0.01em;
-    }
-    .dark-card-desc {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--dark-muted);
-      line-height: 1.55;
-    }
-    .dark-tag {
+    .acoustic-ribbon-label {
+      position: relative;
+      z-index: 1;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--orange-hi);
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-      flex-shrink: 0;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(244, 241, 234, 0.56);
+      padding: 0 20px;
+      text-align: center;
     }
 
     /* =====================================================================
@@ -1389,7 +1346,6 @@
       }
       .story-chapter:last-child { border-bottom: none; }
 
-      .dark-bento,
       .privacy-grid,
       .dl-grid,
       .feedback-grid {
@@ -1479,9 +1435,9 @@
 
       <div class="wrap">
         <div class="showcase-grid">
-          <!-- Left Column: 5 Crisp Scrollytelling Chapters -->
+          <!-- Left Column: 5 Core-Selling-Point Scrollytelling Acts -->
           <div class="showcase-chapters">
-            <!-- Chapter 0: Hero Overview -->
+            <!-- Act 1 / Prologue: Core Concept -->
             <article class="story-chapter is-hero-chapter is-active" id="ch-0" data-chapter="0">
               <div class="version-pill">
                 <span class="version-dot" aria-hidden="true"></span>
@@ -1489,7 +1445,7 @@
               </div>
               <h1 id="heroHeading">把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。</h1>
               <p class="hero-sub" data-i18n="heroSub">
-                一台装进口袋的博朗拟物语音卡片机。一键秒录、端侧离线转写，用真实质感接住每一刻灵感。
+                一台装进口袋的博朗拟物语音卡片机。拒绝臃肿文件夹与云端焦虑，用模拟 VU 表、彩色书脊纸叠与物理阻尼，接住每一次灵光。
               </p>
               <div class="hero-actions">
                 <a class="btn btn-primary" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener">
@@ -1508,36 +1464,42 @@
               </div>
             </article>
 
-            <!-- Chapter 1: 5-Layer Braun Architecture Exploded View -->
+            <!-- Act 2: Core Capture & Offline Reminders -->
             <article class="story-chapter" id="ch-1" data-chapter="1">
-              <div class="ch-eyebrow" data-i18n="ch1Kicker">LAYER 01 · ARCHITECTURE</div>
-              <h2 class="ch-title">五层精密结构，<br />软件本身即是仪器。</h2>
+              <div class="ch-eyebrow" data-i18n="ch1Kicker">01 / CORE CAPTURE</div>
+              <h2 class="ch-title">按一下实体键，<br />吐字、转写、设提醒一气呵成。</h2>
               <p class="ch-desc" data-i18n="ch1Desc">
-                向下滚动拆解机身：顶部模拟 VU 指针与深色 OLED 提醒屏实时联动，中间四张彩色书脊卡片错落叠放，底部博朗橙滑杆与朱红录音键一指盲操。
+                Android 长按电源键、iPhone 操作按钮或轻点背面一键呼出热敏录音机台。端侧 SenseVoice 100% 离线实时吐字，随口说「周五下午三点」自动排好准点提醒。
               </p>
-              <div class="layer-tags">
-                <div class="layer-tag"><span class="layer-tag-num">A</span><span data-i18n="layerA">模拟 VU + OLED</span></div>
-                <div class="layer-tag"><span class="layer-tag-num">B</span><span data-i18n="layerB">彩色书脊纸叠</span></div>
-                <div class="layer-tag"><span class="layer-tag-num">C</span><span data-i18n="layerC">四档博朗橙滑杆</span></div>
-                <div class="layer-tag"><span class="layer-tag-num">D</span><span data-i18n="layerD">朱红实体录音键</span></div>
+              <div class="ch-control-row">
+                <button type="button" class="replay-btn" data-replay-ch="1">
+                  <span aria-hidden="true">↻</span>
+                  <span data-i18n="replayRec">重播动效</span>
+                </button>
               </div>
             </article>
 
-            <!-- Chapter 2: Multi-Select & Vermilion Slide-to-Delete -->
+            <!-- Act 3: Big Bang Word Explosion -->
             <article class="story-chapter" id="ch-2" data-chapter="2">
-              <div class="ch-eyebrow" data-i18n="ch2Kicker">LAYER 02 · SAFETY DELETE</div>
-              <h2 class="ch-title">长按多选，<br />滑动确认防误删。</h2>
+              <div class="ch-eyebrow" data-i18n="ch2Kicker">02 / BIG BANG</div>
+              <h2 class="ch-title">长句一键炸开，<br />指尖点选重组灵感与标签。</h2>
               <p class="ch-desc" data-i18n="ch2Desc">
-                告别烦人弹窗与意外误触。长按任意卡片进入多选整理，只有将底部朱红安全滑杆向右推到底，伴随厚棉纸手撕棚录音效才会真正删除。
+                说完一大段话也不必费力挪光标删改。点击「大爆炸」瞬间拆成博朗立体机械键帽词块，轻点就能提炼重点、设为标签或一键重组卡片。
               </p>
+              <div class="ch-control-row">
+                <button type="button" class="replay-btn" data-replay-ch="2">
+                  <span aria-hidden="true">↻</span>
+                  <span data-i18n="replayBigbang">重播拆字</span>
+                </button>
+              </div>
             </article>
 
-            <!-- Chapter 3: Film Share Workshop & Collection Long Card -->
+            <!-- Act 4: Film Share Workshop & Collection Long Card -->
             <article class="story-chapter" id="ch-3" data-chapter="3">
-              <div class="ch-eyebrow" data-i18n="ch3Kicker">LAYER 03 · FILM STUDIO</div>
-              <h2 class="ch-title">歌词式胶片工坊，<br />与合集闪记长图。</h2>
+              <div class="ch-eyebrow" data-i18n="ch3Kicker">03 / FILM WORKSHOP</div>
+              <h2 class="ch-title">把随口说出的灵光，<br />冲印成 300DPI 胶片卡片。</h2>
               <p class="ch-desc" data-i18n="ch3Desc">
-                拨动 01–08 博朗橙推子切换 8 款 300DPI 高清胶片版式，或一键将多张闪记拼合为彩色书脊长图，把零碎灵感冲印成可收藏的作品。
+                内置 8 款歌词式胶片版式（柯达胶片、拍立得、黑胶档案等）与合集闪记长图，像洗出一张实体底片一样体面留存与分享。
               </p>
               <div class="ch-control-row">
                 <div class="spring-pill" id="studioModeToggle" role="group" aria-label="Studio Mode">
@@ -1545,28 +1507,44 @@
                   <button type="button" data-studio="workshop" aria-pressed="true" data-i18n="studioFilm">柯达胶片</button>
                   <button type="button" data-studio="collection" aria-pressed="false" data-i18n="studioLong">合集长图</button>
                 </div>
+                <button type="button" class="replay-btn" data-replay-ch="3">
+                  <span aria-hidden="true">↻</span>
+                  <span data-i18n="replayFilm">重播过片</span>
+                </button>
               </div>
             </article>
 
-            <!-- Chapter 4: Tactile Braun Settings Panel -->
+            <!-- Act 5: Watch & Multi-Device Ecosystem -->
             <article class="story-chapter" id="ch-4" data-chapter="4">
-              <div class="ch-eyebrow" data-i18n="ch4Kicker">LAYER 04 · TACTILE SETTINGS</div>
-              <h2 class="ch-title">同源博朗拟物设置，<br />日夜双色皆顺手。</h2>
+              <div class="ch-eyebrow" data-i18n="ch4Kicker">04 / WATCH &amp; ECOSYSTEM</div>
+              <h2 class="ch-title">抬腕即录，<br />手表、手机与 Mac 无缝接力。</h2>
               <p class="ch-desc" data-i18n="ch4Desc">
-                连设置页也遵循同一套工业语言：三档阻尼外观旋钮、5 竖纹博朗橙字号滑杆与带灯实体键排，点击右侧「白天 / 黑夜」可即时预览双色精工。
+                Apple Watch Ultra 精工三槽表盘、Samsung Galaxy Watch5 Pro 原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。
               </p>
+              <div class="ch-control-row">
+                <div class="spring-pill" id="watchModeToggle" role="group" aria-label="Watch Showcase">
+                  <span class="pill-thumb" aria-hidden="true"></span>
+                  <button type="button" data-watch="both" aria-pressed="true" data-i18n="watchBoth">双表总览</button>
+                  <button type="button" data-watch="ultra" aria-pressed="false">Watch Ultra</button>
+                  <button type="button" data-watch="galaxy" aria-pressed="false">Galaxy Watch</button>
+                </div>
+                <button type="button" class="replay-btn" data-replay-ch="4">
+                  <span aria-hidden="true">↻</span>
+                  <span data-i18n="replayWatch">重播同步</span>
+                </button>
+              </div>
             </article>
           </div>
 
           <!-- Right Column: Single Sticky 3D Software Instrument Stage -->
           <div class="showcase-stage-col">
-            <!-- Mobile Compact 5-Chapter Pills -->
+            <!-- Mobile Compact 5-Act Pills -->
             <div class="mobile-chapter-pills" id="mobileChapterPills" role="tablist" aria-label="Feature chapters">
-              <button type="button" class="mob-ch-btn is-active" data-goto-ch="0" data-i18n="tab0">总览</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="1" data-i18n="tab1">层次</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="2" data-i18n="tab2">删除</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="3" data-i18n="tab3">工坊</button>
-              <button type="button" class="mob-ch-btn" data-goto-ch="4" data-i18n="tab4">设置</button>
+              <button type="button" class="mob-ch-btn is-active" data-goto-ch="0" data-i18n="tab0">序章</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="1" data-i18n="tab1">录音</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="2" data-i18n="tab2">拆字</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="3" data-i18n="tab3">胶片</button>
+              <button type="button" class="mob-ch-btn" data-goto-ch="4" data-i18n="tab4">手表</button>
             </div>
 
             <div class="hero-stage-visual" id="heroStageVisual">
@@ -1584,7 +1562,7 @@
               </div>
             </div>
 
-            <div class="stage-dock">
+            <div class="stage-dock" id="stageDock">
               <div class="spring-pill" id="heroThemeToggle" role="group" aria-label="Appearance">
                 <span class="pill-thumb" aria-hidden="true"></span>
                 <button type="button" data-theme="light" aria-pressed="true" data-i18n="themeLight">白天</button>
@@ -1602,54 +1580,18 @@
       </div>
     </section>
 
-    <!-- 2. Obsidian Dark Horology Band (Dual Watchfaces + 3D Acoustic Spectrum) -->
-    <section class="dark-band" id="horology">
-      <canvas id="acoustic3dCanvas" class="acoustic-3d-canvas" aria-hidden="true"></canvas>
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div>
-            <div class="sec-kicker" data-i18n="darkKicker">02 / HOROLOGY</div>
-            <h2 class="sec-title" data-i18n="darkTitle">抬腕精工，离线秒录。</h2>
-            <p class="sec-sub" data-i18n="darkSub">为 Apple Watch Ultra 与 Galaxy Watch5 Pro 定制的德系表盘，不掏手机也能随时留声。</p>
-          </div>
-        </div>
+    <!-- Slim Dark 3D Acoustic Transition Ribbon -->
+    <div class="acoustic-ribbon" id="acousticRibbon" aria-hidden="true">
+      <canvas id="acoustic3dCanvas" class="acoustic-3d-canvas"></canvas>
+      <div class="acoustic-ribbon-label">FLASH MEMO · LOCAL-FIRST ACOUSTIC ARCHITECTURE · BRAUN STUDIO</div>
+    </div>
 
-        <div class="dark-bento">
-          <button type="button" class="dark-card reveal" data-lightbox-idx="8">
-            <div class="watch-frame">
-              <img src="/flashmemo/assets/shots/shot-watch-ultra.webp" alt="Apple Watch Ultra" />
-            </div>
-            <div class="dark-card-foot">
-              <div>
-                <h3 class="dark-card-title" data-i18n="w0Title">Apple Watch Ultra</h3>
-                <p class="dark-card-desc" data-i18n="w0Desc">精工双色表盘套装，iPhone 一键安装，抬腕离线秒录。</p>
-              </div>
-              <span class="dark-tag">WATCHOS</span>
-            </div>
-          </button>
-
-          <button type="button" class="dark-card reveal" data-lightbox-idx="9">
-            <div class="watch-frame">
-              <img src="/flashmemo/assets/shots/shot-watch-galaxy.webp" alt="Galaxy Watch5 Pro" />
-            </div>
-            <div class="dark-card-foot">
-              <div>
-                <h3 class="dark-card-title" data-i18n="w1Title">Galaxy Watch5 Pro</h3>
-                <p class="dark-card-desc" data-i18n="w1Desc">原生博朗 BN0032 三色指针表盘，3 点钟键即刻闪录。</p>
-              </div>
-              <span class="dark-tag">WEAR OS</span>
-            </div>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Privacy & Local-First Architecture -->
+    <!-- 2. Privacy & Local-First Architecture -->
     <section class="section" id="privacy">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <div class="sec-kicker" data-i18n="privKicker">03 / PRIVACY</div>
+            <div class="sec-kicker" data-i18n="privKicker">05 / PRIVACY</div>
             <h2 class="sec-title" data-i18n="privTitle">你的想法，只属于你的设备。</h2>
             <p class="sec-sub" data-i18n="privSub">默认本地离线，无需账号；云同步与官网反馈严格分区，每一份数据的去向都清晰可见。</p>
           </div>
@@ -1712,12 +1654,12 @@
       </div>
     </section>
 
-    <!-- 4. Clean Ecosystem Download -->
+    <!-- 3. Clean Ecosystem Download -->
     <section class="section" id="download">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <div class="sec-kicker" data-i18n="dlKicker">04 / DOWNLOAD</div>
+            <div class="sec-kicker" data-i18n="dlKicker">06 / DOWNLOAD</div>
             <h2 class="sec-title" data-i18n="dlTitle">全生态公测下载</h2>
             <p class="sec-sub" data-i18n="dlSub">免费开放公测，所有平台共享一致手感与三语界面。</p>
           </div>
@@ -1785,12 +1727,12 @@
       </div>
     </section>
 
-    <!-- 5. Compact FAQ (4 Essential Questions) -->
+    <!-- 4. Compact FAQ (4 Essential Questions) -->
     <section class="section" id="faq">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <div class="sec-kicker">05 / FAQ</div>
+            <div class="sec-kicker">07 / FAQ</div>
             <h2 class="sec-title" data-i18n="faqTitle">常见疑问</h2>
           </div>
         </div>
@@ -1816,12 +1758,12 @@
       </div>
     </section>
 
-    <!-- 6. Community Channel & Anonymous Feedback Mailbox -->
+    <!-- 5. Community Channel & Anonymous Feedback Mailbox -->
     <section class="section" id="feedback">
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <div class="sec-kicker" data-i18n="fbKicker">06 / COMMUNITY</div>
+            <div class="sec-kicker" data-i18n="fbKicker">08 / COMMUNITY</div>
             <h2 class="sec-title" data-i18n="fbHeading">更新频道与匿名信箱</h2>
             <p class="sec-sub" data-i18n="fbLead">订阅克制的发版频道，或免登录直接给开发者发一条想法。</p>
           </div>
@@ -1925,7 +1867,7 @@
   <!-- Fullscreen Apple-style Frosted Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="lb-top">
-      <div class="lb-counter" id="lbCounter">01 / 10</div>
+      <div class="lb-counter" id="lbCounter">01 / 08</div>
       <button type="button" class="lb-close" id="lbClose" aria-label="Close">✕</button>
     </div>
     <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
@@ -1961,64 +1903,58 @@
           navFeedback: '反馈',
           navCta: '下载',
           heroHeadingHtml: '把一闪而过的念头，<br /><span class="accent">冲印</span>成手心的卡片。',
-          heroSub: '一台装进口袋的博朗拟物语音卡片机。一键秒录、端侧离线转写，用真实质感接住每一刻灵感。',
+          heroSub: '一台装进口袋的博朗拟物语音卡片机。拒绝臃肿文件夹与云端焦虑，用模拟 VU 表、彩色书脊纸叠与物理阻尼，接住每一次灵光。',
           heroIosBtn: 'Apple TestFlight',
           heroAndroidLabel: (size) => `Android 离线版 (${size})`,
           spec1: '纯离线转写',
           spec2: '零账号本地优先',
           spec3: '手机 / 手表 / Mac',
-          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
-          ch1TitleHtml: '五层精密结构，<br />软件本身即是仪器。',
-          ch1Desc: '向下滚动拆解机身：顶部模拟 VU 指针与深色 OLED 提醒屏实时联动，中间四张彩色书脊卡片错落叠放，底部博朗橙滑杆与朱红录音键一指盲操。',
-          layerA: '模拟 VU + OLED',
-          layerB: '彩色书脊纸叠',
-          layerC: '四档博朗橙滑杆',
-          layerD: '朱红实体录音键',
-          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
-          ch2TitleHtml: '长按多选，<br />滑动确认防误删。',
-          ch2Desc: '告别烦人弹窗与意外误触。长按任意卡片进入多选整理，只有将底部朱红安全滑杆向右推到底，伴随厚棉纸手撕棚录音效才会真正删除。',
-          ch3Kicker: 'LAYER 03 · FILM STUDIO',
-          ch3TitleHtml: '歌词式胶片工坊，<br />与合集闪记长图。',
-          ch3Desc: '拨动 01–08 博朗橙推子切换 8 款 300DPI 高清胶片版式，或一键将多张闪记拼合为彩色书脊长图，把零碎灵感冲印成可收藏的作品。',
+          ch1Kicker: '01 / CORE CAPTURE',
+          ch1TitleHtml: '按一下实体键，<br />吐字、转写、设提醒一气呵成。',
+          ch1Desc: 'Android 长按电源键、iPhone 操作按钮或轻点背面一键呼出热敏录音机台。端侧 SenseVoice 100% 离线实时吐字，随口说「周五下午三点」自动排好准点提醒。',
+          replayRec: '重播动效',
+          ch2Kicker: '02 / BIG BANG',
+          ch2TitleHtml: '长句一键炸开，<br />指尖点选重组灵感与标签。',
+          ch2Desc: '说完一大段话也不必费力挪光标删改。点击「大爆炸」瞬间拆成博朗立体机械键帽词块，轻点就能提炼重点、设为标签或一键重组卡片。',
+          replayBigbang: '重播拆字',
+          ch3Kicker: '03 / FILM WORKSHOP',
+          ch3TitleHtml: '把随口说出的灵光，<br />冲印成 300DPI 胶片卡片。',
+          ch3Desc: '内置 8 款歌词式胶片版式（柯达胶片、拍立得、黑胶档案等）与合集闪记长图，像洗出一张实体底片一样体面留存与分享。',
           studioFilm: '柯达胶片',
           studioLong: '合集长图',
-          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
-          ch4TitleHtml: '同源博朗拟物设置，<br />日夜双色皆顺手。',
-          ch4Desc: '连设置页也遵循同一套工业语言：三档阻尼外观旋钮、5 竖纹博朗橙字号滑杆与带灯实体键排，点击右侧「白天 / 黑夜」可即时预览双色精工。',
-          tab0: '总览',
-          tab1: '层次',
-          tab2: '删除',
-          tab3: '工坊',
-          tab4: '设置',
+          replayFilm: '重播过片',
+          ch4Kicker: '04 / WATCH & ECOSYSTEM',
+          ch4TitleHtml: '抬腕即录，<br />手表、手机与 Mac 无缝接力。',
+          ch4Desc: 'Apple Watch Ultra 精工三槽表盘、Samsung Galaxy Watch5 Pro 原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。',
+          watchBoth: '双表总览',
+          replayWatch: '重播同步',
+          tab0: '序章',
+          tab1: '录音',
+          tab2: '拆字',
+          tab3: '胶片',
+          tab4: '手表',
           themeLight: '白天',
           themeDark: '黑夜',
           viewMerged: '合体',
           viewExploded: '拆解',
           tapZoom: '拖拽 3D 旋转 · 点击放大',
-          s0Title: '日间主机',
+          s0Title: '序章 · 日间主机',
           s0Desc: '暖纸卡盒与博朗橙分类滑杆',
-          s1Title: '黑夜主机',
+          s1Title: '序章 · 黑夜主机',
           s1Desc: '低眩光深空灰，深夜静谧记录',
-          s2Title: '滑动确认删除',
-          s2Desc: '长按多选，朱红安全滑杆防误删',
-          s3Title: '歌词式胶片工坊',
-          s3Desc: '8 款胶片版式，300DPI 高清冲印',
-          s4Title: '合集闪记长图',
-          s4Desc: '多张卡片一键拼合彩色书脊长图',
-          s5Title: '拟物设置 · 日间',
-          s5Desc: '三档阻尼旋钮与字号滑杆',
-          s6Title: '拟物设置 · 黑夜',
-          s6Desc: '带灯实体按键排，同源双色精工',
-          s7Title: '四步手绘手册',
-          s7Desc: '翻页式工业说明书，一分钟上手',
-          darkKicker: '02 / HOROLOGY',
-          darkTitle: '抬腕精工，离线秒录。',
-          darkSub: '为 Apple Watch Ultra 与 Galaxy Watch5 Pro 定制的德系表盘，不掏手机也能随时留声。',
+          s2Title: '热敏吐字录音台',
+          s2Desc: '实体键秒开，离线转写与准点提醒',
+          s3Title: '大爆炸机械键帽拆字',
+          s3Desc: '长句一键炸开，指尖重组词块与标签',
+          s4Title: '歌词式胶片工坊',
+          s4Desc: '8 款胶片版式，300DPI 高清冲印',
+          s5Title: '合集闪记长图',
+          s5Desc: '多张卡片一键拼合彩色书脊长图',
           w0Title: 'Apple Watch Ultra',
           w0Desc: '精工双色表盘套装，iPhone 一键安装，抬腕离线秒录。',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: '原生博朗 BN0032 三色指针表盘，3 点钟键即刻闪录。',
-          privKicker: '03 / PRIVACY',
+          privKicker: '05 / PRIVACY',
           privTitle: '你的想法，只属于你的设备。',
           privSub: '默认本地离线，无需账号；云同步与官网反馈严格分区，每一份数据的去向都清晰可见。',
           priv1Title: '默认 100% 本机离线',
@@ -2029,7 +1965,7 @@
           priv3Desc: '麦克风、相册与通知均按需触发；诊断报告导出自动剔除所有笔记正文；随时可删卡、导出本地 .zip 保险箱或一键彻底清空。',
           privBannerNote: '官网匿名信箱运行在浏览器中，与 App 本机录音和卡片完全隔离。',
           privFullBtn: '阅读完整《隐私政策》 →',
-          dlKicker: '04 / DOWNLOAD',
+          dlKicker: '06 / DOWNLOAD',
           dlTitle: '全生态公测下载',
           dlSub: '免费开放公测，所有平台共享一致手感与三语界面。',
           dlAppleTitle: 'Apple 生态',
@@ -2057,7 +1993,7 @@
           faq3A: '单卡点击分享即可在 8 款胶片样式中自由切换并导出 300DPI 高清图；长按多选多张卡片点「合成闪记」，一键生成彩色书脊合集长图。',
           faq4Q: '录音和笔记会上传到服务器吗？',
           faq4Html: (href) => `默认 100% 留存本机并离线转写，不需账号、不上传开发者服务器；仅在你主动开启 iCloud 或坚果云时直连同步至你的个人云盘。详见<a href="${href}" class="privacy-link">《隐私政策》</a>。`,
-          fbKicker: '06 / COMMUNITY',
+          fbKicker: '08 / COMMUNITY',
           fbHeading: '更新频道与匿名信箱',
           fbLead: '订阅克制的发版频道，或免登录直接给开发者发一条想法。',
           tgTitle: '产品更新频道',
@@ -2108,64 +2044,58 @@
           navFeedback: '回饋',
           navCta: '下載',
           heroHeadingHtml: '把一閃而過的念頭，<br /><span class="accent">沖印</span>成手心的卡片。',
-          heroSub: '一台放進口袋的百靈擬物語音卡片機。一鍵秒錄、本機離線轉寫，用真實質感接住每一刻靈感。',
+          heroSub: '一台放進口袋的百靈擬物語音卡片機。拒絕臃腫資料夾與雲端焦慮，用類比 VU 錶、彩色書背紙疊與實體阻尼，接住每一次靈光。',
           heroIosBtn: 'Apple TestFlight',
           heroAndroidLabel: (size) => `Android 離線版 (${size})`,
           spec1: '純離線轉寫',
           spec2: '零帳號本機優先',
           spec3: '手機 / 手錶 / Mac',
-          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
-          ch1TitleHtml: '五層精密結構，<br />軟體本身即是儀器。',
-          ch1Desc: '向下捲動拆解機身：頂部類比 VU 指針與深色 OLED 提醒窗即時聯動，中間四張彩色書背卡片錯落疊放，底部百靈橘滑桿與朱紅錄音鍵一指盲操。',
-          layerA: '類比 VU + OLED',
-          layerB: '彩色書背紙疊',
-          layerC: '四段百靈橘滑桿',
-          layerD: '朱紅實體錄音鍵',
-          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
-          ch2TitleHtml: '長按多選，<br />滑動確認防誤刪。',
-          ch2Desc: '告別干擾彈窗與意外誤觸。長按任意卡片進入多選整理，唯有將底部朱紅安全滑桿向右推到底，伴隨厚棉紙手撕實錄音效才會真正刪除。',
-          ch3Kicker: 'LAYER 03 · FILM STUDIO',
-          ch3TitleHtml: '歌詞式底片工坊，<br />與合集閃記長圖。',
-          ch3Desc: '撥動 01–08 百靈橘推桿切換 8 款 300DPI 高解析底片版式，或一鍵將多張閃記拼合為彩色書背長圖，把零碎靈感沖印成值得收藏的作品。',
+          ch1Kicker: '01 / CORE CAPTURE',
+          ch1TitleHtml: '按一下實體鍵，<br />吐字、轉寫、設提醒一氣呵成。',
+          ch1Desc: 'Android 長按電源鍵、iPhone 動作按鈕或輕點背面一鍵呼出熱感錄音機台。本機 SenseVoice 100% 離線即時吐字，隨口說「週五下午三點」自動排好準點提醒。',
+          replayRec: '重播動效',
+          ch2Kicker: '02 / BIG BANG',
+          ch2TitleHtml: '長句一鍵炸開，<br />指尖點選重組靈感與標籤。',
+          ch2Desc: '說完一大段話也不必費力移游標刪改。點選「大爆炸」瞬間拆成百靈立體機械鍵帽詞塊，輕點就能提煉重點、設為標籤或一鍵重組卡片。',
+          replayBigbang: '重播拆字',
+          ch3Kicker: '03 / FILM WORKSHOP',
+          ch3TitleHtml: '把隨口說出的靈光，<br />沖印成 300DPI 底片卡片。',
+          ch3Desc: '內建 8 款歌詞式底片版式（柯達底片、拍立得、黑膠檔案等）與合集閃記長圖，像洗出一張實體底片一樣體面留存與分享。',
           studioFilm: '柯達底片',
           studioLong: '合集長圖',
-          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
-          ch4TitleHtml: '同源百靈擬物設定，<br />日夜雙色皆順手。',
-          ch4Desc: '連設定頁也遵循同一套工業語言：三段阻尼外觀旋鈕、5 豎紋百靈橘字級滑桿與帶燈實體鍵排，點選右側「日間 / 黑夜」可即時預覽雙色精工。',
-          tab0: '總覽',
-          tab1: '層次',
-          tab2: '刪除',
-          tab3: '工坊',
-          tab4: '設定',
+          replayFilm: '重播過片',
+          ch4Kicker: '04 / WATCH & ECOSYSTEM',
+          ch4TitleHtml: '抬腕即錄，<br />手錶、手機與 Mac 無縫接力。',
+          ch4Desc: 'Apple Watch Ultra 精工三槽錶盤、Samsung Galaxy Watch5 Pro 原生百靈 BN0032 指針錶盤，搭配 iPad、摺疊機與 Apple Silicon Mac，離線秒錄、iCloud / 堅果雲自動彙整。',
+          watchBoth: '雙錶總覽',
+          replayWatch: '重播同步',
+          tab0: '序章',
+          tab1: '錄音',
+          tab2: '拆字',
+          tab3: '底片',
+          tab4: '手錶',
           themeLight: '日間',
           themeDark: '黑夜',
           viewMerged: '合體',
           viewExploded: '拆解',
           tapZoom: '拖曳 3D 旋轉 · 點選放大',
-          s0Title: '日間主機',
+          s0Title: '序章 · 日間主機',
           s0Desc: '暖紙卡盒與百靈橘分類滑桿',
-          s1Title: '黑夜主機',
+          s1Title: '序章 · 黑夜主機',
           s1Desc: '低眩光深空灰，深夜靜謐記錄',
-          s2Title: '滑動確認刪除',
-          s2Desc: '長按多選，朱紅安全滑桿防誤刪',
-          s3Title: '歌詞式底片工坊',
-          s3Desc: '8 款底片版式，300DPI 高解析沖印',
-          s4Title: '合集閃記長圖',
-          s4Desc: '多張卡片一鍵拼合成彩色書背長圖',
-          s5Title: '擬物設定 · 日間',
-          s5Desc: '三段阻尼旋鈕與字級滑桿',
-          s6Title: '擬物設定 · 黑夜',
-          s6Desc: '帶燈實體按鍵排，同源雙色精工',
-          s7Title: '四步手繪手冊',
-          s7Desc: '翻頁式工業說明書，一分鐘上手',
-          darkKicker: '02 / HOROLOGY',
-          darkTitle: '抬腕精工，離線秒錄。',
-          darkSub: '為 Apple Watch Ultra 與 Galaxy Watch5 Pro 訂製的德系錶盤，不必掏手機也能隨時留聲。',
+          s2Title: '熱感吐字錄音台',
+          s2Desc: '實體鍵秒開，離線轉寫與準點提醒',
+          s3Title: '大爆炸機械鍵帽拆字',
+          s3Desc: '長句一鍵炸開，指尖重組詞塊與標籤',
+          s4Title: '歌詞式底片工坊',
+          s4Desc: '8 款底片版式，300DPI 高解析沖印',
+          s5Title: '合集閃記長圖',
+          s5Desc: '多張卡片一鍵拼合成彩色書背長圖',
           w0Title: 'Apple Watch Ultra',
           w0Desc: '精工雙色錶盤套組，iPhone 一鍵安裝，抬腕離線秒錄。',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: '原生百靈 BN0032 三色指針錶盤，3 點鐘鍵即刻閃錄。',
-          privKicker: '03 / PRIVACY',
+          privKicker: '05 / PRIVACY',
           privTitle: '你的想法，只屬於你的裝置。',
           privSub: '預設本機離線，無須帳號；雲端同步與官網回饋嚴格分區，每一份資料的去向都清楚透明。',
           priv1Title: '預設 100% 本機離線',
@@ -2176,7 +2106,7 @@
           priv3Desc: '麥克風、相簿與通知皆依需求觸發；診斷報告匯出自動剔除所有筆記正文；隨時可刪卡、匯出本機 .zip 保險箱或一鍵徹底清空。',
           privBannerNote: '官網匿名信箱運行於瀏覽器中，與 App 本機錄音和卡片完全隔離。',
           privFullBtn: '閱讀完整《隱私權政策》 →',
-          dlKicker: '04 / DOWNLOAD',
+          dlKicker: '06 / DOWNLOAD',
           dlTitle: '全生態公測下載',
           dlSub: '免費開放公測，跨裝置共享一致手感與繁體中文介面。',
           dlAppleTitle: 'Apple 生態',
@@ -2204,7 +2134,7 @@
           faq3A: '單張卡片點擊分享即可切換 8 款底片樣式並匯出 300DPI 高解析圖；長按多選多張卡片後點「合成閃記」，即可一鍵生成彩色書背合集長圖。',
           faq4Q: '錄音與筆記會上傳到伺服器嗎？',
           faq4Html: (href) => `預設 100% 留存本機並離線轉寫，無須帳號、不上傳開發者伺服器；僅於您主動開啟 iCloud 或堅果雲時直連同步至個人雲端。詳見<a href="${href}" class="privacy-link">《隱私權政策》</a>。`,
-          fbKicker: '06 / COMMUNITY',
+          fbKicker: '08 / COMMUNITY',
           fbHeading: '更新頻道與匿名信箱',
           fbLead: '訂閱克制的發版頻道，或免登入直接寄送您的使用想法給開發者。',
           tgTitle: '產品更新頻道',
@@ -2255,64 +2185,58 @@
           navFeedback: 'Feedback',
           navCta: 'Get Beta',
           heroHeadingHtml: 'Fleeting thoughts,<br /><span class="accent">printed</span> into tactile cards.',
-          heroSub: 'A Braun-inspired voice card recorder in your pocket. One-press capture, on-device transcription, crafted to hold every spark.',
+          heroSub: 'A Braun-inspired voice card recorder in your pocket. No bloated folders or cloud anxiety — just an analog VU meter, color-spined cards, and physical calm.',
           heroIosBtn: 'Apple TestFlight',
           heroAndroidLabel: (size) => `Android Offline (${size})`,
           spec1: '100% Offline ASR',
           spec2: 'No Account · Local First',
           spec3: 'Phone / Watch / Mac',
-          ch1Kicker: 'LAYER 01 · ARCHITECTURE',
-          ch1TitleHtml: 'Five tactile layers.<br />Software sculpted as hardware.',
-          ch1Desc: 'Scroll to explode the interface: an active analog VU needle paired with a dark OLED bay, four color-spined paper cards in relief, a 4-stop Braun-orange slider, and a vermilion REC dome.',
-          layerA: 'Analog VU + OLED',
-          layerB: 'Color-Spined Stack',
-          layerC: '4-Stop Orange Slider',
-          layerD: 'Vermilion REC Key',
-          ch2Kicker: 'LAYER 02 · SAFETY DELETE',
-          ch2TitleHtml: 'Long-press multi-select.<br />Slide to confirm.',
-          ch2Desc: 'No confirmation dialogs, no accidental taps. Long-press any card to select, then pull the vermilion safety bar all the way across — complete with studio paper-tear audio.',
-          ch3Kicker: 'LAYER 03 · FILM STUDIO',
-          ch3TitleHtml: 'Lyric film studio &<br />collection strips.',
-          ch3Desc: 'Sweep the 01–08 Braun-orange fader across 8 300-DPI film templates, or bind multiple notes into one color-spined long image ready to keep or share.',
+          ch1Kicker: '01 / CORE CAPTURE',
+          ch1TitleHtml: 'One physical press.<br />Transcribe &amp; remind offline.',
+          ch1Desc: 'Hold Android Power, tap iPhone Action Button or Back Tap to launch the thermal voice deck. On-device SenseVoice prints words live and schedules natural reminders like “Friday at 3 PM”.',
+          replayRec: 'Replay motion',
+          ch2Kicker: '02 / BIG BANG',
+          ch2TitleHtml: 'Explode long notes.<br />Tap keycaps to reshape.',
+          ch2Desc: 'Never wrestle with a tiny text cursor again. Tap Big Bang to shatter spoken paragraphs into Braun mechanical word keycaps — tap to highlight, tag, or rebuild a crisp card.',
+          replayBigbang: 'Replay burst',
+          ch3Kicker: '03 / FILM WORKSHOP',
+          ch3TitleHtml: 'Develop sparks into<br />300 DPI film cards.',
+          ch3Desc: 'Choose from 8 lyric-style film stocks (Kodak 35mm, Polaroid, Vinyl Archive) or bind multiple notes into one color-spined long strip worthy of keeping and sharing.',
           studioFilm: 'Kodak Film',
           studioLong: 'Long Strip',
-          ch4Kicker: 'LAYER 04 · TACTILE SETTINGS',
-          ch4TitleHtml: 'Unified Braun controls.<br />Daylight to obsidian.',
-          ch4Desc: 'Even Settings speaks the same industrial language: a 3-stop damped mode dial, 5-rib orange type slider, and lit physical keys. Toggle Light / Dark to inspect both finishes live.',
-          tab0: 'Overview',
-          tab1: 'Layers',
-          tab2: 'Delete',
-          tab3: 'Studio',
-          tab4: 'Settings',
+          replayFilm: 'Replay advance',
+          ch4Kicker: '04 / WATCH & ECOSYSTEM',
+          ch4TitleHtml: 'Capture on your wrist.<br />Seamless to Mac.',
+          ch4Desc: 'Precision Braun watchfaces for Apple Watch Ultra and Galaxy Watch5 Pro, paired with iPad, foldables, and Apple Silicon Mac — capture offline, sync privately via iCloud or WebDAV.',
+          watchBoth: 'Both Watches',
+          replayWatch: 'Replay sync',
+          tab0: 'Prologue',
+          tab1: 'Capture',
+          tab2: 'Big Bang',
+          tab3: 'Film',
+          tab4: 'Watch',
           themeLight: 'Light',
           themeDark: 'Dark',
           viewMerged: 'Assembled',
           viewExploded: 'Exploded',
           tapZoom: 'Drag to rotate 3D · Click to zoom',
-          s0Title: 'Daylight Console',
+          s0Title: 'Prologue · Daylight',
           s0Desc: 'Warm card stack & Braun-orange fader',
-          s1Title: 'Obsidian Dark',
+          s1Title: 'Prologue · Obsidian Dark',
           s1Desc: 'Low-glare charcoal built for late nights',
-          s2Title: 'Slide to Delete',
-          s2Desc: 'Multi-select with vermilion safety slider',
-          s3Title: 'Film Share Studio',
-          s3Desc: '8 lyric-style film layouts at 300 DPI',
-          s4Title: 'Collection Strip',
-          s4Desc: 'Merge cards into one color-spined long image',
-          s5Title: 'Tactile Settings · Light',
-          s5Desc: 'Damped mode dial & 4-stop type slider',
-          s6Title: 'Tactile Settings · Dark',
-          s6Desc: 'Lit physical keys crafted for dark mode',
-          s7Title: 'Illustrated Manual',
-          s7Desc: 'Four-step industrial guide to get started',
-          darkKicker: '02 / HOROLOGY',
-          darkTitle: 'Crafted for your wrist.',
-          darkSub: 'Custom Braun-inspired watchfaces for Apple Watch Ultra and Galaxy Watch5 Pro — capture offline without reaching for your phone.',
+          s2Title: 'Thermal Voice Deck',
+          s2Desc: 'One-press offline capture & auto reminders',
+          s3Title: 'Big Bang Word Keycaps',
+          s3Desc: 'Explode spoken sentences to tap & recompose',
+          s4Title: 'Film Share Studio',
+          s4Desc: '8 lyric-style film layouts at 300 DPI',
+          s5Title: 'Collection Strip',
+          s5Desc: 'Merge cards into one color-spined long image',
           w0Title: 'Apple Watch Ultra',
           w0Desc: 'Dual-tone precision watchfaces. One-tap iPhone install & offline wrist capture.',
           w1Title: 'Galaxy Watch5 Pro',
           w1Desc: 'Native Braun BN0032 triple-tone watchface with instant 3 o’clock capture.',
-          privKicker: '03 / PRIVACY',
+          privKicker: '05 / PRIVACY',
           privTitle: 'Your thoughts stay on your device.',
           privSub: 'Offline by default with zero accounts. Local storage, personal cloud sync, and web feedback live in strictly isolated tiers.',
           priv1Title: '100% On-Device by Default',
@@ -2323,7 +2247,7 @@
           priv3Desc: 'Microphone, photos, and notifications trigger only on demand. Diagnostic exports strip all note text, and you can delete cards or export a local .zip vault anytime.',
           privBannerNote: 'The website’s anonymous mailbox runs solely in your browser, completely isolated from your app data.',
           privFullBtn: 'Read Full Privacy Policy →',
-          dlKicker: '04 / DOWNLOAD',
+          dlKicker: '06 / DOWNLOAD',
           dlTitle: 'Public Beta Across Every Device',
           dlSub: 'Free during public beta. One unified tactile experience in English, Simplified & Traditional Chinese.',
           dlAppleTitle: 'Apple Ecosystem',
@@ -2351,7 +2275,7 @@
           faq3A: 'Tap Share on any card to choose from 8 300-DPI film layouts, or multi-select cards and tap Merge to render a color-spined long image.',
           faq4Q: 'Are my voice recordings or notes uploaded to a server?',
           faq4Html: (href) => `Never by default. Audio and transcription stay 100% on your device with no account required; optional iCloud or WebDAV sync connects directly to your own cloud. Read our <a href="${href}" class="privacy-link">Privacy Policy</a>.`,
-          fbKicker: '06 / COMMUNITY',
+          fbKicker: '08 / COMMUNITY',
           fbHeading: 'Release Channel & Anonymous Mailbox',
           fbLead: 'Follow quiet release notes or send a note directly to the developer — no login required.',
           tgTitle: 'Release Channel',
@@ -2395,12 +2319,10 @@
       const LIGHTBOX_ITEMS = [
         { src: () => HERO_LIGHT_SRC[currentLang], titleKey: 's0Title', descKey: 's0Desc' },
         { src: () => '/flashmemo/assets/shots/hero-dark.webp', titleKey: 's1Title', descKey: 's1Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-multi-delete.webp', titleKey: 's2Title', descKey: 's2Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-share-workshop.webp', titleKey: 's3Title', descKey: 's3Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-collection-long.webp', titleKey: 's4Title', descKey: 's4Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-settings-light.webp', titleKey: 's5Title', descKey: 's5Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-settings-dark.webp', titleKey: 's6Title', descKey: 's6Desc' },
-        { src: () => '/flashmemo/assets/shots/shot-manual.webp', titleKey: 's7Title', descKey: 's7Desc' },
+        { src: () => '/flashmemo/assets/shots/shot-recording.webp', titleKey: 's2Title', descKey: 's2Desc' },
+        { src: () => '/flashmemo/assets/shots/shot-bigbang.webp', titleKey: 's3Title', descKey: 's3Desc' },
+        { src: () => '/flashmemo/assets/shots/shot-share-workshop.webp', titleKey: 's4Title', descKey: 's4Desc' },
+        { src: () => '/flashmemo/assets/shots/shot-collection-long.webp', titleKey: 's5Title', descKey: 's5Desc' },
         { src: () => '/flashmemo/assets/shots/shot-watch-ultra.webp', titleKey: 'w0Title', descKey: 'w0Desc' },
         { src: () => '/flashmemo/assets/shots/shot-watch-galaxy.webp', titleKey: 'w1Title', descKey: 'w1Desc' },
       ];
@@ -2441,6 +2363,7 @@
       let heroTheme = 'light';
       let currentChapter = 0;
       let studioMode = 'workshop';
+      let watchMode = 'both';
       let lbIndex = 0;
       let lbOpen = false;
       let mailboxAvailable = true;
@@ -2474,22 +2397,26 @@
       const heroThemeToggle = document.getElementById('heroThemeToggle');
       const explodeToggle = document.getElementById('explodeToggle');
       const studioModeToggle = document.getElementById('studioModeToggle');
+      const watchModeToggle = document.getElementById('watchModeToggle');
+      const stageDock = document.getElementById('stageDock');
 
       function updateAllSpringPills(instant) {
         positionSpringPill(langSwitcher, instant);
         positionSpringPill(heroThemeToggle, instant);
         positionSpringPill(explodeToggle, instant);
         positionSpringPill(studioModeToggle, instant);
+        positionSpringPill(watchModeToggle, instant);
       }
 
       function syncFallbackImage() {
         const fallbackImg = document.getElementById('fallbackImg');
         if (!fallbackImg) return;
         let idx = 0;
-        if (currentChapter === 0 || currentChapter === 1) idx = heroTheme === 'dark' ? 1 : 0;
-        else if (currentChapter === 2) idx = 2;
-        else if (currentChapter === 3) idx = studioMode === 'collection' ? 4 : 3;
-        else if (currentChapter === 4) idx = heroTheme === 'dark' ? 6 : 5;
+        if (currentChapter === 0) idx = heroTheme === 'dark' ? 1 : 0;
+        else if (currentChapter === 1) idx = 2;
+        else if (currentChapter === 2) idx = 3;
+        else if (currentChapter === 3) idx = studioMode === 'collection' ? 5 : 4;
+        else if (currentChapter === 4) idx = watchMode === 'galaxy' ? 7 : 6;
         const item = LIGHTBOX_ITEMS[idx];
         if (item) {
           fallbackImg.src = item.src();
@@ -2639,13 +2566,15 @@
         mobilePills.forEach((p, i) => p.classList.toggle('is-active', i === clamped));
 
         // Reflect natural chapter explosion state in the Assembled/Exploded pill
-        setExplodePillUI(clamped >= 1, false);
+        if (stageDock) stageDock.classList.toggle('is-watch-act', clamped === 4);
+        setExplodePillUI(clamped >= 1 && clamped <= 3, false);
         syncFallbackImage();
 
         window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { chapter: clamped });
         if (window.FlashMemo3D && typeof window.FlashMemo3D.setChapter === 'function') {
           window.FlashMemo3D.setChapter(clamped);
         }
+        requestAnimationFrame(() => updateAllSpringPills(true));
       }
 
       // Clickable chapter navigation (desktop dots + mobile pills)
@@ -2766,25 +2695,55 @@
         });
       }
 
+      if (watchModeToggle) {
+        watchModeToggle.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-watch]');
+          if (!btn) return;
+          watchMode = ['both', 'ultra', 'galaxy'].includes(btn.dataset.watch) ? btn.dataset.watch : 'both';
+          watchModeToggle.querySelectorAll('button[data-watch]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.watch === watchMode));
+          });
+          positionSpringPill(watchModeToggle, false);
+          if (currentChapter !== 4) setActiveChapter(4);
+          syncFallbackImage();
+          window.FlashMemoState = Object.assign(window.FlashMemoState || {}, { watchMode });
+          if (window.FlashMemo3D && typeof window.FlashMemo3D.setWatchMode === 'function') {
+            window.FlashMemo3D.setWatchMode(watchMode);
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-replay-ch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ch = Number(btn.getAttribute('data-replay-ch')) || 1;
+          if (currentChapter !== ch) setActiveChapter(ch);
+          if (window.FlashMemo3D && typeof window.FlashMemo3D.replayActAnim === 'function') {
+            window.FlashMemo3D.replayActAnim();
+          }
+        });
+      });
+
       const instrumentFallback = document.getElementById('instrumentFallback');
       if (instrumentFallback) {
         const openCurrentFallback = () => {
           const idx =
             window.FlashMemo3D && typeof window.FlashMemo3D.getCurrentLightboxIndex === 'function'
               ? window.FlashMemo3D.getCurrentLightboxIndex()
-              : currentChapter === 2
+              : currentChapter === 1
                 ? 2
-                : currentChapter === 3
-                  ? studioMode === 'collection'
-                    ? 4
-                    : 3
-                  : currentChapter === 4
-                    ? heroTheme === 'dark'
-                      ? 6
-                      : 5
-                    : heroTheme === 'dark'
-                      ? 1
-                      : 0;
+                : currentChapter === 2
+                  ? 3
+                  : currentChapter === 3
+                    ? studioMode === 'collection'
+                      ? 5
+                      : 4
+                    : currentChapter === 4
+                      ? watchMode === 'galaxy'
+                        ? 7
+                        : 6
+                      : heroTheme === 'dark'
+                        ? 1
+                        : 0;
           openLightbox(idx);
         };
         instrumentFallback.addEventListener('click', openCurrentFallback);
