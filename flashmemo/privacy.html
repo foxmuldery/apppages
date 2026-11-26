@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>隐私政策 — 留声闪记 FLASH MEMO</title>
-  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、用户主动开启的云盘同步（坚果云 WebDAV / Apple iCloud Drive）与官网主动提交的匿名反馈三类数据边界。" />
+  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、用户主动开启的云盘同步（任意标准 WebDAV 网盘 / Apple iCloud Drive）与官网主动提交的匿名反馈三类数据边界。" />
   <link rel="icon" type="image/png" href="/flashmemo/assets/favicon-64.png" />
   <style>
     :root {
@@ -211,16 +211,16 @@
         'zh-CN': {
           htmlLang: 'zh-CN',
           title: '隐私政策 — 留声闪记 FLASH MEMO',
-          desc: '留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、用户主动开启的云盘同步（坚果云 WebDAV / Apple iCloud Drive）与官网主动提交的匿名反馈三类数据边界。',
+          desc: '留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、用户主动开启的云盘同步（任意标准 WebDAV 网盘 / Apple iCloud Drive）与官网主动提交的匿名反馈三类数据边界。',
           backHome: '← 返回留声闪记官网',
           portfolio: '老y的自制工具集',
           bodyHtml: `
             <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
             <h1>《留声闪记 FLASH MEMO》隐私政策</h1>
-            <div class="updated">生效与更新日期：2026 年 11 月 25 日 · 开发者：老y</div>
+            <div class="updated">生效与更新日期：2026 年 11 月 26 日 · 开发者：老y</div>
 
             <div class="summary-box">
-              <strong>一句话总结：</strong>留声闪记采用「默认本地离线」架构，不要求注册账号，不嵌入广告或统计追踪 SDK，也不会在后台擅自将你的录音或笔记上传到开发者服务器。为了让你清楚每一类数据的流向，我们将产品涉及的数据严格划分为<strong>三类独立边界</strong>：① 默认本地离线存储；② 用户主动开启的个人云盘同步（坚果云 WebDAV / Apple iCloud Drive）；③ 用户在官网主动提交的匿名反馈信箱。
+              <strong>一句话总结：</strong>留声闪记采用「默认本地离线」架构，不要求注册账号，不嵌入广告或统计追踪 SDK，也不会在后台擅自将你的录音或笔记上传到开发者服务器。为了让你清楚每一类数据的流向，我们将产品涉及的数据严格划分为<strong>三类独立边界</strong>：① 默认本地离线存储；② 用户主动开启的个人云盘同步（支持坚果云、Nextcloud、Alist、群晖及自建 NAS 等任意标准 WebDAV 网盘，以及 Apple iCloud Drive）；③ 用户在官网主动提交的匿名反馈信箱。
             </div>
 
             <h2><span class="tier-badge">TIER 01</span>1. 默认本地离线存储（App 默认模式）</h2>
@@ -230,10 +230,10 @@
               <li><strong>本地导出与系统分享：</strong>当你主动保存 300DPI 胶片卡片、合集长图或调用分享功能时，图片仅写入你授权的本机相册或交由操作系统原生分享面板处理。</li>
             </ul>
 
-            <h2><span class="tier-badge">TIER 02</span>2. 用户主动开启的云同步（坚果云 WebDAV / Apple iCloud Drive）</h2>
+            <h2><span class="tier-badge">TIER 02</span>2. 用户主动开启的云同步（WebDAV 通用协议 / Apple iCloud Drive）</h2>
             <ul>
-              <li><strong>默认关闭、完全由用户自愿配置：</strong>云同步功能默认关闭。仅当你主动在 App 设置中填写<strong>坚果云 WebDAV</strong> 服务器与账号凭据，或主动开启 <strong>Apple iCloud Drive</strong> 同步开关后，应用才会触发跨设备数据同步。</li>
-              <li><strong>直连你自己的云存储空间：</strong>开启同步后，你的笔记、同步清单、墓碑状态及所需附件仅在你本机与你自行选择的个人云存储服务（坚果云 WebDAV 或你的 Apple iCloud Drive 容器）之间直接传输与保存，<strong>不经由开发者自建服务器中转或留存</strong>。云端存储的安全性与合规性适用对应云服务商（坚果云 / Apple）的隐私与服务条款。</li>
+              <li><strong>默认关闭、完全由用户自愿配置：</strong>云同步功能默认关闭。仅当你主动在 App 设置中填写<strong>任意标准 WebDAV 服务</strong>（例如坚果云、Nextcloud、Alist、群晖或自建 NAS 等）的服务器地址与账号凭据，或主动开启 <strong>Apple iCloud Drive</strong> 同步开关后，应用才会触发跨设备数据同步。</li>
+              <li><strong>直连你自己的云存储空间：</strong>开启同步后，你的笔记、同步清单、墓碑状态及所需附件仅在你本机与你自行选择的个人云存储服务（你配置的 WebDAV 网盘 / NAS 或你的 Apple iCloud Drive 容器）之间直接传输与保存，<strong>不经由开发者自建服务器中转或留存</strong>。云端存储的安全性与合规性适用你所选云服务商（如对应 WebDAV 服务商、Apple 或自建服务器环境）的隐私与服务条款。</li>
               <li><strong>凭据仅存于本机安全存储：</strong>你填写的 WebDAV 账号与应用密码仅保存在你设备的系统安全存储 / 应用沙盒内，不会发送给开发者。</li>
             </ul>
 
@@ -261,7 +261,7 @@
             <h2>6. 数据保留、删除与用户控制权</h2>
             <ul>
               <li><strong>本机数据（第一边界）：</strong>你对本机数据拥有 100% 控制权，可随时在应用内长按卡片进入多选并向右滑动朱红安全滑杆删除单条或批量记录，或卸载应用彻底清除本机应用沙盒内的全部本地数据。</li>
-              <li><strong>个人云盘同步数据（第二边界）：</strong>你可随时在 App 设置中关闭同步并清除本地保存的 WebDAV 凭据，并在你自己的坚果云网盘或 Apple iCloud Drive 中直接删除同步目录与历史备份文件。</li>
+              <li><strong>个人云盘同步数据（第二边界）：</strong>你可随时在 App 设置中关闭同步并清除本地保存的 WebDAV 凭据，并在你自己的 WebDAV 网盘 / NAS（如坚果云、Nextcloud 等）或 Apple iCloud Drive 中直接删除同步目录与历史备份文件。</li>
               <li><strong>官网主动提交的反馈内容（第三边界）：</strong>如需删除你此前通过官网匿名信箱提交的留言或所留联系方式，请发邮件至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，注明提交时间或特征内容，我们将在核实后尽快删除。</li>
             </ul>
 
@@ -272,16 +272,16 @@
         'zh-TW': {
           htmlLang: 'zh-TW',
           title: '隱私權政策 — 留聲閃記 FLASH MEMO',
-          desc: '留聲閃記（FLASH MEMO）隱私權政策：清楚區分預設本機離線儲存、使用者主動開啟的個人雲端同步（堅果雲 WebDAV / Apple iCloud Drive）與官網主動提交的匿名回饋三類資料邊界。',
+          desc: '留聲閃記（FLASH MEMO）隱私權政策：清楚區分預設本機離線儲存、使用者主動開啟的個人雲端同步（任意標準 WebDAV 雲端 / Apple iCloud Drive）與官網主動提交的匿名回饋三類資料邊界。',
           backHome: '← 返回留聲閃記官網',
           portfolio: '老y的自製工具集',
           bodyHtml: `
             <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
             <h1>《留聲閃記 FLASH MEMO》隱私權政策</h1>
-            <div class="updated">生效與更新日期：2026 年 11 月 25 日 · 開發者：老y</div>
+            <div class="updated">生效與更新日期：2026 年 11 月 26 日 · 開發者：老y</div>
 
             <div class="summary-box">
-              <strong>一句話總結：</strong>留聲閃記採用「預設本機離線」架構，無須註冊帳號，不內嵌廣告或追蹤分析 SDK，也不會在背景擅自將您的錄音或筆記上傳至開發者伺服器。為了讓您清楚掌握每一類資料的流向，我們將產品涉及的資料嚴格劃分為<strong>三類獨立邊界</strong>：① 預設本機離線儲存；② 使用者主動開啟的個人雲端同步（堅果雲 WebDAV / Apple iCloud Drive）；③ 使用者於官網主動提交的匿名回饋信箱。
+              <strong>一句話總結：</strong>留聲閃記採用「預設本機離線」架構，無須註冊帳號，不內嵌廣告或追蹤分析 SDK，也不會在背景擅自將您的錄音或筆記上傳至開發者伺服器。為了讓您清楚掌握每一類資料的流向，我們將產品涉及的資料嚴格劃分為<strong>三類獨立邊界</strong>：① 預設本機離線儲存；② 使用者主動開啟的個人雲端同步（支援堅果雲、Nextcloud、Alist、群暉及自建 NAS 等任意標準 WebDAV 雲端，以及 Apple iCloud Drive）；③ 使用者於官網主動提交的匿名回饋信箱。
             </div>
 
             <h2><span class="tier-badge">TIER 01</span>1. 預設本機離線儲存（App 預設模式）</h2>
@@ -291,10 +291,10 @@
               <li><strong>本機匯出與系統分享：</strong>當您主動儲存 300DPI 底片卡片、合集長圖或呼叫系統分享功能時，圖片僅寫入您授權的本機相簿或交由作業系統原生分享面板處理。</li>
             </ul>
 
-            <h2><span class="tier-badge">TIER 02</span>2. 使用者主動開啟的雲端同步（堅果雲 WebDAV / Apple iCloud Drive）</h2>
+            <h2><span class="tier-badge">TIER 02</span>2. 使用者主動開啟的雲端同步（WebDAV 通用協定 / Apple iCloud Drive）</h2>
             <ul>
-              <li><strong>預設關閉、完全由使用者自願設定：</strong>雲端同步功能預設關閉。僅當您主動於 App 設定中填寫<strong>堅果雲 WebDAV</strong> 伺服器與帳號憑證，或主動開啟 <strong>Apple iCloud Drive</strong> 同步開關後，應用程式才會觸發跨裝置資料同步。</li>
-              <li><strong>直連您自己的雲端儲存空間：</strong>開啟同步後，您的筆記、同步清單、刪除標記及所需附件僅於您本機與您自行選擇的個人雲端服務（堅果雲 WebDAV 或您的 Apple iCloud Drive 容器）之間直接傳輸與儲存，<strong>不經由開發者自建伺服器中轉或留存</strong>。雲端儲存之安全性與合規性適用對應雲端服務商（堅果雲 / Apple）的隱私權與服務條款。</li>
+              <li><strong>預設關閉、完全由使用者自願設定：</strong>雲端同步功能預設關閉。僅當您主動於 App 設定中填寫<strong>任意標準 WebDAV 服務</strong>（例如堅果雲、Nextcloud、Alist、群暉或自建 NAS 等）的伺服器位址與帳號憑證，或主動開啟 <strong>Apple iCloud Drive</strong> 同步開關後，應用程式才會觸發跨裝置資料同步。</li>
+              <li><strong>直連您自己的雲端儲存空間：</strong>開啟同步後，您的筆記、同步清單、刪除標記及所需附件僅於您本機與您自行選擇的個人雲端服務（您設定的 WebDAV 雲端 / NAS 或您的 Apple iCloud Drive 容器）之間直接傳輸與儲存，<strong>不經由開發者自建伺服器中轉或留存</strong>。雲端儲存之安全性與合規性適用您所選雲端服務商（如對應 WebDAV 服務商、Apple 或自建伺服器環境）的隱私權與服務條款。</li>
               <li><strong>憑證僅存於本機安全儲存：</strong>您填寫的 WebDAV 帳號與應用程式密碼僅保存在裝置的系統安全儲存區／App 沙盒內，不會傳送給開發者。</li>
             </ul>
 
@@ -322,7 +322,7 @@
             <h2>6. 資料保留、刪除與使用者控制權</h2>
             <ul>
               <li><strong>本機資料（第一邊界）：</strong>您對本機資料擁有 100% 控制權，可隨時於 App 內長按卡片進入多選，向右滑動朱紅安全滑桿刪除單筆或批次紀錄，或直接解除安裝 App 徹底清除本機沙盒內所有資料。</li>
-              <li><strong>個人雲端同步資料（第二邊界）：</strong>您可隨時在 App 設定中關閉同步並清除本機儲存的 WebDAV 憑證，並於您自己的堅果雲或 Apple iCloud Drive 中直接刪除同步目錄與歷史備份檔案。</li>
+              <li><strong>個人雲端同步資料（第二邊界）：</strong>您可隨時在 App 設定中關閉同步並清除本機儲存的 WebDAV 憑證，並於您自己的 WebDAV 雲端 / NAS（如堅果雲、Nextcloud 等）或 Apple iCloud Drive 中直接刪除同步目錄與歷史備份檔案。</li>
               <li><strong>官網主動提交的回饋內容（第三邊界）：</strong>如需刪除您先前透過官網匿名信箱送出的留言或聯絡方式，請來信至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，註明送出時間或特徵內容，我們將於核實後儘速刪除。</li>
             </ul>
 
@@ -333,16 +333,16 @@
         'en': {
           htmlLang: 'en',
           title: 'Privacy Policy — FLASH MEMO',
-          desc: 'FLASH MEMO Privacy Policy: clear separation across local-first offline storage, optional user-configured cloud sync (iCloud Drive / Jianguoyun WebDAV), and optional website anonymous feedback.',
+          desc: 'FLASH MEMO Privacy Policy: clear separation across local-first offline storage, optional user-configured cloud sync (iCloud Drive / any standard WebDAV service), and optional website anonymous feedback.',
           backHome: '← Back to FLASH MEMO',
           portfolio: 'Foxlaoy Tools',
           bodyHtml: `
             <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
             <h1>FLASH MEMO Privacy Policy</h1>
-            <div class="updated">Effective &amp; Updated: November 25, 2026 · Developer: Foxlaoy</div>
+            <div class="updated">Effective &amp; Updated: November 26, 2026 · Developer: Foxlaoy</div>
 
             <div class="summary-box">
-              <strong>In short:</strong> FLASH MEMO is built on a local-first, offline-by-default architecture. It requires no account, includes zero ads or analytics SDKs, and never silently uploads your recordings or notes to developer servers. Every data flow falls into one of <strong>three explicit boundaries</strong>: (1) local on-device storage by default, (2) optional personal cloud sync you configure yourself (Jianguoyun WebDAV / Apple iCloud Drive), and (3) optional anonymous feedback you submit on this website.
+              <strong>In short:</strong> FLASH MEMO is built on a local-first, offline-by-default architecture. It requires no account, includes zero ads or analytics SDKs, and never silently uploads your recordings or notes to developer servers. Every data flow falls into one of <strong>three explicit boundaries</strong>: (1) local on-device storage by default, (2) optional personal cloud sync you configure yourself (any standard WebDAV service such as Jianguoyun, Nextcloud, Alist, or self-hosted NAS, as well as Apple iCloud Drive), and (3) optional anonymous feedback you submit on this website.
             </div>
 
             <h2><span class="tier-badge">TIER 01</span>1. Local Offline Storage (Default Mode)</h2>
@@ -352,10 +352,10 @@
               <li><strong>Local export &amp; system sharing:</strong> When you export 300 DPI film cards or collection strips, files are written only to your authorized photo library or passed directly to the operating system’s native share sheet.</li>
             </ul>
 
-            <h2><span class="tier-badge">TIER 02</span>2. User-Enabled Personal Cloud Sync (WebDAV / iCloud Drive)</h2>
+            <h2><span class="tier-badge">TIER 02</span>2. User-Enabled Personal Cloud Sync (Standard WebDAV / iCloud Drive)</h2>
             <ul>
-              <li><strong>Off by default and strictly opt-in:</strong> Cross-device sync is disabled unless you explicitly enter your <strong>Jianguoyun WebDAV</strong> credentials in Settings or toggle on <strong>Apple iCloud Drive</strong> sync.</li>
-              <li><strong>Direct to your own cloud:</strong> Once enabled, your notes, sync manifests, deletion tombstones, and attachments sync directly between your devices and your chosen personal cloud container (Jianguoyun WebDAV or Apple iCloud Drive), <strong>never routed through or stored on developer-owned servers</strong>. Cloud security and compliance are governed by your chosen provider’s terms and privacy policy.</li>
+              <li><strong>Off by default and strictly opt-in:</strong> Cross-device sync is disabled unless you explicitly enter credentials for <strong>any standard WebDAV service</strong> (such as Jianguoyun, Nextcloud, Alist, Synology, or a self-hosted NAS) in Settings or toggle on <strong>Apple iCloud Drive</strong> sync.</li>
+              <li><strong>Direct to your own cloud:</strong> Once enabled, your notes, sync manifests, deletion tombstones, and attachments sync directly between your devices and your chosen personal cloud container (your configured WebDAV cloud / NAS or Apple iCloud Drive), <strong>never routed through or stored on developer-owned servers</strong>. Cloud security and compliance are governed by your chosen provider’s terms and privacy policy.</li>
               <li><strong>Credentials stay on device:</strong> Any WebDAV username and app password you enter are stored solely in your device’s secure storage / app sandbox and are never transmitted to the developer.</li>
             </ul>
 
@@ -383,7 +383,7 @@
             <h2>6. Data Retention, Deletion &amp; Control</h2>
             <ul>
               <li><strong>Local data (Tier 01):</strong> You have full control at all times. Long-press any card in the app to enter multi-select and slide the vermilion safety slider to delete single or multiple records, or uninstall the app to wipe the entire local sandbox.</li>
-              <li><strong>Personal cloud data (Tier 02):</strong> Disable sync and clear saved WebDAV credentials in Settings anytime, and delete the sync folder or backups directly inside your Jianguoyun account or Apple iCloud Drive.</li>
+              <li><strong>Personal cloud data (Tier 02):</strong> Disable sync and clear saved WebDAV credentials in Settings anytime, and delete the sync folder or backups directly inside your WebDAV cloud / NAS (such as Jianguoyun or Nextcloud) or Apple iCloud Drive.</li>
               <li><strong>Website feedback (Tier 03):</strong> To request deletion of a message or contact detail previously sent through the website mailbox, email <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a> with the approximate time or identifying text and we will remove it promptly.</li>
             </ul>
 

@@ -2116,7 +2116,7 @@
                   <div class="ch-eyebrow" data-i18n="ch4Kicker">04 / WATCH &amp; ECOSYSTEM</div>
                   <h2 class="ch-title">抬腕即录，<br />手表、手机与 Mac 无缝接力。</h2>
                   <p class="ch-desc" data-i18n="ch4Desc">
-                    Apple Watch 精工三槽表盘、Wear OS 安卓手表原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。
+                    Apple Watch 精工三槽表盘、Wear OS 安卓手表原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录，通过 iCloud 或任意标准 WebDAV 网盘（如坚果云、Nextcloud、群晖 NAS、Alist 等）自动汇总。
                   </p>
                   <div class="ch-control-row">
                     <div class="spring-pill" id="watchModeToggle" role="group" aria-label="Watch Showcase">
@@ -2265,7 +2265,7 @@
               <span class="privacy-tier">TIER 02 · YOUR CLOUD</span>
             </div>
             <h3 data-i18n="priv2Title">云同步直连你的个人网盘</h3>
-            <p data-i18n="priv2Desc">默认关闭；仅当你主动开启时，数据直连你自己的 Apple iCloud Drive 或坚果云 WebDAV，绝不经由开发者服务器中转或留存。</p>
+            <p data-i18n="priv2Desc">默认关闭；仅当你主动开启时，数据直连你自己的 Apple iCloud Drive 或任意标准 WebDAV 服务（支持坚果云、Nextcloud、Alist、群晖及自建 NAS 等），绝不经由开发者服务器中转或留存。</p>
           </div>
 
           <!-- Warm Pearl Sub-Bento 2 -->
@@ -2399,7 +2399,7 @@
             </details>
             <details class="faq-item">
               <summary><span class="faq-q-wrap"><span class="faq-idx">04</span><span data-i18n="faq4Q">录音和笔记会上传到服务器吗？</span></span></summary>
-              <p id="faq4Answer">默认 100% 留存本机并离线转写，不需账号、不上传开发者服务器；仅在你主动开启 iCloud 或坚果云时直连同步至你的个人云盘。详见<a href="/flashmemo/privacy.html" class="privacy-link">《隐私政策》</a>。</p>
+              <p id="faq4Answer">默认 100% 留存本机并离线转写，不需账号、不上传开发者服务器；仅在你主动开启 iCloud 或 WebDAV 同步（支持坚果云、Nextcloud、Alist、自建 NAS 等任意标准 WebDAV 网盘）时直连同步至你的个人云盘。详见<a href="/flashmemo/privacy.html" class="privacy-link">《隐私政策》</a>。</p>
             </details>
           </div>
         </div>
@@ -2573,7 +2573,7 @@
           replayFilm: '重播过片',
           ch4Kicker: '04 / WATCH & ECOSYSTEM',
           ch4TitleHtml: '抬腕即录，<br />手表、手机与 Mac 无缝接力。',
-          ch4Desc: 'Apple Watch 精工三槽表盘、Wear OS 安卓手表原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录、iCloud / 坚果云自动汇总。',
+          ch4Desc: 'Apple Watch 精工三槽表盘、Wear OS 安卓手表原生博朗 BN0032 指针表盘，配合 iPad、折叠屏与 Apple Silicon Mac，离线秒录，通过 iCloud 或任意标准 WebDAV 网盘（如坚果云、Nextcloud、群晖 NAS、Alist 等）自动汇总。',
           watchBoth: '双表总览',
           watchAndroid: '安卓手表',
           replayWatch: '重播同步',
@@ -2618,7 +2618,7 @@
           privChip3: '零追踪 SDK',
           privMetricSub: '端侧本地留存',
           priv2Title: '云同步直连你的个人网盘',
-          priv2Desc: '默认关闭；仅当你主动开启时，数据直连你自己的 Apple iCloud Drive 或坚果云 WebDAV，绝不经由开发者服务器中转或留存。',
+          priv2Desc: '默认关闭；仅当你主动开启时，数据直连你自己的 Apple iCloud Drive 或任意标准 WebDAV 服务（支持坚果云、Nextcloud、Alist、群晖及自建 NAS 等），绝不经由开发者服务器中转或留存。',
           priv3Title: '透明权限与完整控制权',
           priv3Desc: '麦克风、相册与通知均按需触发；诊断报告导出自动剔除所有笔记正文；随时可删卡、导出本地 .zip 保险箱或一键彻底清空。',
           privBannerNote: '官网匿名信箱运行在浏览器中，与 App 本机录音和卡片完全隔离。',
@@ -2652,7 +2652,7 @@
           faq3Q: '如何导出胶片分享卡或合集长图？',
           faq3A: '单卡点击分享即可在 8 款胶片样式中自由切换并导出 300DPI 高清图；长按多选多张卡片点「合成闪记」，一键生成彩色书脊合集长图。',
           faq4Q: '录音和笔记会上传到服务器吗？',
-          faq4Html: (href) => `默认 100% 留存本机并离线转写，不需账号、不上传开发者服务器；仅在你主动开启 iCloud 或坚果云时直连同步至你的个人云盘。详见<a href="${href}" class="privacy-link">《隐私政策》</a>。`,
+          faq4Html: (href) => `默认 100% 留存本机并离线转写，不需账号、不上传开发者服务器；仅在你主动开启 iCloud 或 WebDAV 同步（支持坚果云、Nextcloud、Alist、自建 NAS 等任意标准 WebDAV 网盘）时直连同步至你的个人云盘。详见<a href="${href}" class="privacy-link">《隐私政策》</a>。`,
           fbKicker: '08 / COMMUNITY',
           fbHeading: '更新频道与匿名信箱',
           fbLead: '订阅克制的发版频道，或免登录直接给开发者发一条想法。',
@@ -2726,7 +2726,7 @@
           replayFilm: '重播過片',
           ch4Kicker: '04 / WATCH & ECOSYSTEM',
           ch4TitleHtml: '抬腕即錄，<br />手錶、手機與 Mac 無縫接力。',
-          ch4Desc: 'Apple Watch 精工三槽錶盤、Wear OS Android 手錶原生百靈 BN0032 指針錶盤，搭配 iPad、摺疊機與 Apple Silicon Mac，離線秒錄、iCloud / 堅果雲自動彙整。',
+          ch4Desc: 'Apple Watch 精工三槽錶盤、Wear OS Android 手錶原生百靈 BN0032 指針錶盤，搭配 iPad、摺疊機與 Apple Silicon Mac，離線秒錄，透過 iCloud 或任意標準 WebDAV 雲端（如堅果雲、Nextcloud、群暉 NAS、Alist 等）自動彙整。',
           watchBoth: '雙錶總覽',
           watchAndroid: 'Android 手錶',
           replayWatch: '重播同步',
@@ -2771,7 +2771,7 @@
           privChip3: '零追蹤 SDK',
           privMetricSub: '本機離線留存',
           priv2Title: '雲端同步直連你的個人雲碟',
-          priv2Desc: '預設關閉；僅於你主動開啟時，資料直連你自己的 Apple iCloud Drive 或堅果雲 WebDAV，絕不經由開發者伺服器中轉或留存。',
+          priv2Desc: '預設關閉；僅於你主動開啟時，資料直連你自己的 Apple iCloud Drive 或任意標準 WebDAV 服務（支援堅果雲、Nextcloud、Alist、群暉及自建 NAS 等），絕不經由開發者伺服器中轉或留存。',
           priv3Title: '透明權限與完整控制權',
           priv3Desc: '麥克風、相簿與通知皆依需求觸發；診斷報告匯出自動剔除所有筆記正文；隨時可刪卡、匯出本機 .zip 保險箱或一鍵徹底清空。',
           privBannerNote: '官網匿名信箱運行於瀏覽器中，與 App 本機錄音和卡片完全隔離。',
@@ -2805,7 +2805,7 @@
           faq3Q: '如何匯出底片分享卡或合集長圖？',
           faq3A: '單張卡片點擊分享即可切換 8 款底片樣式並匯出 300DPI 高解析圖；長按多選多張卡片後點「合成閃記」，即可一鍵生成彩色書背合集長圖。',
           faq4Q: '錄音與筆記會上傳到伺服器嗎？',
-          faq4Html: (href) => `預設 100% 留存本機並離線轉寫，無須帳號、不上傳開發者伺服器；僅於您主動開啟 iCloud 或堅果雲時直連同步至個人雲端。詳見<a href="${href}" class="privacy-link">《隱私權政策》</a>。`,
+          faq4Html: (href) => `預設 100% 留存本機並離線轉寫，無須帳號、不上傳開發者伺服器；僅於您主動開啟 iCloud 或 WebDAV 同步（支援堅果雲、Nextcloud、Alist、自建 NAS 等任意標準 WebDAV 雲端）時直連同步至個人雲端。詳見<a href="${href}" class="privacy-link">《隱私權政策》</a>。`,
           fbKicker: '08 / COMMUNITY',
           fbHeading: '更新頻道與匿名信箱',
           fbLead: '訂閱克制的發版頻道，或免登入直接寄送您的使用想法給開發者。',
@@ -2879,7 +2879,7 @@
           replayFilm: 'Replay advance',
           ch4Kicker: '04 / WATCH & ECOSYSTEM',
           ch4TitleHtml: 'Capture on your wrist.<br />Seamless to Mac.',
-          ch4Desc: 'Precision Braun watchfaces for Apple Watch and Wear OS Android watches, paired with iPad, foldables, and Apple Silicon Mac — capture offline, sync privately via iCloud or WebDAV.',
+          ch4Desc: 'Precision Braun watchfaces for Apple Watch and Wear OS Android watches, paired with iPad, foldables, and Apple Silicon Mac — capture offline, sync privately via iCloud or any standard WebDAV cloud (Jianguoyun, Nextcloud, Synology/self-hosted NAS, Alist, and more).',
           watchBoth: 'Both Watches',
           watchAndroid: 'Android Watch',
           replayWatch: 'Replay sync',
@@ -2924,7 +2924,7 @@
           privChip3: 'Zero Trackers',
           privMetricSub: 'On-Device Storage',
           priv2Title: 'Direct to Your Own Cloud',
-          priv2Desc: 'Off by default. When enabled, data syncs directly with your Apple iCloud Drive or Jianguoyun WebDAV — never routed through or stored on our servers.',
+          priv2Desc: 'Off by default. When enabled, data syncs directly with your Apple iCloud Drive or any standard WebDAV service (Jianguoyun, Nextcloud, Alist, Synology/self-hosted NAS, and more) — never routed through or stored on our servers.',
           priv3Title: 'Transparent Permissions & Control',
           priv3Desc: 'Microphone, photos, and notifications trigger only on demand. Diagnostic exports strip all note text, and you can delete cards or export a local .zip vault anytime.',
           privBannerNote: 'The website’s anonymous mailbox runs solely in your browser, completely isolated from your app data.',
@@ -2958,7 +2958,7 @@
           faq3Q: 'How do I export film cards or collection strips?',
           faq3A: 'Tap Share on any card to choose from 8 300-DPI film layouts, or multi-select cards and tap Merge to render a color-spined long image.',
           faq4Q: 'Are my voice recordings or notes uploaded to a server?',
-          faq4Html: (href) => `Never by default. Audio and transcription stay 100% on your device with no account required; optional iCloud or WebDAV sync connects directly to your own cloud. Read our <a href="${href}" class="privacy-link">Privacy Policy</a>.`,
+          faq4Html: (href) => `Never by default. Audio and transcription stay 100% on your device with no account required; optional iCloud or standard WebDAV sync (Jianguoyun, Nextcloud, Alist, self-hosted NAS, and more) connects directly to your own cloud. Read our <a href="${href}" class="privacy-link">Privacy Policy</a>.`,
           fbKicker: '08 / COMMUNITY',
           fbHeading: 'Release Channel & Anonymous Mailbox',
           fbLead: 'Follow quiet release notes or send a note directly to the developer — no login required.',
