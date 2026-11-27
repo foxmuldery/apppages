@@ -1931,6 +1931,7 @@
       }
       .chapter-pager { max-width: none; }
 
+      .privacy-bento,
       .privacy-hero-bento,
       .dl-grid,
       .dl-card-wide,
@@ -1938,9 +1939,20 @@
       .feedback-grid {
         grid-template-columns: 1fr;
       }
+      .privacy-hero-bento,
       .privacy-sub-bento,
       .dl-card-wide {
-        grid-column: span 1;
+        grid-column: 1 / -1;
+      }
+      .privacy-bento > *,
+      .dl-grid > *,
+      .faq-bento-card > *,
+      .feedback-grid > * {
+        min-width: 0;
+      }
+      .privacy-card-head,
+      .dl-top {
+        flex-wrap: wrap;
       }
       .privacy-hero-stat {
         align-items: flex-start;
