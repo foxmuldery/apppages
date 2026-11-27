@@ -1,0 +1,9 @@
+[
+  {"id":"memo","title":"留声闪记","category":"记录","keywords":["语音","录音","离线转写","灵感","Flash Memo"],"url":"flashmemo/","layout":"pair","frames":[["memo.webp","卡片库"],["recording.webp","录音界面"]],"edition":{"kicker":"VOICE NOTES","line":"把一闪而过的念头，留个声音。","detail":"录音、离线转写，把灵感收进卡片。","art":"memo.webp","alt":"手绘钴蓝录音机，带朱红录音键"}},
+  {"id":"light","title":"离机闪计算器","titleParts":["离机闪","计算器"],"category":"摄影","keywords":["三灯布光","闪光灯功率","GN","曝光"],"url":"https://ljs.foxlaoy.com/","layout":"screen","frames":[["light-multi.webp","三灯离机闪"],["light-single.webp","单灯功率"]],"edition":{"kicker":"LIGHTING FIELD NOTES","line":"先算灯，再按快门。","detail":"单灯功率和三灯离机闪，都在同一个工具里。","art":"light.webp","alt":"赭黄色纸面上的手绘闪光灯与斜向光束"}},
+  {"id":"stars","title":"摘星卡片","category":"记录","keywords":["网页","摘录","句子","剪藏","Mac"],"url":"https://starcard.foxlaoy.com/","layout":"photo","frames":[["stars.webp","卡片预览"]]},
+  {"id":"story","title":"老袁编剧卡片","category":"写作","keywords":["故事","剧本","场次"],"url":"https://cards.foxlaoy.com/","layout":"screen","frames":[["story.webp","编剧卡片"]]},
+  {"id":"photo","title":"照片边框工具","category":"摄影","keywords":["胶片","相框","排版"],"url":"https://toolpage.foxlaoy.com/","layout":"photo","frames":[["photo.webp","胶片边框"]]},
+  {"id":"seed","title":"烦恼种子","category":"生活","keywords":["私人记录","心情"],"url":"worryseed/","layout":"photo","frames":[["seed.webp","种植界面"]]},
+  {"id":"cat","title":"CatBreak","category":"生活","keywords":["休息提醒","猫","久坐","Mac"],"url":"catbreak/","layout":"cat","frames":[["cat.webp","猫咪形象"]]}
+]
