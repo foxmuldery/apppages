@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>留声闪记 FLASH MEMO — Lexicon Studio 词库管理后台</title>
+  <style>
+    :root {
+      --bg: #efede8;
+      --surface: #f8f6f2;
+      --surface-elev: #ffffff;
+      --surface-recess: #e2dfd7;
+      --surface-head: #f1efe9;
+      --border: #d2cdc2;
+      --border-strong: #bfb9ac;
+      --ink: #1d1c1a;
+      --ink-2: #5d5952;
+      --ink-3: #858077;
+      --braun-orange: #e8501e;
+      --braun-orange-hover: #d34314;
+      --braun-orange-soft: rgba(232, 80, 30, 0.12);
+      --green: #2c6e49;
+      --green-soft: rgba(44, 110, 73, 0.13);
+      --amber: #ad6511;
+      --amber-soft: rgba(173, 101, 17, 0.13);
+      --danger: #c63628;
+      --danger-soft: rgba(198, 54, 40, 0.12);
+      --slate: #5f6570;
+      --slate-soft: rgba(95, 101, 112, 0.14);
+      --blue: #255799;
+      --blue-soft: rgba(37, 87, 153, 0.12);
+      --radius: 14px;
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 18px rgba(29, 28, 26, 0.05);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 112px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+
+    /* Braun Chassis Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--braun-orange);
+      box-shadow: 0 0 8px rgba(232, 80, 30, 0.55);
+      flex-shrink: 0;
+    }
+    .hero-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .autosave-pill .led-green {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .hero-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      max-width: 720px;
+    }
+    .hero-utils {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Live Telemetry Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .stat-card:hover { border-color: var(--border-strong); background: #eae7e0; }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .stat-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-3);
+      margin-top: 1px;
+    }
+    .stat-green .stat-num { color: var(--green); }
+    .stat-orange .stat-num { color: var(--braun-orange); }
+    .stat-danger .stat-num { color: var(--danger); }
+    .stat-amber .stat-num { color: var(--amber); }
+
+    /* Buttons & Badges */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: var(--sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-elev); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--braun-orange);
+      border-color: var(--braun-orange);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(232, 80, 30, 0.26);
+    }
+    .btn-primary:hover {
+      background: var(--braun-orange-hover);
+      border-color: var(--braun-orange-hover);
+    }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .btn-ink:hover { background: #31302d; border-color: #31302d; }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(198, 54, 40, 0.35);
+      background: var(--danger-soft);
+    }
+    .btn-danger:hover { background: rgba(198, 54, 40, 0.19); border-color: var(--danger); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-icon { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .badge-mono { font-family: var(--mono); }
+    .b-live { background: var(--green-soft); color: var(--green); }
+    .b-draft { background: var(--slate-soft); color: var(--slate); }
+    .b-high { background: var(--danger-soft); color: var(--danger); }
+    .b-dup { background: var(--braun-orange-soft); color: var(--braun-orange); }
+    .b-short { background: var(--amber-soft); color: var(--amber); }
+    .b-alias { background: var(--blue-soft); color: var(--blue); }
+    .b-literal { background: #ece2f7; color: #67329c; }
+    .b-plain { background: #e8e5dd; color: var(--ink-2); }
+
+    /* Mobile Pack Pills Strip (hidden on desktop) */
+    .mobile-packs {
+      display: none;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .mobile-packs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .mobile-packs-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .mobile-packs-scroll::-webkit-scrollbar { display: none; }
+    .m-pack-pill {
+      appearance: none;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 7px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-pack-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .m-pack-pill .m-cnt {
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.78;
+    }
+    .m-pack-pill .m-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Main Studio Grid (Desktop Sidebar + Workspace) */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 296px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 14px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .pack-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pack-item {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .pack-item:hover {
+      background: var(--bg);
+      border-color: var(--border);
+    }
+    .pack-item.active {
+      background: var(--surface-elev);
+      border-color: var(--ink);
+      box-shadow: 0 2px 10px rgba(29, 28, 26, 0.07);
+    }
+    .pack-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .pack-item-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pack-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .pack-led.on { background: var(--green); box-shadow: 0 0 6px rgba(44, 110, 73, 0.45); }
+    .pack-led.off { background: var(--slate); }
+    .pack-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-3);
+      font-family: var(--mono);
+    }
+    .pack-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* Workspace Column */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Pack Metadata Header Card */
+    .pack-header-body {
+      padding: 15px 16px;
+    }
+    .pack-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pack-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .pack-title-line h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .pack-id-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .pack-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .pack-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Braun Rocker Toggle for Pack Enabled/Draft */
+    .rocker {
+      display: inline-flex;
+      background: var(--surface-recess);
+      border: 1px solid #c3bdb0;
+      border-radius: 9px;
+      padding: 2.5px;
+      gap: 2.5px;
+    }
+    .rocker button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4.5px 9px;
+      border-radius: 6.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .rocker button.sel-on {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(44, 110, 73, 0.3);
+    }
+    .rocker button.sel-off {
+      background: var(--slate);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(95, 101, 112, 0.3);
+    }
+    .rocker button.sel-orange {
+      background: var(--braun-orange);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(232, 80, 30, 0.3);
+    }
+
+    /* Batch Input Panel */
+    .batch-body {
+      padding: 14px 16px;
+    }
+    .batch-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: var(--surface-elev);
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .batch-textarea:focus {
+      border-color: var(--braun-orange);
+      box-shadow: 0 0 0 3px var(--braun-orange-soft);
+    }
+    .batch-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .syntax-hints {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    .syntax-hints code {
+      font-family: var(--mono);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .batch-btns {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .parse-feedback {
+      margin-top: 9px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(44, 110, 73, 0.25);
+    }
+    .parse-feedback.show { display: flex; }
+
+    /* Search & Filter Toolbar */
+    .terms-toolbar {
+      padding: 12px 16px;
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 190px;
+    }
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 32px 8px 12px;
+      font-size: 13px;
+      background: var(--surface-elev);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--braun-orange);
+      box-shadow: 0 0 0 3px var(--braun-orange-soft);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--surface-recess);
+      color: var(--ink-2);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
+    .scope-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .scope-toggle input { accent-color: var(--braun-orange); margin: 0; }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .pill .p-cnt {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      opacity: 0.8;
+    }
+
+    /* Term List */
+    .term-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .term-row {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(210, 205, 194, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.12s ease;
+    }
+    .term-row:last-child { border-bottom: none; }
+    .term-row:hover { background: rgba(255, 255, 255, 0.55); }
+    .term-row.risk-high { background: rgba(198, 54, 40, 0.045); }
+    .term-row.risk-dup { background: rgba(232, 80, 30, 0.045); }
+
+    .term-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .term-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .term-target {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .term-arrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 700;
+    }
+    .term-alias-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .term-risks {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .term-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .move-select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-2);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      max-width: 110px;
+      cursor: pointer;
+    }
+
+    /* Inline Term Editor */
+    .term-editor {
+      width: 100%;
+      background: var(--surface-elev);
+      border: 1px solid var(--braun-orange);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 0 0 3px var(--braun-orange-soft);
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 3px;
+    }
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .field-input:focus {
+      border-color: var(--braun-orange);
+      background: #fff;
+    }
+    .field-input.mono { font-family: var(--mono); }
+    .editor-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13px;
+    }
+    .empty-state strong { display: block; color: var(--ink-2); font-size: 14px; margin-bottom: 4px; }
+
+    /* Sticky Bottom Action Dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(248, 246, 242, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .dock-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dock-summary {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .dock-summary strong { color: var(--ink); font-family: var(--mono); }
+    .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-btn {
+      appearance: none;
+      border: none;
+      background: var(--braun-orange);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(232, 80, 30, 0.28);
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied { background: var(--green); box-shadow: 0 4px 12px rgba(44, 110, 73, 0.28); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 17, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 16.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal textarea {
+      width: 100%;
+      height: 270px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--bg);
+      color: var(--ink);
+      resize: vertical;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      z-index: 200;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .toast-undo {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 860px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-packs { display: block; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .pack-header-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .pack-actions { justify-content: flex-start; }
+    }
+    @media (max-width: 600px) {
+      body { padding-bottom: 152px; }
+      .wrap { padding: 12px 10px 20px; }
+      .hero { padding: 14px 14px 13px; }
+      .hero h1 { font-size: 19px; }
+      .editor-grid, .form-row-2 { grid-template-columns: 1fr; }
+      .term-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .term-actions { justify-content: flex-end; }
+      .dock-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .dock-left { justify-content: center; }
+      .dock-right { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .dock-right .copy-btn { grid-column: 1 / -1; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-undo" id="toast-undo" style="display:none;">撤销</button>
+  </div>
+
+  <div class="wrap">
+    <!-- Braun Chassis Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="brand-tag">
+          <span class="led-dot"></span>
+          FLASH MEMO · LEXICON STUDIO · 词库管理后台
+        </span>
+        <div class="hero-top-right">
+          <span class="autosave-pill" id="autosave-pill">
+            <span class="led-green"></span>
+            <span id="autosave-text">已自动保存</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-title-row">
+        <div>
+          <h1>行业热词包与防误杀体检台</h1>
+          <p>统一编排 App 内置行业词包、共创草稿与音素纠错别名。支持批量粘贴去重、防误杀体检与 .txt / .json 双向导入导出，改动自动保存在本机浏览器，调完点底部按钮即可一键发给 AI 同步入库。</p>
+        </div>
+        <div class="hero-utils">
+          <button type="button" class="btn btn-sm" id="btn-import-json">↑ 导入 JSON 备份</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-seed">↺ 重置种子库</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-green" data-stat-action="all" title="查看全部词条">
+          <div class="stat-num" id="stat-packs">0 / 0</div>
+          <div class="stat-label">上架词包 / 全部词包</div>
+          <div class="stat-sub" id="stat-packs-sub">草稿 0 套</div>
+        </div>
+        <div class="stat-card" data-stat-action="all" title="查看全部去重词条">
+          <div class="stat-num" id="stat-unique">0</div>
+          <div class="stat-label">去重总词条数</div>
+          <div class="stat-sub" id="stat-total-raw">含跨包共 0 条</div>
+        </div>
+        <div class="stat-card stat-danger" data-stat-action="risky" title="筛选高危单字或跨包重复">
+          <div class="stat-num" id="stat-risky">0</div>
+          <div class="stat-label">防误杀体检 · 高危/重复</div>
+          <div class="stat-sub" id="stat-risky-sub">单字 0 · 重复 0</div>
+        </div>
+        <div class="stat-card stat-amber" data-stat-action="short" title="筛选纯双字无别名词条">
+          <div class="stat-num" id="stat-short">0</div>
+          <div class="stat-label">短词复核提示</div>
+          <div class="stat-sub" id="stat-alias-sub">带别名/替换 0 条</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Pack Pills -->
+    <section class="mobile-packs" aria-label="词包切换">
+      <div class="mobile-packs-head">
+        <span class="panel-title">词包列表 PACKS</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-pack-mobile">+ 新建词包</button>
+      </div>
+      <div class="mobile-packs-scroll" id="mobile-pack-pills"></div>
+    </section>
+
+    <!-- Main Studio Layout -->
+    <div class="studio-grid">
+      <!-- Desktop Pack Sidebar -->
+      <aside class="sidebar" aria-label="词包导航">
+        <div class="panel-head">
+          <span class="panel-title">词包目录 PACKS</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-pack">+ 新建词包</button>
+        </div>
+        <div class="pack-list" id="desktop-pack-list"></div>
+      </aside>
+
+      <!-- Active Pack Workspace -->
+      <main class="workspace">
+        <!-- Pack Metadata & Controls -->
+        <section class="card" id="pack-header-card">
+          <div class="pack-header-body">
+            <div class="pack-header-row">
+              <div style="min-width:0;flex:1;">
+                <div class="pack-title-line">
+                  <h2 id="active-pack-title">—</h2>
+                  <span class="pack-id-chip" id="active-pack-id">—</span>
+                  <span class="badge" id="active-pack-status">—</span>
+                  <span class="badge badge-mono b-plain" id="active-pack-en">—</span>
+                </div>
+                <p class="pack-desc" id="active-pack-desc">—</p>
+              </div>
+              <div class="pack-actions">
+                <div class="rocker" role="group" aria-label="词包上架状态">
+                  <button type="button" id="btn-status-live">上架中</button>
+                  <button type="button" id="btn-status-draft">草稿</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-edit-pack">✎ 编辑信息</button>
+                <button type="button" class="btn btn-icon" id="btn-move-up" title="上移词包">↑</button>
+                <button type="button" class="btn btn-icon" id="btn-move-down" title="下移词包">↓</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-delete-pack">删除</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Batch Add & Smart Parser -->
+        <section class="card">
+          <div class="panel-head">
+            <span class="panel-title">批量加词 · SMART PARSER</span>
+            <span class="badge badge-mono b-plain" id="batch-target-badge">导入至当前词包</span>
+          </div>
+          <div class="batch-body">
+            <textarea
+              id="batch-input"
+              class="batch-textarea"
+              placeholder="每行一条，或用逗号 / 顿号 / 分号批量粘贴，自动去重清洗：&#10;Logic Pro, FabFilter, 五声音阶&#10;留声闪记 | 流声闪记 | 留声闪计&#10;福拉特 = Flutter"
+            ></textarea>
+            <div class="batch-footer">
+              <div class="syntax-hints">
+                <span>支持格式：</span>
+                <code>普通热词</code>
+                <code>正词 | 误读别名</code>
+                <code>错词 = 正词</code>
+              </div>
+              <div class="batch-btns">
+                <button type="button" class="btn btn-sm" id="btn-import-txt">↑ 导入 .txt 到当前包</button>
+                <button type="button" class="btn btn-primary" id="btn-batch-add">+ 批量解析入包</button>
+              </div>
+            </div>
+            <div class="parse-feedback" id="parse-feedback">
+              <span id="parse-feedback-text"></span>
+              <button type="button" class="btn btn-sm" id="btn-clear-feedback" style="padding:2px 8px;">关闭</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Terms Inspector & Inline Editor List -->
+        <section class="card">
+          <div class="terms-toolbar">
+            <div class="search-row">
+              <div class="search-input-wrap">
+                <input type="text" id="search-input" class="search-input" placeholder="搜索词条、误读别名或词包名…" autocomplete="off" />
+                <button type="button" class="search-clear" id="search-clear" aria-label="清空搜索">×</button>
+              </div>
+              <label class="scope-toggle">
+                <input type="checkbox" id="search-all-packs" />
+                <span>搜全部词包</span>
+              </label>
+            </div>
+            <div class="filter-pills" id="filter-pills">
+              <button type="button" class="pill active" data-filter="all">全部 <span class="p-cnt" id="fc-all">0</span></button>
+              <button type="button" class="pill" data-filter="risky">仅看高危或重复 <span class="p-cnt" id="fc-risky">0</span></button>
+              <button type="button" class="pill" data-filter="high">高危单字 <span class="p-cnt" id="fc-high">0</span></button>
+              <button type="button" class="pill" data-filter="dup">跨包重复 <span class="p-cnt" id="fc-dup">0</span></button>
+              <button type="button" class="pill" data-filter="short">短词提示 <span class="p-cnt" id="fc-short">0</span></button>
+              <button type="button" class="pill" data-filter="aliased">带误读别名 <span class="p-cnt" id="fc-aliased">0</span></button>
+            </div>
+          </div>
+          <div class="term-list" id="term-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="file-txt" accept=".txt,text/plain" style="display:none;" />
+  <input type="file" id="file-json" accept=".json,application/json" style="display:none;" />
+
+  <!-- Sticky Bottom Action Dock -->
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-left">
+        <div class="dock-summary" id="dock-summary">
+          当前词包 <strong id="dock-pack-name">—</strong> · <strong id="dock-pack-count">0</strong> 词（全库去重 <strong id="dock-unique-count">0</strong> 词）
+        </div>
+      </div>
+      <div class="dock-right">
+        <button type="button" class="btn" id="btn-export-txt">↓ 导出当前包 .txt</button>
+        <button type="button" class="btn" id="btn-export-json">↓ 导出全库 .json</button>
+        <button type="button" class="copy-btn" id="btn-copy-sync">一键复制发给 AI 入库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Pack Modal -->
+  <div class="modal-backdrop" id="pack-modal" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title">
+    <div class="modal">
+      <h3>
+        <span id="pack-modal-title">新建词包</span>
+        <button type="button" class="btn btn-sm" id="btn-close-pack-modal">×</button>
+      </h3>
+      <form id="pack-form" class="form-stack">
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="pf-zh">中文名称 *</label>
+            <input type="text" id="pf-zh" class="field-input" placeholder="例：音乐与作曲" required />
+          </div>
+          <div>
+            <label class="field-label" for="pf-en">英文名称</label>
+            <input type="text" id="pf-en" class="field-input" placeholder="例：Music & Composition" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="pf-id">词包 ID（snake_case）*</label>
+            <input type="text" id="pf-id" class="field-input mono" placeholder="例：music_composition" required />
+          </div>
+          <div>
+            <label class="field-label">上架状态</label>
+            <div class="rocker" style="width:100%;">
+              <button type="button" id="pf-on" style="flex:1;">上架中</button>
+              <button type="button" id="pf-off" style="flex:1;">草稿（默认关闭）</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="pf-desc">简短说明</label>
+          <input type="text" id="pf-desc" class="field-input" placeholder="例：录音棚、编曲混音与乐理专有名词" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btn-cancel-pack-modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-pack">保存词包</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import JSON Strategy Modal -->
+  <div class="modal-backdrop" id="import-json-modal" role="dialog" aria-modal="true" aria-labelledby="ij-title">
+    <div class="modal">
+      <h3>
+        <span id="ij-title">导入 JSON 备份</span>
+        <button type="button" class="btn btn-sm" id="btn-close-ij">×</button>
+      </h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--ink-2);" id="ij-summary"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btn-ij-cancel">取消</button>
+        <button type="button" class="btn btn-ink" id="btn-ij-merge">合并至现有词包（自动去重）</button>
+        <button type="button" class="btn btn-danger" id="btn-ij-replace">全量替换当前词库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync Payload Fallback Modal -->
+  <div class="modal-backdrop" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal">
+      <h3>
+        <span id="sync-modal-title">同步载荷预览（可手动全选复制）</span>
+        <button type="button" class="btn btn-sm" id="btn-close-sync">×</button>
+      </h3>
+      <textarea id="sync-textarea" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btn-close-sync-2">关闭</button>
+        <button type="button" class="btn btn-primary" id="btn-modal-copy">复制内容</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'flashmemo_lexicon_studio_v1';
+
+      // Exact seed data synced 1:1 with wt18-android/lib/utils/personal_lexicon_service.dart + Pack 5 draft
+      const SEED_PACKS = [
+        {
+          id: 'tech_ai',
+          titleZh: '互联网 / AI',
+          titleZhHant: '互聯網 / AI',
+          titleEn: 'Tech & AI',
+          titleJa: 'IT・AI',
+          titleKo: 'IT / AI',
+          description: '开发、大模型、效率工具与云基础设施高频英文专有名词（App 内置词包 1）',
+          enabled: true,
+          terms: [
+            'Claude', 'Gemini', 'ChatGPT', 'DeepSeek', 'Flutter', 'Cursor',
+            'GitHub', 'Docker', 'Cloudflare', 'Markdown', 'API', 'Prompt',
+            'Agent', 'Supabase', 'TestFlight', 'Shorebird', 'Xcode'
+          ]
+        },
+        {
+          id: 'media_film',
+          titleZh: '影音创作',
+          titleZhHant: '影音創作',
+          titleEn: 'Film & Media',
+          titleJa: '映像・音声制作',
+          titleKo: '영상·오디오 제작',
+          description: '导演、剪辑、摄影、调色、录音与播客专业术语（App 内置词包 2）',
+          enabled: true,
+          terms: [
+            '达芬奇', '分镜', '场记', '升格', '希区柯克', '景深', '推轨',
+            '收音', '混音', '配乐', '剪映', '播客', '字幕轴', 'LUT', 'RAW'
+          ]
+        },
+        {
+          id: 'business',
+          titleZh: '职场商务',
+          titleZhHant: '職場商務',
+          titleEn: 'Work & Ops',
+          titleJa: 'ビジネス',
+          titleKo: '비즈니스',
+          description: '产品管理、增长指标、排期评审与商业交付高频术语（App 内置词包 3）',
+          enabled: true,
+          terms: [
+            'OKR', 'KPI', 'ROI', '复盘', '排期', '需求评审', '里程碑',
+            '立项', '交付', '报价单', '灰度发布', '留存率', '转化率'
+          ]
+        },
+        {
+          id: 'flashmemo',
+          titleZh: '留声常用',
+          titleZhHant: '留聲常用',
+          titleEn: 'Flash Memo',
+          titleJa: 'Flash Memo 用語',
+          titleKo: 'Flash Memo 용어',
+          description: '留声闪记产品品牌、工业设计、端侧引擎与生态设备名（App 内置词包 4）',
+          enabled: true,
+          terms: [
+            '留声闪记', '闪念胶囊', '博朗', 'Dieter Rams', 'WebDAV', 'iCloud',
+            'SenseVoice', 'Apple Watch', 'Galaxy Watch', 'SK 4'
+          ]
+        },
+        {
+          id: 'music_composition',
+          titleZh: '音乐与作曲',
+          titleZhHant: '音樂與作曲',
+          titleEn: 'Music & Composition',
+          titleJa: '音楽・作曲',
+          titleKo: '음악·작곡',
+          description: '内测作曲家共创词包草稿 — 随时粘贴扩充',
+          enabled: false,
+          terms: [
+            'Logic Pro', 'Cubase', 'Ableton Live', 'FabFilter',
+            '五声音阶', '和声进行', '母带', '混响', '侧链'
+          ]
+        }
+      ];
+
+      // --- Pure Term Parser / Serializer (matches personal_lexicon_service.dart) ---
+      function parseRawLine(rawLine) {
+        const trimmed = String(rawLine || '').trim();
+        if (!trimmed || trimmed.startsWith('#')) return null;
+
+        if (trimmed.includes('=') && !trimmed.includes('===')) {
+          const parts = trimmed.split('=');
+          if (parts.length !== 2) return null;
+          const wrong = parts[0].trim();
+          const right = parts[1].trim();
+          if (!wrong || !right) return null;
+          return {
+            rawLine: wrong + ' = ' + right,
+            target: right,
+            aliases: [wrong],
+            isLiteral: true
+          };
+        }
+
+        if (trimmed.includes('|')) {
+          const parts = trimmed.split('|').map((s) => s.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            return {
+              rawLine: parts.join(' | '),
+              target: parts[0],
+              aliases: parts.slice(1),
+              isLiteral: false
+            };
+          }
+          if (parts.length === 1) {
+            return {
+              rawLine: parts[0],
+              target: parts[0],
+              aliases: [],
+              isLiteral: false
+            };
+          }
+          return null;
+        }
+
+        return {
+          rawLine: trimmed,
+          target: trimmed,
+          aliases: [],
+          isLiteral: false
+        };
+      }
+
+      function serializeEntry(mode, target, aliasesStr) {
+        const cleanTarget = String(target || '').trim();
+        if (!cleanTarget) return null;
+        const aliasList = String(aliasesStr || '')
+          .split(/[|,，;；、\n]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (mode === 'literal') {
+          if (!aliasList.length) return null;
+          return aliasList[0] + ' = ' + cleanTarget;
+        }
+        if (mode === 'alias' && aliasList.length > 0) {
+          return cleanTarget + ' | ' + aliasList.join(' | ');
+        }
+        return cleanTarget;
+      }
+
+      function normalizeKey(str) {
+        return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function dedupeKeyForLine(rawLine) {
+        const parsed = parseRawLine(rawLine);
+        if (!parsed) return '';
+        if (parsed.isLiteral) {
+          return 'lit:' + normalizeKey(parsed.aliases[0]) + '=' + normalizeKey(parsed.target);
+        }
+        return 'tgt:' + normalizeKey(parsed.target);
+      }
+
+      function slugifyPackId(text) {
+        const ascii = String(text || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+        return ascii || ('pack_' + Date.now().toString(36).slice(-5));
+      }
+
+      // --- State Management ---
+      function cloneSeedPacks() {
+        return JSON.parse(JSON.stringify(SEED_PACKS));
+      }
+
+      let state = {
+        packs: cloneSeedPacks(),
+        activePackId: 'tech_ai',
+        filter: 'all',
+        search: '',
+        searchAll: false,
+        editingKey: null, // `${packId}::${termIndex}`
+        lastSavedAt: null
+      };
+
+      let undoSnapshot = null;
+      let pendingJsonImport = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && Array.isArray(saved.packs) && saved.packs.length > 0) {
+            state.packs = saved.packs.map((p) => ({
+              id: String(p.id || slugifyPackId(p.titleEn || p.titleZh)),
+              titleZh: String(p.titleZh || p.id || '未命名词包'),
+              titleZhHant: String(p.titleZhHant || p.titleZh || ''),
+              titleEn: String(p.titleEn || p.id || ''),
+              titleJa: String(p.titleJa || p.titleEn || p.titleZh || ''),
+              titleKo: String(p.titleKo || p.titleEn || p.titleZh || ''),
+              description: String(p.description || ''),
+              enabled: Boolean(p.enabled),
+              terms: Array.isArray(p.terms) ? p.terms.map((t) => String(t).trim()).filter(Boolean) : []
+            }));
+            if (saved.activePackId && state.packs.some((p) => p.id === saved.activePackId)) {
+              state.activePackId = saved.activePackId;
+            } else {
+              state.activePackId = state.packs[0].id;
+            }
+            state.lastSavedAt = saved.lastSavedAt || null;
+          }
+        } catch (err) {
+          console.warn('Failed to load localStorage state, falling back to seed:', err);
+        }
+      }
+
+      function saveState(touchTime = true) {
+        if (touchTime) {
+          state.lastSavedAt = new Date().toISOString();
+        }
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              schemaVersion: 1,
+              packs: state.packs,
+              activePackId: state.activePackId,
+              lastSavedAt: state.lastSavedAt
+            })
+          );
+          updateAutosaveBadge();
+        } catch (err) {
+          console.warn('localStorage save failed:', err);
+        }
+      }
+
+      function updateAutosaveBadge() {
+        const el = document.getElementById('autosave-text');
+        if (!state.lastSavedAt) {
+          el.textContent = '已就绪 · 本地存储';
+          return;
+        }
+        const d = new Date(state.lastSavedAt);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        el.textContent = '已自动保存 · ' + hh + ':' + mm + ':' + ss;
+      }
+
+      function captureUndo() {
+        undoSnapshot = JSON.stringify({
+          packs: state.packs,
+          activePackId: state.activePackId
+        });
+      }
+
+      function showToast(msg, withUndo = false) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const undoBtn = document.getElementById('toast-undo');
+        msgEl.textContent = msg;
+        undoBtn.style.display = withUndo && undoSnapshot ? 'inline-block' : 'none';
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, withUndo ? 4500 : 2800);
+      }
+
+      // --- Anti-False-Positive Inspector (`防误杀体检`) ---
+      function analyzeAllPacks() {
+        // Map normalized target -> array of { packId, packTitle }
+        const targetLocations = new Map();
+        const uniqueTargets = new Set();
+        let totalRawTerms = 0;
+
+        for (const pack of state.packs) {
+          const seenInPack = new Set();
+          for (const raw of pack.terms) {
+            const parsed = parseRawLine(raw);
+            if (!parsed) continue;
+            totalRawTerms++;
+            const norm = normalizeKey(parsed.target);
+            uniqueTargets.add(norm);
+            if (!seenInPack.has(norm)) {
+              seenInPack.add(norm);
+              if (!targetLocations.has(norm)) targetLocations.set(norm, []);
+              targetLocations.get(norm).push({ packId: pack.id, titleZh: pack.titleZh });
+            }
+          }
+        }
+
+        const perPack = new Map();
+        let totalHigh = 0;
+        let totalDup = 0;
+        let totalRiskyEntries = 0;
+        let totalShort = 0;
+        let totalAliased = 0;
+
+        for (const pack of state.packs) {
+          const analyzedTerms = [];
+          let pHigh = 0;
+          let pDup = 0;
+          let pRisky = 0;
+          let pShort = 0;
+          let pAliased = 0;
+
+          pack.terms.forEach((raw, idx) => {
+            const parsed = parseRawLine(raw) || {
+              rawLine: raw,
+              target: raw,
+              aliases: [],
+              isLiteral: false
+            };
+            const target = parsed.target;
+            const norm = normalizeKey(target);
+
+            // 1. 高危单字: 1 CJK char or <= 1 ASCII char (e.g., length <= 1)
+            const charLen = Array.from(target).length;
+            const isHighSingle = charLen <= 1;
+
+            // 2. 跨包重复: same normalized target in 2+ packs
+            const locs = targetLocations.get(norm) || [];
+            const otherPacks = locs.filter((l) => l.packId !== pack.id).map((l) => l.titleZh);
+            const isDup = otherPacks.length > 0;
+
+            // 3. 短词提示: pure 2-char Chinese word without alias/literal replacement
+            const isPure2Cjk = /^[\u4e00-\u9fff]{2}$/.test(target);
+            const hasAlias = parsed.isLiteral || parsed.aliases.length > 0;
+            const isShortNotice = isPure2Cjk && !hasAlias;
+
+            const isRisky = isHighSingle || isDup;
+            if (isHighSingle) { pHigh++; totalHigh++; }
+            if (isDup) { pDup++; totalDup++; }
+            if (isRisky) { pRisky++; totalRiskyEntries++; }
+            if (isShortNotice) { pShort++; totalShort++; }
+            if (hasAlias) { pAliased++; totalAliased++; }
+
+            analyzedTerms.push({
+              packId: pack.id,
+              packTitle: pack.titleZh,
+              idx,
+              raw,
+              parsed,
+              isHighSingle,
+              isDup,
+              otherPacks,
+              isShortNotice,
+              hasAlias,
+              isRisky
+            });
+          });
+
+          perPack.set(pack.id, {
+            terms: analyzedTerms,
+            high: pHigh,
+            dup: pDup,
+            risky: pRisky,
+            short: pShort,
+            aliased: pAliased
+          });
+        }
+
+        const enabledPacks = state.packs.filter((p) => p.enabled).length;
+        return {
+          totalPacks: state.packs.length,
+          enabledPacks,
+          draftPacks: state.packs.length - enabledPacks,
+          uniqueCount: uniqueTargets.size,
+          totalRawTerms,
+          totalHigh,
+          totalDup,
+          totalRiskyEntries,
+          totalShort,
+          totalAliased,
+          perPack
+        };
+      }
+
+      function getActivePack() {
+        return state.packs.find((p) => p.id === state.activePackId) || state.packs[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // --- Render Everything ---
+      function render() {
+        if (!state.packs.length) {
+          state.packs = cloneSeedPacks();
+          state.activePackId = state.packs[0].id;
+        }
+        const activePack = getActivePack();
+        state.activePackId = activePack.id;
+        const analysis = analyzeAllPacks();
+
+        // 1. Top Dashboard Telemetry
+        document.getElementById('stat-packs').textContent = analysis.enabledPacks + ' / ' + analysis.totalPacks;
+        document.getElementById('stat-packs-sub').textContent = '草稿 ' + analysis.draftPacks + ' 套';
+        document.getElementById('stat-unique').textContent = String(analysis.uniqueCount);
+        document.getElementById('stat-total-raw').textContent = '全库累计 ' + analysis.totalRawTerms + ' 条';
+        document.getElementById('stat-risky').textContent = String(analysis.totalRiskyEntries);
+        document.getElementById('stat-risky-sub').textContent = '单字 ' + analysis.totalHigh + ' · 重复 ' + analysis.totalDup;
+        document.getElementById('stat-short').textContent = String(analysis.totalShort);
+        document.getElementById('stat-alias-sub').textContent = '带别名/替换 ' + analysis.totalAliased + ' 条';
+
+        // 2. Desktop Pack Sidebar & Mobile Pack Pills
+        const sidebarEl = document.getElementById('desktop-pack-list');
+        const mobileEl = document.getElementById('mobile-pack-pills');
+
+        sidebarEl.innerHTML = state.packs.map((p) => {
+          const info = analysis.perPack.get(p.id);
+          const isAct = p.id === activePack.id;
+          return (
+            '<button type="button" class="pack-item ' + (isAct ? 'active' : '') + '" data-select-pack="' + escapeHtml(p.id) + '">' +
+              '<div class="pack-item-top">' +
+                '<span class="pack-item-name">' +
+                  '<span class="pack-led ' + (p.enabled ? 'on' : 'off') + '"></span>' +
+                  escapeHtml(p.titleZh) +
+                '</span>' +
+                '<span class="badge ' + (p.enabled ? 'b-live' : 'b-draft') + '">' + (p.enabled ? '上架中' : '草稿') + '</span>' +
+              '</div>' +
+              '<div class="pack-item-meta">' +
+                '<span>' + escapeHtml(p.id) + '</span>' +
+                '<span>' + p.terms.length + ' 词</span>' +
+              '</div>' +
+              '<div class="pack-item-badges">' +
+                (info.high > 0 ? '<span class="badge b-high">高危单字 ' + info.high + '</span>' : '') +
+                (info.dup > 0 ? '<span class="badge b-dup">重复 ' + info.dup + '</span>' : '') +
+                (info.short > 0 ? '<span class="badge b-short">短词 ' + info.short + '</span>' : '') +
+                (info.risky === 0 && info.short === 0 ? '<span class="badge b-live">体检洁净</span>' : '') +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        mobileEl.innerHTML = state.packs.map((p) => {
+          const info = analysis.perPack.get(p.id);
+          const isAct = p.id === activePack.id;
+          return (
+            '<button type="button" class="m-pack-pill ' + (isAct ? 'active' : '') + '" data-select-pack="' + escapeHtml(p.id) + '">' +
+              '<span class="m-dot" style="background:' + (p.enabled ? 'var(--green)' : 'var(--slate)') + '"></span>' +
+              '<span>' + escapeHtml(p.titleZh) + '</span>' +
+              '<span class="m-cnt">' + p.terms.length + (info.risky > 0 ? ' · !' + info.risky : '') + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        // 3. Active Pack Header
+        document.getElementById('active-pack-title').textContent = activePack.titleZh;
+        document.getElementById('active-pack-id').textContent = activePack.id;
+        const stEl = document.getElementById('active-pack-status');
+        stEl.textContent = activePack.enabled ? '上架中' : '草稿';
+        stEl.className = 'badge ' + (activePack.enabled ? 'b-live' : 'b-draft');
+        document.getElementById('active-pack-en').textContent = activePack.titleEn || activePack.id;
+        document.getElementById('active-pack-desc').textContent = activePack.description || '暂无说明，可点击右侧「编辑信息」补充。';
+        document.getElementById('batch-target-badge').textContent = '目标词包：' + activePack.titleZh + ' (' + activePack.terms.length + ' 词)';
+
+        document.getElementById('btn-status-live').className = activePack.enabled ? 'sel-on' : '';
+        document.getElementById('btn-status-draft').className = !activePack.enabled ? 'sel-off' : '';
+
+        const activeIdx = state.packs.findIndex((p) => p.id === activePack.id);
+        document.getElementById('btn-move-up').disabled = activeIdx <= 0;
+        document.getElementById('btn-move-down').disabled = activeIdx >= state.packs.length - 1;
+        document.getElementById('btn-delete-pack').disabled = state.packs.length <= 1;
+
+        // 4. Filter & Search Scope
+        const searchAll = state.searchAll;
+        const q = state.search.trim().toLowerCase();
+        const scopeItems = searchAll
+          ? state.packs.flatMap((p) => analysis.perPack.get(p.id).terms)
+          : analysis.perPack.get(activePack.id).terms;
+
+        const searchedItems = q
+          ? scopeItems.filter((item) => {
+              const hay = (
+                item.raw + ' ' +
+                item.parsed.target + ' ' +
+                item.parsed.aliases.join(' ') + ' ' +
+                item.packTitle + ' ' +
+                item.packId
+              ).toLowerCase();
+              return hay.includes(q);
+            })
+          : scopeItems;
+
+        // Update filter chip counts based on current scope+search
+        const counts = {
+          all: searchedItems.length,
+          risky: searchedItems.filter((i) => i.isRisky).length,
+          high: searchedItems.filter((i) => i.isHighSingle).length,
+          dup: searchedItems.filter((i) => i.isDup).length,
+          short: searchedItems.filter((i) => i.isShortNotice).length,
+          aliased: searchedItems.filter((i) => i.hasAlias).length
+        };
+        Object.keys(counts).forEach((k) => {
+          const el = document.getElementById('fc-' + k);
+          if (el) el.textContent = String(counts[k]);
+        });
+        document.querySelectorAll('#filter-pills .pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.filter === state.filter);
+        });
+        document.getElementById('search-clear').classList.toggle('show', state.search.length > 0);
+
+        const visibleItems = searchedItems.filter((item) => {
+          if (state.filter === 'risky') return item.isRisky;
+          if (state.filter === 'high') return item.isHighSingle;
+          if (state.filter === 'dup') return item.isDup;
+          if (state.filter === 'short') return item.isShortNotice;
+          if (state.filter === 'aliased') return item.hasAlias;
+          return true;
+        });
+
+        // 5. Render Term List
+        const listEl = document.getElementById('term-list');
+        if (!visibleItems.length) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+              '<strong>当前筛选条件下暂无词条</strong>' +
+              (q ? '试试清空搜索关键词，或勾选「搜全部词包」。' : '可以在上方输入框直接批量粘贴词条，或切换筛选标签。') +
+            '</div>';
+        } else {
+          listEl.innerHTML = visibleItems.map((item) => {
+            const editKey = item.packId + '::' + item.idx;
+            const isEditing = state.editingKey === editKey;
+            const rowCls = item.isHighSingle ? 'risk-high' : item.isDup ? 'risk-dup' : '';
+
+            if (isEditing) {
+              const mode = item.parsed.isLiteral ? 'literal' : item.parsed.aliases.length > 0 ? 'alias' : 'plain';
+              const aliasVal = item.parsed.aliases.join(' | ');
+              return (
+                '<div class="term-row ' + rowCls + '">' +
+                  '<div class="term-editor" data-editor-pack="' + escapeHtml(item.packId) + '" data-editor-idx="' + item.idx + '">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                      '<span class="panel-title">编辑词条 · INLINE EDIT</span>' +
+                      '<div class="rocker" data-mode-rocker>' +
+                        '<button type="button" data-mode="plain" class="' + (mode === 'plain' ? 'sel-orange' : '') + '">普通热词</button>' +
+                        '<button type="button" data-mode="alias" class="' + (mode === 'alias' ? 'sel-orange' : '') + '">音素别名 (|)</button>' +
+                        '<button type="button" data-mode="literal" class="' + (mode === 'literal' ? 'sel-orange' : '') + '">强制替换 (=)</button>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="editor-grid">' +
+                      '<div>' +
+                        '<label class="field-label">目标正词（保留的正确写法）*</label>' +
+                        '<input type="text" class="field-input" data-edit-target value="' + escapeHtml(item.parsed.target) + '" />' +
+                      '</div>' +
+                      '<div data-alias-wrap style="' + (mode === 'plain' ? 'opacity:0.45;' : '') + '">' +
+                        '<label class="field-label" data-alias-label>' +
+                          (mode === 'literal' ? '触发误读错词（必填，如：福拉特）' : '误读别名（多个用 | 或逗号分隔）') +
+                        '</label>' +
+                        '<input type="text" class="field-input mono" data-edit-alias value="' + escapeHtml(aliasVal) + '" placeholder="' + (mode === 'literal' ? '例：福拉特' : '例：流声闪记 | 留声闪计') + '" ' + (mode === 'plain' ? 'disabled' : '') + ' />' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="editor-foot">' +
+                      '<span style="font-size:11px;color:var(--ink-3);font-family:var(--mono);">预览：<span data-edit-preview>' + escapeHtml(item.raw) + '</span></span>' +
+                      '<div style="display:flex;gap:6px;">' +
+                        '<button type="button" class="btn btn-sm" data-cancel-edit>取消</button>' +
+                        '<button type="button" class="btn btn-primary btn-sm" data-save-edit>保存修改</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }
+
+            const modeBadge = item.parsed.isLiteral
+              ? '<span class="badge b-literal">替换 =</span>'
+              : item.parsed.aliases.length > 0
+                ? '<span class="badge b-alias">别名 |</span>'
+                : '<span class="badge b-plain">热词</span>';
+
+            const aliasHtml = item.parsed.isLiteral
+              ? '<span class="term-alias-chip">' + escapeHtml(item.parsed.aliases[0]) + '</span><span class="term-arrow">→</span><span class="term-target">' + escapeHtml(item.parsed.target) + '</span>'
+              : '<span class="term-target">' + escapeHtml(item.parsed.target) + '</span>' +
+                (item.parsed.aliases.length
+                  ? '<span class="term-arrow">|</span>' +
+                    item.parsed.aliases.map((a) => '<span class="term-alias-chip">' + escapeHtml(a) + '</span>').join('')
+                  : '');
+
+            const packBadge = searchAll
+              ? '<span class="badge badge-mono b-draft">' + escapeHtml(item.packTitle) + '</span>'
+              : '';
+
+            const riskBadges = [
+              item.isHighSingle ? '<span class="badge b-high">⚠ 高危单字（易误触发）</span>' : '',
+              item.isDup ? '<span class="badge b-dup">⚠ 跨包重复：' + escapeHtml(item.otherPacks.join('、')) + '</span>' : '',
+              item.isShortNotice ? '<span class="badge b-short">短词提示（纯双字无别名，请确认属专词）</span>' : ''
+            ].filter(Boolean).join('');
+
+            const moveOptions = state.packs
+              .filter((p) => p.id !== item.packId)
+              .map((p) => '<option value="' + escapeHtml(p.id) + '">移至：' + escapeHtml(p.titleZh) + '</option>')
+              .join('');
+
+            return (
+              '<div class="term-row ' + rowCls + '">' +
+                '<div class="term-main">' +
+                  '<div class="term-line">' + modeBadge + packBadge + aliasHtml + '</div>' +
+                  (riskBadges ? '<div class="term-risks">' + riskBadges + '</div>' : '') +
+                '</div>' +
+                '<div class="term-actions">' +
+                  '<button type="button" class="btn btn-sm" data-start-edit="' + escapeHtml(editKey) + '">✎ 编辑</button>' +
+                  (moveOptions
+                    ? '<select class="move-select" data-move-pack="' + escapeHtml(item.packId) + '" data-move-idx="' + item.idx + '" aria-label="移动到其他词包">' +
+                        '<option value="">移动…</option>' + moveOptions +
+                      '</select>'
+                    : '') +
+                  '<button type="button" class="btn btn-danger btn-sm" data-del-pack="' + escapeHtml(item.packId) + '" data-del-idx="' + item.idx + '">删除</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // 6. Dock Summary
+        document.getElementById('dock-pack-name').textContent = activePack.titleZh;
+        document.getElementById('dock-pack-count').textContent = String(activePack.terms.length);
+        document.getElementById('dock-unique-count').textContent = String(analysis.uniqueCount);
+      }
+
+      // --- Batch Add Logic ---
+      function batchAddToPack(pack, rawText) {
+        // Split by newline, comma, Chinese comma, semicolon, Chinese semicolon, Chinese enumeration comma
+        // Carefully preserve `|` and `=` inside each token!
+        const tokens = String(rawText || '')
+          .split(/[\r\n,，;；、]+/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const existingKeys = new Set(pack.terms.map(dedupeKeyForLine).filter(Boolean));
+        let added = 0;
+        let dupes = 0;
+        let skipped = 0;
+
+        captureUndo();
+        for (const token of tokens) {
+          if (token.startsWith('#')) {
+            skipped++;
+            continue;
+          }
+          const parsed = parseRawLine(token);
+          if (!parsed) {
+            skipped++;
+            continue;
+          }
+          const key = dedupeKeyForLine(parsed.rawLine);
+          if (existingKeys.has(key)) {
+            dupes++;
+            continue;
+          }
+          existingKeys.add(key);
+          pack.terms.push(parsed.rawLine);
+          added++;
+        }
+
+        if (added > 0) {
+          saveState();
+          render();
+        }
+        return { added, dupes, skipped };
+      }
+
+      // --- Pack Modal Logic ---
+      let packModalMode = 'create'; // 'create' | 'edit'
+      let packModalEnabled = true;
+      let packIdManuallyEdited = false;
+
+      function openPackModal(mode) {
+        packModalMode = mode;
+        const modal = document.getElementById('pack-modal');
+        const titleEl = document.getElementById('pack-modal-title');
+        const zhEl = document.getElementById('pf-zh');
+        const enEl = document.getElementById('pf-en');
+        const idEl = document.getElementById('pf-id');
+        const descEl = document.getElementById('pf-desc');
+
+        if (mode === 'edit') {
+          const p = getActivePack();
+          titleEl.textContent = '编辑词包信息';
+          zhEl.value = p.titleZh;
+          enEl.value = p.titleEn;
+          idEl.value = p.id;
+          descEl.value = p.description || '';
+          packModalEnabled = p.enabled;
+          packIdManuallyEdited = true;
+        } else {
+          titleEl.textContent = '新建行业词包';
+          zhEl.value = '';
+          enEl.value = '';
+          idEl.value = '';
+          descEl.value = '';
+          packModalEnabled = false; // New packs default to Draft for safe review
+          packIdManuallyEdited = false;
+        }
+        syncPackModalRocker();
+        modal.classList.add('open');
+        setTimeout(() => zhEl.focus(), 40);
+      }
+
+      function syncPackModalRocker() {
+        document.getElementById('pf-on').className = packModalEnabled ? 'sel-on' : '';
+        document.getElementById('pf-off').className = !packModalEnabled ? 'sel-off' : '';
+      }
+
+      function closePackModal() {
+        document.getElementById('pack-modal').classList.remove('open');
+      }
+
+      // --- Export Helpers ---
+      function buildExportSchema() {
+        return {
+          schemaVersion: 1,
+          app: 'FlashMemo',
+          updatedAt: new Date().toISOString(),
+          packs: state.packs.map((p) => ({
+            id: p.id,
+            titleZh: p.titleZh,
+            titleZhHant: p.titleZhHant || p.titleZh,
+            titleEn: p.titleEn || p.id,
+            titleJa: p.titleJa || p.titleEn || p.titleZh,
+            titleKo: p.titleKo || p.titleEn || p.titleZh,
+            description: p.description || '',
+            enabled: Boolean(p.enabled),
+            terms: p.terms.slice()
+          }))
+        };
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function buildSyncPayload() {
+        const schema = buildExportSchema();
+        const analysis = analyzeAllPacks();
+        const lines = [
+          '# 留声闪记 · Lexicon Studio 词库同步包',
+          '> 导出时间：' + new Date().toLocaleString('zh-CN', { hour12: false }),
+          '> 统计：上架 ' + analysis.enabledPacks + ' / 共 ' + analysis.totalPacks + ' 套词包 · 去重总词条 ' + analysis.uniqueCount + ' · 高危单字 ' + analysis.totalHigh + ' · 跨包重复 ' + analysis.totalDup,
+          '',
+          '请将以下词库配置直接同步写入 `personal_lexicon_service.dart`（仅上架 `enabled: true` 词包，保留 `enabled: false` 草稿状态）：',
+          '',
+          '```json',
+          JSON.stringify(schema, null, 2),
+          '```'
+        ];
+        return lines.join('\n');
+      }
+
+      async function copyText(text, onSuccessMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(onSuccessMsg);
+            return true;
+          }
+        } catch (_) {}
+        // Fallback: open preview modal with pre-selected textarea
+        const modal = document.getElementById('sync-modal');
+        const ta = document.getElementById('sync-textarea');
+        ta.value = text;
+        modal.classList.add('open');
+        setTimeout(() => { ta.focus(); ta.select(); }, 40);
+        return false;
+      }
+
+      // --- Event Bindings ---
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+
+        // Select pack (desktop sidebar or mobile pills)
+        const packBtn = target.closest('[data-select-pack]');
+        if (packBtn) {
+          state.activePackId = packBtn.dataset.selectPack;
+          state.editingKey = null;
+          saveState(false);
+          render();
+          return;
+        }
+
+        // Dashboard stat card quick filters
+        const statCard = target.closest('[data-stat-action]');
+        if (statCard) {
+          const act = statCard.dataset.statAction;
+          state.filter = act;
+          if (act === 'risky' || act === 'short') {
+            state.searchAll = true;
+            document.getElementById('search-all-packs').checked = true;
+          }
+          render();
+          return;
+        }
+
+        // Filter pills
+        const filterBtn = target.closest('#filter-pills .pill');
+        if (filterBtn) {
+          state.filter = filterBtn.dataset.filter;
+          render();
+          return;
+        }
+
+        // Inline Edit start
+        const editBtn = target.closest('[data-start-edit]');
+        if (editBtn) {
+          state.editingKey = editBtn.dataset.startEdit;
+          render();
+          const inp = document.querySelector('[data-edit-target]');
+          if (inp) inp.focus();
+          return;
+        }
+
+        // Inline Edit mode rocker
+        const modeBtn = target.closest('[data-mode-rocker] button');
+        if (modeBtn) {
+          const editor = modeBtn.closest('.term-editor');
+          const mode = modeBtn.dataset.mode;
+          editor.querySelectorAll('[data-mode-rocker] button').forEach((b) => {
+            b.className = b === modeBtn ? 'sel-orange' : '';
+          });
+          const aliasWrap = editor.querySelector('[data-alias-wrap]');
+          const aliasInput = editor.querySelector('[data-edit-alias]');
+          const aliasLabel = editor.querySelector('[data-alias-label]');
+          if (mode === 'plain') {
+            aliasWrap.style.opacity = '0.45';
+            aliasInput.disabled = true;
+          } else {
+            aliasWrap.style.opacity = '1';
+            aliasInput.disabled = false;
+            aliasLabel.textContent = mode === 'literal'
+              ? '触发误读错词（必填，如：福拉特）'
+              : '误读别名（多个用 | 或逗号分隔）';
+            aliasInput.placeholder = mode === 'literal' ? '例：福拉特' : '例：流声闪记 | 留声闪计';
+          }
+          updateInlineEditorPreview(editor);
+          return;
+        }
+
+        // Inline Edit cancel
+        if (target.closest('[data-cancel-edit]')) {
+          state.editingKey = null;
+          render();
+          return;
+        }
+
+        // Inline Edit save
+        const saveEditBtn = target.closest('[data-save-edit]');
+        if (saveEditBtn) {
+          saveInlineEditor(saveEditBtn.closest('.term-editor'));
+          return;
+        }
+
+        // Delete single term
+        const delBtn = target.closest('[data-del-pack]');
+        if (delBtn) {
+          const pid = delBtn.dataset.delPack;
+          const idx = Number(delBtn.dataset.delIdx);
+          const pack = state.packs.find((p) => p.id === pid);
+          if (!pack || idx < 0 || idx >= pack.terms.length) return;
+          captureUndo();
+          const removed = pack.terms.splice(idx, 1)[0];
+          state.editingKey = null;
+          saveState();
+          render();
+          showToast('已删除「' + removed + '」', true);
+          return;
+        }
+      });
+
+      function getEditorMode(editor) {
+        const activeBtn = editor.querySelector('[data-mode-rocker] button.sel-orange');
+        return activeBtn ? activeBtn.dataset.mode : 'plain';
+      }
+
+      function updateInlineEditorPreview(editor) {
+        const mode = getEditorMode(editor);
+        const tgt = editor.querySelector('[data-edit-target]').value;
+        const alias = editor.querySelector('[data-edit-alias]').value;
+        const nextLine = serializeEntry(mode, tgt, alias);
+        editor.querySelector('[data-edit-preview]').textContent = nextLine || '（请填写完整内容）';
+      }
+
+      function saveInlineEditor(editor) {
+        const pid = editor.dataset.editorPack;
+        const idx = Number(editor.dataset.editorIdx);
+        const pack = state.packs.find((p) => p.id === pid);
+        if (!pack) return;
+        const mode = getEditorMode(editor);
+        const tgt = editor.querySelector('[data-edit-target]').value;
+        const alias = editor.querySelector('[data-edit-alias]').value;
+        const nextLine = serializeEntry(mode, tgt, alias);
+        if (!nextLine) {
+          showToast(mode === 'literal' ? '强制替换模式请同时填写「错词」与「目标正词」' : '目标正词不能为空');
+          return;
+        }
+        // Check duplicate within same pack (excluding self)
+        const nextKey = dedupeKeyForLine(nextLine);
+        const dupIdx = pack.terms.findIndex((t, i) => i !== idx && dedupeKeyForLine(t) === nextKey);
+        if (dupIdx !== -1) {
+          showToast('当前词包内已存在相同词条，请直接编辑原词条');
+          return;
+        }
+        captureUndo();
+        pack.terms[idx] = nextLine;
+        state.editingKey = null;
+        saveState();
+        render();
+        showToast('已更新词条：' + nextLine, true);
+      }
+
+      document.addEventListener('input', (e) => {
+        const editor = e.target.closest('.term-editor');
+        if (editor) {
+          updateInlineEditorPreview(editor);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const editor = e.target.closest('.term-editor');
+          if (editor) {
+            e.preventDefault();
+            saveInlineEditor(editor);
+          }
+        } else if (e.key === 'Escape') {
+          if (state.editingKey) {
+            state.editingKey = null;
+            render();
+          }
+          closePackModal();
+          document.getElementById('import-json-modal').classList.remove('open');
+          document.getElementById('sync-modal').classList.remove('open');
+        }
+      });
+
+      // Move term to another pack
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-move-pack]');
+        if (!sel || !sel.value) return;
+        const fromId = sel.dataset.movePack;
+        const idx = Number(sel.dataset.moveIdx);
+        const toId = sel.value;
+        const fromPack = state.packs.find((p) => p.id === fromId);
+        const toPack = state.packs.find((p) => p.id === toId);
+        if (!fromPack || !toPack) return;
+
+        const line = fromPack.terms[idx];
+        const key = dedupeKeyForLine(line);
+        const existsInTarget = toPack.terms.some((t) => dedupeKeyForLine(t) === key);
+
+        captureUndo();
+        fromPack.terms.splice(idx, 1);
+        if (!existsInTarget) {
+          toPack.terms.push(line);
+        }
+        saveState();
+        render();
+        showToast(
+          existsInTarget
+            ? '「' + line + '」已存在于「' + toPack.titleZh + '」，已自动去重并从原包移除'
+            : '已移动「' + line + '」至「' + toPack.titleZh + '」',
+          true
+        );
+      });
+
+      // Pack status toggles
+      document.getElementById('btn-status-live').addEventListener('click', () => {
+        const p = getActivePack();
+        if (p.enabled) return;
+        captureUndo();
+        p.enabled = true;
+        saveState();
+        render();
+        showToast('已将「' + p.titleZh + '」设为上架中', true);
+      });
+      document.getElementById('btn-status-draft').addEventListener('click', () => {
+        const p = getActivePack();
+        if (!p.enabled) return;
+        captureUndo();
+        p.enabled = false;
+        saveState();
+        render();
+        showToast('已将「' + p.titleZh + '」切换为草稿状态', true);
+      });
+
+      // Move pack up / down
+      document.getElementById('btn-move-up').addEventListener('click', () => {
+        const i = state.packs.findIndex((p) => p.id === state.activePackId);
+        if (i <= 0) return;
+        captureUndo();
+        const tmp = state.packs[i - 1];
+        state.packs[i - 1] = state.packs[i];
+        state.packs[i] = tmp;
+        saveState();
+        render();
+      });
+      document.getElementById('btn-move-down').addEventListener('click', () => {
+        const i = state.packs.findIndex((p) => p.id === state.activePackId);
+        if (i < 0 || i >= state.packs.length - 1) return;
+        captureUndo();
+        const tmp = state.packs[i + 1];
+        state.packs[i + 1] = state.packs[i];
+        state.packs[i] = tmp;
+        saveState();
+        render();
+      });
+
+      // Delete pack
+      document.getElementById('btn-delete-pack').addEventListener('click', () => {
+        if (state.packs.length <= 1) return;
+        const p = getActivePack();
+        if (!window.confirm('确认删除词包「' + p.titleZh + '」（含 ' + p.terms.length + ' 条词）？')) return;
+        captureUndo();
+        state.packs = state.packs.filter((x) => x.id !== p.id);
+        state.activePackId = state.packs[0].id;
+        state.editingKey = null;
+        saveState();
+        render();
+        showToast('已删除词包「' + p.titleZh + '」', true);
+      });
+
+      // New / Edit Pack Modal
+      document.getElementById('btn-new-pack').addEventListener('click', () => openPackModal('create'));
+      document.getElementById('btn-new-pack-mobile').addEventListener('click', () => openPackModal('create'));
+      document.getElementById('btn-edit-pack').addEventListener('click', () => openPackModal('edit'));
+      document.getElementById('btn-close-pack-modal').addEventListener('click', closePackModal);
+      document.getElementById('btn-cancel-pack-modal').addEventListener('click', closePackModal);
+      document.getElementById('pf-on').addEventListener('click', () => { packModalEnabled = true; syncPackModalRocker(); });
+      document.getElementById('pf-off').addEventListener('click', () => { packModalEnabled = false; syncPackModalRocker(); });
+
+      document.getElementById('pf-en').addEventListener('input', (e) => {
+        if (packModalMode === 'create' && !packIdManuallyEdited) {
+          document.getElementById('pf-id').value = slugifyPackId(e.target.value);
+        }
+      });
+      document.getElementById('pf-zh').addEventListener('input', (e) => {
+        if (packModalMode === 'create' && !packIdManuallyEdited && !document.getElementById('pf-en').value.trim()) {
+          const val = e.target.value.trim();
+          if (/^[a-zA-Z0-9\s_-]+$/.test(val)) {
+            document.getElementById('pf-id').value = slugifyPackId(val);
+          }
+        }
+      });
+      document.getElementById('pf-id').addEventListener('input', () => {
+        packIdManuallyEdited = true;
+      });
+
+      document.getElementById('pack-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const zh = document.getElementById('pf-zh').value.trim();
+        const en = document.getElementById('pf-en').value.trim();
+        const idRaw = document.getElementById('pf-id').value.trim();
+        const id = slugifyPackId(idRaw || en || zh);
+        const desc = document.getElementById('pf-desc').value.trim();
+
+        if (!zh) return;
+
+        if (packModalMode === 'create') {
+          if (state.packs.some((p) => p.id === id)) {
+            showToast('词包 ID「' + id + '」已存在，请换一个 ID');
+            return;
+          }
+          captureUndo();
+          state.packs.push({
+            id,
+            titleZh: zh,
+            titleZhHant: zh,
+            titleEn: en || id,
+            titleJa: en || zh,
+            titleKo: en || zh,
+            description: desc,
+            enabled: packModalEnabled,
+            terms: []
+          });
+          state.activePackId = id;
+          saveState();
+          render();
+          closePackModal();
+          showToast('已新建词包「' + zh + '」', true);
+        } else {
+          const p = getActivePack();
+          if (id !== p.id && state.packs.some((x) => x.id === id)) {
+            showToast('词包 ID「' + id + '」已被其他词包占用');
+            return;
+          }
+          captureUndo();
+          p.id = id;
+          p.titleZh = zh;
+          p.titleEn = en || id;
+          p.description = desc;
+          p.enabled = packModalEnabled;
+          state.activePackId = id;
+          saveState();
+          render();
+          closePackModal();
+          showToast('已更新词包「' + zh + '」', true);
+        }
+      });
+
+      // Batch Add
+      document.getElementById('btn-batch-add').addEventListener('click', () => {
+        const ta = document.getElementById('batch-input');
+        const text = ta.value;
+        if (!text.trim()) {
+          showToast('请先粘贴或输入至少 1 个词条');
+          ta.focus();
+          return;
+        }
+        const pack = getActivePack();
+        const res = batchAddToPack(pack, text);
+        const fb = document.getElementById('parse-feedback');
+        const fbTxt = document.getElementById('parse-feedback-text');
+        fbTxt.textContent =
+          '新增 ' + res.added + ' 条 · 跳过重复 ' + res.dupes + ' 条' +
+          (res.skipped > 0 ? ' · 忽略注释/无效 ' + res.skipped + ' 条' : '');
+        fb.classList.add('show');
+        if (res.added > 0) {
+          ta.value = '';
+          showToast('新增 ' + res.added + ' 条 · 跳过重复 ' + res.dupes + ' 条', true);
+        } else {
+          showToast('跳过重复 ' + res.dupes + ' 条，未新增词条');
+        }
+      });
+      document.getElementById('btn-clear-feedback').addEventListener('click', () => {
+        document.getElementById('parse-feedback').classList.remove('show');
+      });
+
+      // Search & Scope
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+      document.getElementById('search-clear').addEventListener('click', () => {
+        state.search = '';
+        document.getElementById('search-input').value = '';
+        render();
+      });
+      document.getElementById('search-all-packs').addEventListener('change', (e) => {
+        state.searchAll = e.target.checked;
+        render();
+      });
+
+      // Import .txt into current pack
+      const fileTxt = document.getElementById('file-txt');
+      document.getElementById('btn-import-txt').addEventListener('click', () => {
+        fileTxt.value = '';
+        fileTxt.click();
+      });
+      fileTxt.addEventListener('change', () => {
+        const file = fileTxt.files && fileTxt.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const pack = getActivePack();
+          const res = batchAddToPack(pack, String(reader.result || ''));
+          const fb = document.getElementById('parse-feedback');
+          document.getElementById('parse-feedback-text').textContent =
+            '从 ' + file.name + ' 导入完成：新增 ' + res.added + ' 条 · 跳过重复 ' + res.dupes + ' 条';
+          fb.classList.add('show');
+          showToast('已导入 ' + file.name + '（新增 ' + res.added + ' 条）', true);
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Import full .json backup
+      const fileJson = document.getElementById('file-json');
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        fileJson.value = '';
+        fileJson.click();
+      });
+      fileJson.addEventListener('change', () => {
+        const file = fileJson.files && fileJson.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const packs = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.packs) ? parsed.packs : null;
+            if (!packs || !packs.length) throw new Error('未检测到 packs 数组');
+            pendingJsonImport = packs.map((p) => ({
+              id: slugifyPackId(p.id || p.titleEn || p.titleZh),
+              titleZh: String(p.titleZh || p.id || '导入词包'),
+              titleZhHant: String(p.titleZhHant || p.titleZh || ''),
+              titleEn: String(p.titleEn || p.id || ''),
+              titleJa: String(p.titleJa || p.titleEn || p.titleZh || ''),
+              titleKo: String(p.titleKo || p.titleEn || p.titleZh || ''),
+              description: String(p.description || ''),
+              enabled: Boolean(p.enabled),
+              terms: Array.isArray(p.terms) ? p.terms.map((t) => String(t).trim()).filter(Boolean) : []
+            }));
+            const totalTerms = pendingJsonImport.reduce((acc, p) => acc + p.terms.length, 0);
+            document.getElementById('ij-summary').textContent =
+              '已解析文件「' + file.name + '」，包含 ' + pendingJsonImport.length + ' 套词包、共 ' + totalTerms + ' 条词。请选择导入方式：';
+            document.getElementById('import-json-modal').classList.add('open');
+          } catch (err) {
+            showToast('JSON 解析失败：' + (err.message || '格式不正确'));
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      function closeImportJsonModal() {
+        document.getElementById('import-json-modal').classList.remove('open');
+        pendingJsonImport = null;
+      }
+      document.getElementById('btn-close-ij').addEventListener('click', closeImportJsonModal);
+      document.getElementById('btn-ij-cancel').addEventListener('click', closeImportJsonModal);
+
+      document.getElementById('btn-ij-merge').addEventListener('click', () => {
+        if (!pendingJsonImport) return;
+        captureUndo();
+        let addedPacks = 0;
+        let addedTerms = 0;
+        for (const incoming of pendingJsonImport) {
+          const existing = state.packs.find((p) => p.id === incoming.id);
+          if (existing) {
+            const keys = new Set(existing.terms.map(dedupeKeyForLine).filter(Boolean));
+            for (const raw of incoming.terms) {
+              const p = parseRawLine(raw);
+              if (!p) continue;
+              const k = dedupeKeyForLine(p.rawLine);
+              if (!keys.has(k)) {
+                keys.add(k);
+                existing.terms.push(p.rawLine);
+                addedTerms++;
+              }
+            }
+          } else {
+            state.packs.push(incoming);
+            addedPacks++;
+            addedTerms += incoming.terms.length;
+          }
+        }
+        saveState();
+        render();
+        closeImportJsonModal();
+        showToast('合并完成：新增 ' + addedPacks + ' 套词包、新增 ' + addedTerms + ' 条词', true);
+      });
+
+      document.getElementById('btn-ij-replace').addEventListener('click', () => {
+        if (!pendingJsonImport) return;
+        captureUndo();
+        state.packs = pendingJsonImport;
+        state.activePackId = state.packs[0].id;
+        state.editingKey = null;
+        saveState();
+        render();
+        closeImportJsonModal();
+        showToast('已全量替换为导入的 ' + state.packs.length + ' 套词包', true);
+      });
+
+      // Reset to seed
+      document.getElementById('btn-reset-seed').addEventListener('click', () => {
+        if (!window.confirm('确认重置为初始 5 套种子词库？当前本地修改可点击提示条「撤销」。')) return;
+        captureUndo();
+        state.packs = cloneSeedPacks();
+        state.activePackId = 'tech_ai';
+        state.filter = 'all';
+        state.search = '';
+        state.searchAll = false;
+        state.editingKey = null;
+        document.getElementById('search-input').value = '';
+        document.getElementById('search-all-packs').checked = false;
+        saveState();
+        render();
+        showToast('已恢复为初始种子词库', true);
+      });
+
+      // Undo button on toast
+      document.getElementById('toast-undo').addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        try {
+          const prev = JSON.parse(undoSnapshot);
+          state.packs = prev.packs;
+          state.activePackId = prev.activePackId;
+          state.editingKey = null;
+          undoSnapshot = null;
+          saveState();
+          render();
+          showToast('已撤销上一步操作');
+        } catch (_) {}
+      });
+
+      // Exports & 1-Tap Copy Sync Payload
+      document.getElementById('btn-export-txt').addEventListener('click', () => {
+        const p = getActivePack();
+        const header = [
+          '# 留声闪记 FLASH MEMO — 个人词库 / 行业热词包',
+          '# 词包：' + p.titleZh + ' (' + p.id + ') · 状态：' + (p.enabled ? '上架中' : '草稿'),
+          '# 导出时间：' + new Date().toLocaleString('zh-CN', { hour12: false }),
+          '# 格式说明：每行一个热词；支持「正词 | 误读别名」或「错词 = 正词」',
+          ''
+        ];
+        const content = header.concat(p.terms).join('\n') + '\n';
+        downloadFile(p.id + '_user_hotwords.txt', content, 'text/plain;charset=utf-8');
+        showToast('已导出 ' + p.id + '_user_hotwords.txt（' + p.terms.length + ' 词）');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const schema = buildExportSchema();
+        downloadFile('flashmemo-lexicon-packs.json', JSON.stringify(schema, null, 2) + '\n', 'application/json;charset=utf-8');
+        showToast('已导出 flashmemo-lexicon-packs.json');
+      });
+
+      document.getElementById('btn-copy-sync').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-copy-sync');
+        const payload = buildSyncPayload();
+        const ok = await copyText(payload, '已复制！直接发给 Telegram 机器人即可 1 秒同步进 App');
+        if (ok) {
+          btn.classList.add('copied');
+          const orig = btn.textContent;
+          btn.textContent = '✓ 已复制到剪贴板';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = orig;
+          }, 2000);
+        }
+      });
+
+      // Sync Fallback Modal
+      document.getElementById('btn-close-sync').addEventListener('click', () => {
+        document.getElementById('sync-modal').classList.remove('open');
+      });
+      document.getElementById('btn-close-sync-2').addEventListener('click', () => {
+        document.getElementById('sync-modal').classList.remove('open');
+      });
+      document.getElementById('btn-modal-copy').addEventListener('click', () => {
+        const ta = document.getElementById('sync-textarea');
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.getElementById('sync-modal').classList.remove('open');
+        showToast('已复制！直接发给 Telegram 机器人即可 1 秒同步进 App');
+      });
+
+      // Backdrop click close
+      ['pack-modal', 'import-json-modal', 'sync-modal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) e.target.classList.remove('open');
+        });
+      });
+
+      // Boot
+      loadState();
+      updateAutosaveBadge();
+      render();
+    })();
+  </script>
+</body>
+</html>
