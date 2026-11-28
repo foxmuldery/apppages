@@ -415,6 +415,18 @@ function renderAuthSuccessHtml() {
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
+  const normalizedPath = url.pathname.replace(/\/+$/, '').toLowerCase();
+
+  if (normalizedPath === '/flashmemo/pro-matrix.html' || normalizedPath === '/flashmemo/pro-matrix') {
+    return new Response('404 Not Found', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    });
+  }
 
   if (!isProtectedPath(url.pathname)) {
     return context.next();
