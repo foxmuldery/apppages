@@ -114,10 +114,12 @@ function buildCookieHeader(value, maxAge) {
   return `${COOKIE_NAME}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/flashmemo; Max-Age=${maxAge}`;
 }
 
-function renderLoginGateHtml(errorMessage = '') {
+function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
   const errorBlock = errorMessage
     ? `<div class="err-box" role="alert"><span class="err-dot"></span><span>${errorMessage}</span></div>`
-    : '';
+    : infoMessage
+      ? `<div class="info-box" role="status"><span class="info-dot"></span><span>${infoMessage}</span></div>`
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -230,6 +232,26 @@ function renderLoginGateHtml(errorMessage = '') {
       height: 7px;
       border-radius: 50%;
       background: var(--danger);
+      flex-shrink: 0;
+    }
+    .info-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(44, 110, 73, 0.12);
+      border: 1px solid rgba(44, 110, 73, 0.3);
+      color: #2c6e49;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .info-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2c6e49;
       flex-shrink: 0;
     }
     label {
@@ -356,17 +378,38 @@ function renderLoginGateHtml(errorMessage = '') {
 </html>`;
 }
 
-function gateResponse(status, errorMessage = '', extraHeaders = {}) {
-  return new Response(renderLoginGateHtml(errorMessage), {
+function gateResponse(status, errorMessage = '', extraHeaders = {}, infoMessage = '') {
+  return new Response(renderLoginGateHtml(errorMessage, infoMessage), {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
       'Pragma': 'no-cache',
+      'Expires': '0',
+      'Vary': 'Cookie',
       'X-Robots-Tag': 'noindex, nofollow',
       ...extraHeaders,
     },
   });
+}
+
+function renderAuthSuccessHtml() {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="refresh" content="0;url=${CANONICAL_PATH}" />
+  <title>正在进入工作台…</title>
+  <style>
+    body { margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center; background:#efede8; color:#1d1c1a; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; font-size:14px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <p>验证通过，正在进入 Lexicon Studio…</p>
+  <script>window.location.replace(${JSON.stringify(CANONICAL_PATH)});</script>
+</body>
+</html>`;
 }
 
 export async function onRequest(context) {
@@ -409,14 +452,13 @@ export async function onRequest(context) {
     }
 
     if (action === 'logout') {
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: CANONICAL_PATH,
-          'Set-Cookie': buildCookieHeader('', 0),
-          'Cache-Control': 'private, no-store',
-        },
-      });
+      // Return 401 gate directly with cleared cookie (proxy-safe: prevents upstream reverse proxies from following 302!)
+      return gateResponse(
+        401,
+        '',
+        { 'Set-Cookie': buildCookieHeader('', 0) },
+        '已安全锁定并退出当前设备登录'
+      );
     }
 
     const ok = await constantTimeVerifyPasscode(submitted, passcodeSecret, cookieSecret);
@@ -425,12 +467,17 @@ export async function onRequest(context) {
     }
 
     const token = await signSessionToken(cookieSecret);
-    return new Response(null, {
-      status: 303,
+    // Return 200 + Set-Cookie + instant client redirect so reverse proxies NEVER swallow Set-Cookie by following 303!
+    return new Response(renderAuthSuccessHtml(), {
+      status: 200,
       headers: {
-        Location: CANONICAL_PATH,
+        'Content-Type': 'text/html; charset=utf-8',
         'Set-Cookie': buildCookieHeader(token, SESSION_MAX_AGE),
-        'Cache-Control': 'private, no-store',
+        'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+        'Vary': 'Cookie',
+        'X-Robots-Tag': 'noindex, no-follow',
       },
     });
   }
@@ -445,6 +492,8 @@ export async function onRequest(context) {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+          'Pragma': 'no-cache',
+          'Vary': 'Cookie',
           'X-Robots-Tag': 'noindex, nofollow',
         },
       });
@@ -456,6 +505,8 @@ export async function onRequest(context) {
   const headers = new Headers(upstream.headers);
   headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
   headers.set('Pragma', 'no-cache');
+  headers.set('Expires', '0');
+  headers.set('Vary', 'Cookie');
   headers.set('X-Robots-Tag', 'noindex, nofollow');
 
   return new Response(upstream.body, {
