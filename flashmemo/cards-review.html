@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>留声闪记 FLASH MEMO — 分享卡片选款画廊（70 套全集评审）</title>
+  <style>
+    :root {
+      --bg: #efede8;
+      --surface: #f8f6f2;
+      --surface-elev: #ffffff;
+      --surface-recess: #e2dfd7;
+      --surface-head: #f1efe9;
+      --stage-bg: #e7e4dc;
+      --border: #d2cdc2;
+      --border-strong: #bfb9ac;
+      --ink: #1d1c1a;
+      --ink-2: #5d5952;
+      --ink-3: #858077;
+      --orange: #e8501e;
+      --orange-hover: #d34314;
+      --orange-soft: rgba(232, 80, 30, 0.13);
+      --green: #2c6e49;
+      --green-soft: rgba(44, 110, 73, 0.13);
+      --amber: #b36b12;
+      --amber-soft: rgba(179, 107, 18, 0.14);
+      --danger: #c63628;
+      --danger-soft: rgba(198, 54, 40, 0.12);
+      --slate: #5f6570;
+      --slate-soft: rgba(95, 101, 112, 0.14);
+      --purple: #6b3ea5;
+      --purple-soft: rgba(107, 62, 165, 0.13);
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 18px rgba(29, 28, 26, 0.05);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 118px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+
+    /* Braun Chassis Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 8px rgba(232, 80, 30, 0.55);
+      flex-shrink: 0;
+    }
+    .hero-top-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .autosave-pill .led-green {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .hero-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      max-width: 780px;
+    }
+
+    /* Telemetry Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .stat-card:hover { border-color: var(--border-strong); background: #eae7e0; }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .stat-free .stat-num { color: var(--green); }
+    .stat-pro .stat-num { color: var(--orange); }
+    .stat-maybe .stat-num { color: var(--amber); }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: var(--sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-elev); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(232, 80, 30, 0.25);
+    }
+    .btn-primary:hover { background: var(--orange-hover); border-color: var(--orange-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    /* Control Deck */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .pill .cnt {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      opacity: 0.78;
+    }
+
+    /* Braun Rocker for Scenario A/B/C */
+    .rocker {
+      display: inline-flex;
+      background: var(--surface-recess);
+      border: 1px solid #c3bdb0;
+      border-radius: 10px;
+      padding: 2.5px;
+      gap: 2.5px;
+    }
+    .rocker button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .rocker button.active {
+      background: var(--surface-elev);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7.5px 32px 7.5px 12px;
+      font-size: 12.5px;
+      background: var(--surface-elev);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-soft);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--surface-recess);
+      color: var(--ink-2);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-tile.v-free { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft), var(--shadow); }
+    .card-tile.v-pro { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange-soft), var(--shadow); }
+    .card-tile.v-maybe { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber-soft), var(--shadow); }
+    .card-tile.v-reject { opacity: 0.62; border-color: #c7c2b7; }
+    .card-tile.v-reject:hover { opacity: 0.96; }
+
+    .tile-head {
+      padding: 10px 13px;
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tile-title-left {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .num-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2.5px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .nb-gpt { background: #1d1c1a; color: #f8f6f2; }
+    .nb-gpt4 { background: #2c4c3b; color: #f4f7f5; }
+    .nb-gem { background: #264a7f; color: #f4f7fc; }
+    .nb-ext { background: var(--purple); color: #fff; }
+    .tile-cn {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 185px;
+    }
+    .swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .sw-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    /* Scaled Isolated Card Stage */
+    .tile-stage-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      border: none;
+      padding: 14px 12px;
+      margin: 0;
+      background: var(--stage-bg);
+      cursor: zoom-in;
+      text-align: center;
+      overflow: hidden;
+    }
+    .tile-stage-btn:hover .zoom-hint { opacity: 1; }
+    .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(29, 28, 26, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+      z-index: 3;
+    }
+    .card-frame-shell {
+      position: relative;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .card-frame-shell iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 0;
+      display: block;
+      transform-origin: top left;
+      pointer-events: none;
+      background: transparent;
+    }
+    .frame-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Card Footer: Metadata + Voting + Note */
+    .tile-foot {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .tile-subline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-3);
+      font-family: var(--mono);
+    }
+    .tile-subline .en-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .blind-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(232, 80, 30, 0.28);
+    }
+    .blind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .blind-tags-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .blind-tag-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .blind-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .blind-step-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elev);
+      color: var(--ink);
+      border-radius: 6px;
+      width: 24px;
+      height: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .blind-step-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .blind-step-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      min-width: 34px;
+      text-align: center;
+      color: var(--ink);
+    }
+    .blind-step-val.has-votes { color: var(--orange); }
+    .vote-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .v-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-2);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .v-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .v-btn.on-free { background: var(--green); border-color: var(--green); color: #fff; }
+    .v-btn.on-pro { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .v-btn.on-maybe { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .v-btn.on-reject { background: var(--slate); border-color: var(--slate); color: #fff; }
+
+    .note-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6.5px 9px;
+      font-size: 12px;
+      font-family: var(--sans);
+      background: var(--surface-elev);
+      color: var(--ink);
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2.5px var(--orange-soft);
+    }
+    .note-input::placeholder { color: var(--ink-3); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+    .empty-state strong { display: block; color: var(--ink-2); font-size: 15px; margin-bottom: 5px; }
+
+    /* Sticky Bottom Braun Dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(248, 246, 242, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 60;
+    }
+    .dock-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dock-summary {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dock-summary strong { font-family: var(--mono); color: var(--ink); }
+    .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .copy-btn {
+      appearance: none;
+      border: none;
+      background: var(--orange);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(232, 80, 30, 0.28);
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied { background: var(--green); }
+
+    /* Fullscreen Lightbox Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 17, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .lightbox {
+      width: 100%;
+      max-width: 900px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lb-head {
+      padding: 12px 16px;
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lb-body {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      min-height: 0;
+    }
+    .lb-preview-col {
+      background: var(--stage-bg);
+      padding: 22px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .lb-iframe-wrap {
+      width: 360px;
+      max-width: 100%;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .lb-iframe-wrap iframe {
+      border: 0;
+      display: block;
+      width: 360px;
+      transform-origin: top left;
+      background: transparent;
+    }
+    .lb-meta-col {
+      padding: 18px 16px;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lb-field-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .lb-swatch-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lb-swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 7px;
+    }
+    .lb-note-ta {
+      width: 100%;
+      min-height: 88px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-family: var(--sans);
+      background: var(--surface-elev);
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+    .lb-note-ta:focus { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+
+    /* Standard Modal */
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.3);
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 16.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal textarea {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface-elev);
+      color: var(--ink);
+      resize: vertical;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .import-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--surface-elev);
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 820px) {
+      .lb-body { grid-template-columns: 1fr; }
+      .lb-meta-col { border-left: none; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 680px) {
+      body { padding-bottom: 154px; }
+      .wrap { padding: 12px 10px 20px; }
+      .hero { padding: 14px; }
+      .hero h1 { font-size: 19px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid { grid-template-columns: 1fr; gap: 14px; }
+      .search-wrap { max-width: none; }
+      .dock-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .dock-summary { justify-content: center; font-size: 11.5px; }
+      .dock-right { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .dock-right .copy-btn { grid-column: 1 / -1; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="wrap">
+    <!-- Braun Chassis Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="brand-tag">
+          <span class="led-dot"></span>
+          FLASH MEMO · 分享卡片选款画廊 · 70 套全集评审
+        </span>
+        <div class="hero-top-right">
+          <span class="autosave-pill">
+            <span class="led-green"></span>
+            <span id="autosave-text">已自动保存</span>
+          </span>
+          <a class="btn btn-sm" href="/flashmemo/lexicon-studio.html">词库后台 →</a>
+          <form method="POST" action="/flashmemo/cards-review.html" style="margin:0;">
+            <input type="hidden" name="action" value="logout" />
+            <input type="hidden" name="redirect" value="/flashmemo/cards-review.html" />
+            <button type="submit" class="btn btn-sm" title="立即锁定并退出本机登录">🔒 锁定 / 退出</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="hero-title-row">
+        <div>
+          <h1>分享卡片选款评审台（GPT 01–40 + Gemini 01–30）</h1>
+          <p>完整保留原始编号、独立沙箱零样式冲突渲染。点击任意卡片可全屏放大审阅并切换 A/B/C 三种实测场景；所有选款分级与修改备注自动存于本机浏览器，评完一键复制发回 Telegram 即可直接排期进 App。</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-free" data-stat-filter="free">
+          <div class="stat-num" id="st-free">0</div>
+          <div class="stat-label">✅ 入选免费</div>
+        </div>
+        <div class="stat-card stat-pro" data-stat-filter="pro">
+          <div class="stat-num" id="st-pro">0</div>
+          <div class="stat-label">💎 入选 Pro</div>
+        </div>
+        <div class="stat-card stat-maybe" data-stat-filter="maybe">
+          <div class="stat-num" id="st-maybe">0</div>
+          <div class="stat-label">⭐ 备选保留</div>
+        </div>
+        <div class="stat-card" data-stat-filter="all">
+          <div class="stat-num" id="st-progress">0 / 70</div>
+          <div class="stat-label">已评审进度（含淘汰）</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter & Scenario Bar -->
+    <section class="controls-panel" aria-label="筛选与场景控制">
+      <div class="ctrl-row">
+        <div class="pill-group" id="source-tabs">
+          <button type="button" class="pill active" data-source="all">全部 <span class="cnt" id="sc-all">70</span></button>
+          <button type="button" class="pill" data-source="gpt_1_30">GPT 01–30 <span class="cnt" id="sc-gpt1">30</span></button>
+          <button type="button" class="pill" data-source="gpt_31_40">GPT 31–40 胶片实物 <span class="cnt" id="sc-gpt4">10</span></button>
+          <button type="button" class="pill" data-source="gemini_1_30">Gemini 01–30 <span class="cnt" id="sc-gem">30</span></button>
+          <button type="button" class="pill" data-source="external">外部导入 <span class="cnt" id="sc-ext">0</span></button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="rocker" id="sort-rocker" role="group" aria-label="排序方式">
+            <button type="button" class="active" data-sort="default">默认编号排序</button>
+            <button type="button" data-sort="blind">🔥 按盲选票数排序</button>
+          </div>
+          <div class="rocker" id="scene-rocker" role="group" aria-label="测试场景切换">
+            <button type="button" class="active" data-scene="auto">智能场景</button>
+            <button type="button" data-scene="A">A 短句</button>
+            <button type="button" data-scene="B">B 长文</button>
+            <button type="button" data-scene="C">C 配图</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="pill-group" id="status-tabs">
+          <button type="button" class="pill active" data-status="all">全部状态</button>
+          <button type="button" class="pill" data-status="blind">🔥 盲选有票 <span class="cnt" id="fc-blind">0</span></button>
+          <button type="button" class="pill" data-status="free">✅ 入选免费 <span class="cnt" id="fc-free">0</span></button>
+          <button type="button" class="pill" data-status="pro">💎 入选Pro <span class="cnt" id="fc-pro">0</span></button>
+          <button type="button" class="pill" data-status="maybe">⭐ 备选 <span class="cnt" id="fc-maybe">0</span></button>
+          <button type="button" class="pill" data-status="reject">✕ 淘汰 <span class="cnt" id="fc-reject">0</span></button>
+          <button type="button" class="pill" data-status="unreviewed">未评审 <span class="cnt" id="fc-unrev">70</span></button>
+        </div>
+
+        <div class="search-wrap">
+          <input type="text" id="search-input" class="search-input" placeholder="搜编号、名称或备注（如 12、黑胶、莫奈）…" autocomplete="off" />
+          <button type="button" class="search-clear" id="search-clear" aria-label="清空搜索">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards Gallery -->
+    <main class="gallery-grid" id="gallery-grid">
+      <div class="empty-state"><strong>正在加载 70 套卡片样本…</strong>请稍候片刻</div>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Action Dock -->
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-summary">
+        <span>免费入选 <strong id="dk-free">0</strong></span> ·
+        <span>Pro入选 <strong id="dk-pro">0</strong></span> ·
+        <span>备选 <strong id="dk-maybe">0</strong></span> ·
+        <span>已评 <strong id="dk-done">0 / 70</strong></span>
+      </div>
+      <div class="dock-right">
+        <button type="button" class="btn" id="btn-import-data">↑ 导入数据</button>
+        <button type="button" class="btn" id="btn-export-json">↓ 导出 JSON</button>
+        <button type="button" class="copy-btn" id="btn-copy-summary">📋 一键复制选款结果发给 AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox">
+      <div class="lb-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="num-badge nb-gpt" id="lb-badge">GPT #01</span>
+          <strong id="lb-title" style="font-size:15px;">—</strong>
+          <span id="lb-en" style="font-family:var(--mono);font-size:11px;color:var(--ink-3);">—</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="rocker" id="lb-scene-rocker">
+            <button type="button" data-lb-scene="A">A 短句</button>
+            <button type="button" data-lb-scene="B">B 长文</button>
+            <button type="button" data-lb-scene="C">C 配图</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="lb-prev">← 上一张</button>
+          <button type="button" class="btn btn-sm" id="lb-next">下一张 →</button>
+          <button type="button" class="btn btn-sm" id="lb-close">关闭 ✕</button>
+        </div>
+      </div>
+      <div class="lb-body">
+        <div class="lb-preview-col" id="lb-preview-col">
+          <div class="lb-iframe-wrap" id="lb-iframe-wrap"></div>
+        </div>
+        <div class="lb-meta-col">
+          <div>
+            <span class="lb-field-label">所属批次 BATCH</span>
+            <div id="lb-batch" style="font-size:13px;font-weight:700;">—</div>
+          </div>
+          <div>
+            <span class="lb-field-label">色板 PALETTE</span>
+            <div class="lb-swatch-list" id="lb-swatches"></div>
+          </div>
+          <div>
+            <span class="lb-field-label">选款定级 DECISION</span>
+            <div class="vote-bar" id="lb-vote-bar" style="grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" class="v-btn" data-lb-vote="free">✅ 免费入选</button>
+              <button type="button" class="v-btn" data-lb-vote="pro">💎 Pro入选</button>
+              <button type="button" class="v-btn" data-lb-vote="maybe">⭐ 备选</button>
+              <button type="button" class="v-btn" data-lb-vote="reject">✕ 淘汰</button>
+            </div>
+          </div>
+          <div>
+            <span class="lb-field-label">盲选票数与评语标签 BLIND TEST</span>
+            <div class="blind-row" style="margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--ink-2);">盲选得票</span>
+              <div class="blind-stepper">
+                <button type="button" class="blind-step-btn" id="lb-blind-minus" aria-label="盲选减一">−</button>
+                <span class="blind-step-val" id="lb-blind-val">0 票</span>
+                <button type="button" class="blind-step-btn" id="lb-blind-plus" aria-label="盲选加一">+</button>
+              </div>
+            </div>
+            <input type="text" id="lb-blind-tags" class="note-input" placeholder="盲选评语标签（逗号分隔，如：盲选热门, 女同事推荐）" />
+          </div>
+          <div>
+            <label class="lb-field-label" for="lb-note">修改意见 / 备注 NOTE</label>
+            <textarea id="lb-note" class="lb-note-ta" placeholder="例如：保留底片齿孔质感，标题字号再大一点…"></textarea>
+          </div>
+          <div style="margin-top:auto;font-size:11.5px;color:var(--ink-3);">
+            支持键盘 <kbd style="font-family:var(--mono);">←</kbd> / <kbd style="font-family:var(--mono);">→</kbd> 切卡，<kbd style="font-family:var(--mono);">Esc</kbd> 关闭。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Data Import Modal -->
+  <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="imp-title">
+    <div class="modal">
+      <h3>
+        <span id="imp-title">导入外部数据（评审 JSON / 外部卡片 HTML）</span>
+        <button type="button" class="btn btn-sm" id="imp-close">×</button>
+      </h3>
+      <div class="import-tabs">
+        <button type="button" class="pill active" data-imp-tab="json">导入评审 JSON / 合并选款</button>
+        <button type="button" class="pill" data-imp-tab="html">导入外部卡片 HTML</button>
+      </div>
+
+      <div id="imp-pane-json">
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-2);">
+          支持上传或粘贴本画廊导出的 JSON，或外部整理好的评审表（按 <code>GPT-01</code> / <code>GEM-12</code> 自动合并选款与备注，如含自定义卡片将并入「外部导入」组）。
+        </p>
+        <div style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" id="btn-pick-json">↑ 选择 .json 文件</button>
+          <input type="file" id="file-json" accept=".json,application/json" style="display:none;" />
+        </div>
+        <textarea id="imp-json-ta" placeholder='粘贴 JSON，例如：{"votes":{"GPT-01":"free","GEM-21":"pro"},"notes":{"GPT-01":"保留印章"}}'></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="imp-cancel-1">取消</button>
+          <button type="button" class="btn btn-primary" id="btn-do-import-json">合并导入 JSON</button>
+        </div>
+      </div>
+
+      <div id="imp-pane-html" style="display:none;">
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-2);">
+          上传或粘贴单卡 / 多卡 HTML 文件，将自动隔离其样式并加入「外部导入」分组，可与内置 70 套同台放大审阅、投票和备注。
+        </p>
+        <input type="text" id="imp-html-name" class="field-input" placeholder="卡片名称（可选，例如：新设计师第 5 批 #01）" />
+        <div style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" id="btn-pick-html">↑ 选择 .html 文件</button>
+          <input type="file" id="file-html" accept=".html,.htm,text/html" style="display:none;" />
+        </div>
+        <textarea id="imp-html-ta" placeholder="粘贴完整 HTML（含 <style>）或单个卡片 HTML 片段…"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="imp-cancel-2">取消</button>
+          <button type="button" class="btn btn-primary" id="btn-do-import-html">解析并加入外部导入组</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Fallback Modal -->
+  <div class="modal-backdrop" id="copy-modal" role="dialog" aria-modal="true" aria-labelledby="copy-title">
+    <div class="modal">
+      <h3>
+        <span id="copy-title">选款汇总（可手动全选复制）</span>
+        <button type="button" class="btn btn-sm" id="copy-close">×</button>
+      </h3>
+      <textarea id="copy-ta" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="copy-close-2">关闭</button>
+        <button type="button" class="btn btn-primary" id="copy-do">复制全部</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'flashmemo_cards_review_v1';
+      const DATA_URL = '/flashmemo/cards-review-data.json';
+
+      const IFRAME_RESET_CSS =
+        'html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important;width:360px!important;min-height:0!important;height:auto!important;}' +
+        'body{display:block!important;}' +
+        'body > *{margin:0!important;}';
+
+      let builtinStyles = [];
+      let builtinCards = [];
+
+      let state = {
+        votes: {},       // uid -> 'free' | 'pro' | 'maybe' | 'reject'
+        notes: {},       // uid -> string
+        blindVotes: {},  // uid -> integer override (falls back to card.blindVotes seed)
+        blindTags: {},   // uid -> string[] override (falls back to card.blindTags seed)
+        externalCards: [], // custom imported cards
+        source: 'all',   // all | gpt_1_30 | gpt_31_40 | gemini_1_30 | external
+        status: 'all',   // all | blind | free | pro | maybe | reject | unreviewed
+        sortMode: 'default', // default | blind
+        sceneMode: 'auto', // auto | A | B | C
+        search: '',
+        lastSavedAt: null
+      };
+
+      function getBlindVotes(card) {
+        if (Object.prototype.hasOwnProperty.call(state.blindVotes, card.uid)) {
+          return Math.max(0, Number(state.blindVotes[card.uid]) || 0);
+        }
+        return Math.max(0, Number(card.blindVotes) || 0);
+      }
+
+      function getBlindTags(card) {
+        if (Object.prototype.hasOwnProperty.call(state.blindTags, card.uid)) {
+          return Array.isArray(state.blindTags[card.uid]) ? state.blindTags[card.uid] : [];
+        }
+        return Array.isArray(card.blindTags) ? card.blindTags : [];
+      }
+
+      let lightboxUid = null;
+      let lightboxScene = 'A';
+      let currentFilteredUids = [];
+      let io = null;
+      let toastTimer = null;
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (saved.votes && typeof saved.votes === 'object') state.votes = saved.votes;
+            if (saved.notes && typeof saved.notes === 'object') state.notes = saved.notes;
+            if (saved.blindVotes && typeof saved.blindVotes === 'object') state.blindVotes = saved.blindVotes;
+            if (saved.blindTags && typeof saved.blindTags === 'object') state.blindTags = saved.blindTags;
+            if (Array.isArray(saved.externalCards)) state.externalCards = saved.externalCards;
+            if (saved.lastSavedAt) state.lastSavedAt = saved.lastSavedAt;
+          }
+        } catch (_) {}
+      }
+
+      function saveLocal() {
+        state.lastSavedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              schemaVersion: 2,
+              votes: state.votes,
+              notes: state.notes,
+              blindVotes: state.blindVotes,
+              blindTags: state.blindTags,
+              externalCards: state.externalCards,
+              lastSavedAt: state.lastSavedAt
+            })
+          );
+          updateAutosaveLabel();
+        } catch (err) {
+          console.warn('localStorage save warning:', err);
+        }
+      }
+
+      function updateAutosaveLabel() {
+        const el = document.getElementById('autosave-text');
+        if (!state.lastSavedAt) {
+          el.textContent = '已就绪 · 本地存储';
+          return;
+        }
+        const d = new Date(state.lastSavedAt);
+        const pad = (n) => String(n).padStart(2, '0');
+        el.textContent = '已自动保存 · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      }
+
+      function getAllCards() {
+        return builtinCards.concat(state.externalCards);
+      }
+
+      function resolveScenarioForCard(card, overrideScene) {
+        if (overrideScene && ['A', 'B', 'C'].includes(overrideScene)) return overrideScene;
+        if (state.sceneMode === 'auto') return card.defaultScenario || 'A';
+        return state.sceneMode;
+      }
+
+      function buildCardSrcdoc(card, sceneKey) {
+        if (card.sourceGroup === 'external') {
+          if (card.fullSrcdoc) return card.fullSrcdoc;
+          return (
+            '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
+            '<style>' + (card.customCss || '') + '\n' + IFRAME_RESET_CSS + '</style>' +
+            '</head><body>' + (card.customHtml || '') + '</body></html>'
+          );
+        }
+        const css = builtinStyles[card.styleIndex] || '';
+        const markup = (card.html && (card.html[sceneKey] || card.html.A)) || '';
+        return (
+          '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
+          '<style>' + css + '\n' + IFRAME_RESET_CSS + '</style>' +
+          '</head><body>' + markup + '</body></html>'
+        );
+      }
+
+      function getCardDims(card, sceneKey) {
+        if (card.dims && card.dims[sceneKey] && card.dims[sceneKey].w > 0 && card.dims[sceneKey].h > 0) {
+          return card.dims[sceneKey];
+        }
+        return { w: 360, h: 480 };
+      }
+
+      function badgeClassForCard(card) {
+        if (card.sourceGroup === 'external') return 'nb-ext';
+        if (card.sourceGroup === 'gemini_1_30') return 'nb-gem';
+        if (card.sourceGroup === 'gpt_31_40') return 'nb-gpt4';
+        return 'nb-gpt';
+      }
+
+      function updateCounters() {
+        const all = getAllCards();
+        const total = all.length;
+        let free = 0, pro = 0, maybe = 0, reject = 0, blindHasVotes = 0;
+        let g1 = 0, g4 = 0, gem = 0, ext = 0;
+
+        for (const c of all) {
+          if (c.sourceGroup === 'gpt_1_30') g1++;
+          else if (c.sourceGroup === 'gpt_31_40') g4++;
+          else if (c.sourceGroup === 'gemini_1_30') gem++;
+          else if (c.sourceGroup === 'external') ext++;
+
+          if (getBlindVotes(c) > 0) blindHasVotes++;
+
+          const v = state.votes[c.uid];
+          if (v === 'free') free++;
+          else if (v === 'pro') pro++;
+          else if (v === 'maybe') maybe++;
+          else if (v === 'reject') reject++;
+        }
+
+        const done = free + pro + maybe + reject;
+        const unrev = total - done;
+
+        document.getElementById('st-free').textContent = String(free);
+        document.getElementById('st-pro').textContent = String(pro);
+        document.getElementById('st-maybe').textContent = String(maybe);
+        document.getElementById('st-progress').textContent = done + ' / ' + total;
+
+        document.getElementById('sc-all').textContent = String(total);
+        document.getElementById('sc-gpt1').textContent = String(g1);
+        document.getElementById('sc-gpt4').textContent = String(g4);
+        document.getElementById('sc-gem').textContent = String(gem);
+        document.getElementById('sc-ext').textContent = String(ext);
+
+        document.getElementById('fc-blind').textContent = String(blindHasVotes);
+        document.getElementById('fc-free').textContent = String(free);
+        document.getElementById('fc-pro').textContent = String(pro);
+        document.getElementById('fc-maybe').textContent = String(maybe);
+        document.getElementById('fc-reject').textContent = String(reject);
+        document.getElementById('fc-unrev').textContent = String(unrev);
+
+        document.getElementById('dk-free').textContent = String(free);
+        document.getElementById('dk-pro').textContent = String(pro);
+        document.getElementById('dk-maybe').textContent = String(maybe);
+        document.getElementById('dk-done').textContent = done + ' / ' + total;
+      }
+
+      function mountIframe(shell) {
+        if (!shell || shell.dataset.mounted === '1') return;
+        const uid = shell.dataset.uid;
+        const card = getAllCards().find((c) => c.uid === uid);
+        if (!card) return;
+        const sceneKey = shell.dataset.scene || 'A';
+        const dims = getCardDims(card, sceneKey);
+
+        const availW = Math.max(220, Math.min(340, (shell.parentElement ? shell.parentElement.clientWidth - 24 : 310)));
+        const scale = Math.min(1, availW / dims.w);
+        const scaledW = Math.round(dims.w * scale);
+        const scaledH = Math.round(dims.h * scale);
+
+        shell.style.width = scaledW + 'px';
+        shell.style.height = scaledH + 'px';
+
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('sandbox', 'allow-same-origin');
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('title', card.badge + ' ' + card.name);
+        iframe.style.width = dims.w + 'px';
+        iframe.style.height = (dims.h + 4) + 'px';
+        iframe.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        iframe.srcdoc = buildCardSrcdoc(card, sceneKey);
+
+        shell.innerHTML = '';
+        shell.appendChild(iframe);
+        shell.dataset.mounted = '1';
+      }
+
+      function setupObserver() {
+        if (io) io.disconnect();
+        if (!('IntersectionObserver' in window)) {
+          document.querySelectorAll('.card-frame-shell').forEach(mountIframe);
+          return;
+        }
+        io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                mountIframe(entry.target);
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '500px 0px' }
+        );
+        document.querySelectorAll('.card-frame-shell').forEach((el) => io.observe(el));
+      }
+
+      function renderGallery() {
+        updateCounters();
+
+        // Sync active pills
+        document.querySelectorAll('#source-tabs .pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.source === state.source);
+        });
+        document.querySelectorAll('#status-tabs .pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.status === state.status);
+        });
+        document.querySelectorAll('#sort-rocker button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.sort === state.sortMode);
+        });
+        document.querySelectorAll('#scene-rocker button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.scene === state.sceneMode);
+        });
+        document.getElementById('search-clear').classList.toggle('show', state.search.length > 0);
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = getAllCards().filter((c) => {
+          if (state.source !== 'all' && c.sourceGroup !== state.source) return false;
+          const v = state.votes[c.uid] || '';
+          const bv = getBlindVotes(c);
+          const btags = getBlindTags(c);
+          if (state.status === 'blind' && bv <= 0) return false;
+          if (state.status === 'unreviewed' && v !== '') return false;
+          if (state.status !== 'all' && state.status !== 'unreviewed' && state.status !== 'blind' && v !== state.status) return false;
+          if (q) {
+            const hay = (
+              c.uid + ' ' + c.badge + ' ' + c.num + ' ' + c.name + ' ' + (c.en || '') + ' ' +
+              (c.batchTitle || '') + ' ' + (state.notes[c.uid] || '') + ' ' + btags.join(' ')
+            ).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.sortMode === 'blind') {
+          filtered.sort((a, b) => getBlindVotes(b) - getBlindVotes(a));
+        }
+
+        currentFilteredUids = filtered.map((c) => c.uid);
+        const grid = document.getElementById('gallery-grid');
+
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+              '<strong>当前筛选条件下没有卡片</strong>' +
+              (state.source === 'external'
+                ? '点击底部「↑ 导入数据」即可导入外部评审 JSON 或新增 HTML 卡片。'
+                : '试试切换分组、状态或清空搜索关键词。') +
+            '</div>';
+          return;
+        }
+
+        const approxTileW = window.innerWidth <= 680 ? Math.min(340, window.innerWidth - 46) : 316;
+
+        grid.innerHTML = filtered.map((c) => {
+          const vote = state.votes[c.uid] || '';
+          const note = state.notes[c.uid] || '';
+          const bv = getBlindVotes(c);
+          const btags = getBlindTags(c);
+          const sc = resolveScenarioForCard(c);
+          const dims = getCardDims(c, sc);
+          const estScale = Math.min(1, approxTileW / dims.w);
+          const estW = Math.round(dims.w * estScale);
+          const estH = Math.round(dims.h * estScale);
+
+          const swHtml = (c.colors || []).slice(0, 4).map((hex) =>
+            '<span class="sw-dot" style="background:' + escapeHtml(hex) + '" title="' + escapeHtml(hex) + '"></span>'
+          ).join('');
+
+          const blindHeadBadge = bv > 0
+            ? '<span class="blind-badge" data-tile-blind-badge="' + escapeHtml(c.uid) + '">🔥 盲选 ' + bv + ' 票</span>'
+            : '<span class="blind-badge" data-tile-blind-badge="' + escapeHtml(c.uid) + '" style="display:none;"></span>';
+
+          const blindTagsHtml = btags.length
+            ? btags.map((tg) => '<span class="blind-tag-chip">' + escapeHtml(tg) + '</span>').join('')
+            : '<span style="font-size:11px;color:var(--ink-3);font-weight:600;">盲选计票</span>';
+
+          return (
+            '<article class="card-tile ' + (vote ? 'v-' + vote : '') + '" data-tile-uid="' + escapeHtml(c.uid) + '">' +
+              '<div class="tile-head">' +
+                '<div class="tile-title-left">' +
+                  '<span class="num-badge ' + badgeClassForCard(c) + '">' + escapeHtml(c.badge) + '</span>' +
+                  '<span class="tile-cn" title="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</span>' +
+                  blindHeadBadge +
+                '</div>' +
+                '<div class="swatches">' + swHtml + '</div>' +
+              '</div>' +
+              '<button type="button" class="tile-stage-btn" data-open-lb="' + escapeHtml(c.uid) + '" aria-label="放大查看 ' + escapeHtml(c.badge) + '">' +
+                '<span class="zoom-hint">⤢ 全屏审阅</span>' +
+                '<div class="card-frame-shell" data-uid="' + escapeHtml(c.uid) + '" data-scene="' + sc + '" style="width:' + estW + 'px;height:' + estH + 'px;">' +
+                  '<div class="frame-placeholder">RENDERING ' + escapeHtml(c.badge) + '…</div>' +
+                '</div>' +
+              '</button>' +
+              '<div class="tile-foot">' +
+                '<div class="tile-subline">' +
+                  '<span class="en-name">' + escapeHtml(c.en || c.batchTitle || '') + '</span>' +
+                  '<span>场景 ' + sc + '</span>' +
+                '</div>' +
+                '<div class="blind-row">' +
+                  '<div class="blind-tags-wrap" data-tile-blind-tags="' + escapeHtml(c.uid) + '">' + blindTagsHtml + '</div>' +
+                  '<div class="blind-stepper">' +
+                    '<button type="button" class="blind-step-btn" data-blind-uid="' + escapeHtml(c.uid) + '" data-blind-delta="-1" aria-label="盲选减一">−</button>' +
+                    '<span class="blind-step-val ' + (bv > 0 ? 'has-votes' : '') + '" data-tile-blind-val="' + escapeHtml(c.uid) + '">' + bv + ' 票</span>' +
+                    '<button type="button" class="blind-step-btn" data-blind-uid="' + escapeHtml(c.uid) + '" data-blind-delta="1" aria-label="盲选加一">+</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="vote-bar">' +
+                  '<button type="button" class="v-btn ' + (vote === 'free' ? 'on-free' : '') + '" data-vote-uid="' + escapeHtml(c.uid) + '" data-vote-val="free">免费入选</button>' +
+                  '<button type="button" class="v-btn ' + (vote === 'pro' ? 'on-pro' : '') + '" data-vote-uid="' + escapeHtml(c.uid) + '" data-vote-val="pro">Pro入选</button>' +
+                  '<button type="button" class="v-btn ' + (vote === 'maybe' ? 'on-maybe' : '') + '" data-vote-uid="' + escapeHtml(c.uid) + '" data-vote-val="maybe">备选</button>' +
+                  '<button type="button" class="v-btn ' + (vote === 'reject' ? 'on-reject' : '') + '" data-vote-uid="' + escapeHtml(c.uid) + '" data-vote-val="reject">淘汰</button>' +
+                '</div>' +
+                '<input type="text" class="note-input" data-note-uid="' + escapeHtml(c.uid) + '" value="' + escapeHtml(note) + '" placeholder="修改意见 / 备注（自动保存）…" />' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        setupObserver();
+      }
+
+      function adjustBlindVote(uid, delta) {
+        const card = getAllCards().find((c) => c.uid === uid);
+        if (!card) return;
+        const nextVal = Math.max(0, getBlindVotes(card) + delta);
+        state.blindVotes[uid] = nextVal;
+        saveLocal();
+        updateCounters();
+        syncTileBlindUi(card);
+        if (lightboxUid === uid) syncLightboxControls();
+      }
+
+      function updateBlindTags(uid, rawStr) {
+        const card = getAllCards().find((c) => c.uid === uid);
+        if (!card) return;
+        const tags = String(rawStr || '')
+          .split(/[,，、;；]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        state.blindTags[uid] = tags;
+        saveLocal();
+        syncTileBlindUi(card);
+      }
+
+      function syncTileBlindUi(card) {
+        const bv = getBlindVotes(card);
+        const btags = getBlindTags(card);
+        const esc = CSS.escape(card.uid);
+        const badge = document.querySelector('[data-tile-blind-badge="' + esc + '"]');
+        if (badge) {
+          if (bv > 0) {
+            badge.style.display = 'inline-flex';
+            badge.textContent = '🔥 盲选 ' + bv + ' 票';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+        const valEl = document.querySelector('[data-tile-blind-val="' + esc + '"]');
+        if (valEl) {
+          valEl.textContent = bv + ' 票';
+          valEl.classList.toggle('has-votes', bv > 0);
+        }
+        const tagsEl = document.querySelector('[data-tile-blind-tags="' + esc + '"]');
+        if (tagsEl) {
+          tagsEl.innerHTML = btags.length
+            ? btags.map((tg) => '<span class="blind-tag-chip">' + escapeHtml(tg) + '</span>').join('')
+            : '<span style="font-size:11px;color:var(--ink-3);font-weight:600;">盲选计票</span>';
+        }
+      }
+
+      function applyVote(uid, val) {
+        if (state.votes[uid] === val) {
+          delete state.votes[uid];
+        } else {
+          state.votes[uid] = val;
+        }
+        saveLocal();
+        updateCounters();
+
+        // Update tile DOM in-place without re-mounting 70 iframes (butter-smooth!)
+        const tile = document.querySelector('[data-tile-uid="' + CSS.escape(uid) + '"]');
+        if (tile) {
+          const cur = state.votes[uid] || '';
+          tile.classList.remove('v-free', 'v-pro', 'v-maybe', 'v-reject');
+          if (cur) tile.classList.add('v-' + cur);
+          tile.querySelectorAll('[data-vote-val]').forEach((b) => {
+            const v = b.dataset.voteVal;
+            b.className = 'v-btn' + (cur === v ? ' on-' + v : '');
+          });
+        }
+        if (lightboxUid === uid) syncLightboxControls();
+      }
+
+      function applyNote(uid, text) {
+        const trimmed = String(text || '');
+        if (!trimmed.trim()) delete state.notes[uid];
+        else state.notes[uid] = trimmed;
+        saveLocal();
+        // Sync other input if open in lightbox
+        const tileInp = document.querySelector('[data-note-uid="' + CSS.escape(uid) + '"]');
+        if (tileInp && document.activeElement !== tileInp) tileInp.value = trimmed;
+      }
+
+      // --- Fullscreen Lightbox ---
+      function openLightbox(uid) {
+        const card = getAllCards().find((c) => c.uid === uid);
+        if (!card) return;
+        lightboxUid = uid;
+        lightboxScene = resolveScenarioForCard(card);
+        renderLightboxContent();
+        document.getElementById('lightbox-modal').classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightboxUid = null;
+        document.getElementById('lightbox-modal').classList.remove('open');
+      }
+
+      function renderLightboxContent() {
+        const card = getAllCards().find((c) => c.uid === lightboxUid);
+        if (!card) return;
+
+        const badgeEl = document.getElementById('lb-badge');
+        badgeEl.textContent = card.badge;
+        badgeEl.className = 'num-badge ' + badgeClassForCard(card);
+        document.getElementById('lb-title').textContent = card.name;
+        document.getElementById('lb-en').textContent = card.en || '';
+        document.getElementById('lb-batch').textContent = card.batchTitle || '外部导入';
+
+        const swEl = document.getElementById('lb-swatches');
+        swEl.innerHTML = (card.colors || []).map((hex) =>
+          '<span class="lb-swatch-chip"><span class="sw-dot" style="background:' + escapeHtml(hex) + '"></span>' + escapeHtml(hex) + '</span>'
+        ).join('') || '<span style="font-size:12px;color:var(--ink-3);">无色板元数据</span>';
+
+        const rocker = document.getElementById('lb-scene-rocker');
+        rocker.style.display = card.sourceGroup === 'external' ? 'none' : 'inline-flex';
+        rocker.querySelectorAll('button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lbScene === lightboxScene);
+        });
+
+        const dims = getCardDims(card, lightboxScene);
+        const wrap = document.getElementById('lb-iframe-wrap');
+        const maxW = Math.min(360, window.innerWidth - 52);
+        const scale = Math.min(1, maxW / dims.w);
+        wrap.style.width = Math.round(dims.w * scale) + 'px';
+        wrap.style.height = Math.round((dims.h + 4) * scale) + 'px';
+
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('sandbox', 'allow-same-origin');
+        iframe.setAttribute('scrolling', 'no');
+        iframe.style.width = dims.w + 'px';
+        iframe.style.height = (dims.h + 4) + 'px';
+        iframe.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        iframe.srcdoc = buildCardSrcdoc(card, lightboxScene);
+        wrap.innerHTML = '';
+        wrap.appendChild(iframe);
+
+        syncLightboxControls();
+      }
+
+      function syncLightboxControls() {
+        if (!lightboxUid) return;
+        const card = getAllCards().find((c) => c.uid === lightboxUid);
+        const cur = state.votes[lightboxUid] || '';
+        document.querySelectorAll('#lb-vote-bar [data-lb-vote]').forEach((b) => {
+          const v = b.dataset.lbVote;
+          b.className = 'v-btn' + (cur === v ? ' on-' + v : '');
+        });
+        const ta = document.getElementById('lb-note');
+        if (document.activeElement !== ta) {
+          ta.value = state.notes[lightboxUid] || '';
+        }
+        if (card) {
+          const bv = getBlindVotes(card);
+          const bvEl = document.getElementById('lb-blind-val');
+          bvEl.textContent = bv + ' 票';
+          bvEl.classList.toggle('has-votes', bv > 0);
+          const btInp = document.getElementById('lb-blind-tags');
+          if (document.activeElement !== btInp) {
+            btInp.value = getBlindTags(card).join(', ');
+          }
+        }
+      }
+
+      function stepLightbox(delta) {
+        if (!lightboxUid || !currentFilteredUids.length) return;
+        const i = currentFilteredUids.indexOf(lightboxUid);
+        if (i === -1) return;
+        const nextIdx = (i + delta + currentFilteredUids.length) % currentFilteredUids.length;
+        openLightbox(currentFilteredUids[nextIdx]);
+      }
+
+      // --- Export & Copy Summary ---
+      function buildExportJson() {
+        const all = getAllCards();
+        const blindVotesOut = {};
+        const blindTagsOut = {};
+        for (const c of all) {
+          const bv = getBlindVotes(c);
+          const bt = getBlindTags(c);
+          if (bv > 0) blindVotesOut[c.uid] = bv;
+          if (bt.length > 0) blindTagsOut[c.uid] = bt;
+        }
+        const mapPick = (c) => ({
+          uid: c.uid,
+          badge: c.badge,
+          name: c.name,
+          blindVotes: getBlindVotes(c),
+          blindTags: getBlindTags(c),
+          note: state.notes[c.uid] || ''
+        });
+        return {
+          schemaVersion: 2,
+          app: 'FlashMemo',
+          tool: 'cards-review',
+          exportedAt: new Date().toISOString(),
+          votes: state.votes,
+          notes: state.notes,
+          blindVotes: blindVotesOut,
+          blindTags: blindTagsOut,
+          picks: {
+            free: all.filter((c) => state.votes[c.uid] === 'free').map(mapPick),
+            pro: all.filter((c) => state.votes[c.uid] === 'pro').map(mapPick),
+            maybe: all.filter((c) => state.votes[c.uid] === 'maybe').map(mapPick),
+            reject: all.filter((c) => state.votes[c.uid] === 'reject').map(mapPick),
+          },
+          externalCards: state.externalCards,
+        };
+      }
+
+      function buildMarkdownSummary() {
+        const all = getAllCards();
+        const groups = [
+          { key: 'free', title: '✅ 免费入选' },
+          { key: 'pro', title: '💎 Pro 入选' },
+          { key: 'maybe', title: '⭐ 备选保留' },
+          { key: 'reject', title: '✕ 明确淘汰' },
+        ];
+        const freeN = all.filter((c) => state.votes[c.uid] === 'free').length;
+        const proN = all.filter((c) => state.votes[c.uid] === 'pro').length;
+        const maybeN = all.filter((c) => state.votes[c.uid] === 'maybe').length;
+        const rejectN = all.filter((c) => state.votes[c.uid] === 'reject').length;
+        const blindList = all
+          .filter((c) => getBlindVotes(c) > 0)
+          .sort((a, b) => getBlindVotes(b) - getBlindVotes(a));
+
+        const lines = [
+          '# 留声闪记 · 分享卡片选款评审结果',
+          '> 时间：' + new Date().toLocaleString('zh-CN', { hour12: false }),
+          '> 统计：免费入选 ' + freeN + ' · Pro入选 ' + proN + ' · 备选 ' + maybeN + ' · 淘汰 ' + rejectN + ' · 盲选有票 ' + blindList.length + '（已评 ' + (freeN + proN + maybeN + rejectN) + ' / ' + all.length + '）',
+          '',
+        ];
+
+        for (const g of groups) {
+          const list = all.filter((c) => state.votes[c.uid] === g.key);
+          lines.push('## ' + g.title + '（' + list.length + ' 套）');
+          if (!list.length) {
+            lines.push('- （暂无）');
+          } else {
+            for (const c of list) {
+              const note = (state.notes[c.uid] || '').trim();
+              const bv = getBlindVotes(c);
+              const bt = getBlindTags(c);
+              const blindStr = bv > 0 ? ' [🔥盲选 ' + bv + ' 票' + (bt.length ? ' · ' + bt.join('/') : '') + ']' : '';
+              lines.push('- **' + c.badge + '** ' + c.name + (c.en ? ' (' + c.en + ')' : '') + blindStr + (note ? ' — 备注：' + note : ''));
+            }
+          }
+          lines.push('');
+        }
+
+        if (blindList.length) {
+          lines.push('## 🔥 盲选票数排行（' + blindList.length + ' 套）');
+          for (const c of blindList) {
+            const bv = getBlindVotes(c);
+            const bt = getBlindTags(c);
+            const note = (state.notes[c.uid] || '').trim();
+            lines.push('- **' + c.badge + '** ' + c.name + ' — **' + bv + ' 票**' + (bt.length ? '（' + bt.join('、') + '）' : '') + (note ? ' · 备注：' + note : ''));
+          }
+          lines.push('');
+        }
+        return lines.join('\n');
+      }
+
+      async function copySummary() {
+        const text = buildMarkdownSummary();
+        const btn = document.getElementById('btn-copy-summary');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            btn.classList.add('copied');
+            const orig = btn.textContent;
+            btn.textContent = '✓ 已复制！发给 Telegram 机器人即可';
+            showToast('选款汇总已复制到剪贴板');
+            setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 2200);
+            return;
+          }
+        } catch (_) {}
+        document.getElementById('copy-ta').value = text;
+        document.getElementById('copy-modal').classList.add('open');
+      }
+
+      // --- External Import (JSON + HTML) ---
+      function importExternalJson(rawText) {
+        const obj = JSON.parse(rawText);
+        let mergedVotes = 0;
+        let mergedNotes = 0;
+        let addedCards = 0;
+
+        if (obj.votes && typeof obj.votes === 'object') {
+          for (const [k, v] of Object.entries(obj.votes)) {
+            if (['free', 'pro', 'maybe', 'reject'].includes(v)) {
+              state.votes[k] = v;
+              mergedVotes++;
+            }
+          }
+        }
+        if (obj.notes && typeof obj.notes === 'object') {
+          for (const [k, v] of Object.entries(obj.notes)) {
+            if (String(v || '').trim()) {
+              state.notes[k] = String(v);
+              mergedNotes++;
+            }
+          }
+        }
+        if (obj.blindVotes && typeof obj.blindVotes === 'object') {
+          for (const [k, v] of Object.entries(obj.blindVotes)) {
+            const num = Math.max(0, Math.round(Number(v) || 0));
+            state.blindVotes[k] = num;
+          }
+        }
+        if (obj.blindTags && typeof obj.blindTags === 'object') {
+          for (const [k, v] of Object.entries(obj.blindTags)) {
+            if (Array.isArray(v)) state.blindTags[k] = v.map((s) => String(s).trim()).filter(Boolean);
+          }
+        }
+        const incomingCards = Array.isArray(obj.externalCards)
+          ? obj.externalCards
+          : Array.isArray(obj.customCards)
+            ? obj.customCards
+            : [];
+        const existingIds = new Set(getAllCards().map((c) => c.uid));
+        for (const ic of incomingCards) {
+          if (!ic || (!ic.customHtml && !ic.fullSrcdoc)) continue;
+          const nextNum = String(state.externalCards.length + 1).padStart(2, '0');
+          const uid = ic.uid && !existingIds.has(ic.uid) ? ic.uid : 'EXT-' + nextNum;
+          existingIds.add(uid);
+          state.externalCards.push({
+            uid,
+            badge: ic.badge || ('EXT #' + nextNum),
+            vendor: 'external',
+            sourceGroup: 'external',
+            num: nextNum,
+            batchTitle: ic.batchTitle || '外部导入',
+            name: ic.name || ('外部卡片 #' + nextNum),
+            en: ic.en || 'EXTERNAL IMPORT',
+            colors: Array.isArray(ic.colors) ? ic.colors : [],
+            dims: ic.dims || { A: { w: 360, h: 480 }, B: { w: 360, h: 480 }, C: { w: 360, h: 480 } },
+            customCss: ic.customCss || '',
+            customHtml: ic.customHtml || '',
+            fullSrcdoc: ic.fullSrcdoc || '',
+          });
+          addedCards++;
+        }
+
+        saveLocal();
+        renderGallery();
+        showToast('导入成功：合并投票 ' + mergedVotes + ' · 备注 ' + mergedNotes + (addedCards ? ' · 外部卡片 ' + addedCards : ''));
+      }
+
+      function importExternalHtml(rawHtml, labelName) {
+        const htmlStr = String(rawHtml || '').trim();
+        if (!htmlStr) throw new Error('HTML 内容为空');
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlStr, 'text/html');
+        const css = Array.from(doc.querySelectorAll('style')).map((s) => s.textContent).join('\n');
+
+        // Detect multi-card specimens (.specimen, .card-showcase, .share-card, .card) or treat as single card
+        const multiNodes = doc.querySelectorAll('figure.specimen, .card-showcase');
+        let added = 0;
+
+        if (multiNodes.length > 0) {
+          multiNodes.forEach((node, idx) => {
+            const cardEl = node.firstElementChild || node;
+            const nextNum = String(state.externalCards.length + 1).padStart(2, '0');
+            state.externalCards.push({
+              uid: 'EXT-' + nextNum,
+              badge: 'EXT #' + nextNum,
+              vendor: 'external',
+              sourceGroup: 'external',
+              num: nextNum,
+              batchTitle: '外部导入 HTML',
+              name: (labelName ? labelName + ' #' + (idx + 1) : '外部卡片 #' + nextNum),
+              en: 'EXTERNAL HTML',
+              colors: [],
+              dims: { A: { w: 360, h: 520 }, B: { w: 360, h: 520 }, C: { w: 360, h: 520 } },
+              customCss: css,
+              customHtml: cardEl.outerHTML,
+            });
+            added++;
+          });
+        } else {
+          const nextNum = String(state.externalCards.length + 1).padStart(2, '0');
+          const bodyHtml = doc.body ? doc.body.innerHTML.trim() : htmlStr;
+          state.externalCards.push({
+            uid: 'EXT-' + nextNum,
+            badge: 'EXT #' + nextNum,
+            vendor: 'external',
+            sourceGroup: 'external',
+            num: nextNum,
+            batchTitle: '外部导入 HTML',
+            name: labelName || ('外部卡片 #' + nextNum),
+            en: 'EXTERNAL HTML',
+            colors: [],
+            dims: { A: { w: 360, h: 520 }, B: { w: 360, h: 520 }, C: { w: 360, h: 520 } },
+            customCss: css,
+            customHtml: bodyHtml,
+          });
+          added = 1;
+        }
+
+        state.source = 'external';
+        state.status = 'all';
+        saveLocal();
+        renderGallery();
+        showToast('已导入 ' + added + ' 张外部卡片至「外部导入」分组');
+      }
+
+      // --- Event Delegation ---
+      document.addEventListener('click', (e) => {
+        const t = e.target;
+
+        const srcBtn = t.closest('#source-tabs .pill');
+        if (srcBtn) {
+          state.source = srcBtn.dataset.source;
+          renderGallery();
+          return;
+        }
+
+        const stBtn = t.closest('#status-tabs .pill');
+        if (stBtn) {
+          state.status = stBtn.dataset.status;
+          renderGallery();
+          return;
+        }
+
+        const statCard = t.closest('[data-stat-filter]');
+        if (statCard) {
+          state.status = statCard.dataset.statFilter;
+          renderGallery();
+          return;
+        }
+
+        const sortBtn = t.closest('#sort-rocker button');
+        if (sortBtn) {
+          state.sortMode = sortBtn.dataset.sort;
+          renderGallery();
+          return;
+        }
+
+        const scBtn = t.closest('#scene-rocker button');
+        if (scBtn) {
+          state.sceneMode = scBtn.dataset.scene;
+          renderGallery();
+          return;
+        }
+
+        const blindStepBtn = t.closest('[data-blind-uid]');
+        if (blindStepBtn) {
+          adjustBlindVote(blindStepBtn.dataset.blindUid, Number(blindStepBtn.dataset.blindDelta) || 0);
+          return;
+        }
+
+        const openLb = t.closest('[data-open-lb]');
+        if (openLb) {
+          openLightbox(openLb.dataset.openLb);
+          return;
+        }
+
+        const voteBtn = t.closest('[data-vote-uid]');
+        if (voteBtn) {
+          applyVote(voteBtn.dataset.voteUid, voteBtn.dataset.voteVal);
+          return;
+        }
+
+        const lbVoteBtn = t.closest('[data-lb-vote]');
+        if (lbVoteBtn && lightboxUid) {
+          applyVote(lightboxUid, lbVoteBtn.dataset.lbVote);
+          return;
+        }
+
+        const lbSceneBtn = t.closest('[data-lb-scene]');
+        if (lbSceneBtn && lightboxUid) {
+          lightboxScene = lbSceneBtn.dataset.lbScene;
+          renderLightboxContent();
+          return;
+        }
+
+        const impTab = t.closest('[data-imp-tab]');
+        if (impTab) {
+          const which = impTab.dataset.impTab;
+          document.querySelectorAll('[data-imp-tab]').forEach((b) => b.classList.toggle('active', b === impTab));
+          document.getElementById('imp-pane-json').style.display = which === 'json' ? 'block' : 'none';
+          document.getElementById('imp-pane-html').style.display = which === 'html' ? 'block' : 'none';
+          return;
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.matches('[data-note-uid]')) {
+          applyNote(e.target.dataset.noteUid, e.target.value);
+        }
+      });
+
+      document.getElementById('lb-note').addEventListener('input', (e) => {
+        if (lightboxUid) applyNote(lightboxUid, e.target.value);
+      });
+      document.getElementById('lb-blind-minus').addEventListener('click', () => {
+        if (lightboxUid) adjustBlindVote(lightboxUid, -1);
+      });
+      document.getElementById('lb-blind-plus').addEventListener('click', () => {
+        if (lightboxUid) adjustBlindVote(lightboxUid, 1);
+      });
+      document.getElementById('lb-blind-tags').addEventListener('input', (e) => {
+        if (lightboxUid) updateBlindTags(lightboxUid, e.target.value);
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderGallery();
+      });
+      document.getElementById('search-clear').addEventListener('click', () => {
+        state.search = '';
+        document.getElementById('search-input').value = '';
+        renderGallery();
+      });
+
+      document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+      document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+      document.getElementById('lb-close').addEventListener('click', closeLightbox);
+
+      document.getElementById('btn-copy-summary').addEventListener('click', copySummary);
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(buildExportJson(), null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'flashmemo-cards-review.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已导出 flashmemo-cards-review.json');
+      });
+
+      // Import modal bindings
+      const closeImport = () => document.getElementById('import-modal').classList.remove('open');
+      document.getElementById('btn-import-data').addEventListener('click', () => {
+        document.getElementById('import-modal').classList.add('open');
+      });
+      document.getElementById('imp-close').addEventListener('click', closeImport);
+      document.getElementById('imp-cancel-1').addEventListener('click', closeImport);
+      document.getElementById('imp-cancel-2').addEventListener('click', closeImport);
+
+      document.getElementById('btn-pick-json').addEventListener('click', () => {
+        const f = document.getElementById('file-json');
+        f.value = '';
+        f.click();
+      });
+      document.getElementById('file-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { document.getElementById('imp-json-ta').value = String(r.result || ''); };
+        r.readAsText(file, 'utf-8');
+      });
+      document.getElementById('btn-do-import-json').addEventListener('click', () => {
+        try {
+          importExternalJson(document.getElementById('imp-json-ta').value);
+          closeImport();
+        } catch (err) {
+          showToast('JSON 解析失败：' + (err.message || '格式错误'));
+        }
+      });
+
+      document.getElementById('btn-pick-html').addEventListener('click', () => {
+        const f = document.getElementById('file-html');
+        f.value = '';
+        f.click();
+      });
+      document.getElementById('file-html').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          document.getElementById('imp-html-ta').value = String(r.result || '');
+          if (!document.getElementById('imp-html-name').value.trim()) {
+            document.getElementById('imp-html-name').value = file.name.replace(/\.html?$/i, '');
+          }
+        };
+        r.readAsText(file, 'utf-8');
+      });
+      document.getElementById('btn-do-import-html').addEventListener('click', () => {
+        try {
+          importExternalHtml(
+            document.getElementById('imp-html-ta').value,
+            document.getElementById('imp-html-name').value.trim()
+          );
+          document.getElementById('imp-html-ta').value = '';
+          document.getElementById('imp-html-name').value = '';
+          closeImport();
+        } catch (err) {
+          showToast('HTML 导入失败：' + (err.message || '格式错误'));
+        }
+      });
+
+      // Copy fallback modal
+      const closeCopy = () => document.getElementById('copy-modal').classList.remove('open');
+      document.getElementById('copy-close').addEventListener('click', closeCopy);
+      document.getElementById('copy-close-2').addEventListener('click', closeCopy);
+      document.getElementById('copy-do').addEventListener('click', () => {
+        const ta = document.getElementById('copy-ta');
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        closeCopy();
+        showToast('已复制选款汇总');
+      });
+
+      // Backdrop & keyboard shortcuts
+      ['lightbox-modal', 'import-modal', 'copy-modal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'lightbox-modal') closeLightbox();
+            else e.target.classList.remove('open');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (lightboxUid) {
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'TEXTAREA') stepLightbox(-1);
+          else if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'TEXTAREA') stepLightbox(1);
+        } else if (e.key === 'Escape') {
+          closeImport();
+          closeCopy();
+        }
+      });
+
+      // Boot: fetch protected cards-review-data.json with session cookie
+      async function boot() {
+        loadLocal();
+        updateAutosaveLabel();
+        try {
+          const res = await fetch(DATA_URL, { credentials: 'same-origin' });
+          if (res.status === 401) {
+            window.location.reload();
+            return;
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          builtinStyles = Array.isArray(data.styles) ? data.styles : [];
+          builtinCards = Array.isArray(data.cards) ? data.cards : [];
+          renderGallery();
+        } catch (err) {
+          document.getElementById('gallery-grid').innerHTML =
+            '<div class="empty-state"><strong>卡片数据加载失败</strong>' + escapeHtml(err.message || '请刷新重试') + '</div>';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

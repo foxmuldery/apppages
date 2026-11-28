@@ -1,22 +1,48 @@
 /**
- * Cloudflare Pages Functions Middleware for Flash Memo Lexicon Studio
- * Strictly guards `/flashmemo/lexicon-studio.html` and `/flashmemo/lexicon-studio`
- * with server-side Web Crypto HMAC-SHA256 authentication & HttpOnly cookies.
+ * Cloudflare Pages Functions Middleware for Flash Memo Private Internal Tools
+ * Strictly guards:
+ *   - /flashmemo/lexicon-studio(.html)
+ *   - /flashmemo/cards-review(.html)
+ *   - /flashmemo/cards-review-data.json & /flashmemo/cards-review/*
+ * And returns explicit 404 for removed /flashmemo/pro-matrix(.html).
  *
- * All other routes under `/flashmemo/*` pass straight through untouched.
+ * All other routes under /flashmemo/* pass straight through untouched.
  */
 
 const COOKIE_NAME = 'fm_lexicon_auth';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-const CANONICAL_PATH = '/flashmemo/lexicon-studio.html';
+const DEFAULT_STUDIO_PATH = '/flashmemo/lexicon-studio.html';
 const enc = new TextEncoder();
 
+function normalizePath(pathname) {
+  return pathname.replace(/\/+$/, '').toLowerCase();
+}
+
 function isProtectedPath(pathname) {
-  const normalized = pathname.replace(/\/+$/, '').toLowerCase();
+  const p = normalizePath(pathname);
   return (
-    normalized === '/flashmemo/lexicon-studio.html' ||
-    normalized === '/flashmemo/lexicon-studio'
+    p === '/flashmemo/lexicon-studio.html' ||
+    p === '/flashmemo/lexicon-studio' ||
+    p === '/flashmemo/cards-review.html' ||
+    p === '/flashmemo/cards-review' ||
+    p === '/flashmemo/cards-review-data.json' ||
+    p.startsWith('/flashmemo/cards-review/')
   );
+}
+
+function isJsonAssetPath(pathname) {
+  return normalizePath(pathname).endsWith('.json');
+}
+
+function resolveSafeRedirect(pathname, explicitRedirect) {
+  const candidate = normalizePath(explicitRedirect || pathname);
+  if (candidate === '/flashmemo/cards-review.html' || candidate === '/flashmemo/cards-review') {
+    return '/flashmemo/cards-review.html';
+  }
+  if (candidate === '/flashmemo/lexicon-studio.html' || candidate === '/flashmemo/lexicon-studio') {
+    return '/flashmemo/lexicon-studio.html';
+  }
+  return DEFAULT_STUDIO_PATH;
 }
 
 async function hmacSha256Bytes(secret, message) {
@@ -114,7 +140,9 @@ function buildCookieHeader(value, maxAge) {
   return `${COOKIE_NAME}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/flashmemo; Max-Age=${maxAge}`;
 }
 
-function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
+function renderLoginGateHtml(targetPath, errorMessage = '', infoMessage = '') {
+  const isCards = targetPath === '/flashmemo/cards-review.html';
+  const studioLabel = isCards ? 'SHARE CARD REVIEW GALLERY' : 'PRIVATE STUDIO';
   const errorBlock = errorMessage
     ? `<div class="err-box" role="alert"><span class="err-dot"></span><span>${errorMessage}</span></div>`
     : infoMessage
@@ -173,15 +201,16 @@ function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
       align-items: center;
       justify-content: space-between;
       margin-bottom: 18px;
+      gap: 8px;
     }
     .brand-tag {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--ink-2);
       text-transform: uppercase;
     }
@@ -191,16 +220,18 @@ function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
       border-radius: 50%;
       background: var(--orange);
       box-shadow: 0 0 8px rgba(232, 80, 30, 0.55);
+      flex-shrink: 0;
     }
     .lock-chip {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--ink-3);
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 3px 9px;
+      white-space: nowrap;
     }
     h1 {
       margin: 0 0 6px;
@@ -334,13 +365,14 @@ function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
 <body>
   <main class="gate">
     <div class="brand-row">
-      <span class="brand-tag"><span class="led"></span>FLASH MEMO · PRIVATE STUDIO</span>
+      <span class="brand-tag"><span class="led"></span>FLASH MEMO · ${studioLabel}</span>
       <span class="lock-chip">AUTH GATE</span>
     </div>
     <h1>请输入访问口令</h1>
-    <p class="sub">此工作台仅限内部成员使用。验证通过后将在本机保持 30 天免登录（HttpOnly 加密会话），可随时点击右上角「锁定 / 退出」。</p>
+    <p class="sub">此内部工作台仅限团队成员访问。验证通过后将在本机保持 30 天免登录（词库后台与卡片选款画廊互通），可随时点击右上角「锁定 / 退出」。</p>
     ${errorBlock}
-    <form method="POST" action="${CANONICAL_PATH}">
+    <form method="POST" action="${targetPath}">
+      <input type="hidden" name="redirect" value="${targetPath}" />
       <label for="passcode">ACCESS PASSCODE</label>
       <div class="input-wrap">
         <input
@@ -357,7 +389,7 @@ function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
       <button type="submit" class="submit-btn">解锁进入工作台</button>
     </form>
     <div class="foot-note">
-      <span>验证后保持 30 天登录</span>
+      <span>一次解锁 · 全套内部工具互通</span>
       <span class="foot-mono">SERVER-SIDE HMAC</span>
     </div>
   </main>
@@ -378,8 +410,8 @@ function renderLoginGateHtml(errorMessage = '', infoMessage = '') {
 </html>`;
 }
 
-function gateResponse(status, errorMessage = '', extraHeaders = {}, infoMessage = '') {
-  return new Response(renderLoginGateHtml(errorMessage, infoMessage), {
+function gateResponse(status, targetPath, errorMessage = '', extraHeaders = {}, infoMessage = '') {
+  return new Response(renderLoginGateHtml(targetPath, errorMessage, infoMessage), {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -393,21 +425,21 @@ function gateResponse(status, errorMessage = '', extraHeaders = {}, infoMessage 
   });
 }
 
-function renderAuthSuccessHtml() {
+function renderAuthSuccessHtml(targetPath) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta http-equiv="refresh" content="0;url=${CANONICAL_PATH}" />
+  <meta http-equiv="refresh" content="0;url=${targetPath}" />
   <title>正在进入工作台…</title>
   <style>
     body { margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center; background:#efede8; color:#1d1c1a; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; font-size:14px; font-weight:700; }
   </style>
 </head>
 <body>
-  <p>验证通过，正在进入 Lexicon Studio…</p>
-  <script>window.location.replace(${JSON.stringify(CANONICAL_PATH)});</script>
+  <p>验证通过，正在进入内部工作台…</p>
+  <script>window.location.replace(${JSON.stringify(targetPath)});</script>
 </body>
 </html>`;
 }
@@ -415,7 +447,7 @@ function renderAuthSuccessHtml() {
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const normalizedPath = url.pathname.replace(/\/+$/, '').toLowerCase();
+  const normalizedPath = normalizePath(url.pathname);
 
   if (normalizedPath === '/flashmemo/pro-matrix.html' || normalizedPath === '/flashmemo/pro-matrix') {
     return new Response('404 Not Found', {
@@ -434,39 +466,52 @@ export async function onRequest(context) {
 
   const passcodeSecret = env && typeof env.LEXICON_STUDIO_PASSCODE === 'string' ? env.LEXICON_STUDIO_PASSCODE.trim() : '';
   const cookieSecret = env && typeof env.LEXICON_STUDIO_COOKIE_SECRET === 'string' ? env.LEXICON_STUDIO_COOKIE_SECRET.trim() : '';
+  const defaultTarget = resolveSafeRedirect(url.pathname, '');
 
   // Fail-closed if server secrets are missing
   if (!passcodeSecret || !cookieSecret) {
-    return gateResponse(401, '服务端密钥尚未配置，已拒绝访问');
+    if (isJsonAssetPath(url.pathname)) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' },
+      });
+    }
+    return gateResponse(401, defaultTarget, '服务端密钥尚未配置，已拒绝访问');
   }
 
   if (request.method === 'POST') {
     let action = '';
     let submitted = '';
+    let redirectParam = '';
     const ct = (request.headers.get('content-type') || '').toLowerCase();
     try {
       if (ct.includes('application/x-www-form-urlencoded') || ct.includes('multipart/form-data')) {
         const fd = await request.formData();
         action = String(fd.get('action') || '').trim();
         submitted = String(fd.get('passcode') || '').trim();
+        redirectParam = String(fd.get('redirect') || '').trim();
       } else if (ct.includes('application/json')) {
         const body = await request.json();
         action = String(body.action || '').trim();
         submitted = String(body.passcode || '').trim();
+        redirectParam = String(body.redirect || '').trim();
       } else {
         const text = await request.text();
         const params = new URLSearchParams(text);
         action = String(params.get('action') || '').trim();
         submitted = String(params.get('passcode') || '').trim();
+        redirectParam = String(params.get('redirect') || '').trim();
       }
     } catch (_) {
-      return gateResponse(401, '请求格式无效，请重试');
+      return gateResponse(401, defaultTarget, '请求格式无效，请重试');
     }
 
+    const targetPath = resolveSafeRedirect(url.pathname, redirectParam);
+
     if (action === 'logout') {
-      // Return 401 gate directly with cleared cookie (proxy-safe: prevents upstream reverse proxies from following 302!)
       return gateResponse(
         401,
+        targetPath,
         '',
         { 'Set-Cookie': buildCookieHeader('', 0) },
         '已安全锁定并退出当前设备登录'
@@ -475,12 +520,12 @@ export async function onRequest(context) {
 
     const ok = await constantTimeVerifyPasscode(submitted, passcodeSecret, cookieSecret);
     if (!ok) {
-      return gateResponse(401, '密码错误，请重试');
+      return gateResponse(401, targetPath, '密码错误，请重试');
     }
 
     const token = await signSessionToken(cookieSecret);
-    // Return 200 + Set-Cookie + instant client redirect so reverse proxies NEVER swallow Set-Cookie by following 303!
-    return new Response(renderAuthSuccessHtml(), {
+    // Proxy-safe 200 + Set-Cookie + instant redirect (works identically behind apps.foxlaoy.com proxy & pages.dev)
+    return new Response(renderAuthSuccessHtml(targetPath), {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
@@ -489,7 +534,7 @@ export async function onRequest(context) {
         'Pragma': 'no-cache',
         'Expires': '0',
         'Vary': 'Cookie',
-        'X-Robots-Tag': 'noindex, no-follow',
+        'X-Robots-Tag': 'noindex, nofollow',
       },
     });
   }
@@ -498,6 +543,18 @@ export async function onRequest(context) {
   const cookieToken = readCookie(request.headers.get('cookie'), COOKIE_NAME);
   const valid = await verifySessionToken(cookieToken, cookieSecret);
   if (!valid) {
+    if (isJsonAssetPath(url.pathname)) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+          'Pragma': 'no-cache',
+          'Vary': 'Cookie',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      });
+    }
     if (request.method === 'HEAD') {
       return new Response(null, {
         status: 401,
@@ -510,7 +567,7 @@ export async function onRequest(context) {
         },
       });
     }
-    return gateResponse(401);
+    return gateResponse(401, defaultTarget);
   }
 
   const upstream = await context.next();
