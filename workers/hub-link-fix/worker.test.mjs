@@ -368,6 +368,7 @@ test('healthy Fastly remains the initial route without a client token', async ()
 for (const patch of [
   { number: 3, id: '854961', bytes: 2662730 },
   { number: 4, id: '855039', bytes: 2660092 },
+  { number: 5, id: '855171', bytes: 2674982 },
 ]) {
   test(`Patch #${patch.number} uses its verified Fastly mirror mapping`, async () => {
     const gatewayUrl = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/${patch.id}/dlc.vmcode`;
