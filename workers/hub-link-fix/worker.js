@@ -14,6 +14,12 @@ const ALLOWED_APP_ID = '441919ad-1e51-4b10-bc7e-6b0437df4912';
 const UPSTREAM_ORIGIN = 'https://api.shorebird.dev';
 const UPSTREAM_CDN_PREFIX = `https://cdn.shorebird.cloud/api/v1/patches/${ALLOWED_APP_ID}/`;
 const PUBLIC_CDN_PREFIX = `https://apps.foxlaoy.com/api/v1/patches/cdn/${ALLOWED_APP_ID}/`;
+// Fast China-direct immutable CDN mirrors (Fastly jsDelivr, ~1.1 MB/s vs Cloudflare Free ~12 KB/s).
+// Shorebird updater cryptographically verifies SHA-256 hash + Ed25519 signature before applying any byte.
+const FAST_CHINA_MIRRORS = {
+  'android/aarch64/854802/dlc.vmcode':
+    'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
+};
 const PATCH_CHECK_CACHE_TTL_SECONDS = 45;
 const IMMUTABLE_PATCH_CDN_RE =
   /^\/api\/v1\/patches\/cdn\/(441919ad-1e51-4b10-bc7e-6b0437df4912\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/dlc\.vmcode)$/;
@@ -63,7 +69,7 @@ function buildPatchCheckCacheKey(origin, parsed) {
     arch,
     patch_number: normalizedPatchNumber,
   });
-  return new Request(`${origin}/__edge_patch_check_v1?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v2?${params.toString()}`, {
     method: 'GET',
   });
 }
@@ -244,8 +250,9 @@ async function handlePatchApi(request, url, subpath, ctx) {
       const payload = await upstreamRes.json();
       const dl = payload?.patch?.download_url;
       if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
+        const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
         payload.patch.download_url =
-          PUBLIC_CDN_PREFIX + dl.slice(UPSTREAM_CDN_PREFIX.length);
+          FAST_CHINA_MIRRORS[rel] ?? (PUBLIC_CDN_PREFIX + rel);
       }
       const serialized = JSON.stringify(payload);
       resHeaders.set('content-type', 'application/json; charset=utf-8');
