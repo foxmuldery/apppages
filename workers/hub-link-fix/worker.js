@@ -40,6 +40,7 @@ const PATCH_CHECK_CACHE_TTL_SECONDS = 15;
 const MIRROR_PROBE_TIMEOUT_MS = 1500;
 const MIRROR_PROBE_OK_TTL_SECONDS = 60;
 const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
+const CDN_RETRY_WINDOW_SECONDS = 120;
 const IMMUTABLE_PATCH_CDN_RE =
   /^\/api\/v1\/patches\/cdn\/(441919ad-1e51-4b10-bc7e-6b0437df4912\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/dlc\.vmcode)$/;
 
@@ -92,7 +93,7 @@ function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
     patch_number: normalizedPatchNumber,
     mirror: mirrorDisabled ? 'off' : 'on',
   });
-  return new Request(`${origin}/__edge_patch_check_v3?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v4?${params.toString()}`, {
     method: 'GET',
   });
 }
@@ -168,37 +169,85 @@ async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, 
   return healthy;
 }
 
-async function resolveDownloadUrlWithFallback(origin, rel, env, cache, ctx) {
-  const fallbackUrl = PUBLIC_CDN_PREFIX + rel;
+async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
   if (env?.DISABLE_FAST_MIRROR === '1') {
-    return { url: fallbackUrl, mirrorStatus: 'disabled-by-env', cacheable: true };
+    return { redirectUrl: null, routeLabel: 'disabled-by-env', attempt: 0 };
+  }
+  if (request.method !== 'GET' || url.searchParams.get('route') === 'proxy') {
+    return { redirectUrl: null, routeLabel: 'direct-proxy', attempt: 0 };
   }
   const entry = FAST_CHINA_MIRRORS[rel];
   if (!entry || !Array.isArray(entry.candidates) || entry.candidates.length === 0) {
-    return { url: fallbackUrl, mirrorStatus: 'unmapped', cacheable: true };
+    return { redirectUrl: null, routeLabel: 'direct-proxy-unmapped', attempt: 0 };
   }
-  for (const candidate of entry.candidates) {
-    const ok = await probeMirrorCandidate(
-      origin,
-      candidate.url,
-      entry.bytes,
-      cache,
-      ctx,
-    );
-    if (ok) {
-      return {
-        url: candidate.url,
-        mirrorStatus: `${candidate.name}-ok`,
-        cacheable: true,
-      };
+
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'anon';
+  const retryKey = new Request(
+    `${url.origin}/__edge_cdn_retry_v1?rel=${encodeURIComponent(rel)}&client=${encodeURIComponent(clientIp)}`,
+    { method: 'GET' },
+  );
+
+  let attempt = 0;
+  if (cache) {
+    try {
+      const prev = await cache.match(retryKey);
+      if (prev) {
+        const parsedAttempt = Number.parseInt((await prev.text()).trim(), 10);
+        if (Number.isSafeInteger(parsedAttempt) && parsedAttempt >= 0) {
+          attempt = parsedAttempt;
+        }
+      }
+    } catch (_) {}
+    try {
+      await cache.put(
+        retryKey,
+        new Response(String(attempt + 1), {
+          status: 200,
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'cache-control': `public, max-age=${CDN_RETRY_WINDOW_SECONDS}`,
+          },
+        }),
+      );
+    } catch (_) {}
+  }
+
+  const totalRoutes = entry.candidates.length + 1; // mirrors + direct proxy
+  const startSlot = attempt % totalRoutes;
+
+  if (startSlot < entry.candidates.length) {
+    for (let i = startSlot; i < entry.candidates.length; i++) {
+      const candidate = entry.candidates[i];
+      const ok = await probeMirrorCandidate(
+        url.origin,
+        candidate.url,
+        entry.bytes,
+        cache,
+        ctx,
+      );
+      if (ok) {
+        return {
+          redirectUrl: candidate.url,
+          routeLabel: `${candidate.name}-302`,
+          attempt,
+        };
+      }
     }
   }
-  // All fast mirrors failed health probe (503 / timeout / length mismatch):
-  // automatically fall back to direct Worker proxy & skip check response cache for fast recovery.
-  return { url: fallbackUrl, mirrorStatus: 'fallback-proxy', cacheable: false };
+
+  // Either this retry slot explicitly rotated to direct proxy (after mirror downloads failed)
+  // or all remaining mirror candidates failed live 1-byte Range probe.
+  return {
+    redirectUrl: null,
+    routeLabel: 'direct-proxy-fallback',
+    attempt,
+  };
 }
 
-async function handlePatchCdn(request, url, ctx) {
+async function handlePatchCdn(request, url, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
@@ -208,9 +257,34 @@ async function handlePatchCdn(request, url, ctx) {
   }
 
   const relPath = match[1];
+  const rel = relPath.startsWith(`${ALLOWED_APP_ID}/`)
+    ? relPath.slice(`${ALLOWED_APP_ID}/`.length)
+    : relPath;
   const reqRange = request.headers.get('range');
   const canonicalUrl = `${url.origin}${url.pathname}`;
-  const cache = caches.default;
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+
+  const route = await resolveCdnMirrorRedirect(
+    request,
+    url,
+    rel,
+    env,
+    cache,
+    ctx,
+  );
+  if (route.redirectUrl) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: route.redirectUrl,
+        'cache-control': 'no-store',
+        'x-patch-proxy-hop': 'direct-worker',
+        'x-patch-mirror-route': route.routeLabel,
+        'x-patch-mirror-attempt': String(route.attempt),
+      },
+    });
+  }
+
   const cacheKey = new Request(canonicalUrl, { method: 'GET' });
   const matchReq = reqRange
     ? new Request(canonicalUrl, {
@@ -219,16 +293,20 @@ async function handlePatchCdn(request, url, ctx) {
       })
     : cacheKey;
 
-  const cached = await cache.match(matchReq);
-  if (cached) {
-    const hitHeaders = new Headers(cached.headers);
-    hitHeaders.set('cf-cache-status', 'HIT');
-    hitHeaders.set('x-patch-edge-cache', 'HIT');
-    hitHeaders.set('x-patch-proxy-hop', 'direct-worker');
-    return new Response(request.method === 'HEAD' ? null : cached.body, {
-      status: cached.status,
-      headers: hitHeaders,
-    });
+  if (cache) {
+    const cached = await cache.match(matchReq);
+    if (cached) {
+      const hitHeaders = new Headers(cached.headers);
+      hitHeaders.set('cf-cache-status', 'HIT');
+      hitHeaders.set('x-patch-edge-cache', 'HIT');
+      hitHeaders.set('x-patch-proxy-hop', 'direct-worker');
+      hitHeaders.set('x-patch-mirror-route', route.routeLabel);
+      hitHeaders.set('x-patch-mirror-attempt', String(route.attempt));
+      return new Response(request.method === 'HEAD' ? null : cached.body, {
+        status: cached.status,
+        headers: hitHeaders,
+      });
+    }
   }
 
   const cdnUrl = `https://cdn.shorebird.cloud/api/v1/patches/${relPath}`;
@@ -268,8 +346,11 @@ async function handlePatchCdn(request, url, ctx) {
   outHeaders.set('cf-cache-status', 'MISS');
   outHeaders.set('x-patch-edge-cache', 'MISS');
   outHeaders.set('x-patch-proxy-hop', 'direct-worker');
+  outHeaders.set('x-patch-mirror-route', route.routeLabel);
+  outHeaders.set('x-patch-mirror-attempt', String(route.attempt));
 
   if (
+    cache &&
     request.method === 'GET' &&
     !reqRange &&
     res.status === 200 &&
@@ -280,7 +361,9 @@ async function handlePatchCdn(request, url, ctx) {
     cacheHeaders.delete('cf-cache-status');
     cacheHeaders.delete('x-patch-edge-cache');
     cacheHeaders.delete('x-patch-proxy-hop');
-    ctx.waitUntil(
+    cacheHeaders.delete('x-patch-mirror-route');
+    cacheHeaders.delete('x-patch-mirror-attempt');
+    const putPromise = Promise.resolve(
       cache.put(
         cacheKey,
         new Response(cacheBody, {
@@ -288,7 +371,12 @@ async function handlePatchCdn(request, url, ctx) {
           headers: cacheHeaders,
         }),
       ),
-    );
+    ).catch(() => {});
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(putPromise);
+    } else {
+      await putPromise;
+    }
     return new Response(clientBody, {
       status: 200,
       headers: outHeaders,
@@ -380,30 +468,21 @@ async function handlePatchApi(request, url, subpath, env, ctx) {
     try {
       const payload = await upstreamRes.json();
       let mirrorStatus = 'none';
-      let allowCheckCache = true;
       const dl = payload?.patch?.download_url;
       if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
         const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
-        const resolved = await resolveDownloadUrlWithFallback(
-          url.origin,
-          rel,
-          env,
-          cache,
-          ctx,
-        );
-        payload.patch.download_url = resolved.url;
-        mirrorStatus = resolved.mirrorStatus;
-        allowCheckCache = resolved.cacheable;
+        // Always hand clients the stable gateway URL (/api/v1/patches/cdn/...).
+        // Mirror selection & retry-time failover happen on GET /cdn/... with Cache-Control: no-store
+        // so /check cache hits never pin a failing mirror and kill-switches take effect in 0s.
+        payload.patch.download_url = PUBLIC_CDN_PREFIX + rel;
+        mirrorStatus = 'stable-cdn-gateway';
       }
       const serialized = JSON.stringify(payload);
       resHeaders.set('content-type', 'application/json; charset=utf-8');
       resHeaders.set('x-patch-mirror-status', mirrorStatus);
-      resHeaders.set(
-        'x-patch-check-cache',
-        cacheKey && allowCheckCache ? 'MISS' : 'BYPASS',
-      );
+      resHeaders.set('x-patch-check-cache', cacheKey ? 'MISS' : 'BYPASS');
 
-      if (cache && cacheKey && allowCheckCache) {
+      if (cache && cacheKey) {
         const cacheEntry = new Response(serialized, {
           status: 200,
           headers: {
@@ -451,7 +530,7 @@ export default {
       }
       const subpath = url.pathname.slice('/api/v1/patches/'.length);
       if (subpath.startsWith('cdn/')) {
-        return handlePatchCdn(request, url, ctx);
+        return handlePatchCdn(request, url, env, ctx);
       }
       if (subpath === 'check' || subpath === 'events') {
         return handlePatchApi(request, url, subpath, env, ctx);

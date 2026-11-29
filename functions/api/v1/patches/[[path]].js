@@ -33,6 +33,7 @@ const PATCH_CHECK_CACHE_TTL_SECONDS = 15;
 const MIRROR_PROBE_TIMEOUT_MS = 1500;
 const MIRROR_PROBE_OK_TTL_SECONDS = 60;
 const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
+const CDN_RETRY_WINDOW_SECONDS = 120;
 const MAX_API_REQUEST_BYTES = 64 * 1024;
 const MAX_UPSTREAM_JSON_BYTES = 256 * 1024;
 const SAFE_SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;
@@ -195,7 +196,7 @@ function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
     patch_number: normalizedPatchNumber,
     mirror: mirrorDisabled ? 'off' : 'on',
   });
-  return new Request(`${origin}/__edge_patch_check_v3?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v4?${params.toString()}`, {
     method: 'GET',
   });
 }
@@ -264,32 +265,74 @@ async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, 
   return healthy;
 }
 
-async function resolveDownloadUrlWithFallback(origin, rel, env, cache, context) {
-  const fallbackUrl = `${PUBLIC_CDN_PREFIX}${rel}`;
+async function resolveCdnMirrorRedirect(request, url, rel, env, cache, context) {
   if (env?.DISABLE_FAST_MIRROR === '1') {
-    return { url: fallbackUrl, mirrorStatus: 'disabled-by-env', cacheable: true };
+    return { redirectUrl: null, routeLabel: 'disabled-by-env', attempt: 0 };
+  }
+  if (request.method !== 'GET' || url.searchParams.get('route') === 'proxy') {
+    return { redirectUrl: null, routeLabel: 'direct-proxy', attempt: 0 };
   }
   const entry = FAST_CHINA_MIRRORS[rel];
   if (!entry || !Array.isArray(entry.candidates) || entry.candidates.length === 0) {
-    return { url: fallbackUrl, mirrorStatus: 'unmapped', cacheable: true };
+    return { redirectUrl: null, routeLabel: 'direct-proxy-unmapped', attempt: 0 };
   }
-  for (const candidate of entry.candidates) {
-    const ok = await probeMirrorCandidate(
-      origin,
-      candidate.url,
-      entry.bytes,
-      cache,
-      context,
-    );
-    if (ok) {
-      return {
-        url: candidate.url,
-        mirrorStatus: `${candidate.name}-ok`,
-        cacheable: true,
-      };
+
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'anon';
+  const retryKey = new Request(
+    `${url.origin}/__edge_cdn_retry_v1?rel=${encodeURIComponent(rel)}&client=${encodeURIComponent(clientIp)}`,
+    { method: 'GET' },
+  );
+
+  let attempt = 0;
+  if (cache) {
+    try {
+      const prev = await cache.match(retryKey);
+      if (prev) {
+        const parsedAttempt = Number.parseInt((await prev.text()).trim(), 10);
+        if (Number.isSafeInteger(parsedAttempt) && parsedAttempt >= 0) {
+          attempt = parsedAttempt;
+        }
+      }
+    } catch (_) {}
+    try {
+      await cache.put(
+        retryKey,
+        new Response(String(attempt + 1), {
+          status: 200,
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'cache-control': `public, max-age=${CDN_RETRY_WINDOW_SECONDS}`,
+          },
+        }),
+      );
+    } catch (_) {}
+  }
+
+  const totalRoutes = entry.candidates.length + 1;
+  const startSlot = attempt % totalRoutes;
+  if (startSlot < entry.candidates.length) {
+    for (let i = startSlot; i < entry.candidates.length; i++) {
+      const candidate = entry.candidates[i];
+      const ok = await probeMirrorCandidate(
+        url.origin,
+        candidate.url,
+        entry.bytes,
+        cache,
+        context,
+      );
+      if (ok) {
+        return {
+          redirectUrl: candidate.url,
+          routeLabel: `${candidate.name}-302`,
+          attempt,
+        };
+      }
     }
   }
-  return { url: fallbackUrl, mirrorStatus: 'fallback-proxy', cacheable: false };
+  return { redirectUrl: null, routeLabel: 'direct-proxy-fallback', attempt };
 }
 
 export async function onRequest(context) {
@@ -327,6 +370,26 @@ export async function onRequest(context) {
     const url = new URL(request.url);
     const canonicalUrl = `${url.origin}${url.pathname}`;
     const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const rel = segments.slice(2).join('/');
+    const route = await resolveCdnMirrorRedirect(
+      request,
+      url,
+      rel,
+      context.env,
+      cache,
+      context,
+    );
+    if (route.redirectUrl) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: route.redirectUrl,
+          'cache-control': 'no-store',
+          'x-patch-mirror-route': route.routeLabel,
+          'x-patch-mirror-attempt': String(route.attempt),
+        },
+      });
+    }
     const cacheKey = new Request(canonicalUrl, { method: 'GET' });
 
     // Only serve from edge cache for unconditional full GET requests
@@ -336,6 +399,8 @@ export async function onRequest(context) {
         const hitHeaders = new Headers(cached.headers);
         hitHeaders.set('cf-cache-status', 'HIT');
         hitHeaders.set('x-patch-edge-cache', 'HIT');
+        hitHeaders.set('x-patch-mirror-route', route.routeLabel);
+        hitHeaders.set('x-patch-mirror-attempt', String(route.attempt));
         return new Response(cached.body, {
           status: 200,
           headers: hitHeaders,
@@ -640,29 +705,20 @@ export async function onRequest(context) {
     }
 
     let mirrorStatus = 'none';
-    let allowCheckCache = true;
     const dl = payload?.patch?.download_url;
     if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
       const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
-      const resolved = await resolveDownloadUrlWithFallback(
-        reqUrl.origin,
-        rel,
-        context.env,
-        cache,
-        context,
-      );
-      payload.patch.download_url = resolved.url;
-      mirrorStatus = resolved.mirrorStatus;
-      allowCheckCache = resolved.cacheable;
+      payload.patch.download_url = `${PUBLIC_CDN_PREFIX}${rel}`;
+      mirrorStatus = 'stable-cdn-gateway';
     }
     const serialized = JSON.stringify(payload);
     const resHeaders = new Headers({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
       'x-patch-mirror-status': mirrorStatus,
-      'x-patch-check-cache': cacheKey && allowCheckCache ? 'MISS' : 'BYPASS',
+      'x-patch-check-cache': cacheKey ? 'MISS' : 'BYPASS',
     });
-    if (cache && cacheKey && allowCheckCache) {
+    if (cache && cacheKey) {
       const cacheEntry = new Response(serialized, {
         status: 200,
         headers: {
