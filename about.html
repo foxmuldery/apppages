@@ -1,163 +1,100 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>关于 - 老y的工具集</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .classic-bg {
-            background: #fcfbf9;
-        }
-        
-        .nav-classic {
-            background: rgba(252, 251, 249, 0.98);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-        .classic-ornament {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 1.5rem 0;
-        }
-
-        .classic-ornament::before,
-        .classic-ornament::after {
-            content: '';
-            height: 1px;
-            width: 60px;
-            background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
-        }
-
-        .classic-ornament span {
-            margin: 0 1rem;
-            font-size: 1.5rem;
-            color: rgba(0, 0, 0, 0.2);
-        }
-
-        .classic-link {
-            position: relative;
-            padding-bottom: 2px;
-        }
-
-        .classic-link::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 1px;
-            background: currentColor;
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
-
-        .classic-link:hover::after {
-            transform: scaleX(1);
-        }
-
-        .content-section {
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            background: #ffffff;
-            position: relative;
-        }
-
-        .content-section::before {
-            content: '';
-            position: absolute;
-            top: 0.5rem;
-            left: 0.5rem;
-            right: 0.5rem;
-            bottom: 0.5rem;
-            border: 1px solid rgba(0, 0, 0, 0.03);
-            pointer-events: none;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关于 · Foxlaoy Labs</title>
+<meta name="description" content="老袁的自制工坊。为拍照、写戏和日常，做一些自己也在用的小工具。">
+<link rel="canonical" href="https://apps.foxlaoy.com/about">
+<style>
+:root{--paper:#eee5d1;--ivory:#fbf6ea;--ink:#24251f;--blue:#1c4298;--rule:#968b73;--muted:#514b3d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.065' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif;background:var(--grain),radial-gradient(ellipse at 20% 0,#f8efdc 0,#eee5d1 75%)}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;top:8px;left:12px;padding:6px 12px;background:var(--ivory);transform:translateY(-160%);z-index:1}
+.skip:focus{transform:none}
+.wrap{max-width:1280px;width:calc(100% - 104px);margin:auto}
+.mast,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{min-height:69px;border-bottom:1px solid var(--rule)}
+.brand{text-decoration:none;color:var(--ink);font-size:1.25rem;letter-spacing:-.065em;font-weight:900;white-space:nowrap}
+.brand i{font-style:normal;color:var(--blue)}
+nav{display:flex;gap:clamp(8px,2vw,24px)}
+nav a{display:grid;place-items:center;min-height:44px;padding-inline:4px;font-size:.85rem;text-decoration:none}
+nav a:hover,nav a[aria-current]{color:var(--blue);text-decoration:underline}
+.desk{max-width:960px;padding-block:clamp(32px,7vw,88px) 36px}
+.eyebrow,.serial,.meta{font:700 .72rem/1.4 var(--mono);letter-spacing:.10em;color:var(--blue)}
+.eyebrow{margin:0 0 10px}
+.card{position:relative;border:1px solid #8b8069;border-radius:10px;background:var(--grain),linear-gradient(142deg,#fff8e7,#f6ecd5);box-shadow:1px 3px 0 #f7efda,2px 4px 0 #8b806988,4px 9px 16px #4a38251c}
+.card::before{content:"";position:absolute;inset:5px;border:1px solid #8b80694d;border-radius:6px;pointer-events:none}
+.letter{padding:clamp(22px,4vw,50px)}
+.serial{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed #8b8069}
+.letter h1{max-width:11em;font-size:clamp(2.3rem,6.4vw,4.8rem);line-height:1.08;letter-spacing:-.07em;margin:20px 0 16px;text-wrap:balance}
+.letter p{max-width:42em;margin:0 0 10px;color:var(--muted)}
+.letter .lead{color:var(--ink);font-weight:700}
+.cta{display:inline-flex;align-items:center;gap:18px;min-height:44px;padding:0 14px;margin-top:10px;border:1px solid #183578;border-radius:3px;background:var(--blue);color:white;text-decoration:none;box-shadow:2px 3px 0 #1c429846}
+@media(hover:hover){.cta:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 #1c429864}}
+.pockets{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:22px;align-items:start}
+.pocket{padding:17px clamp(15px,3vw,24px)}
+.pocket h2{margin:5px 0 7px;font-size:1.18rem;line-height:1.35}
+.pocket dl{margin:0}.pocket dl div{display:grid;grid-template-columns:3.6em minmax(0,1fr);align-items:baseline;gap:7px;border-top:1px dashed #9d9077;padding:8px 0}
+.pocket dt,.pocket time{font-size:.8rem;color:var(--muted)}
+.pocket dd{margin:0;overflow-wrap:anywhere}
+.pocket dd a{display:inline-block;min-height:44px;line-height:1.45;padding:11px 0;color:var(--blue)}
+.pocket dl div:has(a){padding:0}
+summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--blue)}
+details[open] summary::after{content:"−"}
+.history{padding-top:7px;border-top:1px dashed #9d9077}
+.history p{font-size:.86rem;margin:5px 0}
+.foot{min-height:74px;border-top:1px solid var(--rule);font-size:.79rem;flex-wrap:wrap;padding-block:12px}
+.foot a{display:flex;align-items:center;min-height:44px}
+@media(max-width:920px){.wrap{width:calc(100% - 52px)}}
+@media(max-width:640px){.wrap{width:calc(100% - 30px)}.mast{min-height:56px}.desk{padding-bottom:25px}.pockets{grid-template-columns:1fr;gap:14px}.foot{gap:2px 12px}}
+</style>
 </head>
-<body class="classic-bg min-h-screen font-serif">
-    <!-- 导航栏 -->
-    <nav class="nav-classic fixed w-full top-0 z-50">
-        <div class="max-w-6xl mx-auto px-6 py-4">
-            <div class="flex justify-between items-center">
-                <a href="/" class="text-xl tracking-wide text-gray-900">老y的自制工具集</a>
-                <a href="/about.html" class="text-sm text-gray-600 hover:text-gray-900 transition-colors duration-500 classic-link">关于</a>
-            </div>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast wrap">
+  <a class="brand" href="/">FOXLAOY <i>LABS</i></a>
+  <nav aria-label="主导航"><a href="/">小工具</a><a href="/about" aria-current="page">关于</a></nav>
+</header>
+<main class="wrap desk" id="main">
+  <p class="eyebrow">FOXLAOY LABS / 工坊小记</p>
+  <article class="card letter">
+    <div class="serial"><span>FROM THE WORKBENCH</span><span>工坊来信 · 01</span></div>
+    <h1>先做来自己用，<wbr>再分享给同好。</h1>
+    <p class="lead">我是老袁，做影视，也爱拍照。</p>
+    <p>布灯时懒得来回算功率，写戏时想把场次摊在桌上，路上冒出来的灵感又怕转头就忘。这些小麻烦碰多了，就动手做了几个小工具。</p>
+    <p>自己先用顺手，再放到这里。哪儿不好用，直接告诉我。</p>
+    <a class="cta" href="/">回到小工具 <span aria-hidden="true">↗</span></a>
+  </article>
+  <div class="pockets">
+    <section class="card pocket" aria-labelledby="contact-title">
+      <div class="meta">01 / CONTACT</div>
+      <h2 id="contact-title">找老袁</h2>
+      <dl>
+        <div><dt>邮箱</dt><dd><a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a></dd></div>
+        <div><dt>小红书</dt><dd>老y的影像记录</dd></div>
+        <div><dt>微信</dt><dd>laoyuanyingshi</dd></div>
+      </dl>
+    </section>
+    <section class="card pocket" aria-label="工坊记录">
+      <div class="meta">02 / ARCHIVE</div>
+      <details>
+        <summary><h2>早期更新记录</h2></summary>
+        <div class="history">
+          <p><time datetime="2024-01-11">2024-01-11</time> · 优化网站与工具页面排版。</p>
+          <p><time datetime="2024-01-10">2024-01-10</time> · 工具集上线。</p>
         </div>
-    </nav>
-
-    <!-- 主要内容 -->
-    <main class="max-w-3xl mx-auto px-6 pt-24 pb-16">
-        <!-- 头部 -->
-        <div class="text-center mb-12">
-            <h1 class="text-3xl text-gray-900 mb-4 tracking-wide">关于这个工具集</h1>
-            <div class="classic-ornament">
-                <span>❧</span>
-            </div>
-        </div>
-
-        <!-- 介绍内容 -->
-        <div class="content-section rounded-2xl p-8 mb-8">
-            <p class="text-gray-600 leading-relaxed mb-4">
-                大家好，我是老y。本职是一名影视工作者，同时还作为一名摄影爱好者和工具创作者，我希望通过简单易用的工具来解决日常创作中的小问题。
-            </p>
-            <p class="text-gray-600 leading-relaxed mb-4">
-                每个工具都秉承着简单易用的理念，尽量减少使用门槛，让用户可以快速上手并获得所需的结果。
-            </p>
-            <p class="text-gray-600 leading-relaxed">
-                工具集会持续更新和优化，欢迎提供建议和反馈。
-            </p>
-        </div>
-
-        <!-- 联系方式 -->
-        <div class="content-section rounded-2xl p-8 mb-8">
-            <h2 class="text-xl text-gray-900 mb-6 tracking-wide">联系方式</h2>
-            <div class="space-y-4">
-                <div>
-                    <h3 class="text-gray-900 mb-1">邮箱</h3>
-                    <p class="text-gray-600">foxmuldery@hotmail.com</p>
-                </div>
-                <div>
-                    <h3 class="text-gray-900 mb-1">小红书</h3>
-                    <p class="text-gray-600">老y的影像记录</p>
-                </div>
-                <div>
-                    <h3 class="text-gray-900 mb-1">微信</h3>
-                    <p class="text-gray-600">laoyuanyingshi</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- 更新日志 -->
-        <div class="content-section rounded-2xl p-8">
-            <h2 class="text-xl text-gray-900 mb-6 tracking-wide">更新日志</h2>
-            <div class="space-y-6">
-                <div>
-                    <h3 class="text-gray-900 mb-2">2024-01-11</h3>
-                    <ul class="list-disc list-inside text-gray-600 space-y-1">
-                        <li>优化网站整体设计</li>
-                        <li>更新工具页面布局</li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-gray-900 mb-2">2024-01-10</h3>
-                    <ul class="list-disc list-inside text-gray-600 space-y-1">
-                        <li>网站初始化</li>
-                        <li>完成基础框架搭建</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- 页脚 -->
-    <footer class="py-8 px-6">
-        <div class="classic-ornament">
-            <span>❦</span>
-        </div>
-        <div class="text-center text-sm text-gray-500">
-            开发者：老y
-        </div>
-    </footer>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="foot wrap">
+  <span>FOXLAOY LABS · 业余出品，但认真打磨。</span>
+  <a href="https://t.me/foxlaoytool">更新频道 ↗</a>
+</footer>
 </body>
 </html>
