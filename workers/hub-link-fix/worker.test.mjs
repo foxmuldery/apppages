@@ -8,10 +8,6 @@ const UPSTREAM_DL = `https://cdn.shorebird.cloud/api/v1/patches/${APP_ID}/androi
 const STABLE_CDN_DL = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/854802/dlc.vmcode`;
 const FASTLY_DL =
   'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode';
-const PATCH3_ID = '854961';
-const STABLE_PATCH3_CDN_DL = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/${PATCH3_ID}/dlc.vmcode`;
-const FASTLY_PATCH3_DL =
-  `https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-${PATCH3_ID}/dlc.vmcode`;
 
 function createMemoryCache() {
   const store = new Map();
@@ -369,27 +365,34 @@ test('healthy Fastly remains the initial route without a client token', async ()
   assert.equal(res.headers.get('x-patch-mirror-attempt'), '0');
 });
 
-test('Patch #3 uses its verified Fastly mirror mapping', async () => {
-  globalThis.caches = { default: createMemoryCache() };
-  globalThis.fetch = async (url, init) => {
-    assert.equal(String(url), FASTLY_PATCH3_DL);
-    assert.equal(init?.headers?.range, 'bytes=0-0');
-    return new Response('x', {
-      status: 206,
-      headers: {
-        'content-range': 'bytes 0-0/2662730',
-        'content-length': '1',
-      },
-    });
-  };
+for (const patch of [
+  { number: 3, id: '854961', bytes: 2662730 },
+  { number: 4, id: '855039', bytes: 2660092 },
+]) {
+  test(`Patch #${patch.number} uses its verified Fastly mirror mapping`, async () => {
+    const gatewayUrl = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/${patch.id}/dlc.vmcode`;
+    const fastlyUrl = `https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-${patch.id}/dlc.vmcode`;
+    globalThis.caches = { default: createMemoryCache() };
+    globalThis.fetch = async (url, init) => {
+      assert.equal(String(url), fastlyUrl);
+      assert.equal(init?.headers?.range, 'bytes=0-0');
+      return new Response('x', {
+        status: 206,
+        headers: {
+          'content-range': `bytes 0-0/${patch.bytes}`,
+          'content-length': '1',
+        },
+      });
+    };
 
-  const ctx = makeCtx();
-  const res = await worker.fetch(makeCdnReq(STABLE_PATCH3_CDN_DL), {}, ctx);
-  await ctx.flush();
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), FASTLY_PATCH3_DL);
-  assert.equal(res.headers.get('x-patch-mirror-route'), 'fastly-302');
-});
+    const ctx = makeCtx();
+    const res = await worker.fetch(makeCdnReq(gatewayUrl), {}, ctx);
+    await ctx.flush();
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), fastlyUrl);
+    assert.equal(res.headers.get('x-patch-mirror-route'), 'fastly-302');
+  });
+}
 
 test('check cache uses current_patch_number and isolates client and unknown fields', async () => {
   globalThis.caches = { default: createMemoryCache() };
