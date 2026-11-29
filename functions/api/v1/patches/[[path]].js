@@ -7,14 +7,32 @@ const ALLOWED_APP_ID = '441919ad-1e51-4b10-bc7e-6b0437df4912';
 const UPSTREAM_ORIGIN = 'https://api.shorebird.dev';
 const UPSTREAM_CDN_PREFIX = `https://cdn.shorebird.cloud/api/v1/patches/${ALLOWED_APP_ID}/`;
 const PUBLIC_CDN_PREFIX = `https://apps.foxlaoy.com/api/v1/patches/cdn/${ALLOWED_APP_ID}/`;
-// China-direct Fastly CDN mirrors (immutable orphan git tags in foxmuldery/starcardhomepage).
-// Shorebird's Rust updater cryptographically verifies hash + hash_signature before activating any byte.
-// Measured on Mainland China direct Wi-Fi (no VPN): 1.13 MB/s (~2.3s for 2.58 MB) vs 12.7 KB/s on CF Free.
+// China-direct immutable CDN mirrors (Fastly / jsDelivr CDN, ~1.1 MB/s vs Cloudflare Free ~12 KB/s).
+// Integrity: Shorebird's updater verifies patch SHA-256 hash (plus optional RSA signing signature
+// configured on the release per Shorebird self-managed signing docs). Each mirror entry records the
+// upstream-verified exact byte size & SHA-256 and is ONLY served after a cached Edge HEAD probe
+// confirms HTTP 200 + exact Content-Length + Range support; any 503/timeout/mismatch automatically
+// falls back to the next healthy mirror or PUBLIC_CDN_PREFIX (direct proxy).
 const FAST_CHINA_MIRRORS = {
-  'android/aarch64/854802/dlc.vmcode':
-    'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
+  'android/aarch64/854802/dlc.vmcode': {
+    bytes: 2578441,
+    sha256: '65a8207a92b7e4dd90129de06d9fa5bb7141501f4fd06bfe4a03efdba3650e35',
+    candidates: [
+      {
+        name: 'fastly',
+        url: 'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
+      },
+      {
+        name: 'jsdelivr-cdn',
+        url: 'https://cdn.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
+      },
+    ],
+  },
 };
-const PATCH_CHECK_CACHE_TTL_SECONDS = 45;
+const PATCH_CHECK_CACHE_TTL_SECONDS = 15;
+const MIRROR_PROBE_TIMEOUT_MS = 1500;
+const MIRROR_PROBE_OK_TTL_SECONDS = 60;
+const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
 const MAX_API_REQUEST_BYTES = 64 * 1024;
 const MAX_UPSTREAM_JSON_BYTES = 256 * 1024;
 const SAFE_SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;
@@ -141,7 +159,7 @@ function createExactLengthStream(sourceBody, expectedLength) {
   return sourceBody.pipeThrough(verifier);
 }
 
-function buildPatchCheckCacheKey(origin, parsed) {
+function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
   if (!parsed || typeof parsed !== 'object') return null;
   const { app_id, channel, release_version, platform, arch, patch_number } =
     parsed;
@@ -159,8 +177,10 @@ function buildPatchCheckCacheKey(origin, parsed) {
     return null;
   }
   let normalizedPatchNumber;
-  if (patch_number === undefined || patch_number === null) {
-    normalizedPatchNumber = '0';
+  if (patch_number === undefined) {
+    normalizedPatchNumber = 'missing';
+  } else if (patch_number === null) {
+    normalizedPatchNumber = 'null';
   } else if (Number.isInteger(patch_number) && patch_number >= 0) {
     normalizedPatchNumber = String(patch_number);
   } else {
@@ -173,10 +193,104 @@ function buildPatchCheckCacheKey(origin, parsed) {
     platform,
     arch,
     patch_number: normalizedPatchNumber,
+    mirror: mirrorDisabled ? 'off' : 'on',
   });
-  return new Request(`${origin}/__edge_patch_check_v2?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v3?${params.toString()}`, {
     method: 'GET',
   });
+}
+
+async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, context) {
+  const probeKey = new Request(
+    `${origin}/__edge_mirror_probe_v1?url=${encodeURIComponent(candidateUrl)}&bytes=${expectedBytes}`,
+    { method: 'GET' },
+  );
+  if (cache) {
+    const cachedProbe = await cache.match(probeKey);
+    if (cachedProbe) {
+      return (await cachedProbe.text()).trim() === 'ok';
+    }
+  }
+  let healthy = false;
+  let controller = null;
+  let timer = null;
+  try {
+    const init = {
+      method: 'HEAD',
+      headers: { 'user-agent': 'shorebird-mirror-probe/1.0' },
+    };
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), MIRROR_PROBE_TIMEOUT_MS);
+      init.signal = controller.signal;
+    }
+    const res = await fetch(candidateUrl, init);
+    const cl = Number((res.headers.get('content-length') || '').trim());
+    const acceptRanges = (res.headers.get('accept-ranges') || '').toLowerCase();
+    healthy =
+      res.status === 200 &&
+      Number.isSafeInteger(cl) &&
+      cl === expectedBytes &&
+      acceptRanges.includes('bytes');
+    try {
+      await res.body?.cancel?.();
+    } catch (_) {}
+  } catch (_) {
+    healthy = false;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+  if (cache) {
+    const ttl = healthy
+      ? MIRROR_PROBE_OK_TTL_SECONDS
+      : MIRROR_PROBE_FAIL_TTL_SECONDS;
+    const putPromise = Promise.resolve(
+      cache.put(
+        probeKey,
+        new Response(healthy ? 'ok' : 'fail', {
+          status: 200,
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'cache-control': `public, max-age=${ttl}`,
+          },
+        }),
+      ),
+    ).catch(() => {});
+    if (typeof context.waitUntil === 'function') {
+      context.waitUntil(putPromise);
+    } else {
+      await putPromise;
+    }
+  }
+  return healthy;
+}
+
+async function resolveDownloadUrlWithFallback(origin, rel, env, cache, context) {
+  const fallbackUrl = `${PUBLIC_CDN_PREFIX}${rel}`;
+  if (env?.DISABLE_FAST_MIRROR === '1') {
+    return { url: fallbackUrl, mirrorStatus: 'disabled-by-env', cacheable: true };
+  }
+  const entry = FAST_CHINA_MIRRORS[rel];
+  if (!entry || !Array.isArray(entry.candidates) || entry.candidates.length === 0) {
+    return { url: fallbackUrl, mirrorStatus: 'unmapped', cacheable: true };
+  }
+  for (const candidate of entry.candidates) {
+    const ok = await probeMirrorCandidate(
+      origin,
+      candidate.url,
+      entry.bytes,
+      cache,
+      context,
+    );
+    if (ok) {
+      return {
+        url: candidate.url,
+        mirrorStatus: `${candidate.name}-ok`,
+        cacheable: true,
+      };
+    }
+  }
+  return { url: fallbackUrl, mirrorStatus: 'fallback-proxy', cacheable: false };
 }
 
 export async function onRequest(context) {
@@ -406,22 +520,28 @@ export async function onRequest(context) {
   }
 
   const reqUrl = new URL(request.url);
+  const mirrorDisabled = context.env?.DISABLE_FAST_MIRROR === '1';
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const cacheKey =
     cache && subpath === 'check'
-      ? buildPatchCheckCacheKey(reqUrl.origin, parsed)
+      ? buildPatchCheckCacheKey(reqUrl.origin, parsed, mirrorDisabled)
       : null;
 
   if (cache && cacheKey) {
     const cached = await cache.match(cacheKey);
     if (cached) {
+      const hitHeaders = {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-patch-check-cache': 'HIT',
+      };
+      const cachedMirrorStatus = cached.headers.get('x-patch-mirror-status');
+      if (cachedMirrorStatus) {
+        hitHeaders['x-patch-mirror-status'] = cachedMirrorStatus;
+      }
       return new Response(cached.body, {
         status: 200,
-        headers: {
-          'content-type': 'application/json; charset=utf-8',
-          'cache-control': 'no-store',
-          'x-patch-check-cache': 'HIT',
-        },
+        headers: hitHeaders,
       });
     }
   }
@@ -520,24 +640,36 @@ export async function onRequest(context) {
       );
     }
 
+    let mirrorStatus = 'none';
+    let allowCheckCache = true;
     const dl = payload?.patch?.download_url;
     if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
       const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
-      payload.patch.download_url =
-        FAST_CHINA_MIRRORS[rel] || `${PUBLIC_CDN_PREFIX}${rel}`;
+      const resolved = await resolveDownloadUrlWithFallback(
+        reqUrl.origin,
+        rel,
+        context.env,
+        cache,
+        context,
+      );
+      payload.patch.download_url = resolved.url;
+      mirrorStatus = resolved.mirrorStatus;
+      allowCheckCache = resolved.cacheable;
     }
     const serialized = JSON.stringify(payload);
     const resHeaders = new Headers({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-      'x-patch-check-cache': cacheKey ? 'MISS' : 'BYPASS',
+      'x-patch-mirror-status': mirrorStatus,
+      'x-patch-check-cache': cacheKey && allowCheckCache ? 'MISS' : 'BYPASS',
     });
-    if (cache && cacheKey) {
+    if (cache && cacheKey && allowCheckCache) {
       const cacheEntry = new Response(serialized, {
         status: 200,
         headers: {
           'content-type': 'application/json; charset=utf-8',
           'cache-control': `public, max-age=${PATCH_CHECK_CACHE_TTL_SECONDS}`,
+          'x-patch-mirror-status': mirrorStatus,
         },
       });
       const putPromise = Promise.resolve(
