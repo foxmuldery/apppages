@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import worker from './worker.js';
 
@@ -7,8 +8,6 @@ const UPSTREAM_DL = `https://cdn.shorebird.cloud/api/v1/patches/${APP_ID}/androi
 const STABLE_CDN_DL = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/854802/dlc.vmcode`;
 const FASTLY_DL =
   'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode';
-const SECONDARY_DL =
-  'https://cdn.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode';
 
 function createMemoryCache() {
   const store = new Map();
@@ -93,7 +92,7 @@ function makeHealthyRangeProbeResponse() {
   });
 }
 
-test('/check always returns stable gateway URL (never pins mirror in check cache)', async () => {
+test('/check returns a stable gateway URL with a per-client opaque token', async () => {
   globalThis.caches = { default: createMemoryCache() };
   globalThis.fetch = async (url) => {
     if (String(url).startsWith('https://api.shorebird.dev/')) {
@@ -108,26 +107,35 @@ test('/check always returns stable gateway URL (never pins mirror in check cache
     release_version: '1.0.0+4145',
     platform: 'android',
     arch: 'aarch64',
-    patch_number: 0,
+    current_patch_number: 0,
+    client_id: 'client-device-a',
   };
   const ctx1 = makeCtx();
   const res1 = await worker.fetch(makeCheckReq(body), {}, ctx1);
   await ctx1.flush();
   const data1 = await res1.json();
+  const downloadUrl1 = data1.patch.download_url;
   assert.equal(res1.status, 200);
   assert.equal(res1.headers.get('x-patch-check-cache'), 'MISS');
   assert.equal(res1.headers.get('x-patch-mirror-status'), 'stable-cdn-gateway');
-  assert.equal(data1.patch.download_url, STABLE_CDN_DL);
+  const stableUrl1 = new URL(downloadUrl1);
+  assert.equal(
+    `${stableUrl1.origin}${stableUrl1.pathname}`,
+    STABLE_CDN_DL,
+  );
+  const token1 = stableUrl1.searchParams.get('route_token');
+  assert.match(token1, /^[a-f0-9]{64}$/);
+  assert.equal(downloadUrl1.includes(body.client_id), false);
 
   const ctx2 = makeCtx();
   const res2 = await worker.fetch(makeCheckReq(body), {}, ctx2);
   await ctx2.flush();
   const data2 = await res2.json();
   assert.equal(res2.headers.get('x-patch-check-cache'), 'HIT');
-  assert.equal(data2.patch.download_url, STABLE_CDN_DL);
+  assert.equal(data2.patch.download_url, downloadUrl1);
 });
 
-test('GPT R2 exact failure chain: 1-byte probe 206 -> Fastly real download 503 -> retry rotates to jsDelivr CDN -> 503 -> retry streams direct Worker proxy', async () => {
+test('retry state is scoped by client_id and artifact, not shared NAT IP', async () => {
   globalThis.caches = { default: createMemoryCache() };
   let originBinaryDownloads = 0;
   globalThis.fetch = async (url, init) => {
@@ -135,100 +143,93 @@ test('GPT R2 exact failure chain: 1-byte probe 206 -> Fastly real download 503 -
     if (s.startsWith('https://api.shorebird.dev/')) {
       return makeUpstreamCheckResponse();
     }
-    // Both 1-byte Range probes succeed (simulating probe=206 while real download fails 503!)
-    if ((s === FASTLY_DL || s === SECONDARY_DL) && isRangeProbe(init)) {
+    if (s === FASTLY_DL && isRangeProbe(init)) {
       return makeHealthyRangeProbeResponse();
     }
     if (s === UPSTREAM_DL) {
       originBinaryDownloads++;
       return makeUpstreamBinaryResponse();
     }
-    throw new Error(`Unexpected fetch: ${s}`);
+    throw new Error(`Unexpected fetch: ${s}${new URL(s).search}`);
   };
 
-  const checkPayload = {
+  const baseCheckPayload = {
     app_id: APP_ID,
     channel: 'stable',
     release_version: '1.0.0+4145',
     platform: 'android',
     arch: 'aarch64',
-    patch_number: 0,
+    current_patch_number: 0,
   };
 
-  // Initial /check (MISS)
-  const ctxCheck1 = makeCtx();
-  const check1 = await worker.fetch(makeCheckReq(checkPayload), {}, ctxCheck1);
-  await ctxCheck1.flush();
-  const dlUrl = (await check1.json()).patch.download_url;
-  assert.equal(dlUrl, STABLE_CDN_DL);
+  async function downloadUrlFor(clientId) {
+    const ctx = makeCtx();
+    const res = await worker.fetch(
+      makeCheckReq({ ...baseCheckPayload, client_id: clientId }),
+      {},
+      ctx,
+    );
+    await ctx.flush();
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    return data.patch.download_url;
+  }
 
-  // Attempt 0: GET stable URL -> 302 to Fastly (Cache-Control: no-store)
+  const clientA = 'client-device-a';
+  const clientB = 'client-device-b';
+  const dlA = await downloadUrlFor(clientA);
+  const dlB = await downloadUrlFor(clientB);
+  const tokenA = new URL(dlA).searchParams.get('route_token');
+  const tokenB = new URL(dlB).searchParams.get('route_token');
+  assert.match(tokenA, /^[a-f0-9]{64}$/);
+  assert.match(tokenB, /^[a-f0-9]{64}$/);
+  assert.equal(
+    tokenA,
+    createHash('sha256')
+      .update(`${clientA}\nandroid/aarch64/854802/dlc.vmcode`)
+      .digest('hex'),
+  );
+  assert.notEqual(tokenA, tokenB);
+
+  // Same public IP, independent clients both receive their initial Fastly route.
   const ctx0 = makeCtx();
-  const r0 = await worker.fetch(makeCdnReq(dlUrl), {}, ctx0);
+  const r0 = await worker.fetch(makeCdnReq(dlA), {}, ctx0);
   await ctx0.flush();
   assert.equal(r0.status, 302);
   assert.equal(r0.headers.get('location'), FASTLY_DL);
   assert.equal(r0.headers.get('cache-control'), 'no-store');
   assert.equal(r0.headers.get('x-patch-mirror-route'), 'fastly-302');
   assert.equal(r0.headers.get('x-patch-mirror-attempt'), '0');
-
-  // Suppose client follows 302 to Fastly and gets 503 during actual download, then re-checks!
-  // Re-check hits /check cache (HIT) -> still returns stable gateway URL.
-  const ctxCheck2 = makeCtx();
-  const check2 = await worker.fetch(makeCheckReq(checkPayload), {}, ctxCheck2);
-  await ctxCheck2.flush();
-  assert.equal(check2.headers.get('x-patch-check-cache'), 'HIT');
-  const dlUrl2 = (await check2.json()).patch.download_url;
-  assert.equal(dlUrl2, STABLE_CDN_DL);
-
-  // Attempt 1 (same client retries, even with Range resume header): automatically skips Fastly -> 302 to jsDelivr CDN!
   const ctx1 = makeCtx();
-  const r1 = await worker.fetch(
-    makeCdnReq(dlUrl2, { 'cf-connecting-ip': '203.0.113.10', range: 'bytes=1024-' }),
-    {},
-    ctx1,
-  );
+  const r1 = await worker.fetch(makeCdnReq(dlB), {}, ctx1);
   await ctx1.flush();
   assert.equal(r1.status, 302);
-  assert.equal(r1.headers.get('location'), SECONDARY_DL);
+  assert.equal(r1.headers.get('location'), FASTLY_DL);
   assert.equal(r1.headers.get('cache-control'), 'no-store');
-  assert.equal(r1.headers.get('x-patch-mirror-route'), 'jsdelivr-cdn-302');
-  assert.equal(r1.headers.get('x-patch-mirror-attempt'), '1');
+  assert.equal(r1.headers.get('x-patch-mirror-route'), 'fastly-302');
+  assert.equal(r1.headers.get('x-patch-mirror-attempt'), '0');
 
-  // Suppose jsDelivr CDN ALSO returns 503 during actual download -> Attempt 2 streams directly from Worker proxy!
+  // A full retry from client A is isolated and goes to proxy.
   const ctx2 = makeCtx();
-  const r2 = await worker.fetch(makeCdnReq(dlUrl2), {}, ctx2);
+  const r2 = await worker.fetch(makeCdnReq(dlA), {}, ctx2);
   await ctx2.flush();
   assert.equal(r2.status, 200);
-  assert.equal(r2.headers.get('x-patch-mirror-route'), 'direct-proxy-fallback');
-  assert.equal(r2.headers.get('x-patch-mirror-attempt'), '2');
+  assert.equal(r2.headers.get('x-patch-mirror-route'), 'direct-proxy-retry');
+  assert.equal(r2.headers.get('x-patch-mirror-attempt'), '1');
   assert.equal(await r2.text(), 'PATCH_BINARY_STREAM');
   assert.equal(originBinaryDownloads, 1);
+
+  const cacheKeys = [...globalThis.caches.default.store.keys()];
+  assert(cacheKeys.some((key) => key.includes('__edge_cdn_retry_v2')));
+  assert(cacheKeys.every((key) => !key.includes(clientA) && !key.includes(clientB)));
+  assert(cacheKeys.every((key) => !key.includes('203.0.113.10')));
 });
 
-test('Attempt 0 Fastly probe 503 -> immediately redirects to healthy jsDelivr CDN secondary mirror', async () => {
+test('Fastly probe failure goes directly to Worker proxy without probing Cloudflare jsDelivr', async () => {
   globalThis.caches = { default: createMemoryCache() };
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s === FASTLY_DL && isRangeProbe(init)) return new Response(null, { status: 503 });
-    if (s === SECONDARY_DL && isRangeProbe(init)) return makeHealthyRangeProbeResponse();
-    throw new Error(`Unexpected fetch: ${s}`);
-  };
-
-  const ctx = makeCtx();
-  const res = await worker.fetch(makeCdnReq(), {}, ctx);
-  await ctx.flush();
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), SECONDARY_DL);
-  assert.equal(res.headers.get('x-patch-mirror-route'), 'jsdelivr-cdn-302');
-});
-
-test('Attempt 0 both probes fail (503 + timeout) -> immediately streams direct Worker proxy', async () => {
-  globalThis.caches = { default: createMemoryCache() };
-  globalThis.fetch = async (url, init) => {
-    const s = String(url);
-    if (s === FASTLY_DL && isRangeProbe(init)) return new Response(null, { status: 503 });
-    if (s === SECONDARY_DL && isRangeProbe(init)) throw new Error('AbortError: timeout');
     if (s === UPSTREAM_DL) return makeUpstreamBinaryResponse();
     throw new Error(`Unexpected fetch: ${s}`);
   };
@@ -238,18 +239,34 @@ test('Attempt 0 both probes fail (503 + timeout) -> immediately streams direct W
   await ctx.flush();
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-patch-mirror-route'), 'direct-proxy-fallback');
+});
+
+test('Range request without a client token goes directly to Worker proxy', async () => {
+  globalThis.caches = { default: createMemoryCache() };
+  globalThis.fetch = async (url, init) => {
+    const s = String(url);
+    if (s === UPSTREAM_DL) return makeUpstreamBinaryResponse();
+    throw new Error(`Unexpected fetch: ${s}`);
+  };
+
+  const ctx = makeCtx();
+  const res = await worker.fetch(
+    makeCdnReq(STABLE_CDN_DL, { range: 'bytes=1024-' }),
+    {},
+    ctx,
+  );
+  await ctx.flush();
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-patch-mirror-route'), 'range-direct-proxy');
   assert.equal(await res.text(), 'PATCH_BINARY_STREAM');
 });
 
-test('Wrong Content-Range or HTTP 200 (no Range) rejects mirror and falls back to proxy', async () => {
+test('Wrong Content-Range rejects Fastly and falls back to proxy', async () => {
   globalThis.caches = { default: createMemoryCache() };
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s === FASTLY_DL && isRangeProbe(init)) {
       return new Response('x', { status: 206, headers: { 'content-range': 'bytes 0-0/12345' } });
-    }
-    if (s === SECONDARY_DL && isRangeProbe(init)) {
-      return new Response('full-body', { status: 200 });
     }
     if (s === UPSTREAM_DL) return makeUpstreamBinaryResponse();
     throw new Error(`Unexpected fetch: ${s}`);
@@ -277,7 +294,25 @@ test('DISABLE_FAST_MIRROR=1 takes effect immediately (0s) without probing mirror
   assert.equal(await res.text(), 'PATCH_BINARY_STREAM');
 });
 
-test('Cache key strictly separates missing, null, 0, 2, and different release_version', async () => {
+test('healthy Fastly remains the initial route without a client token', async () => {
+  globalThis.caches = { default: createMemoryCache() };
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === FASTLY_DL && isRangeProbe(init)) {
+      return makeHealthyRangeProbeResponse();
+    }
+    throw new Error(`Unexpected fetch: ${url}`);
+  };
+
+  const ctx = makeCtx();
+  const res = await worker.fetch(makeCdnReq(), {}, ctx);
+  await ctx.flush();
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), FASTLY_DL);
+  assert.equal(res.headers.get('x-patch-mirror-route'), 'fastly-302');
+  assert.equal(res.headers.get('x-patch-mirror-attempt'), '0');
+});
+
+test('check cache uses current_patch_number and isolates client and unknown fields', async () => {
   globalThis.caches = { default: createMemoryCache() };
   globalThis.fetch = async (url) => {
     if (String(url).startsWith('https://api.shorebird.dev/')) {
@@ -288,10 +323,13 @@ test('Cache key strictly separates missing, null, 0, 2, and different release_ve
 
   const payloads = [
     { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64' },
-    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', patch_number: null },
-    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', patch_number: 0 },
-    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', patch_number: 2 },
-    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4146', platform: 'android', arch: 'aarch64', patch_number: 2 },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: null },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: 0 },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: 2 },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4146', platform: 'android', arch: 'aarch64', current_patch_number: 2 },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: 0, client_id: 'client-a' },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: 0, client_id: 'client-b' },
+    { app_id: APP_ID, channel: 'stable', release_version: '1.0.0+4145', platform: 'android', arch: 'aarch64', current_patch_number: 0, client_id: 'client-a', updater_version: 'another-version' },
   ];
 
   for (const p of payloads) {

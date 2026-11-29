@@ -4,8 +4,7 @@
  * 1. 直连代理 Shorebird 热更新（/api/v1/patches/{check,events,cdn/...}），
  *    省去 worker -> apppages.pages.dev -> Pages Function 二次跳板：
  *    - cdn/.../dlc.vmcode：Edge 不可变长缓存 + Range 断点续传
- *    - check：按 (app_id, channel, release_version, platform, arch, patch_number)
- *      做 45s 短 TTL Edge 微缓存（严禁跨 patch_number 串台，仅缓存 HTTP 200）
+ *    - check：按完整请求体 SHA-256 做 15s 短 TTL Edge 微缓存（严禁跨 current_patch_number 串台）
  *    - events：直连上游，永不缓存
  * 2. 其他路径从 apppages.pages.dev 取同路径内容，把 HTML 中的旧卡片域名
  *    替换为新域名；其他内容原样流式返回。
@@ -14,12 +13,10 @@ const ALLOWED_APP_ID = '441919ad-1e51-4b10-bc7e-6b0437df4912';
 const UPSTREAM_ORIGIN = 'https://api.shorebird.dev';
 const UPSTREAM_CDN_PREFIX = `https://cdn.shorebird.cloud/api/v1/patches/${ALLOWED_APP_ID}/`;
 const PUBLIC_CDN_PREFIX = `https://apps.foxlaoy.com/api/v1/patches/cdn/${ALLOWED_APP_ID}/`;
-// Fast China-direct immutable CDN mirrors (Fastly / jsDelivr CDN, ~1.1 MB/s vs Cloudflare Free ~12 KB/s).
+// Fast China-direct immutable CDN mirror (Fastly, ~1.1 MB/s vs Cloudflare Free ~12 KB/s).
 // Integrity: Shorebird's updater verifies patch SHA-256 hash (plus optional RSA signing signature
-// configured on the release per Shorebird self-managed signing docs). Each mirror entry records the
-// upstream-verified exact byte size & SHA-256 and is ONLY served after a cached Edge HEAD probe
-// confirms HTTP 200 + exact Content-Length + Range support; any 503/timeout/mismatch automatically
-// falls back to the next healthy mirror or PUBLIC_CDN_PREFIX (direct Worker proxy).
+// configured on the release per Shorebird self-managed signing docs). Fastly is only selected after
+// a cached Edge 1-byte Range probe confirms HTTP 206 and the exact uncompressed artifact size.
 const FAST_CHINA_MIRRORS = {
   'android/aarch64/854802/dlc.vmcode': {
     bytes: 2578441,
@@ -29,10 +26,6 @@ const FAST_CHINA_MIRRORS = {
         name: 'fastly',
         url: 'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
       },
-      {
-        name: 'jsdelivr-cdn',
-        url: 'https://cdn.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
-      },
     ],
   },
 };
@@ -41,6 +34,9 @@ const MIRROR_PROBE_TIMEOUT_MS = 1500;
 const MIRROR_PROBE_OK_TTL_SECONDS = 60;
 const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
 const CDN_RETRY_WINDOW_SECONDS = 120;
+const CLIENT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const ROUTE_TOKEN_RE = /^[a-f0-9]{64}$/;
+const ROUTE_TOKEN_PARAM = 'route_token';
 const IMMUTABLE_PATCH_CDN_RE =
   /^\/api\/v1\/patches\/cdn\/(441919ad-1e51-4b10-bc7e-6b0437df4912\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/dlc\.vmcode)$/;
 
@@ -56,10 +52,30 @@ function jsonResponse(body, status, extraHeaders = {}) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+}
+
+async function buildPatchCheckCacheKey(
+  origin,
+  parsed,
+  rawBody,
+  mirrorDisabled = false,
+) {
   if (!parsed || typeof parsed !== 'object') return null;
-  const { app_id, channel, release_version, platform, arch, patch_number } =
-    parsed;
+  const {
+    app_id,
+    channel,
+    release_version,
+    platform,
+    arch,
+    current_patch_number,
+    patch_number,
+  } = parsed;
   if (
     app_id !== ALLOWED_APP_ID ||
     typeof channel !== 'string' ||
@@ -73,29 +89,39 @@ function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
   ) {
     return null;
   }
-  // Keep missing / null / 0 strictly distinct to preserve exact upstream semantics.
-  let normalizedPatchNumber;
-  if (patch_number === undefined) {
-    normalizedPatchNumber = 'missing';
-  } else if (patch_number === null) {
-    normalizedPatchNumber = 'null';
-  } else if (Number.isInteger(patch_number) && patch_number >= 0) {
-    normalizedPatchNumber = String(patch_number);
-  } else {
-    return null;
+  // Shorebird sends current_patch_number. Keep missing / null / 0 distinct and
+  // recognize the older patch_number spelling as a separate legacy semantic.
+  const patchField = Object.hasOwn(parsed, 'current_patch_number')
+    ? 'current_patch_number'
+    : Object.hasOwn(parsed, 'patch_number')
+      ? 'patch_number'
+      : 'missing';
+  if (patchField !== 'missing') {
+    const patchValue =
+      patchField === 'current_patch_number' ? current_patch_number : patch_number;
+    if (
+      patchValue !== null &&
+      (!Number.isInteger(patchValue) || patchValue < 0)
+    ) {
+      return null;
+    }
   }
+  // Hash every request field so unknown upstream semantics and client_id cannot
+  // collide; raw identifiers never appear in Cache API URLs.
+  const bodyHash = await sha256Hex(rawBody);
   const params = new URLSearchParams({
-    app_id,
-    channel,
-    release_version,
-    platform,
-    arch,
-    patch_number: normalizedPatchNumber,
+    body: bodyHash,
     mirror: mirrorDisabled ? 'off' : 'on',
   });
-  return new Request(`${origin}/__edge_patch_check_v4?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v5?${params.toString()}`, {
     method: 'GET',
   });
+}
+
+async function deriveRouteToken(clientId, rel) {
+  if (typeof clientId !== 'string' || !CLIENT_ID_RE.test(clientId)) return null;
+  // Bind this opaque token to the artifact so clients are not correlated across releases.
+  return sha256Hex(`${clientId}\n${rel}`);
 }
 
 async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, ctx) {
@@ -181,30 +207,26 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
     return { redirectUrl: null, routeLabel: 'direct-proxy-unmapped', attempt: 0 };
   }
 
-  const clientIp =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'anon';
-  const retryKey = new Request(
-    `${url.origin}/__edge_cdn_retry_v1?rel=${encodeURIComponent(rel)}&client=${encodeURIComponent(clientIp)}`,
-    { method: 'GET' },
-  );
+  const rawRouteToken = url.searchParams.get(ROUTE_TOKEN_PARAM);
+  const routeToken =
+    rawRouteToken && ROUTE_TOKEN_RE.test(rawRouteToken) ? rawRouteToken : null;
+  if (request.headers.has('range')) {
+    return { redirectUrl: null, routeLabel: 'range-direct-proxy', attempt: 0 };
+  }
 
-  let attempt = 0;
-  if (cache) {
+  let retrySeen = false;
+  if (routeToken && cache) {
+    const retryKey = new Request(
+      `${url.origin}/__edge_cdn_retry_v2?rel=${encodeURIComponent(rel)}&token=${routeToken}`,
+      { method: 'GET' },
+    );
     try {
-      const prev = await cache.match(retryKey);
-      if (prev) {
-        const parsedAttempt = Number.parseInt((await prev.text()).trim(), 10);
-        if (Number.isSafeInteger(parsedAttempt) && parsedAttempt >= 0) {
-          attempt = parsedAttempt;
-        }
-      }
+      retrySeen = Boolean(await cache.match(retryKey));
     } catch (_) {}
     try {
       await cache.put(
         retryKey,
-        new Response(String(attempt + 1), {
+        new Response('retry-window', {
           status: 200,
           headers: {
             'content-type': 'text/plain; charset=utf-8',
@@ -215,35 +237,33 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
     } catch (_) {}
   }
 
-  const totalRoutes = entry.candidates.length + 1; // mirrors + direct proxy
-  const startSlot = attempt % totalRoutes;
+  if (retrySeen) {
+    return { redirectUrl: null, routeLabel: 'direct-proxy-retry', attempt: 1 };
+  }
 
-  if (startSlot < entry.candidates.length) {
-    for (let i = startSlot; i < entry.candidates.length; i++) {
-      const candidate = entry.candidates[i];
-      const ok = await probeMirrorCandidate(
-        url.origin,
-        candidate.url,
-        entry.bytes,
-        cache,
-        ctx,
-      );
-      if (ok) {
-        return {
-          redirectUrl: candidate.url,
-          routeLabel: `${candidate.name}-302`,
-          attempt,
-        };
-      }
+  // Use Fastly only for an initial full GET. Range requests use the stable
+  // Worker proxy so a resume is safe even if Cache API state is POP-local.
+  for (const candidate of entry.candidates) {
+    const ok = await probeMirrorCandidate(
+      url.origin,
+      candidate.url,
+      entry.bytes,
+      cache,
+      ctx,
+    );
+    if (ok) {
+      return {
+        redirectUrl: candidate.url,
+        routeLabel: `${candidate.name}-302`,
+        attempt: 0,
+      };
     }
   }
 
-  // Either this retry slot explicitly rotated to direct proxy (after mirror downloads failed)
-  // or all remaining mirror candidates failed live 1-byte Range probe.
   return {
     redirectUrl: null,
     routeLabel: 'direct-proxy-fallback',
-    attempt,
+    attempt: 0,
   };
 }
 
@@ -422,7 +442,7 @@ async function handlePatchApi(request, url, subpath, env, ctx) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const cacheKey =
     cache && subpath === 'check'
-      ? buildPatchCheckCacheKey(url.origin, parsed, mirrorDisabled)
+      ? await buildPatchCheckCacheKey(url.origin, parsed, rawBody, mirrorDisabled)
       : null;
 
   if (cache && cacheKey) {
@@ -471,10 +491,18 @@ async function handlePatchApi(request, url, subpath, env, ctx) {
       const dl = payload?.patch?.download_url;
       if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
         const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
+        const routeToken = FAST_CHINA_MIRRORS[rel]
+          ? await deriveRouteToken(parsed?.client_id, rel)
+          : null;
         // Always hand clients the stable gateway URL (/api/v1/patches/cdn/...).
-        // Mirror selection & retry-time failover happen on GET /cdn/... with Cache-Control: no-store
-        // so /check cache hits never pin a failing mirror and kill-switches take effect in 0s.
-        payload.patch.download_url = PUBLIC_CDN_PREFIX + rel;
+        // A per-client, per-artifact opaque token isolates retries without exposing client_id.
+        // The complete request body is hashed for check-cache isolation across client IDs.
+        payload.patch.download_url =
+          PUBLIC_CDN_PREFIX +
+          rel +
+          (routeToken
+            ? `?${ROUTE_TOKEN_PARAM}=${encodeURIComponent(routeToken)}`
+            : '');
         mirrorStatus = 'stable-cdn-gateway';
       }
       const serialized = JSON.stringify(payload);
