@@ -7,6 +7,13 @@ const ALLOWED_APP_ID = '441919ad-1e51-4b10-bc7e-6b0437df4912';
 const UPSTREAM_ORIGIN = 'https://api.shorebird.dev';
 const UPSTREAM_CDN_PREFIX = `https://cdn.shorebird.cloud/api/v1/patches/${ALLOWED_APP_ID}/`;
 const PUBLIC_CDN_PREFIX = `https://apps.foxlaoy.com/api/v1/patches/cdn/${ALLOWED_APP_ID}/`;
+// China-direct Fastly CDN mirrors (immutable orphan git tags in foxmuldery/starcardhomepage).
+// Shorebird's Rust updater cryptographically verifies hash + hash_signature before activating any byte.
+// Measured on Mainland China direct Wi-Fi (no VPN): 1.13 MB/s (~2.3s for 2.58 MB) vs 12.7 KB/s on CF Free.
+const FAST_CHINA_MIRRORS = {
+  'android/aarch64/854802/dlc.vmcode':
+    'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode',
+};
 const PATCH_CHECK_CACHE_TTL_SECONDS = 45;
 const MAX_API_REQUEST_BYTES = 64 * 1024;
 const MAX_UPSTREAM_JSON_BYTES = 256 * 1024;
@@ -167,7 +174,7 @@ function buildPatchCheckCacheKey(origin, parsed) {
     arch,
     patch_number: normalizedPatchNumber,
   });
-  return new Request(`${origin}/__edge_patch_check_v1?${params.toString()}`, {
+  return new Request(`${origin}/__edge_patch_check_v2?${params.toString()}`, {
     method: 'GET',
   });
 }
@@ -515,8 +522,9 @@ export async function onRequest(context) {
 
     const dl = payload?.patch?.download_url;
     if (typeof dl === 'string' && dl.startsWith(UPSTREAM_CDN_PREFIX)) {
+      const rel = dl.slice(UPSTREAM_CDN_PREFIX.length);
       payload.patch.download_url =
-        PUBLIC_CDN_PREFIX + dl.slice(UPSTREAM_CDN_PREFIX.length);
+        FAST_CHINA_MIRRORS[rel] || `${PUBLIC_CDN_PREFIX}${rel}`;
     }
     const serialized = JSON.stringify(payload);
     const resHeaders = new Headers({
