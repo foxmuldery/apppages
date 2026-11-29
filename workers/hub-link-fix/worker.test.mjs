@@ -9,18 +9,21 @@ const STABLE_CDN_DL = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/and
 const FASTLY_DL =
   'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-854802/dlc.vmcode';
 
-function createMemoryCache() {
+function createMemoryCache(now = Date.now) {
   const store = new Map();
   return {
     store,
     async match(req) {
       const key = typeof req === 'string' ? req : req.url;
-      const entry = store.get(key);
-      return entry ? entry.clone() : undefined;
+      const cached = store.get(key);
+      if (cached && cached.expiresAt > now()) return cached.response.clone();
+      store.delete(key);
     },
     async put(req, res) {
       const key = typeof req === 'string' ? req : req.url;
-      store.set(key, res.clone());
+      const maxAge = res.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1];
+      const expiresAt = maxAge === undefined ? Infinity : now() + Number(maxAge) * 1000;
+      store.set(key, { response: res.clone(), expiresAt });
     },
     async delete(req) {
       const key = typeof req === 'string' ? req : req.url;
@@ -312,6 +315,35 @@ test('Tokened single-range resume tries Fastly independently, then origin, then 
 
   const later = await request(rangeHeaders);
   assert.equal(later.headers.get('x-patch-mirror-route'), 'fastly-range-302');
+});
+
+test('same client can reach the fallback after a download timeout and delayed recheck', async () => {
+  let now = 0;
+  globalThis.caches = { default: createMemoryCache(() => now) };
+  globalThis.fetch = async (url, init) => {
+    const target = String(url);
+    if (target === FASTLY_DL && isRangeProbe(init)) return makeHealthyRangeProbeResponse();
+    if (target === UPSTREAM_DL) return makeUpstreamBinaryResponse();
+    throw new Error(`Unexpected fetch: ${target}`);
+  };
+
+  const downloadUrl = `${STABLE_CDN_DL}?route_token=${'a'.repeat(64)}`;
+  async function download() {
+    const ctx = makeCtx();
+    const response = await worker.fetch(makeCdnReq(downloadUrl), {}, ctx);
+    await ctx.flush();
+    return response;
+  }
+
+  const first = await download();
+  assert.equal(first.status, 302);
+  assert.equal(first.headers.get('location'), FASTLY_DL);
+
+  now += (18 * 60 + 30) * 1000;
+  const retry = await download();
+  assert.equal(retry.status, 200);
+  assert.equal(retry.headers.get('x-patch-mirror-route'), 'direct-proxy-retry');
+  assert.equal(await retry.text(), 'PATCH_BINARY_STREAM');
 });
 
 test('Wrong Content-Range rejects Fastly and falls back to proxy', async () => {

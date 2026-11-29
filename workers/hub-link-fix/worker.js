@@ -63,7 +63,9 @@ const PATCH_CHECK_CACHE_TTL_SECONDS = 15;
 const MIRROR_PROBE_TIMEOUT_MS = 1500;
 const MIRROR_PROBE_OK_TTL_SECONDS = 60;
 const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
-const CDN_RETRY_WINDOW_SECONDS = 120;
+// The client can spend 90s downloading, 30s confirming, then retry on its
+// 15-minute foreground check. Keep the alternate route available through that retry.
+const CDN_RETRY_WINDOW_SECONDS = 20 * 60;
 const CLIENT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const ROUTE_TOKEN_RE = /^[a-f0-9]{64}$/;
 const ROUTE_TOKEN_PARAM = 'route_token';
