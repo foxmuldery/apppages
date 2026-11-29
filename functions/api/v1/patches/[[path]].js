@@ -308,39 +308,34 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, context) 
   const rawRouteToken = url.searchParams.get(ROUTE_TOKEN_PARAM);
   const routeToken =
     rawRouteToken && ROUTE_TOKEN_RE.test(rawRouteToken) ? rawRouteToken : null;
-  if (request.headers.has('range')) {
+  const range = request.headers.get('range');
+  const isResume = range !== null;
+  if (isResume && (!routeToken || !/^bytes=\d+-\d*$/i.test(range))) {
     return { redirectUrl: null, routeLabel: 'range-direct-proxy', attempt: 0 };
   }
 
-  let retrySeen = false;
-  if (routeToken && cache) {
-    const retryKey = new Request(
-      `${url.origin}/__edge_cdn_retry_v2?rel=${encodeURIComponent(rel)}&token=${routeToken}`,
-      { method: 'GET' },
-    );
+  // A resume gets its own Fastly attempt even if the initial full request failed.
+  // After one direct retry, allow the next request to try the mirror again.
+  const transfer = isResume ? 'range' : 'full';
+  const retryKey = routeToken && cache
+    ? new Request(
+        `${url.origin}/__edge_cdn_retry_v3?rel=${encodeURIComponent(rel)}&token=${routeToken}&transfer=${transfer}`,
+        { method: 'GET' },
+      )
+    : null;
+  if (retryKey) {
+    let retrySeen = false;
     try {
       retrySeen = Boolean(await cache.match(retryKey));
     } catch (_) {}
-    try {
-      await cache.put(
-        retryKey,
-        new Response('retry-window', {
-          status: 200,
-          headers: {
-            'content-type': 'text/plain; charset=utf-8',
-            'cache-control': `public, max-age=${CDN_RETRY_WINDOW_SECONDS}`,
-          },
-        }),
-      );
-    } catch (_) {}
+    if (retrySeen) {
+      try {
+        await cache.delete(retryKey);
+      } catch (_) {}
+      return { redirectUrl: null, routeLabel: 'direct-proxy-retry', attempt: 1 };
+    }
   }
 
-  if (retrySeen) {
-    return { redirectUrl: null, routeLabel: 'direct-proxy-retry', attempt: 1 };
-  }
-
-  // Use Fastly only for an initial full GET. Range requests use the stable
-  // Worker proxy so a resume is safe even if Cache API state is POP-local.
   for (const candidate of entry.candidates) {
     const ok = await probeMirrorCandidate(
       url.origin,
@@ -350,9 +345,23 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, context) 
       context,
     );
     if (ok) {
+      if (retryKey) {
+        try {
+          await cache.put(
+            retryKey,
+            new Response('retry-window', {
+              status: 200,
+              headers: {
+                'content-type': 'text/plain; charset=utf-8',
+                'cache-control': `public, max-age=${CDN_RETRY_WINDOW_SECONDS}`,
+              },
+            }),
+          );
+        } catch (_) {}
+      }
       return {
         redirectUrl: candidate.url,
-        routeLabel: `${candidate.name}-302`,
+        routeLabel: isResume ? `${candidate.name}-range-302` : `${candidate.name}-302`,
         attempt: 0,
       };
     }

@@ -26,6 +26,10 @@ function createMemoryCache() {
       const key = typeof req === 'string' ? req : req.url;
       store.set(key, res.clone());
     },
+    async delete(req) {
+      const key = typeof req === 'string' ? req : req.url;
+      return store.delete(key);
+    },
   };
 }
 
@@ -224,7 +228,7 @@ test('retry state is scoped by client_id and artifact, not shared NAT IP', async
   assert.equal(originBinaryDownloads, 1);
 
   const cacheKeys = [...globalThis.caches.default.store.keys()];
-  assert(cacheKeys.some((key) => key.includes('__edge_cdn_retry_v2')));
+  assert(cacheKeys.some((key) => key.includes('__edge_cdn_retry_v3')));
   assert(cacheKeys.every((key) => !key.includes(clientA) && !key.includes(clientB)));
   assert(cacheKeys.every((key) => !key.includes('203.0.113.10')));
 });
@@ -263,6 +267,55 @@ test('Range request without a client token goes directly to Worker proxy', async
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-patch-mirror-route'), 'range-direct-proxy');
   assert.equal(await res.text(), 'PATCH_BINARY_STREAM');
+});
+
+test('Tokened single-range resume tries Fastly independently, then origin, then Fastly', async () => {
+  globalThis.caches = { default: createMemoryCache() };
+  let proxiedRange;
+  globalThis.fetch = async (url, init) => {
+    const target = String(url);
+    if (target === FASTLY_DL && isRangeProbe(init)) {
+      return makeHealthyRangeProbeResponse();
+    }
+    if (target === UPSTREAM_DL) {
+      proxiedRange = new Headers(init.headers).get('range');
+      return new Response('abc', {
+        status: 206,
+        headers: {
+          'content-range': 'bytes 1024-1026/2578441',
+          'content-length': '3',
+        },
+      });
+    }
+    throw new Error(`Unexpected fetch: ${target}`);
+  };
+
+  const downloadUrl = `${STABLE_CDN_DL}?route_token=${'a'.repeat(64)}`;
+  async function request(headers) {
+    const ctx = makeCtx();
+    const response = await worker.fetch(makeCdnReq(downloadUrl, headers), {}, ctx);
+    await ctx.flush();
+    return response;
+  }
+
+  const initial = await request({});
+  assert.equal(initial.headers.get('x-patch-mirror-route'), 'fastly-302');
+
+  const rangeHeaders = { range: 'bytes=1024-1026' };
+  const resume = await request(rangeHeaders);
+  assert.equal(resume.status, 302);
+  assert.equal(resume.headers.get('location'), FASTLY_DL);
+  assert.equal(resume.headers.get('x-patch-mirror-route'), 'fastly-range-302');
+
+  const retry = await request(rangeHeaders);
+  assert.equal(retry.status, 206);
+  assert.equal(retry.headers.get('x-patch-mirror-route'), 'direct-proxy-retry');
+  assert.equal(retry.headers.get('content-range'), 'bytes 1024-1026/2578441');
+  assert.equal(proxiedRange, 'bytes=1024-1026');
+  assert.equal(await retry.text(), 'abc');
+
+  const later = await request(rangeHeaders);
+  assert.equal(later.headers.get('x-patch-mirror-route'), 'fastly-range-302');
 });
 
 test('Wrong Content-Range rejects Fastly and falls back to proxy', async () => {
