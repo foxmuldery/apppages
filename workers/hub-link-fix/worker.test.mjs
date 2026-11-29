@@ -64,24 +64,32 @@ function makeUpstreamResponse(downloadUrl = UPSTREAM_DL, number = 2) {
   );
 }
 
-test('Fastly healthy -> returns Fastly URL and caches MISS then HIT', async () => {
+function isRangeProbe(init) {
+  return init?.method === 'GET' && init?.headers?.range === 'bytes=0-0';
+}
+
+function makeHealthyRangeProbeResponse() {
+  return new Response('x', {
+    status: 206,
+    headers: {
+      'content-range': 'bytes 0-0/2578441',
+      'content-length': '1',
+    },
+  });
+}
+
+test('Fastly healthy (206 bytes 0-0/2578441) -> returns Fastly URL and caches MISS then HIT', async () => {
   const mem = createMemoryCache();
   globalThis.caches = { default: mem };
-  let headCalls = 0;
+  let probeCalls = 0;
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s.startsWith('https://api.shorebird.dev/')) {
       return makeUpstreamResponse();
     }
-    if (s === FASTLY_DL && init?.method === 'HEAD') {
-      headCalls++;
-      return new Response(null, {
-        status: 200,
-        headers: {
-          'content-length': '2578441',
-          'accept-ranges': 'bytes',
-        },
-      });
+    if (s === FASTLY_DL && isRangeProbe(init)) {
+      probeCalls++;
+      return makeHealthyRangeProbeResponse();
     }
     throw new Error(`Unexpected fetch: ${s}`);
   };
@@ -105,7 +113,7 @@ test('Fastly healthy -> returns Fastly URL and caches MISS then HIT', async () =
   assert.equal(res1.headers.get('x-patch-mirror-status'), 'fastly-ok');
   assert.equal(res1.headers.get('x-patch-check-cache'), 'MISS');
   assert.equal(data1.patch.download_url, FASTLY_DL);
-  assert.equal(headCalls, 1);
+  assert.equal(probeCalls, 1);
 
   const ctx2 = makeCtx();
   const res2 = await worker.fetch(
@@ -123,7 +131,7 @@ test('Fastly healthy -> returns Fastly URL and caches MISS then HIT', async () =
   await ctx2.flush();
   assert.equal(res2.headers.get('x-patch-check-cache'), 'HIT');
   assert.equal(res2.headers.get('x-patch-mirror-status'), 'fastly-ok');
-  assert.equal(headCalls, 1);
+  assert.equal(probeCalls, 1);
 });
 
 test('Fastly 503 -> automatically fails over to healthy jsDelivr CDN secondary mirror', async () => {
@@ -131,14 +139,11 @@ test('Fastly 503 -> automatically fails over to healthy jsDelivr CDN secondary m
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s.startsWith('https://api.shorebird.dev/')) return makeUpstreamResponse();
-    if (s === FASTLY_DL && init?.method === 'HEAD') {
+    if (s === FASTLY_DL && isRangeProbe(init)) {
       return new Response(null, { status: 503 });
     }
-    if (s === SECONDARY_DL && init?.method === 'HEAD') {
-      return new Response(null, {
-        status: 200,
-        headers: { 'content-length': '2578441', 'accept-ranges': 'bytes' },
-      });
+    if (s === SECONDARY_DL && isRangeProbe(init)) {
+      return makeHealthyRangeProbeResponse();
     }
     throw new Error(`Unexpected fetch: ${s}`);
   };
@@ -168,10 +173,10 @@ test('Fastly 503 + secondary timeout -> automatically falls back to direct Worke
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s.startsWith('https://api.shorebird.dev/')) return makeUpstreamResponse();
-    if (s === FASTLY_DL && init?.method === 'HEAD') {
+    if (s === FASTLY_DL && isRangeProbe(init)) {
       return new Response(null, { status: 503 });
     }
-    if (s === SECONDARY_DL && init?.method === 'HEAD') {
+    if (s === SECONDARY_DL && isRangeProbe(init)) {
       throw new Error('AbortError: timeout');
     }
     throw new Error(`Unexpected fetch: ${s}`);
@@ -198,22 +203,19 @@ test('Fastly 503 + secondary timeout -> automatically falls back to direct Worke
   assert.equal(data.patch.download_url, PROXY_DL);
 });
 
-test('Wrong Content-Length or missing Range support rejects mirror and falls back to proxy', async () => {
+test('Wrong Content-Range or HTTP 200 (no Range support) rejects mirror and falls back to proxy', async () => {
   globalThis.caches = { default: createMemoryCache() };
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s.startsWith('https://api.shorebird.dev/')) return makeUpstreamResponse();
-    if (s === FASTLY_DL && init?.method === 'HEAD') {
-      return new Response(null, {
-        status: 200,
-        headers: { 'content-length': '12345', 'accept-ranges': 'bytes' },
+    if (s === FASTLY_DL && isRangeProbe(init)) {
+      return new Response('x', {
+        status: 206,
+        headers: { 'content-range': 'bytes 0-0/12345' },
       });
     }
-    if (s === SECONDARY_DL && init?.method === 'HEAD') {
-      return new Response(null, {
-        status: 200,
-        headers: { 'content-length': '2578441', 'accept-ranges': 'none' },
-      });
+    if (s === SECONDARY_DL && isRangeProbe(init)) {
+      return new Response('full-body', { status: 200 });
     }
     throw new Error(`Unexpected fetch: ${s}`);
   };
@@ -269,11 +271,8 @@ test('Cache key strictly separates missing, null, 0, 2, and different release_ve
   globalThis.fetch = async (url, init) => {
     const s = String(url);
     if (s.startsWith('https://api.shorebird.dev/')) return makeUpstreamResponse();
-    if (init?.method === 'HEAD') {
-      return new Response(null, {
-        status: 200,
-        headers: { 'content-length': '2578441', 'accept-ranges': 'bytes' },
-      });
+    if (isRangeProbe(init)) {
+      return makeHealthyRangeProbeResponse();
     }
     throw new Error(`Unexpected fetch: ${s}`);
   };
@@ -293,7 +292,6 @@ test('Cache key strictly separates missing, null, 0, 2, and different release_ve
     assert.equal(res.headers.get('x-patch-check-cache'), 'MISS');
   }
 
-  // Re-querying the first (missing patch_number) must be HIT
   const ctxHit = makeCtx();
   const resHit = await worker.fetch(makeCheckReq(payloads[0]), {}, ctxHit);
   await ctxHit.flush();

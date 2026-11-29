@@ -99,7 +99,7 @@ function buildPatchCheckCacheKey(origin, parsed, mirrorDisabled = false) {
 
 async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, ctx) {
   const probeKey = new Request(
-    `${origin}/__edge_mirror_probe_v1?url=${encodeURIComponent(candidateUrl)}&bytes=${expectedBytes}`,
+    `${origin}/__edge_mirror_probe_v2?url=${encodeURIComponent(candidateUrl)}&bytes=${expectedBytes}`,
     { method: 'GET' },
   );
   if (cache) {
@@ -114,9 +114,15 @@ async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, 
   let controller = null;
   let timer = null;
   try {
+    // 1-byte Range probe proves both HTTP 206 resumability and exact uncompressed total byte length
+    // without being affected by Cloudflare Workers auto Accept-Encoding compression on HEAD.
     const init = {
-      method: 'HEAD',
-      headers: { 'user-agent': 'shorebird-mirror-probe/1.0' },
+      method: 'GET',
+      headers: {
+        range: 'bytes=0-0',
+        'accept-encoding': 'identity',
+        'user-agent': 'Mozilla/5.0 (compatible; FlashMemoPatchProbe/1.0)',
+      },
     };
     if (typeof AbortController !== 'undefined') {
       controller = new AbortController();
@@ -124,13 +130,9 @@ async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, 
       init.signal = controller.signal;
     }
     const res = await fetch(candidateUrl, init);
-    const cl = Number((res.headers.get('content-length') || '').trim());
-    const acceptRanges = (res.headers.get('accept-ranges') || '').toLowerCase();
-    healthy =
-      res.status === 200 &&
-      Number.isSafeInteger(cl) &&
-      cl === expectedBytes &&
-      acceptRanges.includes('bytes');
+    const cr = (res.headers.get('content-range') || '').trim();
+    const expectedCr = `bytes 0-0/${expectedBytes}`;
+    healthy = res.status === 206 && cr === expectedCr;
     try {
       await res.body?.cancel?.();
     } catch (_) {}
