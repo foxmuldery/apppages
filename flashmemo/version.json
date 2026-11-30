@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4145,
+  "buildNumber": 4150,
   "channel": "beta",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4145/app-release.apk",
-  "sha256": "28b033e2fec9eeea580a0a6affd74ed2751fa1d2846513f2de69cfbf8ce25a0d",
-  "size": 209241978,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4145/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4145/app-ota-lite.apk",
-  "liteSha256": "9f9fd707a9fbb0f71c950309228789ea7cec66d08b6cbe7e3a3da61317f2b94c",
-  "liteSize": 49123793,
-  "publishedAt": "2026-11-27T15:17:41+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-release.apk",
+  "sha256": "8887fdd78722183d802e121da62ed21e502cc68711da55b9eddb815ed9fe27c5",
+  "size": 209522448,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-ota-lite.apk",
+  "liteSha256": "fe3c721a6e2758dcdb3dc5f144b09840923360fbbfc1f354fae0cccd9074e627",
+  "liteSize": 49353644,
+  "publishedAt": "2026-11-30T12:15:38+08:00",
   "forceUpdate": false,
-  "releaseNotes": "【留声闪记 FLASH MEMO v1.0.0 (4145) · 隐私防护与全链路可靠性升级】\n1. 🔒 整机防尘罩隐私锁与单条私密信封：全新博朗 SK 4 磨砂防尘罩整机隐私保护，上锁状态下依然支持 0 延迟直接按住盲录；单条私密闪记改用极简实体封口信封全遮盖，指纹或面容验证后即可拆封查看。\n2. 🛡️ 息屏即锁与防误解锁加固：锁屏或息屏时自动立即重新上锁，验证途中切走或息屏会立刻作废本次验证，避免误开私密内容。\n3. 📥 分享收图、离线提醒与多设备同步更稳妥：修复相册多图分享异常重试时的图片错位风险；进一步打磨离线语音自动提醒准确度；多设备云同步支持自动发现并无损合并并发冲突（完整覆盖笔记、热词、物品与修正对，不丢一字）。\n4. ✨ 设置与界面细节打磨：设置页将「检查更新」与在线补丁状态合并为一处，查看版本与重启生效更直观；持续优化纯硬件模式与界面细节，老用户轻量升级包约 46.8 MB 即可无缝复用本机离线模型。"
+  "releaseNotes": "修复体验更新在 Wi‑Fi 与移动网络间切换后停住的问题。回到 App 后会自动重试，并在可用时通过备用源接着下载。\n录音保存与原声回听更稳定，桌面新增可直接查看最近记录的笔记本小组件。"
 }
