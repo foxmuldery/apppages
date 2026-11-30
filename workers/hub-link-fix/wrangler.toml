@@ -2,3 +2,11 @@ name = "apppages-link-fix"
 main = "worker.js"
 compatibility_date = "2026-10-24"
 workers_dev = true
+
+[[durable_objects.bindings]]
+name = "CDN_RETRY_STATE"
+class_name = "CdnRetryState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CdnRetryState"]

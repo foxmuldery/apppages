@@ -1,3 +1,5 @@
+import { DurableObject } from 'cloudflare:workers';
+
 /**
  * apppages 的 Cloudflare Pages Git 构建未触发，整站手动部署又被
  * 32MB 安装包挡住（单文件 25MB 限制）。这个 Worker 负责：
@@ -66,6 +68,7 @@ const MIRROR_PROBE_FAIL_TTL_SECONDS = 15;
 // The client can spend 90s downloading, 30s confirming, then retry on its
 // 15-minute foreground check. Keep the alternate route available through that retry.
 const CDN_RETRY_WINDOW_SECONDS = 20 * 60;
+const CDN_RETRY_STATE_TIMEOUT_MS = 250;
 const CLIENT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const ROUTE_TOKEN_RE = /^[a-f0-9]{64}$/;
 const ROUTE_TOKEN_PARAM = 'route_token';
@@ -227,6 +230,51 @@ async function probeMirrorCandidate(origin, candidateUrl, expectedBytes, cache, 
   return healthy;
 }
 
+async function claimOriginOnlyWindow(env, rel, routeToken) {
+  const namespace = env?.CDN_RETRY_STATE;
+  if (
+    !namespace ||
+    typeof namespace.idFromName !== 'function' ||
+    typeof namespace.get !== 'function'
+  ) {
+    return { originOnly: true, reason: 'state-unavailable' };
+  }
+
+  let timer = null;
+  let controller = null;
+  try {
+    const stateName = await sha256Hex(`${rel}\n${routeToken}`);
+    const id = namespace.idFromName(stateName);
+    const stub = namespace.get(id);
+    const init = { method: 'POST' };
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      init.signal = controller.signal;
+    }
+
+    const claimPromise = (async () => {
+      const response = await stub.fetch('https://cdn-retry-state/claim', init);
+      if (!response.ok) throw new Error(`Retry state returned ${response.status}`);
+      const result = await response.json();
+      if (result?.mode === 'mirror') return { originOnly: false, reason: 'first-attempt' };
+      if (result?.mode === 'origin') return { originOnly: true, reason: 'retry-window' };
+      throw new Error('Retry state returned an invalid decision');
+    })();
+
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        controller?.abort();
+        reject(new Error('Retry state timed out'));
+      }, CDN_RETRY_STATE_TIMEOUT_MS);
+    });
+    return await Promise.race([claimPromise, timeoutPromise]);
+  } catch (_) {
+    return { originOnly: true, reason: 'state-unavailable' };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
 async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
   if (env?.DISABLE_FAST_MIRROR === '1') {
     return { redirectUrl: null, routeLabel: 'disabled-by-env', attempt: 0 };
@@ -244,30 +292,25 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
     rawRouteToken && ROUTE_TOKEN_RE.test(rawRouteToken) ? rawRouteToken : null;
   const range = request.headers.get('range');
   const isResume = range !== null;
-  if (isResume && (!routeToken || !/^bytes=\d+-\d*$/i.test(range))) {
+  if (!routeToken) {
+    return { redirectUrl: null, routeLabel: isResume ? 'range-direct-proxy-no-token' : 'direct-proxy-no-token', attempt: 0 };
+  }
+  if (isResume && !/^bytes=\d+-\d*$/i.test(range)) {
     return { redirectUrl: null, routeLabel: 'range-direct-proxy', attempt: 0 };
   }
 
-  // A resume gets its own Fastly attempt even if the initial full request failed.
-  // After one direct retry, allow the next request to try the mirror again.
-  const transfer = isResume ? 'range' : 'full';
-  const retryKey = routeToken && cache
-    ? new Request(
-        `${url.origin}/__edge_cdn_retry_v3?rel=${encodeURIComponent(rel)}&token=${routeToken}&transfer=${transfer}`,
-        { method: 'GET' },
-      )
-    : null;
-  if (retryKey) {
-    let retrySeen = false;
-    try {
-      retrySeen = Boolean(await cache.match(retryKey));
-    } catch (_) {}
-    if (retrySeen) {
-      try {
-        await cache.delete(retryKey);
-      } catch (_) {}
-      return { redirectUrl: null, routeLabel: 'direct-proxy-retry', attempt: 1 };
-    }
+  // A strongly consistent Durable Object remembers the first Fastly attempt
+  // across Cloudflare locations and across full/range retries. If the binding
+  // is unavailable, use the origin rather than risking another mirror attempt.
+  const state = await claimOriginOnlyWindow(env, rel, routeToken);
+  if (state.originOnly) {
+    return {
+      redirectUrl: null,
+      routeLabel: state.reason === 'retry-window'
+        ? 'direct-proxy-retry'
+        : 'direct-proxy-state-unavailable',
+      attempt: state.reason === 'retry-window' ? 1 : 0,
+    };
   }
 
   for (const candidate of entry.candidates) {
@@ -279,20 +322,6 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
       ctx,
     );
     if (ok) {
-      if (retryKey) {
-        try {
-          await cache.put(
-            retryKey,
-            new Response('retry-window', {
-              status: 200,
-              headers: {
-                'content-type': 'text/plain; charset=utf-8',
-                'cache-control': `public, max-age=${CDN_RETRY_WINDOW_SECONDS}`,
-              },
-            }),
-          );
-        } catch (_) {}
-      }
       return {
         redirectUrl: candidate.url,
         routeLabel: isResume ? `${candidate.name}-range-302` : `${candidate.name}-302`,
@@ -306,6 +335,57 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
     routeLabel: 'direct-proxy-fallback',
     attempt: 0,
   };
+}
+
+export class CdnRetryState extends DurableObject {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (request.method !== 'POST' || url.pathname !== '/claim') {
+      return new Response('Not found', { status: 404 });
+    }
+
+    let mode;
+    let expiresAt;
+    try {
+      await this.ctx.storage.transaction(async (txn) => {
+        const now = Date.now();
+        const currentUntil = await txn.get('originOnlyUntil');
+        if (Number.isFinite(currentUntil) && currentUntil > now) {
+          mode = 'origin';
+          expiresAt = currentUntil;
+          return;
+        }
+
+        mode = 'mirror';
+        expiresAt = now + CDN_RETRY_WINDOW_SECONDS * 1000;
+        await txn.put('originOnlyUntil', expiresAt);
+      });
+
+      if (mode === 'mirror') await this.ctx.storage.setAlarm(expiresAt);
+      return Response.json({ mode });
+    } catch (_) {
+      return new Response('Retry state unavailable', { status: 503 });
+    }
+  }
+
+  async alarm() {
+    let nextAlarm = null;
+    await this.ctx.storage.transaction(async (txn) => {
+      const expiresAt = await txn.get('originOnlyUntil');
+      if (!Number.isFinite(expiresAt)) {
+        return;
+      }
+      if (expiresAt <= Date.now()) {
+        await txn.delete('originOnlyUntil');
+        return;
+      }
+      nextAlarm = expiresAt;
+    });
+
+    // The firing alarm is already cleared by the platform. Never delete an
+    // alarm here: a concurrent claim may have just scheduled a newer expiry.
+    if (nextAlarm !== null) await this.ctx.storage.setAlarm(nextAlarm);
+  }
 }
 
 async function handlePatchCdn(request, url, env, ctx) {
