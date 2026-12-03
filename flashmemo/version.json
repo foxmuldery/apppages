@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4150,
+  "buildNumber": 4152,
   "channel": "beta",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-release.apk",
-  "sha256": "8887fdd78722183d802e121da62ed21e502cc68711da55b9eddb815ed9fe27c5",
-  "size": 209522448,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4150/app-ota-lite.apk",
-  "liteSha256": "fe3c721a6e2758dcdb3dc5f144b09840923360fbbfc1f354fae0cccd9074e627",
-  "liteSize": 49353644,
-  "publishedAt": "2026-11-30T12:15:38+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4152/app-release.apk",
+  "sha256": "3d017bd96197b398de71f2969746e9065d553bff46cff4d27b701ae4811f3eb1",
+  "size": 209535276,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4152/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4152/app-ota-lite.apk",
+  "liteSha256": "499ef89205dfda815d1c48ecd7257d86006f7d49c8098014de907a33f17ad197",
+  "liteSize": 49365956,
+  "publishedAt": "2026-12-03T09:57:48+08:00",
   "forceUpdate": false,
-  "releaseNotes": "修复体验更新在 Wi‑Fi 与移动网络间切换后停住的问题。回到 App 后会自动重试，并在可用时通过备用源接着下载。\n录音保存与原声回听更稳定，桌面新增可直接查看最近记录的笔记本小组件。"
+  "releaseNotes": "录音保存遇到写盘或入库失败时，可以重试同一条录音。重新打开应用时会找回已经落盘的原声，避免把同一段录音存成两条。\n\n整理页把标签、地点、提醒和 AI 整理排得更紧凑，空配图按钮缩小，留出更多正文空间。「桌面小组件」在「设置 → 功能」里展开；设计博物馆和隐私锁舱分别位于「外观」和「Pro → 隐私」。\n\n首次安装请选择全量包。已经安装并保留离线识别模型的用户可使用轻量升级包覆盖更新。"
 }
