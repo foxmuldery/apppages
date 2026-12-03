@@ -368,18 +368,18 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, context) 
   const rawRouteToken = url.searchParams.get(ROUTE_TOKEN_PARAM);
   const routeToken =
     rawRouteToken && ROUTE_TOKEN_RE.test(rawRouteToken) ? rawRouteToken : null;
-  const range = request.headers.get('range');
-  const isResume = range !== null;
-  if (isResume && (!routeToken || !/^bytes=\d+-\d*$/i.test(range))) {
-    return { redirectUrl: null, routeLabel: 'range-direct-proxy', attempt: 0 };
+  // Checkpoints count artifact bytes. Fastly can instead range over its HTTP
+  // gzip stream when the updater follows a redirect with compression enabled.
+  if (request.headers.has('range')) {
+    return {
+      redirectUrl: null,
+      routeLabel: routeToken ? 'range-direct-proxy' : 'range-direct-proxy-no-token',
+      attempt: 0,
+    };
   }
-
-  // A resume gets its own Fastly attempt even if the initial full request failed.
-  // After one direct retry, allow the next request to try the mirror again.
-  const transfer = isResume ? 'range' : 'full';
   const retryKey = routeToken && cache
     ? new Request(
-        `${url.origin}/__edge_cdn_retry_v3?rel=${encodeURIComponent(rel)}&token=${routeToken}&transfer=${transfer}`,
+        `${url.origin}/__edge_cdn_retry_v3?rel=${encodeURIComponent(rel)}&token=${routeToken}&transfer=full`,
         { method: 'GET' },
       )
     : null;
@@ -421,7 +421,7 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, context) 
       }
       return {
         redirectUrl: candidate.url,
-        routeLabel: isResume ? `${candidate.name}-range-302` : `${candidate.name}-302`,
+        routeLabel: `${candidate.name}-302`,
         attempt: 0,
       };
     }
@@ -462,7 +462,7 @@ export async function onRequest(context) {
 
     const isConditionalOrRange = hasConditionalOrRangeHeaders(request.headers);
     const url = new URL(request.url);
-    const canonicalUrl = `${url.origin}${url.pathname}`;
+    const canonicalUrl = `${url.origin}${url.pathname}?representation=identity-v1`;
     const cache = typeof caches !== 'undefined' ? caches.default : null;
     const rel = segments.slice(2).join('/');
     const route = await resolveCdnMirrorRedirect(
@@ -509,6 +509,7 @@ export async function onRequest(context) {
       'user-agent',
       request.headers.get('user-agent') || 'shorebird-proxy/1.0',
     );
+    cdnHeaders.set('accept-encoding', 'identity');
     for (const name of CONDITIONAL_OR_RANGE_HEADERS) {
       const val = request.headers.get(name);
       if (val) cdnHeaders.set(name, val);
@@ -557,6 +558,11 @@ export async function onRequest(context) {
       );
     }
 
+    const encoding = cdnRes.headers.get('content-encoding');
+    if (cdnRes.ok && encoding && encoding.toLowerCase() !== 'identity') {
+      cdnRes.body?.cancel().catch(() => {});
+      return jsonResponse({ error: 'Upstream patch representation is encoded' }, 502);
+    }
     const outHeaders = new Headers();
     outHeaders.set(
       'content-type',
@@ -584,13 +590,13 @@ export async function onRequest(context) {
       expectedLength !== null;
 
     if (isConfirmedComplete200) {
-      outHeaders.set('cache-control', 'public, max-age=31536000, immutable');
+      outHeaders.set('cache-control', 'public, max-age=31536000, immutable, no-transform');
       outHeaders.set('x-patch-edge-cache', 'MISS');
     } else {
       outHeaders.set(
         'cache-control',
         cdnRes.status === 206 || cdnRes.status === 304 || isConditionalOrRange
-          ? 'private, no-store'
+          ? 'private, no-store, no-transform'
           : 'no-store',
       );
       outHeaders.set('x-patch-edge-cache', 'BYPASS');

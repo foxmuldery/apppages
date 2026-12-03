@@ -401,7 +401,7 @@ test('retry claim follows the client across edge caches and full/range transfers
   );
   await rangeCtx.flush();
   assert.equal(rangeRetry.status, 206);
-  assert.equal(rangeRetry.headers.get('x-patch-mirror-route'), 'direct-proxy-retry');
+  assert.equal(rangeRetry.headers.get('x-patch-mirror-route'), 'range-direct-proxy');
   assert.equal(rangeRetry.headers.get('content-range'), 'bytes 1024-1026/2578441');
   assert.equal(proxiedRange, 'bytes=1024-1026');
 
@@ -413,6 +413,59 @@ test('retry claim follows the client across edge caches and full/range transfers
   assert.equal(mirrorProbes, 1);
   assert.equal(originCalls, 2);
 });
+
+const { onRequest: pagesPatch } = await import('../../functions/api/v1/patches/[[path]].js');
+for (const [surface, serve] of [
+  ['Worker', (request, env, ctx) => worker.fetch(request, env, ctx)],
+  ['Pages', (request, env, ctx) => pagesPatch({
+    request, env, waitUntil: ctx.waitUntil,
+    params: { path: ['cdn', APP_ID, 'android', 'aarch64', '854802', 'dlc.vmcode'] },
+  })],
+]) {
+  test(`${surface} resumes original bytes for a gzip-capable client at a new edge`, async () => {
+    const bytes = Uint8Array.of(0x28, 0xb5, 0x2f, 0xfd, 10, 20, 30, 40);
+    const url = `${STABLE_CDN_DL}?route_token=${'4'.repeat(64)}`;
+    const env = { CDN_RETRY_STATE: createMemoryDurableObjectNamespace() };
+    const output = [];
+    for (const [start, end] of [[0, 3], [4, 7]]) {
+      globalThis.caches = { default: createMemoryCache() };
+      globalThis.fetch = async (target, init) => {
+        assert.equal(String(target), UPSTREAM_DL);
+        const headers = new Headers(init.headers);
+        assert.equal(headers.get('accept-encoding'), 'identity');
+        assert.equal(headers.get('range'), `bytes=${start}-${end}`);
+        return new Response(bytes.slice(start, end + 1), {
+          status: 206,
+          headers: { 'content-range': `bytes ${start}-${end}/8`, 'content-length': '4' },
+        });
+      };
+      const ctx = makeCtx();
+      const response = await serve(makeCdnReq(url, {
+        range: `bytes=${start}-${end}`, 'accept-encoding': 'gzip',
+      }), env, ctx);
+      await ctx.flush();
+      assert.equal(response.status, 206);
+      assert.equal(response.headers.get('content-encoding'), null);
+      assert.equal(response.headers.get('content-range'), `bytes ${start}-${end}/8`);
+      assert.match(response.headers.get('cache-control'), /no-transform/);
+      output.push(...new Uint8Array(await response.arrayBuffer()));
+    }
+    assert.deepEqual(Uint8Array.from(output), bytes);
+  });
+
+  test(`${surface} rejects an encoded upstream range without caching its bytes`, async () => {
+    const cache = createMemoryCache();
+    globalThis.caches = { default: cache };
+    globalThis.fetch = async () => new Response('encoded', {
+      status: 206, headers: { 'content-encoding': 'gzip', 'content-range': 'bytes 4-10/30' },
+    });
+    const ctx = makeCtx();
+    const response = await serve(makeCdnReq(STABLE_CDN_DL, { range: 'bytes=4-10' }), {}, ctx);
+    await ctx.flush();
+    assert.equal(response.status, 502);
+    assert.equal(cache.store.size, 0);
+  });
+}
 
 test('retry state is isolated by artifact even when a token is reused', async () => {
   globalThis.caches = { default: createMemoryCache() };

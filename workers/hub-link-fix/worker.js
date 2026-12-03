@@ -330,18 +330,19 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
   const rawRouteToken = url.searchParams.get(ROUTE_TOKEN_PARAM);
   const routeToken =
     rawRouteToken && ROUTE_TOKEN_RE.test(rawRouteToken) ? rawRouteToken : null;
-  const range = request.headers.get('range');
-  const isResume = range !== null;
-  if (!routeToken) {
-    return { redirectUrl: null, routeLabel: isResume ? 'range-direct-proxy-no-token' : 'direct-proxy-no-token', attempt: 0 };
+  // Checkpoints count artifact bytes. Fastly can instead range over its HTTP
+  // gzip stream when the updater follows a redirect with compression enabled.
+  if (request.headers.has('range')) {
+    return {
+      redirectUrl: null,
+      routeLabel: routeToken ? 'range-direct-proxy' : 'range-direct-proxy-no-token',
+      attempt: 0,
+    };
   }
-  if (isResume && !/^bytes=\d+-\d*$/i.test(range)) {
-    return { redirectUrl: null, routeLabel: 'range-direct-proxy', attempt: 0 };
+  if (!routeToken) {
+    return { redirectUrl: null, routeLabel: 'direct-proxy-no-token', attempt: 0 };
   }
 
-  // A strongly consistent Durable Object remembers the first Fastly attempt
-  // across Cloudflare locations and across full/range retries. If the binding
-  // is unavailable, use the origin rather than risking another mirror attempt.
   const state = await claimOriginOnlyWindow(env, rel, routeToken);
   if (state.originOnly) {
     return {
@@ -364,7 +365,7 @@ async function resolveCdnMirrorRedirect(request, url, rel, env, cache, ctx) {
     if (ok) {
       return {
         redirectUrl: candidate.url,
-        routeLabel: isResume ? `${candidate.name}-range-302` : `${candidate.name}-302`,
+        routeLabel: `${candidate.name}-302`,
         attempt: 0,
       };
     }
@@ -442,7 +443,7 @@ async function handlePatchCdn(request, url, env, ctx) {
     ? relPath.slice(`${ALLOWED_APP_ID}/`.length)
     : relPath;
   const reqRange = request.headers.get('range');
-  const canonicalUrl = `${url.origin}${url.pathname}`;
+  const canonicalUrl = `${url.origin}${url.pathname}?representation=identity-v1`;
   const cache = typeof caches !== 'undefined' ? caches.default : null;
 
   const route = await resolveCdnMirrorRedirect(
@@ -476,7 +477,7 @@ async function handlePatchCdn(request, url, env, ctx) {
 
   if (cache) {
     const cached = await cache.match(matchReq);
-    if (cached) {
+    if (cached && (!reqRange || cached.status === 206)) {
       const hitHeaders = new Headers(cached.headers);
       hitHeaders.set('cf-cache-status', 'HIT');
       hitHeaders.set('x-patch-edge-cache', 'HIT');
@@ -496,6 +497,7 @@ async function handlePatchCdn(request, url, env, ctx) {
     'user-agent',
     request.headers.get('user-agent') || 'shorebird-proxy/1.0',
   );
+  fwdHeaders.set('accept-encoding', 'identity');
   if (reqRange) fwdHeaders.set('range', reqRange);
 
   const res = await fetch(cdnUrl, {
@@ -506,6 +508,12 @@ async function handlePatchCdn(request, url, env, ctx) {
       cacheTtl: 31536000,
     },
   });
+
+  const encoding = res.headers.get('content-encoding');
+  if (res.ok && encoding && encoding.toLowerCase() !== 'identity') {
+    res.body?.cancel().catch(() => {});
+    return jsonResponse({ error: 'Upstream patch representation is encoded' }, 502);
+  }
 
   const outHeaders = new Headers();
   outHeaders.set(
@@ -522,7 +530,7 @@ async function handlePatchCdn(request, url, env, ctx) {
   );
   outHeaders.set(
     'cache-control',
-    res.ok ? 'public, max-age=31536000, immutable' : 'no-store',
+    res.ok ? 'public, max-age=31536000, immutable, no-transform' : 'no-store',
   );
   outHeaders.set('cf-cache-status', 'MISS');
   outHeaders.set('x-patch-edge-cache', 'MISS');
