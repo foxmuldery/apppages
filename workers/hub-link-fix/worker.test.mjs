@@ -626,6 +626,7 @@ for (const patch of [
   { number: 5, id: '855171', bytes: 2674982 },
   { number: 1, id: '870650', bytes: 1360226 },
   { number: 2, id: '871739', bytes: 1930832 },
+  { number: 3, id: '871958', bytes: 1923490 },
 ]) {
   test(`Patch #${patch.number} uses its verified Fastly mirror mapping`, async () => {
     const gatewayUrl = `https://apps.foxlaoy.com/api/v1/patches/cdn/${APP_ID}/android/aarch64/${patch.id}/dlc.vmcode?route_token=${String(patch.number).repeat(64)}`;

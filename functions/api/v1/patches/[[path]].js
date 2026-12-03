@@ -72,6 +72,16 @@ const FAST_CHINA_MIRRORS = {
       },
     ],
   },
+  'android/aarch64/871958/dlc.vmcode': {
+    bytes: 1923490,
+    sha256: 'b982f7bc3dede3232e6a7cebd526ae2f28b5365e99dd560b7f8940a854d650dd',
+    candidates: [
+      {
+        name: 'fastly',
+        url: 'https://fastly.jsdelivr.net/gh/foxmuldery/starcardhomepage@shorebird-871958/dlc.vmcode',
+      },
+    ],
+  },
 };
 const PATCH_CHECK_CACHE_TTL_SECONDS = 15;
 const MIRROR_PROBE_TIMEOUT_MS = 1500;
