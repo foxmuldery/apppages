@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4153,
+  "buildNumber": 4154,
   "channel": "internal",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4153/app-release.apk",
-  "sha256": "2e52111aed416ed2e6706e05619ef5bea5a72aee889161ed88697037599f3a82",
-  "size": 209564424,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4153/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4153/app-ota-lite.apk",
-  "liteSha256": "65995b8c26b31b273eb17d9c9f77041447b7031b17f42d0564c3bc9ab9ced020",
-  "liteSize": 49394628,
-  "publishedAt": "2026-12-03T22:04:48+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-release.apk",
+  "sha256": "739aaff3404c27e55be5bd6bbeab26a182f6a3981ffc5d29bce421187014a247",
+  "size": 209625944,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-ota-lite.apk",
+  "liteSha256": "f681cab7d6e604d2c55c6785e355e8800a0d243b58c8e8f68405deb77fb8a439",
+  "liteSize": 49478418,
+  "publishedAt": "2026-12-08T18:45:00+08:00",
   "forceUpdate": false,
-  "releaseNotes": "修复整理页在较矮屏幕上的排版。选词操作紧凑排列，正文有足够空间编辑。原声播放、保存和分享仍在原来的位置。"
+  "releaseNotes": "加固录音停录保存与异常恢复、校验原声 WAV 完整性，并支持详情页与列表波形点按/拖动定位回听。"
 }
