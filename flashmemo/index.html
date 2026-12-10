@@ -3167,6 +3167,74 @@
         }
       }
 
+      async function hydrateLiveReleaseState() {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+        try {
+          const resp = await fetch('https://fm-release.foxlaoy.com/v1/public', {
+            signal: controller ? controller.signal : undefined,
+            headers: { Accept: 'application/json' },
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (!data || data.ok !== true) return;
+
+          let updated = false;
+          if (
+            data.ios &&
+            data.ios.externalState === 'IN_BETA_TESTING' &&
+            typeof data.ios.displayLabel === 'string' &&
+            data.ios.displayLabel.startsWith('iOS v')
+          ) {
+            releaseState.iosPrefix = data.ios.displayLabel;
+            updated = true;
+          }
+
+          if (
+            data.android &&
+            data.android.channel === 'beta' &&
+            typeof data.android.buildNumber === 'number' &&
+            data.android.buildNumber > 0 &&
+            typeof data.android.sha256 === 'string' &&
+            /^[0-9a-f]{64}$/i.test(data.android.sha256) &&
+            typeof data.android.apkUrl === 'string' &&
+            data.android.apkUrl.startsWith('https://github.com/foxmuldery/starcardhomepage/releases/download/')
+          ) {
+            const a = data.android;
+            releaseState.version = String(a.version || releaseState.version);
+            releaseState.buildNumber = a.buildNumber;
+            releaseState.sizeLabel = String(a.sizeLabel || releaseState.sizeLabel);
+            releaseState.liteSizeLabel = String(a.liteSizeLabel || releaseState.liteSizeLabel);
+            releaseState.sha256 = a.sha256;
+
+            const mirrorFull = typeof a.mirrorApkUrl === 'string' && a.mirrorApkUrl
+              ? a.mirrorApkUrl
+              : `https://ghfast.top/${a.apkUrl}`;
+            const mirrorLite = typeof a.mirrorLiteApkUrl === 'string' && a.mirrorLiteApkUrl
+              ? a.mirrorLiteApkUrl
+              : (a.liteApkUrl ? `https://ghfast.top/${a.liteApkUrl}` : '');
+
+            const heroBtn = document.getElementById('heroAndroidMirrorBtn');
+            const mirrorBtn = document.getElementById('androidMirrorBtn');
+            const githubBtn = document.getElementById('androidGithubBtn');
+            const liteBtn = document.getElementById('androidLiteBtn');
+            if (heroBtn) heroBtn.href = mirrorFull;
+            if (mirrorBtn) mirrorBtn.href = mirrorFull;
+            if (githubBtn) githubBtn.href = a.apkUrl;
+            if (liteBtn && mirrorLite) liteBtn.href = mirrorLite;
+            updated = true;
+          }
+
+          if (updated) {
+            renderReleaseStrings();
+          }
+        } catch (_) {
+          // 静默回退至页面内置静态兜底版本号
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
       function applyLanguage(lang, persist) {
         currentLang = I18N[lang] ? lang : 'zh-CN';
         const dict = I18N[currentLang];
@@ -4066,6 +4134,7 @@
         openLightbox(target);
       };
       applyLanguage(currentLang, false);
+      hydrateLiveReleaseState();
       setHeroTheme('light', true);
       try {
         const qs = new URLSearchParams(window.location.search);
