@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4154,
+  "buildNumber": 4155,
   "channel": "internal",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-release.apk",
-  "sha256": "739aaff3404c27e55be5bd6bbeab26a182f6a3981ffc5d29bce421187014a247",
-  "size": 209625944,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4154/app-ota-lite.apk",
-  "liteSha256": "f681cab7d6e604d2c55c6785e355e8800a0d243b58c8e8f68405deb77fb8a439",
-  "liteSize": 49478418,
-  "publishedAt": "2026-12-08T18:45:00+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4155/app-release.apk",
+  "sha256": "a5a8b0eb8448f35783bddc682bdf890e0533c2c13f834cce3964a9b17e6da025",
+  "size": 208438176,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4155/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4155/app-ota-lite.apk",
+  "liteSha256": "19aba5bc804da1b6baa4bd754488d830c7699f10c5d15af0cdd5b86fd4f79a03",
+  "liteSize": 48269372,
+  "publishedAt": "2026-12-10T14:08:08+08:00",
   "forceUpdate": false,
-  "releaseNotes": "加固录音停录保存与异常恢复、校验原声 WAV 完整性，并支持详情页与列表波形点按/拖动定位回听。"
+  "releaseNotes": "三档自适应流畅引擎（设置→系统可切换自动/流畅优先/完整质感）、录音存储提速至520ms并更名为存储中、大爆炸精简并支持默认按下点击弹起删词与光标落位、Pro默认公测无感（7连击隐藏测试栏）及全量去商标合规。"
 }
