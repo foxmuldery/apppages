@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F6F2E9">
+  <title>Technical Support &amp; FAQ — My Orchid Archive (我的兰园)</title>
+  <meta name="description" content="Technical support, practical FAQ, .orchidpass guide, JSON backup instructions, and open-source botanical attributions for My Orchid Archive (我的兰园).">
+  <style>
+    :root {
+      --bg-paper: #F6F2E9;
+      --bg-vellum: #FBF9F4;
+      --bg-plate: #EFEADF;
+      --ink-jade: #16382B;
+      --ink-muted: #3D5248;
+      --ink-label: #586960;
+      --gilt: #9E7F47;
+      --gilt-ink: #72592B;
+      --hairline: rgba(22, 56, 43, 0.12);
+      --hairline-strong: rgba(22, 56, 43, 0.22);
+      --gilt-line: rgba(158, 127, 71, 0.34);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Hiragino Mincho ProN', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --max-w: 1080px;
+      --prose-w: 880px;
+    }
+
+    html[lang="zh-Hans"] {
+      --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+    html[lang="zh-Hant"] {
+      --font-serif: 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans CNS', 'Microsoft JhengHei', sans-serif;
+    }
+    html[lang="ja"] {
+      --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'Hiragino Sans', 'Yu Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-jade);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(158, 127, 71, 0.055) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(22, 56, 43, 0.04) 0%, transparent 40%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; border-radius: 3px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      padding: 10px 16px;
+      z-index: 100;
+      font-size: 14px;
+    }
+    .skip-link:focus { left: 16px; top: 16px; }
+
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    .prose-container { width: 100%; max-width: var(--prose-w); margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 242, 233, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+    .brand-seal {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--gilt-line); background: var(--bg-vellum);
+      display: grid; place-items: center; color: var(--ink-jade); flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title { font-family: var(--font-serif); font-size: 18px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-jade); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gilt-ink); margin-top: 2px; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+      font-size: 14px; font-weight: 500; color: var(--ink-muted); border-radius: var(--radius-sm);
+      transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out); cursor: pointer;
+    }
+    .nav-link:hover { color: var(--ink-jade); background: rgba(22, 56, 43, 0.05); }
+    .nav-link[aria-current="page"] { color: var(--ink-jade); background: rgba(22, 56, 43, 0.07); font-weight: 600; }
+
+    .lang-wrap { position: relative; display: inline-flex; align-items: center; }
+    .lang-icon { position: absolute; left: 11px; pointer-events: none; color: var(--gilt-ink); display: inline-flex; }
+    .lang-chevron { position: absolute; right: 9px; pointer-events: none; color: var(--ink-muted); display: inline-flex; }
+    .lang-select {
+      appearance: none; -webkit-appearance: none;
+      background: var(--bg-vellum); border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm);
+      color: var(--ink-jade); font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      min-height: 40px; padding: 0 30px 0 32px; cursor: pointer;
+      transition: border-color 180ms var(--ease-out);
+    }
+    .lang-select:hover { border-color: var(--gilt); }
+
+    /* Hero */
+    .page-head {
+      padding: 48px 0 38px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gilt-ink); padding-bottom: 8px; border-bottom: 1px solid var(--gilt-line); margin-bottom: 18px;
+    }
+
+    .page-head h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.18;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: var(--ink-jade);
+    }
+
+    /* Sections */
+    .support-section {
+      padding: 44px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .support-section:last-child {
+      border-bottom: none;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      margin-bottom: 8px;
+    }
+
+    .support-section h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 30px);
+      line-height: 1.25;
+      margin: 0 0 22px;
+      color: var(--ink-jade);
+    }
+
+    /* Contact Card */
+    .contact-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .contact-card h3 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      margin: 0 0 8px;
+      color: var(--ink-jade);
+    }
+
+    .contact-card p {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      border: 1px solid var(--ink-jade);
+    }
+    .btn-primary:hover { background: #1F4B3A; border-color: #1F4B3A; }
+
+    .btn-secondary {
+      background: var(--bg-paper);
+      color: var(--ink-jade);
+      border: 1px solid var(--hairline-strong);
+    }
+    .btn-secondary:hover { border-color: var(--gilt); background: #FFFDF9; }
+
+    .support-meta-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .support-meta-box dl {
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .support-meta-box dt {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      margin-bottom: 2px;
+    }
+
+    .support-meta-box dd {
+      margin: 0;
+      color: var(--ink-jade);
+      font-weight: 500;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 180ms var(--ease-out);
+    }
+
+    details.faq-item[open] {
+      border-color: var(--gilt-line);
+    }
+
+    details.faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      min-height: 56px;
+      cursor: pointer;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-jade);
+      user-select: none;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-chevron {
+      flex-shrink: 0;
+      color: var(--gilt-ink);
+      transition: transform 200ms var(--ease-out);
+      display: inline-flex;
+    }
+
+    details.faq-item[open] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-body {
+      padding: 0 22px 20px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 16px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .faq-body p {
+      margin: 0 0 10px;
+    }
+
+    .faq-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .faq-inline-link {
+      color: var(--ink-jade);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Attributions */
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .attr-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .attr-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .attr-card h3 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      margin: 0;
+      color: var(--ink-jade);
+      line-height: 1.35;
+    }
+
+    .license-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--bg-plate);
+      border: 1px solid var(--gilt-line);
+      color: var(--gilt-ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .attr-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0 44px;
+      font-size: 13.5px;
+      color: var(--ink-label);
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-nav a { color: var(--ink-muted); transition: color 180ms var(--ease-out); }
+    .footer-nav a:hover { color: var(--ink-jade); text-decoration: underline; text-underline-offset: 4px; }
+
+    @media (max-width: 740px) {
+      .contact-card,
+      .attr-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container, .prose-container { padding: 0 18px; }
+      .page-head { padding: 34px 0 28px; }
+      .contact-card { padding: 20px 18px; }
+      details.faq-item summary { padding: 16px 18px; font-size: 16.5px; }
+      .faq-body { padding: 14px 18px 18px; }
+      .nav-link { padding: 0 9px; font-size: 13.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="My Orchid Archive Home">
+        <span class="brand-seal" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
+            <circle cx="12" cy="8" r="2" />
+            <path d="M12 10v12" />
+            <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5" />
+            <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="brand_name">My Orchid Archive</span>
+          <span class="brand-sub" data-i18n="brand_sub">HERBARIUM &amp; BLOOM LEDGER</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link" href="./index.html" data-i18n="nav_home">Overview</a>
+          <a class="nav-link" href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+          <a class="nav-link" href="./support.html" aria-current="page" data-i18n="nav_support">Support</a>
+        </nav>
+
+        <div class="lang-wrap">
+          <span class="lang-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />
+            </svg>
+          </span>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="zh-Hans">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+          </select>
+          <span class="lang-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="prose-container">
+        <div class="kicker" data-i18n="kicker">CURATOR ASSISTANCE · PRACTICAL GUIDES · ATTRIBUTIONS</div>
+        <h1 data-i18n="h1">Technical Support &amp; FAQ</h1>
+        <p style="margin: 0; color: var(--ink-muted); font-size: 16.5px;" data-i18n="subtitle">
+          Direct support from the developer, practical workflows for offline OCR, .orchidpass transfers, JSON backups, and full botanical data &amp; open-source credits.
+        </p>
+      </div>
+    </section>
+
+    <section class="support-section">
+      <div class="prose-container">
+        <div class="sec-kicker" data-i18n="c_kicker">01 — DIRECT CONTACT</div>
+        <h2 data-i18n="c_title">Reach the Developer</h2>
+
+        <div class="contact-card">
+          <div>
+            <h3 data-i18n="c_card_t">Email Support</h3>
+            <p data-i18n="c_card_d">
+              Have a question about archiving, botanical taxonomy aliases, .orchidpass transfers, or bug reports? Write directly to Zhe Yuan—no bots or ticket queues.
+            </p>
+            <div class="action-row">
+              <a class="btn btn-primary" href="mailto:foxmuldery@hotmail.com?subject=My%20Orchid%20Archive%20Support">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" />
+                </svg>
+                <span data-i18n="c_btn_mail">Email foxmuldery@hotmail.com</span>
+              </a>
+              <button type="button" class="btn btn-secondary" id="copy-email-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span data-i18n="btn_copy">Copy Address</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="support-meta-box">
+            <dl>
+              <div>
+                <dt data-i18n="m_resp_k">EXPECTED RESPONSE WINDOW</dt>
+                <dd data-i18n="m_resp_v">Within 24–48 business hours</dd>
+              </div>
+              <div>
+                <dt data-i18n="m_lang_k">SUPPORT LANGUAGES</dt>
+                <dd data-i18n="m_lang_v">English, 中文 (简体 / 繁體)</dd>
+              </div>
+              <div>
+                <dt data-i18n="m_tip_k">HELPFUL DETAILS TO INCLUDE</dt>
+                <dd data-i18n="m_tip_v">iOS version, app version, and brief steps to reproduce (no account ID needed).</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="support-section">
+      <div class="prose-container">
+        <div class="sec-kicker" data-i18n="f_kicker">02 — FREQUENTLY ASKED QUESTIONS</div>
+        <h2 data-i18n="f_title">Common Questions &amp; Workflows</h2>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span data-i18n="q1_t">How does offline OCR work for plant tags and order screenshots?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="q1_a">
+                My Orchid Archive bundles Apple Vision and an offline CoreML PaddleOCR PP-OCRv5 Mobile model directly inside the app. Tap the "+" button to photograph a nursery plant tag or pick an e-commerce order screenshot from your Photo Library. All text recognition and cultivar matching run 100% locally on your iPhone—even in airplane mode or inside a greenhouse with no cellular signal. For best results, keep plastic tags flat under even light and avoid harsh glare.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="q2_t">How do I import or open a .orchidpass specimen handover file from AirDrop, WeChat, or Files?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="q2_a">
+                When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose "My Orchid Archive" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap "Open in Other App", and select "My Orchid Archive". You can also import directly from inside the app under Settings -> Import Handover Archive (.orchidpass). The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="q3_t">How do I back up and restore my orchid archive via JSON?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="q3_a">
+                Because My Orchid Archive uses zero developer servers, regular local backups keep your collection safe when switching iPhones. Open Settings -> Backup &amp; Restore -> Export Local JSON Backup to generate a SHA-256 integrity-verified archive and save it to iCloud Drive, On My iPhone (Files), or your Mac. On a new device, open Settings -> Backup &amp; Restore -> Restore from JSON Backup and select that file; the app validates its SHA-256 checksum before restoring your collection.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="q4_t">How do blind-box and unlabelled (NOID) orchids work?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="q4_a">
+                Use the dedicated Blind-Box / NOID quick-entry option when logging a mystery seedling or lost-tag plant so it is never forced into an inaccurate cultivar match. NOID plants have their own filter in your collection list and will not merge with confirmed cultivars. When your orchid finally opens its first bloom, use the First-Bloom Reveal flow to either confirm its identified cultivar name or keep it as a NOID with a custom pet name and set your live bloom photo as its cover.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="q5_t">How do I switch among the 24 supported languages?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="q5_a">
+                My Orchid Archive automatically matches your iPhone's preferred language across 24 localized languages (Simplified &amp; Traditional Chinese, English, Japanese, Korean, Thai, German, French, Dutch, Italian, Spanish, Portuguese [PT &amp; BR], Greek, Swedish, Danish, Norwegian Bokmal, Finnish, Polish, Czech, Hungarian, Romanian, Russian, and Ukrainian). To set an app-specific language independent of iOS, open iOS Settings -> Apps -> My Orchid Archive -> Language and pick any of the 24 languages.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="q6_t">Are my purchase prices, seller details, or photo GPS coordinates ever shared?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                <span data-i18n="q6_a">Never. Purchase price, seller, order number, location, and private notes are strictly excluded from public previews, .orchidpass handover files, and CSV exports, and all image EXIF GPS metadata is automatically stripped prior to export.</span>
+                <a class="faq-inline-link" href="./privacy.html" data-i18n="q6_link">Read full Privacy Policy</a>
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="support-section">
+      <div class="prose-container">
+        <div class="sec-kicker" data-i18n="a_kicker">03 — COLOPHON &amp; LICENSES</div>
+        <h2 data-i18n="a_title">Open-Source &amp; Botanical Data Attributions</h2>
+
+        <div class="attr-grid">
+          <article class="attr-card">
+            <div class="attr-top">
+              <h3>Royal Botanic Gardens, Kew — World Checklist of Vascular Plants (WCVP)</h3>
+              <span class="license-badge">CC BY 4.0</span>
+            </div>
+            <p data-i18n="attr1_d">
+              Botanical genus, species, and orchid taxonomy reference data derived from the World Checklist of Vascular Plants (WCVP), published by the Royal Botanic Gardens, Kew under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <div class="attr-top">
+              <h3>Noto Serif SC</h3>
+              <span class="license-badge">SIL OFL 1.1</span>
+            </div>
+            <p data-i18n="attr2_d">
+              Editorial Chinese serif typography bundled for collector share cards and A4 Growth Dossier PDFs, licensed under the SIL Open Font License, Version 1.1.
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <div class="attr-top">
+              <h3>PaddleOCR PP-OCRv5 Mobile</h3>
+              <span class="license-badge">Apache-2.0</span>
+            </div>
+            <p data-i18n="attr3_d">
+              On-device optical character recognition model converted to CoreML for offline plant tag and order screenshot parsing, licensed under the Apache License, Version 2.0.
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <div class="attr-top">
+              <h3>Mixkit Royalty-Free Sound Effects</h3>
+              <span class="license-badge">Mixkit Free License</span>
+            </div>
+            <p data-i18n="attr4_d">
+              Subtle tactile audio feedback assets sourced under the Mixkit Sound Effects Free License.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer_copy">© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved.</div>
+      <div class="footer-nav">
+        <a href="./index.html" data-i18n="nav_home">Overview</a>
+        <a href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="./support.html" data-i18n="nav_support">Technical Support</a>
+        <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var T = {
+        en: {
+          title: "Technical Support & FAQ — My Orchid Archive (我的兰园)",
+          skip: "Skip to main content",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLOOM LEDGER",
+          nav_home: "Overview",
+          nav_privacy: "Privacy Policy",
+          nav_support: "Support",
+          kicker: "CURATOR ASSISTANCE · PRACTICAL GUIDES · ATTRIBUTIONS",
+          h1: "Technical Support & FAQ",
+          subtitle: "Direct support from the developer, practical workflows for offline OCR, .orchidpass transfers, JSON backups, and full botanical data & open-source credits.",
+          c_kicker: "01 — DIRECT CONTACT",
+          c_title: "Reach the Developer",
+          c_card_t: "Email Support",
+          c_card_d: "Have a question about archiving, botanical taxonomy aliases, .orchidpass transfers, or bug reports? Write directly to Zhe Yuan—no bots or ticket queues.",
+          c_btn_mail: "Email foxmuldery@hotmail.com",
+          btn_copy: "Copy Address",
+          btn_copied: "Copied",
+          m_resp_k: "EXPECTED RESPONSE WINDOW",
+          m_resp_v: "Within 24–48 business hours",
+          m_lang_k: "SUPPORT LANGUAGES",
+          m_lang_v: "English, 中文 (简体 / 繁體)",
+          m_tip_k: "HELPFUL DETAILS TO INCLUDE",
+          m_tip_v: "iOS version, app version, and brief steps to reproduce (no account ID needed).",
+          f_kicker: "02 — FREQUENTLY ASKED QUESTIONS",
+          f_title: "Common Questions & Workflows",
+          q1_t: "How does offline OCR work for plant tags and order screenshots?",
+          q1_a: "My Orchid Archive bundles Apple Vision and an offline CoreML PaddleOCR PP-OCRv5 Mobile model directly inside the app. Tap the \"+\" button to photograph a nursery plant tag or pick an e-commerce order screenshot from your Photo Library. All text recognition and cultivar matching run 100% locally on your iPhone—even in airplane mode or inside a greenhouse with no cellular signal. For best results, keep plastic tags flat under even light and avoid harsh glare.",
+          q2_t: "How do I import or open a .orchidpass specimen handover file from AirDrop, WeChat, or Files?",
+          q2_a: "When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose \"My Orchid Archive\" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap \"Open in Other App\", and select \"My Orchid Archive\". You can also import directly from inside the app under Settings -> Import Handover Archive (.orchidpass). The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.",
+          q3_t: "How do I back up and restore my orchid archive via JSON?",
+          q3_a: "Because My Orchid Archive uses zero developer servers, regular local backups keep your collection safe when switching iPhones. Open Settings -> Backup & Restore -> Export Local JSON Backup to generate a SHA-256 integrity-verified archive and save it to iCloud Drive, On My iPhone (Files), or your Mac. On a new device, open Settings -> Backup & Restore -> Restore from JSON Backup and select that file; the app validates its SHA-256 checksum before restoring your collection.",
+          q4_t: "How do blind-box and unlabelled (NOID) orchids work?",
+          q4_a: "Use the dedicated Blind-Box / NOID quick-entry option when logging a mystery seedling or lost-tag plant so it is never forced into an inaccurate cultivar match. NOID plants have their own filter in your collection list and will not merge with confirmed cultivars. When your orchid finally opens its first bloom, use the First-Bloom Reveal flow to either confirm its identified cultivar name or keep it as a NOID with a custom pet name and set your live bloom photo as its cover.",
+          q5_t: "How do I switch among the 24 supported languages?",
+          q5_a: "My Orchid Archive automatically matches your iPhone's preferred language across 24 localized languages (Simplified & Traditional Chinese, English, Japanese, Korean, Thai, German, French, Dutch, Italian, Spanish, Portuguese [PT & BR], Greek, Swedish, Danish, Norwegian Bokmal, Finnish, Polish, Czech, Hungarian, Romanian, Russian, and Ukrainian). To set an app-specific language independent of iOS, open iOS Settings -> Apps -> My Orchid Archive -> Language and pick any of the 24 languages.",
+          q6_t: "Are my purchase prices, seller details, or photo GPS coordinates ever shared?",
+          q6_a: "Never. Purchase price, seller, order number, location, and private notes are strictly excluded from public previews, .orchidpass handover files, and CSV exports, and all image EXIF GPS metadata is automatically stripped prior to export.",
+          q6_link: "Read full Privacy Policy",
+          a_kicker: "03 — COLOPHON & LICENSES",
+          a_title: "Open-Source & Botanical Data Attributions",
+          attr1_d: "Botanical genus, species, and orchid taxonomy reference data derived from the World Checklist of Vascular Plants (WCVP), published by the Royal Botanic Gardens, Kew under the Creative Commons Attribution 4.0 International License (CC BY 4.0).",
+          attr2_d: "Editorial Chinese serif typography bundled for collector share cards and A4 Growth Dossier PDFs, licensed under the SIL Open Font License, Version 1.1.",
+          attr3_d: "On-device optical character recognition model converted to CoreML for offline plant tag and order screenshot parsing, licensed under the Apache License, Version 2.0.",
+          attr4_d: "Subtle tactile audio feedback assets sourced under the Mixkit Sound Effects Free License.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        "zh-Hans": {
+          title: "技术支持与常见问题 — 我的兰园 (My Orchid Archive)",
+          skip: "跳至正文",
+          brand_name: "我的兰园",
+          brand_sub: "MY ORCHID ARCHIVE · 植物标本志",
+          nav_home: "概览",
+          nav_privacy: "隐私政策",
+          nav_support: "技术支持",
+          kicker: "开发者直连支持 · 实用指南 · 开源与植物学致谢",
+          h1: "技术支持与常见问题",
+          subtitle: "开发者直接邮件响应、端侧离线 OCR 识别技巧、.orchidpass 移交包导入、JSON 备份恢复指南，以及完整开源与植物学数据许可声明。",
+          c_kicker: "01 — 联系开发者",
+          c_title: "直接邮件支持",
+          c_card_t: "技术支持邮箱",
+          c_card_d: "无论是建档问题、品种俗名补充建议、.orchidpass 移交问题还是 Bug 反馈，都欢迎直接发送邮件给开发者 Zhe Yuan，无机器人客服中转。",
+          c_btn_mail: "发送邮件至 foxmuldery@hotmail.com",
+          btn_copy: "复制邮箱",
+          btn_copied: "已复制",
+          m_resp_k: "预计回复时效",
+          m_resp_v: "通常 24–48 个工作小时内回复",
+          m_lang_k: "支持沟通语言",
+          m_lang_v: "中文（简体 / 繁體）、English",
+          m_tip_k: "来信建议附带信息",
+          m_tip_v: "iOS 系统版本、应用版本号及简要复现步骤（本应用无账号，无需提供任何 ID）。",
+          f_kicker: "02 — 常见问题",
+          f_title: "高频问题与操作指南",
+          q1_t: "端侧离线 OCR 如何识别花牌标签与网购订单截图？",
+          q1_a: "《我的兰园》在应用内集成了 Apple Vision 与本地 CoreML 版 PaddleOCR PP-OCRv5 Mobile 模型。点击首页「+」即可直接拍摄兰园花牌，或从相册选取淘宝/微信/微店等订单截图，全部文字识别与品种匹配均在您的 iPhone 端侧 100% 离线完成——即便在无信号的阳台、花房或飞行模式下也可顺畅使用。拍摄花牌时建议光线均匀、尽量放平以减少塑料牌反光。",
+          q2_t: "如何打开或导入通过隔空投送（AirDrop）、微信或「文件」收到的 .orchidpass 移交档案包？",
+          q2_a: "当兰友发来 .orchidpass 单株移交档案包时：若通过隔空投送（AirDrop）或 iOS「文件」接收，直接点击该文件即可自动拉起《我的兰园》并进入预览导入页；若通过微信接收，点击该文件后选择右上角「用其他应用打开」→ 选择「我的兰园」即可；您也可以随时在应用内「设置 → 导入兰友移交档案（.orchidpass）」手动选取文件。导入前系统会自动完成 SHA-256 防篡改校验，安全载入分株信息与母本历史开品参考。",
+          q3_t: "如何通过 JSON 进行完整备份与换机恢复？",
+          q3_a: "由于《我的兰园》完全不设云端服务器，换机或定期存档时推荐导出本地备份：进入应用「设置 → 备份与恢复 → 导出本地 JSON 备份」，系统会生成带 SHA-256 完整性校验的完整档案包，您可保存至个人 iCloud 云盘、「我的 iPhone」文件目录或隔空投送至 Mac。在全新 iPhone 上安装后，前往「设置 → 备份与恢复 → 从 JSON 恢复」选择该文件，校验通过后即可完整还原整个兰园。",
+          q4_t: "盲盒兰与无牌兰（NOID）如何建档与开盒转正？",
+          q4_a: "入园时选择「盲盒兰 / 无牌兰（NOID）」快捷入口，即可一键建档并彻底避免被强制误匹配成错误品种。在兰园列表中，NOID 植株拥有独立筛选分组且不会与已确认品种混并。待日后首花绽放开盒时，点击「初花开盒」即可在两条路径间自由选择：① 确认已查明的正式品种名；或 ② 保持 NOID 身份、为它起一个专属爱称，并将初花实拍设为封面。",
+          q5_t: "如何在 24 种支持语言之间自由切换？",
+          q5_a: "《我的兰园》会自动跟随您的 iPhone 系统首选语言，完整支持全球 24 种语言（简体中文、繁体中文、英语、日语、韩语、泰语、德语、法语、荷兰语、意大利语、西班牙语、葡萄牙语[欧/巴]、希腊语、瑞典语、丹麦语、挪威语、芬兰语、波兰语、捷克语、匈牙利语、罗马尼亚语、俄语、乌克兰语）。若希望仅为本应用单独指定语言，请打开 iOS「设置 → App → 我的兰园 → 语言」即可随时切换。",
+          q6_t: "分享或导出时，我的购入价格、卖家或照片 GPS 定位会泄露吗？",
+          q6_a: "绝不会。购入价格、卖家、订单号、购入位置与私密备注被硬性排除在公开预览、.orchidpass 移交包及 CSV 摘要之外；同时，所有分享卡片、.orchidpass 与 PDF 中嵌入的图片在导出前都会自动剥离 EXIF GPS 坐标元数据。",
+          q6_link: "查看完整隐私政策",
+          a_kicker: "03 — 版权声明与数据许可",
+          a_title: "开源组件与植物学数据致谢",
+          attr1_d: "兰科属种与分类学权威参考数据源自英国皇家植物园邱园（Royal Botanic Gardens, Kew）发布的《世界维管植物名录》（WCVP），遵循知识共享署名 4.0 国际许可协议（CC BY 4.0）。",
+          attr2_d: "用于典藏分享卡片与 A4 成长履历 PDF 排版的思源宋体（Noto Serif SC），遵循 SIL 开放字体许可证 1.1（SIL Open Font License 1.1）。",
+          attr3_d: "转换为 CoreML 格式供端侧离线花牌与订单截图识别使用的轻量化文字识别模型，遵循 Apache License 2.0 开源协议。",
+          attr4_d: "应用内克制的物理交互音效素材，遵循 Mixkit 免版税免费音效许可协议（Mixkit Sound Effects Free License）。",
+          footer_copy: "© 2026 Zhe Yuan · 我的兰园 (My Orchid Archive). 保留所有权利。"
+        },
+        "zh-Hant": {
+          title: "技術支援與常見問題 — 我的蘭園 (My Orchid Archive)",
+          skip: "跳至主要內容",
+          brand_name: "我的蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本誌",
+          nav_home: "概覽",
+          nav_privacy: "隱私政策",
+          nav_support: "技術支援",
+          kicker: "開發者直連支援 · 實用指南 · 開源與植物學致謝",
+          h1: "技術支援與常見問題",
+          subtitle: "開發者直接郵件回應、離線 OCR 辨識技巧、.orchidpass 移交檔匯入、JSON 備份還原教學，以及完整開源與植物學資料授權聲明。",
+          c_kicker: "01 — 聯絡開發者",
+          c_title: "直接郵件支援",
+          c_card_t: "技術支援信箱",
+          c_card_d: "若您對建檔操作、品種別名補充、.orchidpass 移交或問題回報有任何需求，請直接寄信給開發者 Zhe Yuan。",
+          c_btn_mail: "寄信至 foxmuldery@hotmail.com",
+          btn_copy: "複製信箱",
+          btn_copied: "已複製",
+          m_resp_k: "預計回覆時間",
+          m_resp_v: "通常 24–48 個工作小時內回覆",
+          m_lang_k: "支援溝通語言",
+          m_lang_v: "中文（繁體 / 简体）、English",
+          m_tip_k: "來信建議附上",
+          m_tip_v: "iOS 版本、App 版本與簡要重現步驟（無帳號設計，無須提供 ID）。",
+          f_kicker: "02 — 常見問題",
+          f_title: "操作指南與常見疑問",
+          q1_t: "離線 OCR 如何辨識花牌標籤與訂單截圖？",
+          q1_a: "《我的蘭園》內建 Apple Vision 與離線 CoreML 版 PaddleOCR PP-OCRv5 Mobile 模型。點擊「+」即可拍攝花牌或從相簿匯入網購訂單截圖，所有文字辨識與品種比對皆在 iPhone 本機 100% 離線完成，即使在無網路的花房或飛航模式皆可使用。拍攝花牌時建議光線均勻並避開強反光。",
+          q2_t: "如何開啟或匯入來自 AirDrop、微信或「檔案」的 .orchidpass 移交檔案包？",
+          q2_a: "透過 AirDrop 或 iOS「檔案」收到 .orchidpass 檔案時，直接點擊即可開啟《我的蘭園》並進入匯入預覽；於微信收到檔案時，點擊後選擇「用其他 App 開啟」→「我的蘭園」；亦可於 App 內「設定 → 匯入蘭友移交檔案（.orchidpass）」選取匯入。匯入前將自動驗證 SHA-256 完整性，並帶入植株譜系與母本開品參考紀錄。",
+          q3_t: "如何透過 JSON 備份與換機還原我的蘭園？",
+          q3_a: "因本 App 不設遠端伺服器，建議定期執行本機備份：前往「設定 → 備份與還原 → 匯出本機 JSON 備份」，即可產生含 SHA-256 校驗碼的備份檔並存至 iCloud 雲碟、「檔案」或 Mac。更換新 iPhone 時，在「設定 → 備份與還原 → 從 JSON 還原」選取該檔，驗證無誤即可完整還原。",
+          q4_t: "盲盒蘭與無牌蘭（NOID）如何建檔與初花開盒？",
+          q4_a: "使用專屬「盲盒蘭／無牌蘭（NOID）」快速入園，可避免強制誤配錯誤品種。列表提供獨立 NOID 篩選且不與已確認品種混併。待初花綻放後，透過初花開盒流程可選擇「確認已查明品種」或「保留 NOID 並取專屬愛稱」，同時將初花照片設為封面。",
+          q5_t: "如何在 24 種支援語言間切換？",
+          q5_a: "《我的蘭園》會自動跟隨 iPhone 系統偏好語言，完整支援亞太、歐洲與美洲共 24 種語言。如需單獨指定 App 語言，請開啟 iOS「設定 → App → 我的蘭園 → 語言」自由切換。",
+          q6_t: "分享或匯出時，購入價格、賣家或照片 GPS 定位會被公開嗎？",
+          q6_a: "絕對不會。購入價格、賣家、訂單編號、地點與私密備註皆嚴格排除於公開預覽、.orchidpass 與 CSV 匯出之外，且所有匯出圖片皆自動移除 EXIF GPS 元資料。",
+          q6_link: "檢視完整隱私政策",
+          a_kicker: "03 — 授權與資料致謝",
+          a_title: "開源元件與植物學資料聲明",
+          attr1_d: "蘭科分類學參考資料源自英國皇家植物園邱園（Royal Botanic Gardens, Kew）之《世界維管植物名錄》（WCVP），採創用 CC 姓名標示 4.0 國際授權（CC BY 4.0）。",
+          attr2_d: "用於典藏分享卡與 A4 成長履歷 PDF 排版之思源宋體（Noto Serif SC），採 SIL Open Font License 1.1 授權。",
+          attr3_d: "轉換為 CoreML 格式供離線花牌與訂單截圖辨識之輕量文字辨識模型，採 Apache License 2.0 授權。",
+          attr4_d: "App 內細膩回饋音效素材，依 Mixkit Sound Effects Free License 授權使用。",
+          footer_copy: "© 2026 Zhe Yuan · 我的蘭園 (My Orchid Archive). 保留所有權利。"
+        },
+        ja: {
+          title: "テクニカルサポート & FAQ — My Orchid Archive（私の蘭園）",
+          skip: "本文へスキップ",
+          brand_name: "私の蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本台帳",
+          nav_home: "概要",
+          nav_privacy: "プライバシー",
+          nav_support: "サポート",
+          kicker: "開発者サポート · 使い方ガイド · オープンソース表記",
+          h1: "テクニカルサポート & FAQ",
+          subtitle: "開発者への直接メール窓口、オフライン OCR や .orchidpass 引き継ぎ、JSON バックアップの手順、ならびに植物分類データとオープンソースのクレジット表記です。",
+          c_kicker: "01 — お問い合わせ",
+          c_title: "開発者へ直接連絡",
+          c_card_t: "メールサポート",
+          c_card_d: "記録方法、品種名・別名のご提案、.orchidpass の読み込み、不具合のご報告など、開発者（Zhe Yuan）まで直接メールでお問い合わせください。",
+          c_btn_mail: "foxmuldery@hotmail.com へメール",
+          btn_copy: "アドレスをコピー",
+          btn_copied: "コピーしました",
+          m_resp_k: "返信目安",
+          m_resp_v: "通常 24〜48 営業時間以内",
+          m_lang_k: "対応言語",
+          m_lang_v: "English、中文（简体 / 繁體）",
+          m_tip_k: "ご記載いただくと助かる情報",
+          m_tip_v: "iOS バージョン、アプリバージョン、再現手順（アカウント ID は不要です）。",
+          f_kicker: "02 — よくある質問",
+          f_title: "FAQ と実践ガイド",
+          q1_t: "オフライン OCR（花札ラベル・注文スクショ読み取り）はどのように動作しますか？",
+          q1_a: "アプリ内に Apple Vision とオフライン CoreML 版 PaddleOCR PP-OCRv5 Mobile を同梱しています。「+」ボタンから栽培ラベルを撮影するか、写真ライブラリから購入画面のスクリーンショットを選ぶだけで、機内モードや電波の届かない温室でも 100% 端末内で文字認識と品種候補の照合が完了します。",
+          q2_t: "AirDrop・WeChat・「ファイル」から受け取った .orchidpass 引き継ぎファイルの開き方は？",
+          q2_a: "AirDrop や iOS「ファイル」アプリで受け取った場合は、.orchidpass ファイルをタップして「私の蘭園」を選ぶだけで読み込み画面が開きます。WeChat の場合はファイルを開き「他のアプリで開く」から「私の蘭園」を選択してください。アプリ内の「設定 → 引き継ぎファイル（.orchidpass）を読み込む」からもインポートできます。読み込み前に SHA-256 整合性検証を自動実行します。",
+          q3_t: "JSON バックアップの作成と機種変更時の復元方法は？",
+          q3_a: "外部サーバーを使用しない設計のため、定期的なローカルバックアップをおすすめします。「設定 → バックアップと復元 → JSON バックアップを書き出す」から SHA-256 検証済みファイルを生成し、iCloud Drive・「ファイル」・Mac などに保存してください。新しい iPhone では「JSON から復元」でそのファイルを選択すると、検証のうえ全記録を復元できます。",
+          q4_t: "お楽しみ株・ラベル不明株（NOID）はどのように管理できますか？",
+          q4_a: "専用の「お楽しみ株 / NOID」クイック登録を使うことで、誤った品種名へ強制紐付けされるのを防ぎ、一覧でも専用フィルタで分別管理できます。初開花を迎えたら「初花お披露目」フローから「判明した品種名を確定」または「NOID のまま愛称を付けて開花写真を表紙に設定」のどちらかを選べます。",
+          q5_t: "24 言語の表示言語を切り替えるにはどうすればよいですか？",
+          q5_a: "本アプリは iPhone の優先言語に合わせて 24 言語（日本語・簡体字/繁体字中国語・英語・韓国語・タイ語および欧州主要言語）に自動対応します。アプリ単体で言語を変更したい場合は、iOS の「設定 → アプリ → 私の蘭園 → 言語」から任意の言語をお選びください。",
+          q6_t: "購入価格や販売元、写真の GPS 位置情報が外部へ共有されることはありますか？",
+          q6_a: "一切ありません。購入価格、販売元、注文番号、購入場所、非公開メモは公開プレビュー・.orchidpass・CSV 出力から完全に除外され、出力画像の EXIF GPS メタデータも自動削除されます。",
+          q6_link: "プライバシーポリシー全文を見る",
+          a_kicker: "03 — クレジット・ライセンス",
+          a_title: "オープンソース & 植物分類データ表記",
+          attr1_d: "英国王立植物園キュー（Royal Botanic Gardens, Kew）による維管束植物チェックリスト（WCVP）を CC BY 4.0 ライセンスに基づき参照しています。",
+          attr2_d: "標本共有カードおよび A4 成長履歴 PDF の組版に使用する明朝書体。SIL Open Font License 1.1 ライセンス。",
+          attr3_d: "オフラインの花札・注文スクリーンショット OCR 用に CoreML 変換した軽量文字認識モデル。Apache License 2.0 ライセンス。",
+          attr4_d: "控えめな操作フィードバック音素材。Mixkit Sound Effects Free License に基づき使用しています。",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        de: {
+          title: "Technischer Support & FAQ — My Orchid Archive (我的兰园)",
+          skip: "Zum Hauptinhalt springen",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLÜHARCHIV",
+          nav_home: "Übersicht",
+          nav_privacy: "Datenschutz",
+          nav_support: "Support",
+          kicker: "DIREKTER SUPPORT · PRAXISLEITFADEN · LIZENZEN",
+          h1: "Technischer Support & FAQ",
+          subtitle: "Direkter Entwicklerkontakt, Praxishilfen zu Offline-OCR, .orchidpass-Übergabe und JSON-Backups sowie vollständige Open-Source- und Botanik-Nachweise.",
+          c_kicker: "01 — DIREKTKONTAKT",
+          c_title: "Entwickler erreichen",
+          c_card_t: "E-Mail-Support",
+          c_card_d: "Fragen zur Archivierung, Sortennamen, .orchidpass-Übergabe oder Fehlerberichte? Schreiben Sie direkt an Zhe Yuan – ohne Bots oder Warteschlangen.",
+          c_btn_mail: "E-Mail an foxmuldery@hotmail.com",
+          btn_copy: "Adresse kopieren",
+          btn_copied: "Kopiert",
+          m_resp_k: "ANTWORTZEIT",
+          m_resp_v: "In der Regel innerhalb von 24–48 Werkstunden",
+          m_lang_k: "SUPPORTSPRACHEN",
+          m_lang_v: "English, 中文 (简体 / 繁體)",
+          m_tip_k: "HILFREICHE ANGABEN",
+          m_tip_v: "iOS-Version, App-Version und kurze Beschreibung zur Reproduktion (keine Konto-ID nötig).",
+          f_kicker: "02 — HÄUFIGE FRAGEN",
+          f_title: "FAQ & Anleitungen",
+          q1_t: "Wie funktioniert die Offline-OCR für Pflanzenschilder und Bestell-Screenshots?",
+          q1_a: "My Orchid Archive integriert Apple Vision sowie das lokale CoreML-Modell PaddleOCR PP-OCRv5 Mobile direkt in die App. Tippen Sie auf „+“, um ein Gärtnerei-Schild zu fotografieren oder einen Bestell-Screenshot aus Fotos zu wählen. Texterkennung und Sortenabgleich laufen zu 100 % offline auf Ihrem iPhone – selbst im Flugmodus oder Gewächshaus ohne Empfang.",
+          q2_t: "Wie importiere ich eine .orchidpass-Übergabedatei aus AirDrop, WeChat oder Dateien?",
+          q2_a: "Bei Empfang per AirDrop oder über die iOS-App „Dateien“ tippen Sie einfach auf die .orchidpass-Datei und wählen „My Orchid Archive“. In WeChat öffnen Sie die Datei, wählen „In anderer App öffnen“ und dann „My Orchid Archive“. Alternativ importieren Sie direkt in der App unter Einstellungen -> Übergabe-Archiv importieren (.orchidpass). Vor dem Import prüft die App automatisch die SHA-256-Signatur.",
+          q3_t: "Wie erstelle und wiederherstelle ich ein JSON-Backup meiner Sammlung?",
+          q3_a: "Da die App keinerlei Entwicklerserver nutzt, empfiehlt sich vor einem Gerätewechsel ein lokales Backup: Öffnen Sie Einstellungen -> Backup & Wiederherstellung -> Lokales JSON-Backup exportieren und sichern Sie die SHA-256-geprüfte Datei in iCloud Drive, Dateien oder auf Ihrem Mac. Auf dem neuen iPhone wählen Sie „Aus JSON wiederherstellen“ – nach SHA-256-Prüfung wird Ihre Sammlung vollständig importiert.",
+          q4_t: "Wie funktionieren Überraschungs- und namenlose (NOID) Orchideen?",
+          q4_a: "Nutzen Sie den Schnell-Eintrag für Blind-Box / NOID-Pflanzen, damit keine falsche Sortenzuordnung erzwungen wird. NOID-Pflanzen besitzen einen eigenen Filter in der Liste. Sobald die Erstblüte erscheint, können Sie entweder den identifizierten Kultivar bestätigen oder die Pflanze als NOID mit persönlichem Spitznamen und aktuellem Blütenfoto als Titelbild führen.",
+          q5_t: "Wie wechsle ich zwischen den 24 unterstützten Sprachen?",
+          q5_a: "My Orchid Archive übernimmt automatisch Ihre iPhone-Systemsprache aus 24 lokalisierten Sprachen (u. a. Deutsch, Englisch, Französisch, Chinesisch, Japanisch, Nord- & Osteuropäische Sprachen). Für eine abweichende App-Sprache öffnen Sie iOS-Einstellungen -> Apps -> My Orchid Archive -> Sprache.",
+          q6_t: "Werden meine Kaufpreise, Händler oder Foto-GPS-Daten jemals geteilt?",
+          q6_a: "Niemals. Kaufpreis, Verkäufer, Bestellnummer, Kaufort und private Notizen werden strikt aus öffentlichen Vorschauen, .orchidpass-Archiven und CSV-Exporten entfernt, ebenso alle EXIF-GPS-Daten aus exportierten Fotos.",
+          q6_link: "Vollständige Datenschutzerklärung lesen",
+          a_kicker: "03 — NACHWEISE & LIZENZEN",
+          a_title: "Open-Source- & Botanik-Quellen",
+          attr1_d: "Botanische Gattungs- und Art-Referenzdaten auf Grundlage der World Checklist of Vascular Plants (WCVP) der Royal Botanic Gardens, Kew unter CC BY 4.0.",
+          attr2_d: "Integrierte Serifenschrift für Sammelkarten und A4-Wachstumsdossiers (PDF), lizenziert unter SIL Open Font License 1.1.",
+          attr3_d: "Für CoreML konvertiertes lokales OCR-Modell zur Offline-Erkennung von Etiketten und Screenshots, lizenziert unter Apache-2.0.",
+          attr4_d: "Dezente akustische Rückmeldungen unter der Mixkit Sound Effects Free License.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Alle Rechte vorbehalten."
+        },
+        fr: {
+          title: "Assistance technique & FAQ — My Orchid Archive (我的兰园)",
+          skip: "Aller au contenu principal",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBIER & REGISTRE BOTANIQUE",
+          nav_home: "Aperçu",
+          nav_privacy: "Confidentialité",
+          nav_support: "Assistance",
+          kicker: "AIDE AUX COLLECTIONNEURS · GUIDES · CRÉDITS",
+          h1: "Assistance technique & FAQ",
+          subtitle: "Contact direct avec le développeur, guides pratiques (OCR hors ligne, transfert .orchidpass, sauvegarde JSON) et attributions open-source et botaniques.",
+          c_kicker: "01 — CONTACT DIRECT",
+          c_title: "Contacter le développeur",
+          c_card_t: "Assistance par e-mail",
+          c_card_d: "Une question sur l'archivage, un nom de cultivar, un transfert .orchidpass ou un signalement de bogue ? Écrivez directement à Zhe Yuan.",
+          c_btn_mail: "Écrire à foxmuldery@hotmail.com",
+          btn_copy: "Copier l'adresse",
+          btn_copied: "Copié",
+          m_resp_k: "DÉLAI DE RÉPONSE HABITUEL",
+          m_resp_v: "Sous 24 à 48 heures ouvrées",
+          m_lang_k: "LANGUES DE SUPPORT",
+          m_lang_v: "English, 中文 (简体 / 繁體)",
+          m_tip_k: "INFORMATIONS UTILES",
+          m_tip_v: "Version d'iOS, version de l'application et étapes de reproduction (aucun identifiant de compte requis).",
+          f_kicker: "02 — QUESTIONS FRÉQUENTES",
+          f_title: "FAQ & Guides pratiques",
+          q1_t: "Comment fonctionne l'OCR hors ligne pour les étiquettes et captures de commande ?",
+          q1_a: "My Orchid Archive embarque Apple Vision et le modèle CoreML PaddleOCR PP-OCRv5 Mobile directement dans l'application. Touchez « + » pour photographier une étiquette de pépinière ou importer une capture de commande depuis Photos. La reconnaissance et l'appariement taxonomique s'exécutent à 100 % hors ligne sur votre iPhone, même en mode avion ou en serre sans réseau.",
+          q2_t: "Comment importer un dossier de cession .orchidpass depuis AirDrop, WeChat ou Fichiers ?",
+          q2_a: "Via AirDrop ou l'app Fichiers d'iOS, touchez simplement le fichier .orchidpass puis choisissez « My Orchid Archive ». Dans WeChat, ouvrez le fichier reçu, touchez « Ouvrir dans une autre app » et sélectionnez « My Orchid Archive ». Vous pouvez aussi passer par Réglages -> Importer un dossier de cession (.orchidpass). La signature SHA-256 est vérifiée automatiquement avant l'import.",
+          q3_t: "Comment sauvegarder et restaurer ma collection en JSON ?",
+          q3_a: "Aucun serveur tiers n'étant utilisé, une sauvegarde locale régulière protège votre collection lors d'un changement d'iPhone. Ouvrez Réglages -> Sauvegarde et restauration -> Exporter une sauvegarde JSON locale (vérifiée par SHA-256) vers iCloud Drive, Fichiers ou votre Mac. Sur votre nouvel appareil, sélectionnez « Restaurer depuis JSON » pour réimporter l'ensemble de l'herbier après vérification SHA-256.",
+          q4_t: "Comment fonctionnent les orchidées boîte mystère et sans étiquette (NOID) ?",
+          q4_a: "L'entrée rapide Boîte Mystère / NOID enregistre une plante sans étiquette sans jamais forcer une identification erronée. Les spécimens NOID disposent de leur propre filtre. Lors de la première floraison, choisissez entre confirmer le cultivar identifié ou conserver le statut NOID avec un surnom personnalisé et la photo de la fleur en couverture.",
+          q5_t: "Comment changer de langue parmi les 24 langues disponibles ?",
+          q5_a: "My Orchid Archive suit automatiquement la langue de votre iPhone parmi 24 langues prises en charge (français, anglais, allemand, chinois simplifié/traditionnel, japonais, coréen, langues nordiques et d'Europe centrale). Pour définir une langue propre à l'app, ouvrez Réglages iOS -> Apps -> My Orchid Archive -> Langue.",
+          q6_t: "Mes prix d'achat, vendeurs ou coordonnées GPS photo sont-ils jamais partagés ?",
+          q6_a: "Jamais. Prix, vendeur, numéro de commande, lieu d'achat et notes privées sont strictement exclus des aperçus publics, dossiers .orchidpass et exports CSV, et les métadonnées EXIF GPS sont supprimées automatiquement avant tout export.",
+          q6_link: "Lire la politique de confidentialité",
+          a_kicker: "03 — MENTIONS & LICENCES",
+          a_title: "Attributions open-source & données botaniques",
+          attr1_d: "Données taxonomiques issues de la World Checklist of Vascular Plants (WCVP) publiée par les Jardins botaniques royaux de Kew sous licence CC BY 4.0.",
+          attr2_d: "Police éditoriale serif intégrée pour les cartes de collection et les dossiers PDF A4, sous licence SIL Open Font License 1.1.",
+          attr3_d: "Modèle de reconnaissance optique converti en CoreML pour l'analyse hors ligne sur l'appareil, sous licence Apache-2.0.",
+          attr4_d: "Effets sonores tactiles discrets utilisés sous la Mixkit Sound Effects Free License.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Tous droits réservés."
+        }
+      };
+
+      var currentLang = "en";
+
+      function normalizeLang(raw) {
+        if (!raw) return null;
+        var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        if (s === "zh-hans" || s === "zh-cn" || s === "zh-sg" || s === "zh") return "zh-Hans";
+        if (s === "zh-hant" || s === "zh-tw" || s === "zh-hk" || s === "zh-mo") return "zh-Hant";
+        if (s.indexOf("ja") === 0) return "ja";
+        if (s.indexOf("de") === 0) return "de";
+        if (s.indexOf("fr") === 0) return "fr";
+        if (s.indexOf("en") === 0) return "en";
+        return null;
+      }
+
+      function detectLang() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = normalizeLang(params.get("lang"));
+          if (q) return q;
+        } catch (e) {}
+        try {
+          var saved = normalizeLang(window.localStorage.getItem("orchid_archive_lang"));
+          if (saved) return saved;
+        } catch (e) {}
+        var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < langs.length; i++) {
+          var m = normalizeLang(langs[i]);
+          if (m) return m;
+        }
+        return "en";
+      }
+
+      function applyLang(lang, persist) {
+        currentLang = lang;
+        var dict = T[lang] || T.en;
+        document.documentElement.lang = lang;
+        document.title = dict.title;
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            nodes[i].textContent = dict[key];
+          }
+        }
+        var sel = document.getElementById("lang-select");
+        if (sel && sel.value !== lang) sel.value = lang;
+        if (persist) {
+          try { window.localStorage.setItem("orchid_archive_lang", lang); } catch (e) {}
+        }
+      }
+
+      applyLang(detectLang(), false);
+
+      var select = document.getElementById("lang-select");
+      if (select) {
+        select.addEventListener("change", function () {
+          var next = normalizeLang(select.value) || "en";
+          applyLang(next, true);
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("lang", next);
+            window.history.replaceState({}, "", url.toString());
+          } catch (e) {}
+        });
+      }
+
+      var copyBtn = document.getElementById("copy-email-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var label = copyBtn.querySelector("[data-i18n]");
+          var dict = T[currentLang] || T.en;
+          var done = function () {
+            if (label) label.textContent = dict.btn_copied;
+            setTimeout(function () {
+              if (label) label.textContent = (T[currentLang] || T.en).btn_copy;
+            }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText("foxmuldery@hotmail.com").then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = "foxmuldery@hotmail.com";
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

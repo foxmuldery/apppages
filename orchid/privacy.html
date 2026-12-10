@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F6F2E9">
+  <title>Privacy Policy — My Orchid Archive (我的兰园)</title>
+  <meta name="description" content="Privacy Policy for My Orchid Archive (我的兰园): 100% on-device SQLite storage, Data Not Collected, GDPR, CCPA, and China PIPL compliant.">
+  <style>
+    :root {
+      --bg-paper: #F6F2E9;
+      --bg-vellum: #FBF9F4;
+      --bg-plate: #EFEADF;
+      --ink-jade: #16382B;
+      --ink-muted: #3D5248;
+      --ink-label: #586960;
+      --gilt: #9E7F47;
+      --gilt-ink: #72592B;
+      --hairline: rgba(22, 56, 43, 0.12);
+      --hairline-strong: rgba(22, 56, 43, 0.22);
+      --gilt-line: rgba(158, 127, 71, 0.34);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Hiragino Mincho ProN', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --max-w: 1080px;
+      --prose-w: 820px;
+    }
+
+    html[lang="zh-Hans"] {
+      --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+    html[lang="zh-Hant"] {
+      --font-serif: 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans CNS', 'Microsoft JhengHei', sans-serif;
+    }
+    html[lang="ja"] {
+      --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'Hiragino Sans', 'Yu Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-jade);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(158, 127, 71, 0.055) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(22, 56, 43, 0.04) 0%, transparent 40%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; border-radius: 3px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      padding: 10px 16px;
+      z-index: 100;
+      font-size: 14px;
+    }
+    .skip-link:focus { left: 16px; top: 16px; }
+
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    .prose-container { width: 100%; max-width: var(--prose-w); margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 242, 233, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+    .brand-seal {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--gilt-line); background: var(--bg-vellum);
+      display: grid; place-items: center; color: var(--ink-jade); flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title { font-family: var(--font-serif); font-size: 18px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-jade); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gilt-ink); margin-top: 2px; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+      font-size: 14px; font-weight: 500; color: var(--ink-muted); border-radius: var(--radius-sm);
+      transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out); cursor: pointer;
+    }
+    .nav-link:hover { color: var(--ink-jade); background: rgba(22, 56, 43, 0.05); }
+    .nav-link[aria-current="page"] { color: var(--ink-jade); background: rgba(22, 56, 43, 0.07); font-weight: 600; }
+
+    .lang-wrap { position: relative; display: inline-flex; align-items: center; }
+    .lang-icon { position: absolute; left: 11px; pointer-events: none; color: var(--gilt-ink); display: inline-flex; }
+    .lang-chevron { position: absolute; right: 9px; pointer-events: none; color: var(--ink-muted); display: inline-flex; }
+    .lang-select {
+      appearance: none; -webkit-appearance: none;
+      background: var(--bg-vellum); border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm);
+      color: var(--ink-jade); font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      min-height: 40px; padding: 0 30px 0 32px; cursor: pointer;
+      transition: border-color 180ms var(--ease-out);
+    }
+    .lang-select:hover { border-color: var(--gilt); }
+
+    /* Page Hero */
+    .page-head {
+      padding: 48px 0 38px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gilt-ink); padding-bottom: 8px; border-bottom: 1px solid var(--gilt-line); margin-bottom: 18px;
+    }
+
+    .page-head h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.18;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: var(--ink-jade);
+    }
+
+    .page-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 13.5px;
+      color: var(--ink-label);
+      margin-top: 12px;
+    }
+
+    /* Executive Summary Card */
+    .summary-card {
+      margin: 32px 0 40px;
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-left: 4px solid var(--ink-jade);
+      border-radius: var(--radius-md);
+      padding: 26px 26px 24px;
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-head h2 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      margin: 0;
+      color: var(--ink-jade);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
+      margin-top: 16px;
+    }
+
+    .summary-item {
+      background: var(--bg-paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-jade);
+      margin-bottom: 4px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Legal Sections */
+    .policy-body {
+      padding: 8px 0 64px;
+    }
+
+    .policy-section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .policy-section:last-child {
+      border-bottom: none;
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      margin-bottom: 6px;
+    }
+
+    .policy-section h2 {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      line-height: 1.3;
+      margin: 0 0 14px;
+      color: var(--ink-jade);
+    }
+
+    .policy-section p {
+      margin: 0 0 14px;
+      color: var(--ink-muted);
+      font-size: 15.5px;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      margin: 12px 0 0;
+      padding: 0 0 0 20px;
+      color: var(--ink-muted);
+      font-size: 15.5px;
+    }
+
+    .policy-list li {
+      margin-bottom: 10px;
+    }
+
+    .policy-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Permissions Table */
+    .perm-table-wrap {
+      margin-top: 18px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background: var(--bg-vellum);
+    }
+
+    table.perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 14px;
+    }
+
+    .perm-table th {
+      text-align: left;
+      padding: 13px 16px;
+      background: var(--bg-plate);
+      color: var(--ink-jade);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .perm-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--ink-muted);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .perm-name {
+      font-weight: 600;
+      color: var(--ink-jade);
+      white-space: nowrap;
+    }
+
+    .perm-key {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-label);
+      margin-top: 3px;
+    }
+
+    /* Contact Box */
+    .contact-strip {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .contact-email {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-jade);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-paper);
+      color: var(--ink-jade);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+    .btn-copy:hover { border-color: var(--gilt); background: #FFFDF9; }
+    .btn-copy:active { transform: scale(0.97); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0 44px;
+      font-size: 13.5px;
+      color: var(--ink-label);
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-nav a { color: var(--ink-muted); transition: color 180ms var(--ease-out); }
+    .footer-nav a:hover { color: var(--ink-jade); text-decoration: underline; text-underline-offset: 4px; }
+
+    @media (max-width: 680px) {
+      .container, .prose-container { padding: 0 18px; }
+      .page-head { padding: 34px 0 28px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .summary-card { padding: 20px 18px; }
+      .nav-link { padding: 0 9px; font-size: 13.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="My Orchid Archive Home">
+        <span class="brand-seal" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
+            <circle cx="12" cy="8" r="2" />
+            <path d="M12 10v12" />
+            <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5" />
+            <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="brand_name">My Orchid Archive</span>
+          <span class="brand-sub" data-i18n="brand_sub">HERBARIUM &amp; BLOOM LEDGER</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link" href="./index.html" data-i18n="nav_home">Overview</a>
+          <a class="nav-link" href="./privacy.html" aria-current="page" data-i18n="nav_privacy">Privacy Policy</a>
+          <a class="nav-link" href="./support.html" data-i18n="nav_support">Support</a>
+        </nav>
+
+        <div class="lang-wrap">
+          <span class="lang-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />
+            </svg>
+          </span>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="zh-Hans">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+          </select>
+          <span class="lang-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="prose-container">
+        <div class="kicker" data-i18n="kicker">APP STORE · GDPR · CCPA · CHINA PIPL COMPLIANT</div>
+        <h1 data-i18n="h1">Privacy Policy</h1>
+        <p style="margin: 0; color: var(--ink-muted); font-size: 16.5px;" data-i18n="subtitle">
+          My Orchid Archive (《我的兰园》) is built as a 100% offline, on-device botanical archive. We do not collect, transmit, sell, or store your personal data on any external server.
+        </p>
+        <div class="page-meta">
+          <span data-i18n="meta_eff">Effective Date: December 2026</span>
+          <span data-i18n="meta_dev">Developer: Zhe Yuan</span>
+          <span data-i18n="meta_label">Apple App Privacy Label: Data Not Collected</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="prose-container policy-body">
+      <section class="summary-card" aria-label="Privacy Summary">
+        <div class="summary-head">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <h2 data-i18n="sum_title">At a Glance: Data Not Collected</h2>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <strong data-i18n="sum1_t">100% On-Device SQLite Storage</strong>
+            <span data-i18n="sum1_d">All orchid entries, bloom logs, photos, and care journals stay solely inside your iPhone's local sandbox.</span>
+          </div>
+          <div class="summary-item">
+            <strong data-i18n="sum2_t">Zero Accounts, Cloud, or Trackers</strong>
+            <span data-i18n="sum2_d">No sign-up, no remote server uploads, no third-party analytics, no advertising SDKs, and no tracking.</span>
+          </div>
+          <div class="summary-item">
+            <strong data-i18n="sum3_t">EXIF GPS Stripped Automatically</strong>
+            <span data-i18n="sum3_d">Photo GPS coordinates are removed before exporting share cards, .orchidpass files, or A4 Growth Dossier PDFs.</span>
+          </div>
+          <div class="summary-item">
+            <strong data-i18n="sum4_t">Private Ledger Isolation</strong>
+            <span data-i18n="sum4_d">Prices, sellers, order IDs, locations, and private notes are strictly excluded from shares, .orchidpass, and CSVs.</span>
+          </div>
+        </div>
+      </section>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s1_n">SECTION 01</div>
+        <h2 data-i18n="s1_t">Scope &amp; Developer Identity</h2>
+        <p data-i18n="s1_p1">
+          This Privacy Policy governs the iOS application My Orchid Archive (《我的兰园》), developed and maintained by Zhe Yuan ("Developer", "we", "our"). It explains how the app handles information on your device and clarifies our compliance with the Apple App Store Review Guidelines, the European Union General Data Protection Regulation (GDPR), the California Consumer Privacy Act / CPRA (CCPA), and the Personal Information Protection Law of the People's Republic of China (PIPL).
+        </p>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s2_n">SECTION 02</div>
+        <h2 data-i18n="s2_t">No Data Collection &amp; 100% Local Storage</h2>
+        <p data-i18n="s2_p1">
+          My Orchid Archive operates strictly offline as a local-first application. All data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.
+        </p>
+        <ul class="policy-list">
+          <li data-i18n="s2_l1">We do not require or offer user accounts, logins, or cloud registration.</li>
+          <li data-i18n="s2_l2">We do not operate any remote backend server and never upload your records, photos, or OCR inputs to the cloud.</li>
+          <li data-i18n="s2_l3">We integrate zero third-party analytics SDKs, zero crash-reporting trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).</li>
+          <li data-i18n="s2_l4">Accordingly, under Apple's App Privacy framework, My Orchid Archive qualifies as "Data Not Collected".</li>
+        </ul>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s3_n">SECTION 03</div>
+        <h2 data-i18n="s3_t">On-Demand Device Permissions &amp; On-Device Processing</h2>
+        <p data-i18n="s3_p1">
+          The app requests iOS system permissions strictly on demand when you trigger a specific feature. You may deny or revoke any permission at any time in iOS Settings. All visual recognition runs locally on your iPhone using Apple Vision and our bundled offline CoreML PaddleOCR engine.
+        </p>
+
+        <div class="perm-table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_perm">Permission</th>
+                <th data-i18n="th_purpose">Purpose</th>
+                <th data-i18n="th_handling">Processing &amp; Storage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="perm-name" data-i18n="p_cam_n">Camera</span>
+                  <span class="perm-key">NSCameraUsageDescription</span>
+                </td>
+                <td data-i18n="p_cam_p">Photograph orchid specimens, nursery tags, specimen QR codes, and paper receipts.</td>
+                <td data-i18n="p_cam_h">100% on-device via Apple Vision &amp; local CoreML PaddleOCR; saved only to local app storage.</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="perm-name" data-i18n="p_ph_n">Photo Library (Read)</span>
+                  <span class="perm-key">NSPhotoLibraryUsageDescription</span>
+                </td>
+                <td data-i18n="p_ph_p">Import product/order screenshots for offline OCR archiving and select orchid or bloom photos.</td>
+                <td data-i18n="p_ph_h">Read locally on demand; OCR runs offline on-device with zero network transmission.</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="perm-name" data-i18n="p_pha_n">Photo Library (Add Only)</span>
+                  <span class="perm-key">NSPhotoLibraryAddUsageDescription</span>
+                </td>
+                <td data-i18n="p_pha_p">Save exported botanical collector cards to your Photos library when you tap Save.</td>
+                <td data-i18n="p_pha_h">Write-only on explicit user action; EXIF GPS metadata is stripped prior to export.</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="perm-name" data-i18n="p_mic_n">Microphone &amp; Speech Recognition</span>
+                  <span class="perm-key">NSMicrophoneUsageDescription · NSSpeechRecognitionUsageDescription</span>
+                </td>
+                <td data-i18n="p_mic_p">Optional voice dictation for quick care and bloom observation notes.</td>
+                <td data-i18n="p_mic_h">Activated only when you tap dictate; processed via Apple's system speech recognition framework and never sent to any developer server.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s4_n">SECTION 04</div>
+        <h2 data-i18n="s4_t">Automatic Privacy Safeguards for Sharing &amp; Exports</h2>
+        <p data-i18n="s4_p1">
+          When you explicitly choose to share an orchid record with another grower—via collector share cards, a single-plant handover archive (.orchidpass), a multi-page A4 Growth Dossier PDF, or a CSV catalog summary—the app enforces two hard privacy barriers before the export file is generated:
+        </p>
+        <ul class="policy-list">
+          <li data-i18n="s4_l1">EXIF GPS Stripping: All embedded geographic location coordinates (GPS latitude, longitude, altitude) and sensitive camera metadata are automatically stripped from exported images in share cards, .orchidpass packages, and Growth Dossier PDFs.</li>
+          <li data-i18n="s4_l2">Private Acquisition Field Stripping: Your purchase price, seller or nursery identity, order number, purchase location, and private notes are strictly excluded from public previews, .orchidpass handover packages, and exported CSV summaries.</li>
+        </ul>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s5_n">SECTION 05</div>
+        <h2 data-i18n="s5_t">User Control, Backups &amp; Legal Rights (GDPR / CCPA / PIPL)</h2>
+        <p data-i18n="s5_p1">
+          Because all data resides exclusively on your device, you exercise direct, immediate control over every right guaranteed under GDPR, CCPA/CPRA, and China PIPL:
+        </p>
+        <ul class="policy-list">
+          <li data-i18n="s5_l1">Right of Access &amp; Data Portability: Export your entire local archive at any time as a SHA-256 verified JSON backup file and store it wherever you choose (Files, iCloud Drive under your own Apple Account, or your Mac).</li>
+          <li data-i18n="s5_l2">Right to Rectification &amp; Erasure: Edit or permanently delete any orchid record, photo, or note directly inside the app. Uninstalling My Orchid Archive from your iPhone permanently removes the local SQLite database and all stored files.</li>
+          <li data-i18n="s5_l3">No Sale or Sharing of Personal Information: We do not sell, rent, disclose, or cross-contextually share any personal data (CCPA/CPRA), nor do we transfer any personal information across borders (GDPR Chapter V / China PIPL Chapter III).</li>
+        </ul>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s6_n">SECTION 06</div>
+        <h2 data-i18n="s6_t">Children's Privacy</h2>
+        <p data-i18n="s6_p1">
+          My Orchid Archive does not collect personal data from any user, including children under the age of 13 (or the applicable age of digital consent in your jurisdiction, such as 14 under China PIPL or 16 under GDPR).
+        </p>
+      </article>
+
+      <article class="policy-section">
+        <div class="sec-num" data-i18n="s7_n">SECTION 07</div>
+        <h2 data-i18n="s7_t">Changes to This Policy &amp; Contact</h2>
+        <p data-i18n="s7_p1">
+          If we ever update this Privacy Policy—for example, when introducing new optional features—we will publish the revised policy on this page with an updated effective date. If you have any questions regarding privacy, data handling, or compliance, please contact the developer directly:
+        </p>
+        <div class="contact-strip">
+          <div>
+            <div style="font-size: 12.5px; color: var(--ink-label); margin-bottom: 3px;" data-i18n="contact_lbl">Developer Privacy Contact (Zhe Yuan)</div>
+            <a class="contact-email" href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
+          </div>
+          <button type="button" class="btn-copy" id="copy-email-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span data-i18n="btn_copy">Copy Email</span>
+          </button>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer_copy">© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved.</div>
+      <div class="footer-nav">
+        <a href="./index.html" data-i18n="nav_home">Overview</a>
+        <a href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="./support.html" data-i18n="nav_support">Technical Support</a>
+        <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var T = {
+        en: {
+          title: "Privacy Policy — My Orchid Archive (我的兰园)",
+          skip: "Skip to main content",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLOOM LEDGER",
+          nav_home: "Overview",
+          nav_privacy: "Privacy Policy",
+          nav_support: "Support",
+          kicker: "APP STORE · GDPR · CCPA · CHINA PIPL COMPLIANT",
+          h1: "Privacy Policy",
+          subtitle: "My Orchid Archive (《我的兰园》) is built as a 100% offline, on-device botanical archive. We do not collect, transmit, sell, or store your personal data on any external server.",
+          meta_eff: "Effective Date: December 2026",
+          meta_dev: "Developer: Zhe Yuan",
+          meta_label: "Apple App Privacy Label: Data Not Collected",
+          sum_title: "At a Glance: Data Not Collected",
+          sum1_t: "100% On-Device SQLite Storage",
+          sum1_d: "All orchid entries, bloom logs, photos, and care journals stay solely inside your iPhone's local sandbox.",
+          sum2_t: "Zero Accounts, Cloud, or Trackers",
+          sum2_d: "No sign-up, no remote server uploads, no third-party analytics, no advertising SDKs, and no tracking.",
+          sum3_t: "EXIF GPS Stripped Automatically",
+          sum3_d: "Photo GPS coordinates are removed before exporting share cards, .orchidpass files, or A4 Growth Dossier PDFs.",
+          sum4_t: "Private Ledger Isolation",
+          sum4_d: "Prices, sellers, order IDs, locations, and private notes are strictly excluded from shares, .orchidpass, and CSVs.",
+          s1_n: "SECTION 01", s1_t: "Scope & Developer Identity",
+          s1_p1: "This Privacy Policy governs the iOS application My Orchid Archive (《我的兰园》), developed and maintained by Zhe Yuan (\"Developer\", \"we\", \"our\"). It explains how the app handles information on your device and clarifies our compliance with the Apple App Store Review Guidelines, the European Union General Data Protection Regulation (GDPR), the California Consumer Privacy Act / CPRA (CCPA), and the Personal Information Protection Law of the People's Republic of China (PIPL).",
+          s2_n: "SECTION 02", s2_t: "No Data Collection & 100% Local Storage",
+          s2_p1: "My Orchid Archive operates strictly offline as a local-first application. All data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.",
+          s2_l1: "We do not require or offer user accounts, logins, or cloud registration.",
+          s2_l2: "We do not operate any remote backend server and never upload your records, photos, or OCR inputs to the cloud.",
+          s2_l3: "We integrate zero third-party analytics SDKs, zero crash-reporting trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).",
+          s2_l4: "Accordingly, under Apple's App Privacy framework, My Orchid Archive qualifies as \"Data Not Collected\".",
+          s3_n: "SECTION 03", s3_t: "On-Demand Device Permissions & On-Device Processing",
+          s3_p1: "The app requests iOS system permissions strictly on demand when you trigger a specific feature. You may deny or revoke any permission at any time in iOS Settings. All visual recognition runs locally on your iPhone using Apple Vision and our bundled offline CoreML PaddleOCR engine.",
+          th_perm: "Permission", th_purpose: "Purpose", th_handling: "Processing & Storage",
+          p_cam_n: "Camera", p_cam_p: "Photograph orchid specimens, nursery tags, specimen QR codes, and paper receipts.", p_cam_h: "100% on-device via Apple Vision & local CoreML PaddleOCR; saved only to local app storage.",
+          p_ph_n: "Photo Library (Read)", p_ph_p: "Import product/order screenshots for offline OCR archiving and select orchid or bloom photos.", p_ph_h: "Read locally on demand; OCR runs offline on-device with zero network transmission.",
+          p_pha_n: "Photo Library (Add Only)", p_pha_p: "Save exported botanical collector cards to your Photos library when you tap Save.", p_pha_h: "Write-only on explicit user action; EXIF GPS metadata is stripped prior to export.",
+          p_mic_n: "Microphone & Speech Recognition", p_mic_p: "Optional voice dictation for quick care and bloom observation notes.", p_mic_h: "Activated only when you tap dictate; processed via Apple's system speech recognition framework and never sent to any developer server.",
+          s4_n: "SECTION 04", s4_t: "Automatic Privacy Safeguards for Sharing & Exports",
+          s4_p1: "When you explicitly choose to share an orchid record with another grower—via collector share cards, a single-plant handover archive (.orchidpass), a multi-page A4 Growth Dossier PDF, or a CSV catalog summary—the app enforces two hard privacy barriers before the export file is generated:",
+          s4_l1: "EXIF GPS Stripping: All embedded geographic location coordinates (GPS latitude, longitude, altitude) and sensitive camera metadata are automatically stripped from exported images in share cards, .orchidpass packages, and Growth Dossier PDFs.",
+          s4_l2: "Private Acquisition Field Stripping: Your purchase price, seller or nursery identity, order number, purchase location, and private notes are strictly excluded from public previews, .orchidpass handover packages, and exported CSV summaries.",
+          s5_n: "SECTION 05", s5_t: "User Control, Backups & Legal Rights (GDPR / CCPA / PIPL)",
+          s5_p1: "Because all data resides exclusively on your device, you exercise direct, immediate control over every right guaranteed under GDPR, CCPA/CPRA, and China PIPL:",
+          s5_l1: "Right of Access & Data Portability: Export your entire local archive at any time as a SHA-256 verified JSON backup file and store it wherever you choose (Files, iCloud Drive under your own Apple Account, or your Mac).",
+          s5_l2: "Right to Rectification & Erasure: Edit or permanently delete any orchid record, photo, or note directly inside the app. Uninstalling My Orchid Archive from your iPhone permanently removes the local SQLite database and all stored files.",
+          s5_l3: "No Sale or Sharing of Personal Information: We do not sell, rent, disclose, or cross-contextually share any personal data (CCPA/CPRA), nor do we transfer any personal information across borders (GDPR Chapter V / China PIPL Chapter III).",
+          s6_n: "SECTION 06", s6_t: "Children's Privacy",
+          s6_p1: "My Orchid Archive does not collect personal data from any user, including children under the age of 13 (or the applicable age of digital consent in your jurisdiction, such as 14 under China PIPL or 16 under GDPR).",
+          s7_n: "SECTION 07", s7_t: "Changes to This Policy & Contact",
+          s7_p1: "If we ever update this Privacy Policy—for example, when introducing new optional features—we will publish the revised policy on this page with an updated effective date. If you have any questions regarding privacy, data handling, or compliance, please contact the developer directly:",
+          contact_lbl: "Developer Privacy Contact (Zhe Yuan)",
+          btn_copy: "Copy Email", btn_copied: "Copied",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        "zh-Hans": {
+          title: "隐私政策 — 我的兰园 (My Orchid Archive)",
+          skip: "跳至正文",
+          brand_name: "我的兰园",
+          brand_sub: "MY ORCHID ARCHIVE · 植物标本志",
+          nav_home: "概览",
+          nav_privacy: "隐私政策",
+          nav_support: "技术支持",
+          kicker: "符合 APPLE APP STORE · GDPR · CCPA · 中国《个人信息保护法》",
+          h1: "隐私政策",
+          subtitle: "《我的兰园》（My Orchid Archive）是一款 100% 离线运行的设备本地植物档案应用。我们不收集、不上传、不出售、也不在任何外部服务器存储您的个人数据。",
+          meta_eff: "生效日期：2026 年 12 月",
+          meta_dev: "开发者：Zhe Yuan",
+          meta_label: "App Store 隐私声明：不收集数据（Data Not Collected）",
+          sum_title: "核心隐私承诺一览：不收集任何数据",
+          sum1_t: "100% 设备本地 SQLite 存储",
+          sum1_d: "全部兰花档案、开品照片、花期时间轴与养护笔记均仅保存于您 iPhone 的本地应用沙盒中。",
+          sum2_t: "零账号、零云端上传、零追踪",
+          sum2_d: "无需注册登录，不设远程后端服务器，不集成任何第三方统计分析、广告或跨应用追踪 SDK。",
+          sum3_t: "导出自动剥离照片 EXIF GPS",
+          sum3_d: "生成典藏分享卡片、.orchidpass 移交档案包或 A4 成长履历 PDF 前，自动彻底清除照片 GPS 定位元数据。",
+          sum4_t: "私密购入账目严格隔离",
+          sum4_d: "购入价格、卖家、订单号、购入位置与私密备注永不包含在公开预览、.orchidpass 包或 CSV 导出摘要中。",
+          s1_n: "第一条", s1_t: "适用范围与开发者信息",
+          s1_p1: "本隐私政策适用于由 Zhe Yuan（以下简称“开发者”或“我们”）开发与维护的 iOS 应用《我的兰园》（My Orchid Archive）。本政策旨在清晰说明本应用在您设备上的信息处理机制，并确认我们严格遵守 Apple App Store 审核指南、欧盟《通用数据保护条例》（GDPR）、美国《加州消费者隐私法》（CCPA/CPRA）及《中华人民共和国个人信息保护法》（PIPL）。",
+          s2_n: "第二条", s2_t: "零数据收集与 100% 设备本地存储",
+          s2_p1: "《我的兰园》采用彻底的本地优先离线架构。您在应用内录入或导入的所有内容——包括兰花品种信息、开品照片、花期进展、养护计划、语音转文字笔记与购入台账——均仅存储于您设备受系统加密保护的本地 SQLite 数据库中。",
+          s2_l1: "本应用不要求、也不提供账号注册或云端登录功能。",
+          s2_l2: "我们不运营任何远程业务服务器，绝不将您的任何档案、照片或 OCR 识别内容上传至云端。",
+          s2_l3: "本应用未集成任何第三方统计分析 SDK、崩溃上报追踪器、广告 SDK 或跨应用广告标识符（IDFA）。",
+          s2_l4: "因此，依据 Apple App Privacy 规范，本应用属于“不收集数据（Data Not Collected）”。",
+          s3_n: "第三条", s3_t: "按需申请的系统权限与端侧本地处理",
+          s3_p1: "本应用仅在您主动触发对应功能时按需向 iOS 申请相关权限。您可随时在 iOS「设置」中关闭或撤回任何授权。所有图像与文字识别均通过 Apple Vision 与应用内嵌的 CoreML PaddleOCR 模型在您的 iPhone 端侧离线完成。",
+          th_perm: "系统权限", th_purpose: "使用目的", th_handling: "处理与存储方式",
+          p_cam_n: "相机", p_cam_p: "拍摄兰花实物、铭牌标签、植株二维码与纸质小票。", p_cam_h: "100% 端侧通过 Apple Vision 与本地 CoreML PaddleOCR 处理；仅保存于应用本地沙盒。",
+          p_ph_n: "相册（读取）", p_ph_p: "导入商品/订单截图进行端侧 OCR 建档，以及选取兰花与开品照片。", p_ph_h: "按需本地读取；OCR 离线在设备端执行，零网络传输。",
+          p_pha_n: "相册（仅添加）", p_pha_p: "在您主动点击保存时，将导出的兰花典藏卡片存入系统相册。", p_pha_h: "仅响应您的明确保存操作写入；导出前已自动剥离 EXIF GPS 元数据。",
+          p_mic_n: "麦克风与语音识别", p_mic_p: "可选的口述语音录入功能，用于快速记录养护与开品观察笔记。", p_mic_h: "仅在您点击语音录入时启用；通过 Apple 系统语音识别框架处理，绝不向任何开发者服务器发送录音。",
+          s4_n: "第四条", s4_t: "对外分享与导出的自动隐私硬保护",
+          s4_p1: "当您主动选择将兰花档案分享给兰友——无论是导出典藏分享卡片、单株移交档案包（.orchidpass）、多页 A4 成长履历 PDF，还是 CSV 台账摘要——应用在生成文件前均会强制执行两项不可绕过的隐私保护措施：",
+          s4_l1: "自动剥离 EXIF GPS 元数据：分享卡片、.orchidpass 移交包与成长履历 PDF 中嵌入的所有照片，在导出前均会自动剥离 GPS 经纬度、海拔等地理位置与敏感拍摄元数据。",
+          s4_l2: "私密购入字段硬隔离：您的购入价格、卖家/兰园信息、订单编号、购入地点及私密备注，永远不会被写入公开预览卡片、.orchidpass 移交包或导出的 CSV 摘要文件。",
+          s5_n: "第五条", s5_t: "您的完全控制权与法定权利（GDPR / CCPA / PIPL）",
+          s5_p1: "由于全部数据仅存储于您本人的设备本地，您可直接、即时地行使 GDPR、CCPA/CPRA 及中国《个人信息保护法》所赋予的一切数据权利：",
+          s5_l1: "查阅权与数据可携带权：您可随时在应用内导出经 SHA-256 完整性校验的本地 JSON 完整备份文件，并自主保存至“文件”、您个人 Apple 账号下的 iCloud 云盘或 Mac 电脑。",
+          s5_l2: "更正权与删除权：您可随时在应用内修改或永久删除任意单株记录、照片或笔记；卸载《我的兰园》即彻底清除设备本地 SQLite 数据库及全部关联文件，任何远程服务器均无留存副本。",
+          s5_l3: "绝不出售或跨境传输个人信息：我们不出售、出租、共享任何个人信息（CCPA/CPRA），亦不存在任何个人数据跨境传输行为（GDPR 第五章 / 中国 PIPL 第三章）。",
+          s6_n: "第六条", s6_t: "未成年人隐私保护",
+          s6_p1: "本应用不向任何用户（包括未满 13 周岁，或依据中国 PIPL 未满 14 周岁、依据 GDPR 未满 16 周岁的未成年人）收集任何个人信息。",
+          s7_n: "第七条", s7_t: "政策更新与联系我们",
+          s7_p1: "如我们未来因功能演进而修订本隐私政策，将在本页面发布最新版本并更新生效日期。若您对本隐私政策、权限使用或合规事宜有任何疑问，欢迎直接通过电子邮件联系开发者：",
+          contact_lbl: "开发者隐私联络邮箱（Zhe Yuan）",
+          btn_copy: "复制邮箱", btn_copied: "已复制",
+          footer_copy: "© 2026 Zhe Yuan · 我的兰园 (My Orchid Archive). 保留所有权利。"
+        },
+        "zh-Hant": {
+          title: "隱私政策 — 我的蘭園 (My Orchid Archive)",
+          skip: "跳至主要內容",
+          brand_name: "我的蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本誌",
+          nav_home: "概覽",
+          nav_privacy: "隱私政策",
+          nav_support: "技術支援",
+          kicker: "符合 APPLE APP STORE · GDPR · CCPA · 中國 PIPL 規範",
+          h1: "隱私政策",
+          subtitle: "《我的蘭園》（My Orchid Archive）是一款 100% 離線運作的裝置本機植物檔案 App。我們不收集、不上傳、不出售，亦不在任何遠端伺服器儲存您的個人資料。",
+          meta_eff: "生效日期：2026 年 12 月",
+          meta_dev: "開發者：Zhe Yuan",
+          meta_label: "App Store 隱私標示：不收集資料（Data Not Collected）",
+          sum_title: "核心隱私承諾一覽：不收集資料",
+          sum1_t: "100% 裝置本機 SQLite 儲存",
+          sum1_d: "所有蘭花紀錄、開品照片、花期日誌與養護筆記皆僅存於您 iPhone 的本機沙盒空間。",
+          sum2_t: "零帳號、零雲端上傳、零追蹤",
+          sum2_d: "無需註冊登入，無遠端後端伺服器，未整合任何第三方分析、廣告或跨 App 追蹤 SDK。",
+          sum3_t: "匯出自動移除 EXIF GPS",
+          sum3_d: "匯出典藏分享卡、.orchidpass 移交檔案包或 A4 成長履歷 PDF 前，自動清除照片 GPS 定位資訊。",
+          sum4_t: "私密購入欄位嚴格隔離",
+          sum4_d: "購入價格、賣家、訂單編號、購買地點與私密備註絕不包含在公開預覽、.orchidpass 或 CSV 匯出中。",
+          s1_n: "第一條", s1_t: "適用範圍與開發者身分",
+          s1_p1: "本隱私政策適用於由 Zhe Yuan（以下稱「開發者」或「我們」）開發與維護的 iOS 應用程式《我的蘭園》（My Orchid Archive）。本政策說明本 App 於您裝置上的資料處理原則，並確保符合 Apple App Store 審查準則、歐盟《一般資料保護規則》（GDPR）、美國《加州消費者隱私法》（CCPA/CPRA）與《中華人民共和國個人資訊保護法》（PIPL）。",
+          s2_n: "第二條", s2_t: "不收集資料與 100% 本機儲存",
+          s2_p1: "《我的蘭園》採完全離線的本機優先架構。您建立的所有資料——包含蘭花分類紀錄、開花歷程、照片、養護排程、語音轉錄文字與購入筆記——均僅儲存在您裝置受系統加密保護的本機 SQLite 資料庫內。",
+          s2_l1: "我們不要求也不提供使用者帳號、登入或雲端註冊機制。",
+          s2_l2: "我們不營運任何遠端伺服器，絕不將您的檔案、照片或 OCR 辨識內容上傳至雲端。",
+          s2_l3: "本 App 未整合任何第三方數據分析 SDK、當機回報追蹤器、廣告 SDK 或廣告識別碼（IDFA）。",
+          s2_l4: "依據 Apple App Privacy 規範，《我的蘭園》屬於「不收集資料（Data Not Collected）」。",
+          s3_n: "第三條", s3_t: "按需請求之系統權限與端側處理",
+          s3_p1: "本 App 僅於您主動操作對應功能時按需請求 iOS 系統權限，您可隨時於 iOS「設定」撤回授權。所有影像與文字辨識皆透過 Apple Vision 與內建離線 CoreML PaddleOCR 引擎於您的 iPhone 本機執行。",
+          th_perm: "系統權限", th_purpose: "使用目的", th_handling: "處理與儲存方式",
+          p_cam_n: "相機", p_cam_p: "拍攝蘭花實物、花牌標籤、植株 QR Code 與紙本單據。", p_cam_h: "100% 透過 Apple Vision 與本機 CoreML PaddleOCR 端側處理，僅儲存於本機沙盒。",
+          p_ph_n: "照片圖庫（讀取）", p_ph_p: "匯入商品／訂單截圖進行離線 OCR 建檔，以及選取蘭花與開品照片。", p_ph_h: "按需本機讀取；OCR 離線於裝置端執行，零網路傳輸。",
+          p_pha_n: "照片圖庫（僅加入）", p_pha_p: "於您點擊儲存時，將匯出的蘭花典藏卡片存入系統相簿。", p_pha_h: "僅依使用者明確操作寫入；匯出前已自動移除 EXIF GPS。",
+          p_mic_n: "麥克風與語音辨識", p_mic_p: "選用之語音口述功能，用於快速記錄養護與開品觀察筆記。", p_mic_h: "僅在您點擊口述時啟用；透過 Apple 系統語音辨識框架處理，絕不傳送至任何開發者伺服器。",
+          s4_n: "第四條", s4_t: "分享與匯出之自動隱私保護機制",
+          s4_p1: "當您主動選擇與蘭友分享紀錄（包含典藏卡片、單株移交檔案包 .orchidpass、多頁 A4 成長履歷 PDF 或 CSV 摘要）時，系統於產生檔案前強制執行兩道隱私屏障：",
+          s4_l1: "自動清除 EXIF GPS：分享卡片、.orchidpass 移交包與成長履歷 PDF 中的所有圖片，於匯出前均自動移除 GPS 座標與敏感拍攝中繼資料。",
+          s4_l2: "私密購入紀錄隔離：您的購入價格、賣家／蘭園資訊、訂單編號、購買地點與私密備註絕不會出現在公開預覽、.orchidpass 檔案包或匯出的 CSV 摘要中。",
+          s5_n: "第五條", s5_t: "您的完整掌控權與法定權利（GDPR / CCPA / PIPL）",
+          s5_p1: "由於所有資料均只存在於您的裝置本機，您可直接且即時行使 GDPR、CCPA/CPRA 與中國 PIPL 所保障之各項權利：",
+          s5_l1: "查閱與資料可攜權：隨時於 App 內匯出經 SHA-256 驗證的本機 JSON 完整備份，並自主保存於「檔案」、個人 iCloud 雲碟或 Mac。",
+          s5_l2: "更正與刪除權：隨時在 App 內編輯或永久刪除單筆紀錄與照片；移除《我的蘭園》即永久清除本機 SQLite 資料庫與所有儲存檔案。",
+          s5_l3: "不出售亦不跨境傳輸個資：我們不出售、出租或共享任何個人資料，亦無任何跨境資料傳輸行為。",
+          s6_n: "第六條", s6_t: "兒童隱私保護",
+          s6_p1: "《我的蘭園》不向任何使用者（包含未滿 13 歲或您所在司法管轄區所定數位同意年齡以下之未成年人）收集任何個人資料。",
+          s7_n: "第七條", s7_t: "政策修訂與聯絡方式",
+          s7_p1: "若我們日後因新增功能而更新本隱私政策，將於本頁公布修訂內容並標註最新生效日期。如有任何隱私或合規疑問，請直接聯繫開發者：",
+          contact_lbl: "開發者隱私聯絡信箱（Zhe Yuan）",
+          btn_copy: "複製信箱", btn_copied: "已複製",
+          footer_copy: "© 2026 Zhe Yuan · 我的蘭園 (My Orchid Archive). 保留所有權利。"
+        },
+        ja: {
+          title: "プライバシーポリシー — My Orchid Archive（私の蘭園）",
+          skip: "本文へスキップ",
+          brand_name: "私の蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本台帳",
+          nav_home: "概要",
+          nav_privacy: "プライバシー",
+          nav_support: "サポート",
+          kicker: "APPLE APP STORE · GDPR · CCPA · 中国 PIPL 準拠",
+          h1: "プライバシーポリシー",
+          subtitle: "『私の蘭園（My Orchid Archive）』は 100% オフライン・端末内完結型のラン栽培アーカイブアプリです。外部サーバーへの個人データの収集・送信・販売・保存は一切行いません。",
+          meta_eff: "発効日：2026年12月",
+          meta_dev: "開発者：Zhe Yuan",
+          meta_label: "App Store プライバシー表示：データは収集されません",
+          sum_title: "概要：データは一切収集されません",
+          sum1_t: "100% 端末内 SQLite 保存",
+          sum1_d: "すべての栽培記録、開花写真、世話メモは iPhone 内のローカルサンドボックスにのみ保存されます。",
+          sum2_t: "アカウント・クラウド・追跡ゼロ",
+          sum2_d: "会員登録不要。外部サーバー送信、アクセス解析、広告 SDK、トラッキングは一切ありません。",
+          sum3_t: "EXIF GPS 情報の自動削除",
+          sum3_d: "共有カード、.orchidpass 引き継ぎファイル、A4 成長履歴 PDF の出力前に写真の位置情報を自動除去します。",
+          sum4_t: "非公開購入情報の厳格な分離",
+          sum4_d: "購入価格、販売元、注文番号、購入場所、非公開メモは共有プレビュー、.orchidpass、CSV 出力から完全に除外されます。",
+          s1_n: "第 1 条", s1_t: "適用範囲および開発者情報",
+          s1_p1: "本プライバシーポリシーは、Zhe Yuan（以下「開発者」または「当方」）が開発・提供する iOS アプリ『私の蘭園（My Orchid Archive）』に適用されます。Apple App Store Review ガイドライン、EU 一般データ保護規則（GDPR）、米国カリフォルニア州消費者プライバシー法（CCPA/CPRA）、および中華人民共和国個人情報保護法（PIPL）への準拠方針を明確にするものです。",
+          s2_n: "第 2 条", s2_t: "データ非収集および 100% ローカル保存",
+          s2_p1: "本アプリは完全にオフラインで動作するローカルファースト設計です。品種情報、開花写真、栽培スケジュール、音声入力テキスト、購入メモなどすべてのデータは、お使いの iPhone の暗号化されたサンドボックス内のローカル SQLite データベースにのみ保存されます。",
+          s2_l1: "ユーザーアカウント登録、ログイン、クラウド連携は一切不要です。",
+          s2_l2: "当方はリモートサーバーを運用しておらず、記録・写真・OCR 入力をクラウドへ送信することは一切ありません。",
+          s2_l3: "第三者のアクセス解析 SDK、クラッシュ解析トラッカー、広告 SDK、クロスアプリ追跡識別子（IDFA）は一切組み込んでいません。",
+          s2_l4: "したがって、Apple の App プライバシー基準における「データは収集されません（Data Not Collected）」に該当します。",
+          s3_n: "第 3 条", s3_t: "オンデマンド権限と端末内 AI 処理",
+          s3_p1: "各システム権限は該当機能をご利用になる際にのみオンデマンドで要求され、iOS の「設定」からいつでも変更・取り消しが可能です。画像および文字認識はすべて Apple Vision と同梱の CoreML PaddleOCR により端末内で完結します。",
+          th_perm: "権限", th_purpose: "利用目的", th_handling: "処理および保存方法",
+          p_cam_n: "カメラ", p_cam_p: "ランの実物、花札ラベル、株 QR コード、紙のレシートを撮影するため。", p_cam_h: "Apple Vision と端末内 CoreML PaddleOCR で 100% ローカル処理し、端末内のみに保存。",
+          p_ph_n: "写真ライブラリ（読み取り）", p_ph_p: "注文・商品スクリーンショットのオフライン OCR 取り込みや開花写真の選択のため。", p_ph_h: "操作時のみローカルで読み取り。OCR は外部通信ゼロで端末内処理。",
+          p_pha_n: "写真ライブラリ（追加のみ）", p_pha_p: "ユーザーが保存を選択した際に、出力した標本カードを写真アプリへ保存するため。", p_pha_h: "明示的な保存操作時のみ書き込み。出力前に EXIF GPS は自動削除されます。",
+          p_mic_n: "マイクと音声認識", p_mic_p: "栽培メモや開花観察を音声入力で素早く記録する任意機能のため。", p_mic_h: "音声入力ボタン操作時のみ有効化。Apple システムの音声認識フレームワークで処理され、開発者サーバーへ送信されません。",
+          s4_n: "第 4 条", s4_t: "共有・書き出し時の自動プライバシー保護",
+          s4_p1: "共有カード、単株引き継ぎファイル（.orchidpass）、A4 成長履歴 PDF、または CSV 一覧を書き出す際、本アプリはファイル生成前に以下の保護処理を自動実行します。",
+          s4_l1: "EXIF GPS の自動除去：共有カード、.orchidpass、成長履歴 PDF に含まれるすべての画像から、緯度・経度・高度などの EXIF GPS 位置情報とカメラメタデータを自動削除します。",
+          s4_l2: "非公開購入項目の除外：購入価格、販売元・蘭園名、注文番号、購入場所、非公開メモは、公開プレビュー、.orchidpass、CSV 書き出しには一切含まれません。",
+          s5_n: "第 5 条", s5_t: "ユーザーによる管理・バックアップおよび法的権利（GDPR / CCPA / PIPL）",
+          s5_p1: "すべてのデータはお客様の端末内のみに存在するため、GDPR・CCPA/CPRA・中国 PIPL に基づく各権利を直接かつ即座に行使できます。",
+          s5_l1: "アクセス権およびデータポータビリティ：SHA-256 検証済みのローカル JSON バックアップをいつでも書き出し、「ファイル」アプリや Mac などで自由に保管できます。",
+          s5_l2: "訂正・削除権：アプリ内から個別の株や写真をいつでも編集・削除できます。アプリをアンインストールすることで、端末内の SQLite データベースおよびすべてのファイルが完全に消去されます。",
+          s5_l3: "個人情報の販売・越境移転の不存在：当方は個人情報の販売・共有および越境データ移転を一切行いません。",
+          s6_n: "第 6 条", s6_t: "お子様のプライバシー",
+          s6_p1: "本アプリは、13 歳未満（または各法域で定められるデジタル同意年齢未満）のお子様を含む、いかなるユーザーからも個人情報を収集しません。",
+          s7_n: "第 7 条", s7_t: "ポリシーの改定およびお問い合わせ",
+          s7_p1: "機能追加等に伴い本ポリシーを改定する場合は、発効日を更新のうえ本ページに掲載します。プライバシーやデータ保護に関するご質問は、以下まで直接ご連絡ください。",
+          contact_lbl: "開発者プライバシー窓口（Zhe Yuan）",
+          btn_copy: "メールをコピー", btn_copied: "コピーしました",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        de: {
+          title: "Datenschutzerklärung — My Orchid Archive (我的兰园)",
+          skip: "Zum Hauptinhalt springen",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLÜHARCHIV",
+          nav_home: "Übersicht",
+          nav_privacy: "Datenschutz",
+          nav_support: "Support",
+          kicker: "KONFORM MIT APP STORE · DSGVO (GDPR) · CCPA · CHINA PIPL",
+          h1: "Datenschutzerklärung",
+          subtitle: "My Orchid Archive (《我的兰园》) ist ein zu 100 % lokal und offline arbeitendes botanisches Archiv. Wir erheben, übertragen, verkaufen oder speichern keinerlei personenbezogene Daten auf externen Servern.",
+          meta_eff: "Stand: Dezember 2026",
+          meta_dev: "Entwickler: Zhe Yuan",
+          meta_label: "App Store Datenschutz-Label: Keine Datenerhebung",
+          sum_title: "Auf einen Blick: Keine Datenerhebung",
+          sum1_t: "100 % lokaler SQLite-Speicher",
+          sum1_d: "Alle Orchideen-Einträge, Blühverläufe, Fotos und Pflegejournale verbleiben ausschließlich in der lokalen iOS-Sandbox Ihres iPhones.",
+          sum2_t: "Keine Konten, Cloud oder Tracker",
+          sum2_d: "Kein Login, kein Server-Upload, keine Drittanbieter-Analytik, keine Werbe-SDKs und kein Tracking.",
+          sum3_t: "EXIF-GPS automatisch entfernt",
+          sum3_d: "GPS-Standortdaten in Fotos werden vor dem Export von Sammelkarten, .orchidpass-Dateien oder A4-PDFs automatisch entfernt.",
+          sum4_t: "Strikte Trennung privater Kaufinformationen",
+          sum4_d: "Kaufpreise, Verkäufer, Bestellnummern, Orte und private Notizen sind von Vorschauen, .orchidpass-Paketen und CSV-Exporten ausgeschlossen.",
+          s1_n: "ABSCHNITT 01", s1_t: "Geltungsbereich & Verantwortlicher",
+          s1_p1: "Diese Datenschutzerklärung gilt für die iOS-App My Orchid Archive (《我的兰园》), entwickelt von Zhe Yuan („Entwickler“, „wir“). Sie erläutert die Datenverarbeitung auf Ihrem Gerät und dokumentiert unsere Konformität mit den Apple App Store Review Guidelines, der EU-Datenschutz-Grundverordnung (DSGVO / GDPR), dem California Consumer Privacy Act (CCPA/CPRA) sowie dem chinesischen Gesetz zum Schutz personenbezogener Daten (PIPL).",
+          s2_n: "ABSCHNITT 02", s2_t: "Keine Datenerhebung & rein lokale Speicherung",
+          s2_p1: "My Orchid Archive funktioniert strikt offline nach dem Local-First-Prinzip. Sämtliche von Ihnen erfassten Daten – Taxonomie, Blühfotos, Pflegepläne, diktierte Notizen und Kaufangaben – werden ausschließlich in einer lokalen SQLite-Datenbank innerhalb der geschützten iOS-App-Sandbox gespeichert.",
+          s2_l1: "Es gibt keine Benutzerkonten, keine Anmeldung und keine Cloud-Registrierung.",
+          s2_l2: "Wir betreiben keine externen Server und laden weder Ihre Datensätze noch Fotos oder OCR-Eingaben hoch.",
+          s2_l3: "Die App enthält keinerlei Drittanbieter-Analyse-SDKs, Absturz-Tracker, Werbe-SDKs oder Werbekennungen (IDFA).",
+          s2_l4: "Entsprechend fällt My Orchid Archive im Apple App-Datenschutz unter „Keine Datenerhebung (Data Not Collected)“.",
+          s3_n: "ABSCHNITT 03", s3_t: "Bedarfsgesteuerte Geräteberechtigungen & lokale Verarbeitung",
+          s3_p1: "iOS-Berechtigungen werden ausschließlich dann angefragt, wenn Sie die entsprechende Funktion auslösen, und können jederzeit in den iOS-Einstellungen widerrufen werden. Sämtliche Bild- und Texterkennung erfolgt lokal per Apple Vision und dem integrierten CoreML-PaddleOCR-Modell.",
+          th_perm: "Berechtigung", th_purpose: "Zweck", th_handling: "Verarbeitung & Speicherung",
+          p_cam_n: "Kamera", p_cam_p: "Fotografieren von Orchideen, Pflanzenschildern, QR-Codes und Papierbelegen.", p_cam_h: "100 % lokal über Apple Vision & CoreML PaddleOCR; Speicherung nur lokal in der App.",
+          p_ph_n: "Fotomediathek (Lesen)", p_ph_p: "Import von Bestell-Screenshots für Offline-OCR sowie Auswahl von Pflanzen- und Blühfotos.", p_ph_h: "Lokaler Zugriff auf Anfrage; OCR erfolgt vollständig offline ohne Netzwerkübertragung.",
+          p_pha_n: "Fotomediathek (Nur Hinzufügen)", p_pha_p: "Speichern exportierter botanischer Sammelkarten in Ihrer Fotos-Mediathek.", p_pha_h: "Schreibzugriff nur auf ausdrückliche Aktion; EXIF-GPS wird vor dem Export entfernt.",
+          p_mic_n: "Mikrofon & Spracherkennung", p_mic_p: "Optionales Diktieren von Pflege- und Blühbeobachtungen.", p_mic_h: "Nur beim Tippen auf Diktieren aktiv; Verarbeitung über Apples System-Spracherkennung ohne Übermittlung an Entwicklerserver.",
+          s4_n: "ABSCHNITT 04", s4_t: "Automatischer Datenschutz beim Teilen & Exportieren",
+          s4_p1: "Wenn Sie eine Pflanze über Sammelkarten, ein .orchidpass-Übergabearchiv, ein A4-Wachstumsdossier (PDF) oder eine CSV-Übersicht exportieren, greifen vor der Dateierstellung zwei verbindliche Schutzmechanismen:",
+          s4_l1: "EXIF-GPS-Bereinigung: Alle eingebetteten GPS-Koordinaten und sensiblen Kamerametadaten werden aus Bildern in Sammelkarten, .orchidpass-Paketen und PDFs automatisch entfernt.",
+          s4_l2: "Ausschluss privater Kauffelder: Kaufpreis, Verkäufer/Gärtnerei, Bestellnummer, Kaufort und private Notizen werden niemals in öffentliche Vorschauen, .orchidpass-Dateien oder CSV-Exporte aufgenommen.",
+          s5_n: "ABSCHNITT 05", s5_t: "Nutzerkontrolle, Backups & Betroffenenrechte (DSGVO / CCPA / PIPL)",
+          s5_p1: "Da alle Daten ausschließlich auf Ihrem Gerät liegen, üben Sie sämtliche Rechte nach DSGVO, CCPA/CPRA und PIPL direkt und unmittelbar aus:",
+          s5_l1: "Auskunft & Datenübertragbarkeit: Exportieren Sie jederzeit ein SHA-256-geprüftes lokales JSON-Backup in die Dateien-App oder auf Ihren Mac.",
+          s5_l2: "Berichtigung & Löschung: Bearbeiten oder löschen Sie einzelne Einträge jederzeit in der App. Durch Deinstallieren der App werden die lokale SQLite-Datenbank und alle Dateien dauerhaft entfernt.",
+          s5_l3: "Kein Verkauf & keine Drittlandübermittlung: Wir verkaufen oder teilen keine personenbezogenen Daten und führen keine grenzüberschreitenden Datentransfers durch.",
+          s6_n: "ABSCHNITT 06", s6_t: "Schutz von Kindern",
+          s6_p1: "My Orchid Archive erhebt wissentlich keinerlei personenbezogene Daten von Personen jeglichen Alters, einschließlich Kindern unter 13 bzw. 16 Jahren.",
+          s7_n: "ABSCHNITT 07", s7_t: "Änderungen & Kontakt",
+          s7_p1: "Aktualisierungen dieser Datenschutzerklärung werden auf dieser Seite mit neuem Datum veröffentlicht. Bei Fragen zum Datenschutz wenden Sie sich bitte direkt an den Entwickler:",
+          contact_lbl: "Datenschutzkontakt des Entwicklers (Zhe Yuan)",
+          btn_copy: "E-Mail kopieren", btn_copied: "Kopiert",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Alle Rechte vorbehalten."
+        },
+        fr: {
+          title: "Politique de confidentialité — My Orchid Archive (我的兰园)",
+          skip: "Aller au contenu principal",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBIER & REGISTRE BOTANIQUE",
+          nav_home: "Aperçu",
+          nav_privacy: "Confidentialité",
+          nav_support: "Assistance",
+          kicker: "CONFORME APP STORE · RGPD (GDPR) · CCPA · CHINA PIPL",
+          h1: "Politique de confidentialité",
+          subtitle: "My Orchid Archive (《我的兰园》) est conçu comme un herbier 100 % hors ligne stocké uniquement sur votre appareil. Nous ne collectons, ne transmettons, ne vendons ni ne stockons aucune donnée personnelle sur un serveur externe.",
+          meta_eff: "Date d'entrée en vigueur : décembre 2026",
+          meta_dev: "Développeur : Zhe Yuan",
+          meta_label: "Étiquette App Store : Aucune donnée collectée",
+          sum_title: "En bref : Aucune donnée collectée",
+          sum1_t: "Stockage SQLite 100 % sur l'appareil",
+          sum1_d: "Toutes vos fiches d'orchidées, floraisons, photos et notes restent exclusivement dans le bac à sable local de votre iPhone.",
+          sum2_t: "Aucun compte, aucun cloud, aucun pistage",
+          sum2_d: "Aucune inscription, aucun envoi serveur, aucune analyse tierce, aucun SDK publicitaire et aucun suivi.",
+          sum3_t: "Suppression automatique des EXIF GPS",
+          sum3_d: "Les coordonnées GPS des photos sont supprimées avant l'export des cartes, fichiers .orchidpass ou dossiers PDF A4.",
+          sum4_t: "Isolation stricte des données d'achat privées",
+          sum4_d: "Prix, vendeur, numéro de commande, lieu d'achat et notes privées sont strictement exclus des partages, .orchidpass et exports CSV.",
+          s1_n: "ARTICLE 01", s1_t: "Champ d'application et éditeur",
+          s1_p1: "La présente Politique de confidentialité s'applique à l'application iOS My Orchid Archive (《我的兰园》), développée par Zhe Yuan (« Développeur », « nous »). Elle précise le traitement local des informations sur votre appareil et notre conformité avec les directives de l'App Store d'Apple, le Règlement général sur la protection des données (RGPD/GDPR), le California Consumer Privacy Act (CCPA/CPRA) et la loi chinoise sur la protection des informations personnelles (PIPL).",
+          s2_n: "ARTICLE 02", s2_t: "Aucune collecte de données et stockage 100 % local",
+          s2_p1: "My Orchid Archive fonctionne entièrement hors ligne. Toutes les données créées — taxonomie, journaux de floraison, photos, rappels d'entretien, notes dictées et historique d'acquisition — résident exclusivement dans une base SQLite locale chiffrée par iOS sur votre appareil.",
+          s2_l1: "Aucun compte utilisateur, identifiant ou inscription cloud n'est requis ni proposé.",
+          s2_l2: "Nous n'exploitons aucun serveur distant et ne téléversons jamais vos dossiers, photos ou analyses OCR.",
+          s2_l3: "Aucun SDK d'analyse tiers, aucun traqueur de plantage, aucun SDK publicitaire ni identifiant publicitaire (IDFA) n'est intégré.",
+          s2_l4: "Par conséquent, selon le cadre de confidentialité d'Apple, My Orchid Archive relève de la catégorie « Aucune donnée collectée (Data Not Collected) ».",
+          s3_n: "ARTICLE 03", s3_t: "Autorisations système à la demande et traitement local",
+          s3_p1: "Les autorisations iOS sont demandées uniquement lorsque vous déclenchez la fonctionnalité associée et peuvent être révoquées à tout moment dans les Réglages iOS. Toute reconnaissance optique fonctionne localement via Apple Vision et notre moteur embarqué CoreML PaddleOCR.",
+          th_perm: "Autorisation", th_purpose: "Finalité", th_handling: "Traitement et stockage",
+          p_cam_n: "Appareil photo", p_cam_p: "Photographier les orchidées, étiquettes de pépinière, codes QR et reçus papier.", p_cam_h: "100 % sur l'appareil via Apple Vision et CoreML PaddleOCR local ; stocké uniquement sur l'appareil.",
+          p_ph_n: "Photothèque (Lecture)", p_ph_p: "Importer des captures de commande pour l'OCR hors ligne et choisir vos photos d'orchidées.", p_ph_h: "Lecture locale à la demande ; OCR hors ligne sans aucune transmission réseau.",
+          p_pha_n: "Photothèque (Ajout uniquement)", p_pha_p: "Enregistrer vos cartes de collection exportées dans Photos lorsque vous appuyez sur Enregistrer.", p_pha_h: "Écriture uniquement sur action explicite ; métadonnées EXIF GPS retirées avant export.",
+          p_mic_n: "Microphone et reconnaissance vocale", p_mic_p: "Dictée vocale facultative pour saisir rapidement vos notes d'entretien et de floraison.", p_mic_h: "Activé uniquement lors de la dictée ; traité via le framework système d'Apple sans aucun envoi vers un serveur du développeur.",
+          s4_n: "ARTICLE 04", s4_t: "Garanties automatiques lors du partage et de l'export",
+          s4_p1: "Lorsque vous choisissez d'exporter une fiche via une carte de partage, un dossier de cession .orchidpass, un PDF de croissance A4 ou un résumé CSV, deux protections automatiques s'appliquent avant la génération du fichier :",
+          s4_l1: "Suppression des métadonnées EXIF GPS : les coordonnées géographiques GPS et métadonnées sensibles de l'appareil photo sont automatiquement retirées des images exportées dans les cartes, paquets .orchidpass et dossiers PDF.",
+          s4_l2: "Exclusion des champs d'achat privés : le prix d'achat, le vendeur, le numéro de commande, le lieu d'achat et les notes privées ne figurent jamais dans les aperçus publics, dossiers .orchidpass ni exports CSV.",
+          s5_n: "ARTICLE 05", s5_t: "Contrôle utilisateur, sauvegardes et droits légaux (RGPD / CCPA / PIPL)",
+          s5_p1: "Toutes vos données demeurant exclusivement sur votre appareil, vous exercez directement et immédiatement l'ensemble des droits prévus par le RGPD, le CCPA/CPRA et la PIPL :",
+          s5_l1: "Droit d'accès et portabilité : exportez à tout moment une sauvegarde JSON locale vérifiée par SHA-256 vers Fichiers, votre propre iCloud Drive ou votre Mac.",
+          s5_l2: "Droit de rectification et d'effacement : modifiez ou supprimez définitivement toute fiche dans l'application. Désinstaller My Orchid Archive supprime définitivement la base SQLite locale et l'ensemble des fichiers.",
+          s5_l3: "Aucune vente ni transfert transfrontalier : nous ne vendons, ne louons ni ne partageons aucune donnée personnelle et n'effectuons aucun transfert international.",
+          s6_n: "ARTICLE 06", s6_t: "Confidentialité des mineurs",
+          s6_p1: "My Orchid Archive ne collecte aucune donnée personnelle auprès d'aucun utilisateur, y compris les mineurs de moins de 13 ans (ou de l'âge légal de consentement numérique applicable dans votre juridiction).",
+          s7_n: "ARTICLE 07", s7_t: "Modifications et contact",
+          s7_p1: "Toute mise à jour de cette politique sera publiée sur cette page avec une nouvelle date d'entrée en vigueur. Pour toute question relative à la confidentialité ou à la conformité, contactez directement le développeur :",
+          contact_lbl: "Contact confidentialité du développeur (Zhe Yuan)",
+          btn_copy: "Copier l'e-mail", btn_copied: "Copié",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Tous droits réservés."
+        }
+      };
+
+      var currentLang = "en";
+
+      function normalizeLang(raw) {
+        if (!raw) return null;
+        var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        if (s === "zh-hans" || s === "zh-cn" || s === "zh-sg" || s === "zh") return "zh-Hans";
+        if (s === "zh-hant" || s === "zh-tw" || s === "zh-hk" || s === "zh-mo") return "zh-Hant";
+        if (s.indexOf("ja") === 0) return "ja";
+        if (s.indexOf("de") === 0) return "de";
+        if (s.indexOf("fr") === 0) return "fr";
+        if (s.indexOf("en") === 0) return "en";
+        return null;
+      }
+
+      function detectLang() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = normalizeLang(params.get("lang"));
+          if (q) return q;
+        } catch (e) {}
+        try {
+          var saved = normalizeLang(window.localStorage.getItem("orchid_archive_lang"));
+          if (saved) return saved;
+        } catch (e) {}
+        var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < langs.length; i++) {
+          var m = normalizeLang(langs[i]);
+          if (m) return m;
+        }
+        return "en";
+      }
+
+      function applyLang(lang, persist) {
+        currentLang = lang;
+        var dict = T[lang] || T.en;
+        document.documentElement.lang = lang;
+        document.title = dict.title;
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            nodes[i].textContent = dict[key];
+          }
+        }
+        var sel = document.getElementById("lang-select");
+        if (sel && sel.value !== lang) sel.value = lang;
+        if (persist) {
+          try { window.localStorage.setItem("orchid_archive_lang", lang); } catch (e) {}
+        }
+      }
+
+      applyLang(detectLang(), false);
+
+      var select = document.getElementById("lang-select");
+      if (select) {
+        select.addEventListener("change", function () {
+          var next = normalizeLang(select.value) || "en";
+          applyLang(next, true);
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("lang", next);
+            window.history.replaceState({}, "", url.toString());
+          } catch (e) {}
+        });
+      }
+
+      var copyBtn = document.getElementById("copy-email-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var label = copyBtn.querySelector("[data-i18n]");
+          var dict = T[currentLang] || T.en;
+          var done = function () {
+            if (label) label.textContent = dict.btn_copied;
+            setTimeout(function () {
+              if (label) label.textContent = (T[currentLang] || T.en).btn_copy;
+            }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText("foxmuldery@hotmail.com").then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = "foxmuldery@hotmail.com";
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

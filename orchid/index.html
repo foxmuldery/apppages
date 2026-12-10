@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F6F2E9">
+  <title>My Orchid Archive — Botanical Collection &amp; Bloom Journal</title>
+  <meta name="description" content="My Orchid Archive (我的兰园): A 100% local-first iOS botanical herbarium, offline OCR catalog, and bloom progression archive for orchid collectors.">
+  <style>
+    :root {
+      --bg-paper: #F6F2E9;
+      --bg-vellum: #FBF9F4;
+      --bg-plate: #EFEADF;
+      --ink-jade: #16382B;
+      --ink-muted: #3D5248;
+      --ink-label: #586960;
+      --gilt: #9E7F47;
+      --gilt-ink: #72592B;
+      --hairline: rgba(22, 56, 43, 0.12);
+      --hairline-strong: rgba(22, 56, 43, 0.22);
+      --gilt-line: rgba(158, 127, 71, 0.34);
+      --shadow-plate: 0 18px 42px -24px rgba(22, 56, 43, 0.22), 0 2px 6px rgba(22, 56, 43, 0.05);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Hiragino Mincho ProN', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --max-w: 1080px;
+    }
+
+    html[lang="zh-Hans"] {
+      --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+    html[lang="zh-Hant"] {
+      --font-serif: 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans CNS', 'Microsoft JhengHei', sans-serif;
+    }
+    html[lang="ja"] {
+      --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', 'Iowan Old Style', Georgia, serif;
+      --font-sans: 'Hiragino Sans', 'Yu Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-jade);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(158, 127, 71, 0.06) 0%, transparent 48%),
+        radial-gradient(circle at 88% 10%, rgba(22, 56, 43, 0.045) 0%, transparent 42%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gilt);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      padding: 10px 16px;
+      z-index: 100;
+      font-size: 14px;
+    }
+    .skip-link:focus {
+      left: 16px;
+      top: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 242, 233, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .brand-seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--gilt-line);
+      background: var(--bg-vellum);
+      display: grid;
+      place-items: center;
+      color: var(--ink-jade);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink-jade);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: var(--radius-sm);
+      transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: var(--ink-jade);
+      background: rgba(22, 56, 43, 0.05);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--ink-jade);
+      background: rgba(22, 56, 43, 0.07);
+      font-weight: 600;
+    }
+
+    .lang-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-icon {
+      position: absolute;
+      left: 11px;
+      pointer-events: none;
+      color: var(--gilt-ink);
+      display: inline-flex;
+    }
+
+    .lang-chevron {
+      position: absolute;
+      right: 9px;
+      pointer-events: none;
+      color: var(--ink-muted);
+      display: inline-flex;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink-jade);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 40px;
+      padding: 0 30px 0 32px;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .lang-select:hover {
+      border-color: var(--gilt);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 64px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .folio-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gilt-line);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 4.8vw, 52px);
+      line-height: 1.16;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 20px;
+      color: var(--ink-jade);
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--ink-muted);
+      margin: 0 0 30px;
+      max-width: 54ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      border: 1px solid var(--ink-jade);
+    }
+
+    .btn-primary:hover {
+      background: #1F4B3A;
+      border-color: #1F4B3A;
+    }
+
+    .btn-secondary {
+      background: var(--bg-vellum);
+      color: var(--ink-jade);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gilt);
+      background: #FFFDF9;
+    }
+
+    .trust-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-label);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-item svg {
+      color: var(--gilt-ink);
+      flex-shrink: 0;
+    }
+
+    /* Herbarium Specimen Plate */
+    .specimen-plate {
+      position: relative;
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-plate);
+    }
+
+    .specimen-inner {
+      border: 1px solid var(--gilt-line);
+      border-radius: var(--radius-sm);
+      padding: 22px 22px 18px;
+      background:
+        linear-gradient(180deg, rgba(246, 242, 233, 0.4) 0%, rgba(251, 249, 244, 0.9) 100%);
+    }
+
+    .plate-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-label);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .plate-art {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 0 12px;
+    }
+
+    .plate-art svg {
+      width: 100%;
+      max-width: 248px;
+      height: auto;
+      display: block;
+    }
+
+    .plate-caption {
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px;
+    }
+
+    .plate-latin {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-jade);
+      margin: 0 0 4px;
+    }
+
+    .plate-vernacular {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 14px;
+    }
+
+    .plate-ledger {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--hairline-strong);
+      font-size: 12px;
+    }
+
+    .ledger-cell dt {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-label);
+      margin-bottom: 2px;
+    }
+
+    .ledger-cell dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--ink-jade);
+    }
+
+    /* Key Archival Metrics */
+    .facts-band {
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(251, 249, 244, 0.65);
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .fact-cell {
+      padding: 26px 20px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .fact-cell:last-child {
+      border-right: none;
+    }
+
+    .fact-value {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--ink-jade);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .fact-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Section chrome */
+    .section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gilt-ink);
+      margin-bottom: 8px;
+    }
+
+    .section h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.2vw, 34px);
+      line-height: 1.22;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink-jade);
+    }
+
+    .section-desc {
+      max-width: 46ch;
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    /* Capabilities Grid */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .cap-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .cap-card:hover {
+      border-color: var(--gilt-line);
+      transform: translateY(-2px);
+    }
+
+    .cap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cap-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-plate);
+      border: 1px solid var(--hairline);
+      display: grid;
+      place-items: center;
+      color: var(--ink-jade);
+    }
+
+    .cap-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gilt-ink);
+    }
+
+    .cap-card h3 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      margin: 4px 0 0;
+      color: var(--ink-jade);
+      line-height: 1.3;
+    }
+
+    .cap-card p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+    }
+
+    /* Privacy Seal Band */
+    .seal-box {
+      background: var(--ink-jade);
+      color: var(--bg-paper);
+      border-radius: var(--radius-md);
+      padding: 40px 38px;
+      border: 1px solid rgba(158, 127, 71, 0.45);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .seal-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #D7C08E;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seal-box h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 31px);
+      line-height: 1.24;
+      margin: 0 0 14px;
+      color: var(--bg-paper);
+    }
+
+    .seal-box p {
+      margin: 0 0 22px;
+      color: rgba(246, 242, 233, 0.86);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .seal-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .seal-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(246, 242, 233, 0.92);
+      padding: 12px 14px;
+      background: rgba(246, 242, 233, 0.06);
+      border: 1px solid rgba(215, 192, 142, 0.22);
+      border-radius: var(--radius-sm);
+    }
+
+    .seal-list svg {
+      color: #D7C08E;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .btn-gilt {
+      background: #D7C08E;
+      color: #132F24;
+      border: 1px solid #D7C08E;
+    }
+
+    .btn-gilt:hover {
+      background: #E4D0A4;
+      border-color: #E4D0A4;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 40px 0 48px;
+      font-size: 13.5px;
+      color: var(--ink-label);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav a {
+      color: var(--ink-muted);
+      transition: color 180ms var(--ease-out);
+    }
+
+    .footer-nav a:hover {
+      color: var(--ink-jade);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .seal-box {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .cap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .facts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .fact-cell:nth-child(2) {
+        border-right: none;
+      }
+      .fact-cell:nth-child(1),
+      .fact-cell:nth-child(2) {
+        border-bottom: 1px solid var(--hairline);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 18px;
+      }
+      .hero {
+        padding: 36px 0 46px;
+      }
+      .section {
+        padding: 48px 0;
+      }
+      .cap-grid,
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+      .fact-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+        padding: 20px 4px;
+      }
+      .fact-cell:last-child {
+        border-bottom: none;
+      }
+      .seal-box {
+        padding: 28px 22px;
+      }
+      .header-inner {
+        gap: 10px;
+      }
+      .nav-link {
+        padding: 0 9px;
+        font-size: 13.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="My Orchid Archive Home">
+        <span class="brand-seal" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
+            <circle cx="12" cy="8" r="2" />
+            <path d="M12 10v12" />
+            <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5" />
+            <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="brand_name">My Orchid Archive</span>
+          <span class="brand-sub" data-i18n="brand_sub">HERBARIUM &amp; BLOOM LEDGER</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link" href="./index.html" aria-current="page" data-i18n="nav_home">Overview</a>
+          <a class="nav-link" href="./privacy.html" data-i18n="nav_privacy">Privacy</a>
+          <a class="nav-link" href="./support.html" data-i18n="nav_support">Support</a>
+        </nav>
+
+        <div class="lang-wrap">
+          <span class="lang-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
+          </span>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="zh-Hans">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+          </select>
+          <span class="lang-chevron" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="folio-kicker" data-i18n="hero_kicker">IOS 17+ · NATIVE SWIFTUI · 100% ON-DEVICE VAULT</div>
+          <h1 data-i18n="hero_title">A Quiet Herbarium for Every Orchid You Cultivate.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, document every season's bloom progression, manage blind-box NOID specimens, and pass along verified specimen dossiers—without cloud accounts, subscriptions, or tracking.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./privacy.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span data-i18n="cta_privacy">Read Privacy Policy</span>
+            </a>
+            <a class="btn btn-secondary" href="./support.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v16" />
+                <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
+              </svg>
+              <span data-i18n="cta_support">Support &amp; FAQ</span>
+            </a>
+          </div>
+
+          <div class="trust-note">
+            <span class="trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" /><path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" /><path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" />
+              </svg>
+              <span data-i18n="trust_offline">Works 100% Offline</span>
+            </span>
+            <span class="trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="16" r="1" /><rect x="3" y="10" width="18" height="12" rx="2" /><path d="M7 10V7a5 5 0 0 1 10 0v3" />
+              </svg>
+              <span data-i18n="trust_not_collected">Apple App Privacy: Data Not Collected</span>
+            </span>
+          </div>
+        </div>
+
+        <aside class="specimen-plate" aria-label="Archival Specimen Plate">
+          <div class="specimen-inner">
+            <div class="plate-meta-top">
+              <span>FOLIO NO. OA-2026-0418</span>
+              <span data-i18n="plate_badge">LOCAL SPECIMEN PLATE</span>
+            </div>
+
+            <div class="plate-art" aria-hidden="true">
+              <!-- Bespoke Botanical Herbarium Orchid Line Engraving -->
+              <svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="108" r="88" stroke="#9E7F47" stroke-opacity="0.28" stroke-dasharray="2 4" />
+                <circle cx="130" cy="108" r="72" stroke="#16382B" stroke-opacity="0.1" />
+                <!-- Main arching stem -->
+                <path d="M98 202 C104 164, 118 134, 132 104 C140 86, 152 66, 168 48" stroke="#16382B" stroke-width="1.6" stroke-linecap="round" />
+                <!-- Basal leaves -->
+                <path d="M100 198 C74 188, 52 170, 42 146 C62 152, 84 166, 102 188" fill="#16382B" fill-opacity="0.06" stroke="#16382B" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M101 198 C126 192, 154 176, 174 156 C150 158, 126 168, 103 187" fill="#16382B" fill-opacity="0.04" stroke="#16382B" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M55 155 C72 165, 86 175, 99 189" stroke="#16382B" stroke-width="0.9" stroke-opacity="0.5" />
+                <path d="M161 163 C142 170, 122 178, 104 190" stroke="#16382B" stroke-width="0.9" stroke-opacity="0.5" />
+                <!-- Primary Cattleya / Orchid Blossom -->
+                <g transform="translate(132 96)">
+                  <!-- Dorsal sepal -->
+                  <path d="M0 -8 C-10 -28, -8 -54, 0 -64 C8 -54, 10 -28, 0 -8 Z" fill="#FBF9F4" stroke="#16382B" stroke-width="1.35" />
+                  <path d="M0 -12 L0 -54" stroke="#9E7F47" stroke-width="0.8" stroke-opacity="0.7" />
+                  <!-- Lateral petals -->
+                  <path d="M-8 -4 C-30 -24, -56 -16, -64 -2 C-52 14, -28 16, -8 4 Z" fill="#FBF9F4" stroke="#16382B" stroke-width="1.35" />
+                  <path d="M8 -4 C30 -24, 56 -16, 64 -2 C52 14, 28 16, 8 4 Z" fill="#FBF9F4" stroke="#16382B" stroke-width="1.35" />
+                  <path d="M-12 0 C-30 -6, -46 -6, -56 -2" stroke="#9E7F47" stroke-width="0.75" stroke-opacity="0.7" />
+                  <path d="M12 0 C30 -6, 46 -6, 56 -2" stroke="#9E7F47" stroke-width="0.75" stroke-opacity="0.7" />
+                  <!-- Lateral sepals -->
+                  <path d="M-6 6 C-24 18, -36 34, -34 46 C-20 42, -8 26, -2 10 Z" fill="#EFEADF" stroke="#16382B" stroke-width="1.25" />
+                  <path d="M6 6 C24 18, 36 34, 34 46 C20 42, 8 26, 2 10 Z" fill="#EFEADF" stroke="#16382B" stroke-width="1.25" />
+                  <!-- Ruffled Labellum (Lip) -->
+                  <path d="M0 -2 C-14 4, -22 22, -14 34 C-8 42, 8 42, 14 34 C22 22, 14 4, 0 -2 Z" fill="#9E7F47" fill-opacity="0.16" stroke="#16382B" stroke-width="1.45" />
+                  <path d="M0 4 C-6 12, -8 24, 0 32 C8 24, 6 12, 0 4 Z" fill="#9E7F47" fill-opacity="0.24" stroke="#9E7F47" stroke-width="1" />
+                  <circle cx="0" cy="10" r="2.6" fill="#16382B" />
+                </g>
+                <!-- Secondary bud -->
+                <path d="M168 48 C176 40, 186 38, 190 42 C188 50, 180 56, 168 48 Z" fill="#EFEADF" stroke="#16382B" stroke-width="1.25" />
+                <!-- Herbarium corner marks -->
+                <path d="M14 20 L14 10 L24 10 M246 20 L246 10 L236 10 M14 200 L14 210 L24 210 M246 200 L246 210 L236 210" stroke="#9E7F47" stroke-opacity="0.55" stroke-width="1" />
+              </svg>
+            </div>
+
+            <div class="plate-caption">
+              <p class="plate-latin">Rlc. Burdekin Wonder 'Lake Land'</p>
+              <p class="plate-vernacular" data-i18n="plate_vernacular">Rhyncholaeliocattleya · Cultivated Specimen Record</p>
+              <dl class="plate-ledger">
+                <div class="ledger-cell">
+                  <dt data-i18n="ledger_k1">STORAGE</dt>
+                  <dd data-i18n="ledger_v1">On-Device SQLite WAL</dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt data-i18n="ledger_k2">TAXONOMY</dt>
+                  <dd data-i18n="ledger_v2">Kew WCVP (CC BY 4.0)</dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt data-i18n="ledger_k3">HANDOVER</dt>
+                  <dd data-i18n="ledger_v3">.orchidpass · SHA-256</dd>
+                </div>
+                <div class="ledger-cell">
+                  <dt data-i18n="ledger_k4">PRIVACY</dt>
+                  <dd data-i18n="ledger_v4">EXIF GPS Stripped</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="facts-band" aria-label="Archival Specifications">
+      <div class="container facts-grid">
+        <div class="fact-cell">
+          <div class="fact-value">100%</div>
+          <div class="fact-label" data-i18n="fact_1">Local SQLite storage on your iPhone—zero remote servers.</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-value">24</div>
+          <div class="fact-label" data-i18n="fact_2">Localized languages verified with botanical nomenclature.</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-value">0</div>
+          <div class="fact-label" data-i18n="fact_3">Accounts, ad SDKs, analytics trackers, or cloud lock-in.</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-value">SHA-256</div>
+          <div class="fact-label" data-i18n="fact_4">Integrity-verified JSON backups &amp; .orchidpass handovers.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index" data-i18n="cap_kicker">PLATE I — CAPABILITIES</div>
+            <h2 data-i18n="cap_title">Crafted for Long-Term Orchid Collectors</h2>
+          </div>
+          <p class="section-desc" data-i18n="cap_desc">
+            Every feature respects botanical accuracy, collector privacy, and the unhurried rhythm of multi-year cultivation.
+          </p>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 8h8" /><path d="M7 12h10" /><path d="M7 16h6" />
+                </svg>
+              </span>
+              <span class="cap-num">01</span>
+            </div>
+            <h3 data-i18n="cap1_t">Offline Tag &amp; Order OCR</h3>
+            <p data-i18n="cap1_d">Scan handwritten or printed nursery tags and e-commerce order screenshots completely offline using Apple Vision and bundled CoreML PaddleOCR.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" />
+                </svg>
+              </span>
+              <span class="cap-num">02</span>
+            </div>
+            <h3 data-i18n="cap2_t">Daily Bloom Progression</h3>
+            <p data-i18n="cap2_d">Capture burst photos or select up to 12 images at once. Automatically recognizes active 45-day bloom cycles to append today's progress into a visual day-by-day strip.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" />
+                </svg>
+              </span>
+              <span class="cap-num">03</span>
+            </div>
+            <h3 data-i18n="cap3_t">.orchidpass &amp; Growth Dossier PDF</h3>
+            <p data-i18n="cap3_d">Transfer a division's lineage and mother-plant bloom archive via a signed .orchidpass file or A4 Growth Dossier PDF—with private prices, sellers, notes, and EXIF GPS stripped.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" />
+                </svg>
+              </span>
+              <span class="cap-num">04</span>
+            </div>
+            <h3 data-i18n="cap4_t">Blind-Box &amp; NOID Lifecycle</h3>
+            <p data-i18n="cap4_d">Archive mystery or unlabelled (NOID) plants cleanly without false name matching. When the first flower opens, confirm its cultivar or keep it as a named NOID specimen.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />
+                </svg>
+              </span>
+              <span class="cap-num">05</span>
+            </div>
+            <h3 data-i18n="cap5_t">Kew WCVP &amp; 24 Languages</h3>
+            <p data-i18n="cap5_d">Backed by Royal Botanic Gardens, Kew WCVP taxonomy and carefully localized into 24 languages spanning Asia-Pacific, Europe, and the Americas.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 16h.01" /><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /><path d="M21.946 12.013H2.054" /><path d="M6 16h.01" />
+                </svg>
+              </span>
+              <span class="cap-num">06</span>
+            </div>
+            <h3 data-i18n="cap6_t">Portable, Permanent Ownership</h3>
+            <p data-i18n="cap6_d">Export SHA-256 verified JSON archives anytime to your own Files or Mac. Your collection ledger remains yours forever, independent of any external server.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="border-bottom: none; padding-bottom: 32px;">
+      <div class="container">
+        <div class="seal-box">
+          <div>
+            <div class="seal-kicker">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" />
+              </svg>
+              <span data-i18n="seal_kicker">PRIVACY BY ARCHITECTURE</span>
+            </div>
+            <h2 data-i18n="seal_title">Your Greenhouse Never Leaves Your Device.</h2>
+            <p data-i18n="seal_desc">
+              We designed My Orchid Archive so that collecting, photographing, scanning, and sharing never require trusting a remote database with your personal collection or home coordinates.
+            </p>
+            <a class="btn btn-gilt" href="./privacy.html" data-i18n="seal_cta">Inspect Full Privacy Policy</a>
+          </div>
+
+          <ul class="seal-list">
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="seal_p1">100% on-device SQLite storage; zero cloud upload, zero analytics, zero ad SDKs.</span>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="seal_p2">EXIF GPS metadata automatically stripped before sharing cards, .orchidpass, or PDFs.</span>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span data-i18n="seal_p3">Purchase prices, sellers, order IDs, and private notes never leave private storage.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer_copy">© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved.</div>
+      <div class="footer-nav">
+        <a href="./index.html" data-i18n="nav_home">Overview</a>
+        <a href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="./support.html" data-i18n="nav_support">Technical Support</a>
+        <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var T = {
+        en: {
+          title: "My Orchid Archive — Botanical Collection & Bloom Journal",
+          skip: "Skip to main content",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLOOM LEDGER",
+          nav_home: "Overview",
+          nav_privacy: "Privacy Policy",
+          nav_support: "Support",
+          hero_kicker: "IOS 17+ · NATIVE SWIFTUI · 100% ON-DEVICE VAULT",
+          hero_title: "A Quiet Herbarium for Every Orchid You Cultivate.",
+          hero_lead: "My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, document every season's bloom progression, manage blind-box NOID specimens, and pass along verified specimen dossiers—without cloud accounts, subscriptions, or tracking.",
+          cta_privacy: "Read Privacy Policy",
+          cta_support: "Support & FAQ",
+          trust_offline: "Works 100% Offline",
+          trust_not_collected: "Apple App Privacy: Data Not Collected",
+          plate_badge: "LOCAL SPECIMEN PLATE",
+          plate_vernacular: "Rhyncholaeliocattleya · Cultivated Specimen Record",
+          ledger_k1: "STORAGE", ledger_v1: "On-Device SQLite WAL",
+          ledger_k2: "TAXONOMY", ledger_v2: "Kew WCVP (CC BY 4.0)",
+          ledger_k3: "HANDOVER", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "PRIVACY", ledger_v4: "EXIF GPS Stripped",
+          fact_1: "Local SQLite storage on your iPhone—zero remote servers.",
+          fact_2: "Localized languages verified with botanical nomenclature.",
+          fact_3: "Accounts, ad SDKs, analytics trackers, or cloud lock-in.",
+          fact_4: "Integrity-verified JSON backups & .orchidpass handovers.",
+          cap_kicker: "PLATE I — CAPABILITIES",
+          cap_title: "Crafted for Long-Term Orchid Collectors",
+          cap_desc: "Every feature respects botanical accuracy, collector privacy, and the unhurried rhythm of multi-year cultivation.",
+          cap1_t: "Offline Tag & Order OCR",
+          cap1_d: "Scan handwritten or printed nursery tags and e-commerce order screenshots completely offline using Apple Vision and bundled CoreML PaddleOCR.",
+          cap2_t: "Daily Bloom Progression",
+          cap2_d: "Capture burst photos or select up to 12 images at once. Automatically recognizes active 45-day bloom cycles to append today's progress into a visual day-by-day strip.",
+          cap3_t: ".orchidpass & Growth Dossier PDF",
+          cap3_d: "Transfer a division's lineage and mother-plant bloom archive via a signed .orchidpass file or A4 Growth Dossier PDF—with private prices, sellers, notes, and EXIF GPS stripped.",
+          cap4_t: "Blind-Box & NOID Lifecycle",
+          cap4_d: "Archive mystery or unlabelled (NOID) plants cleanly without false name matching. When the first flower opens, confirm its cultivar or keep it as a named NOID specimen.",
+          cap5_t: "Kew WCVP & 24 Languages",
+          cap5_d: "Backed by Royal Botanic Gardens, Kew WCVP taxonomy and carefully localized into 24 languages spanning Asia-Pacific, Europe, and the Americas.",
+          cap6_t: "Portable, Permanent Ownership",
+          cap6_d: "Export SHA-256 verified JSON archives anytime to your own Files or Mac. Your collection ledger remains yours forever, independent of any external server.",
+          seal_kicker: "PRIVACY BY ARCHITECTURE",
+          seal_title: "Your Greenhouse Never Leaves Your Device.",
+          seal_desc: "We designed My Orchid Archive so that collecting, photographing, scanning, and sharing never require trusting a remote database with your personal collection or home coordinates.",
+          seal_cta: "Inspect Full Privacy Policy",
+          seal_p1: "100% on-device SQLite storage; zero cloud upload, zero analytics, zero ad SDKs.",
+          seal_p2: "EXIF GPS metadata automatically stripped before sharing cards, .orchidpass, or PDFs.",
+          seal_p3: "Purchase prices, sellers, order IDs, and private notes never leave private storage.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        "zh-Hans": {
+          title: "我的兰园 — 个人兰花典藏与开品档案",
+          skip: "跳至正文",
+          brand_name: "我的兰园",
+          brand_sub: "MY ORCHID ARCHIVE · 植物标本志",
+          nav_home: "概览",
+          nav_privacy: "隐私政策",
+          nav_support: "技术支持",
+          hero_kicker: "IOS 17+ · 原生 SWIFTUI · 100% 本地离线建档",
+          hero_title: "为每一株悉心养护的兰花，立一卷安静的植物标本志。",
+          hero_lead: "《我的兰园》是一款专为 iPhone 打造的本地优先兰花收藏与开品档案应用。端侧离线识别花牌与订单截图，逐日记录花期绽放变化，专治盲盒与无牌兰（NOID），并以隐私剥离的 .orchidpass 与成长履历 PDF 与兰友分享——无需注册账号，零云端上传，零追踪。",
+          cta_privacy: "查阅隐私政策",
+          cta_support: "技术支持与常见问题",
+          trust_offline: "100% 离线可用",
+          trust_not_collected: "App Store 隐私声明：不收集数据",
+          plate_badge: "本地标本图版",
+          plate_vernacular: "喙丽卡特兰 · 湖心岛（莱克兰）· 栽培档案标本",
+          ledger_k1: "存储方式", ledger_v1: "设备本地 SQLite WAL",
+          ledger_k2: "分类学底座", ledger_v2: "邱园 WCVP (CC BY 4.0)",
+          ledger_k3: "兰友移交", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "隐私防护", ledger_v4: "导出自动剥离 EXIF GPS",
+          fact_1: "全部档案与照片存于您的 iPhone 本地 SQLite，零云端服务器。",
+          fact_2: "全球及全欧洲 24 语完整本地化，兰协专业术语查证。",
+          fact_3: "无需账号、无广告 SDK、无统计埋点、无云端绑定。",
+          fact_4: "支持 SHA-256 完整性校验的 JSON 备份与 .orchidpass 移交包。",
+          cap_kicker: "图版 I — 核心特性",
+          cap_title: "为长周期养兰收藏者而设",
+          cap_desc: "每一项细节均遵循植物分类严谨性、藏家隐私边界与跨越数年的慢节奏栽培体验。",
+          cap1_t: "端侧离线花牌与订单 OCR",
+          cap1_d: "内置 Apple Vision 与 CoreML PaddleOCR 模型，无网环境亦可精准识别花牌标签与网购订单截图，一键建档入园。",
+          cap2_t: "开品逐日跟拍变化带",
+          cap2_d: "支持真机连拍与相册一次多选 12 张，自动识别 45 天内活跃花期追加今日实拍，详情页直观呈现逐日盛放变化。",
+          cap3_t: ".orchidpass 移交包与 A4 成长履历 PDF",
+          cap3_d: "分株转让或分享时，一键生成带 SHA-256 校验的 .orchidpass 档案或精美 A4 成长履历 PDF——自动硬剥离价格、卖家、订单号、位置、私密备注与 EXIF GPS。",
+          cap4_t: "盲盒兰与无牌兰（NOID）全周期",
+          cap4_d: "一键入园避免误匹配品种，列表独立筛选防混并；初花开盒时自由选择「确认查明品种」或「保留 NOID 起爱称」并设为封面。",
+          cap5_t: "邱园 WCVP 词库与 24 语本地化",
+          cap5_d: "以英国皇家植物园邱园 WCVP 权威维管植物名录为基础，覆盖亚太、西欧、北欧、中东欧及美洲共 24 种语言。",
+          cap6_t: "数据完全归您永久掌控",
+          cap6_d: "随时导出带 SHA-256 校验的 JSON 备份至 iCloud 云盘、文件或 Mac；您的兰园数据永久属于您，不依赖任何第三方服务器。",
+          seal_kicker: "架构级隐私保护",
+          seal_title: "您的兰园，从未离开您的设备。",
+          seal_desc: "从底层存储到对外分享，《我的兰园》确保您在建档、拍照、识别与兰友交流的过程中，无需向任何远程服务器托付藏品账目或家庭坐标。",
+          seal_cta: "查看完整隐私政策",
+          seal_p1: "100% 设备本地 SQLite 存储；无云端上传、无行为统计、无广告 SDK。",
+          seal_p2: "导出分享卡片、.orchidpass 移交包或 PDF 前，自动彻底剥离照片 EXIF GPS。",
+          seal_p3: "购入价格、卖家、订单号、位置与私密备注永不进入公开预览、移交包或 CSV 导出。",
+          footer_copy: "© 2026 Zhe Yuan · 我的兰园 (My Orchid Archive). 保留所有权利。"
+        },
+        "zh-Hant": {
+          title: "我的蘭園 — 個人蘭花典藏與開品檔案",
+          skip: "跳至主要內容",
+          brand_name: "我的蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本誌",
+          nav_home: "概覽",
+          nav_privacy: "隱私政策",
+          nav_support: "技術支援",
+          hero_kicker: "IOS 17+ · 原生 SWIFTUI · 100% 本機離線建檔",
+          hero_title: "為每一株悉心栽培的蘭花，立一卷沉靜的植物標本誌。",
+          hero_lead: "《我的蘭園》是一款專為 iPhone 打造的本機優先蘭花收藏與開品檔案 App。端側離線辨識花牌與訂單截圖，逐日記錄花期綻放變化，妥善管理盲盒與無牌蘭（NOID），並以隱私剝離的 .orchidpass 與成長履歷 PDF 與蘭友分享——無需帳號，零雲端上傳，零追蹤。",
+          cta_privacy: "閱讀隱私政策",
+          cta_support: "技術支援與常見問題",
+          trust_offline: "100% 離線運作",
+          trust_not_collected: "App Store 隱私標示：不收集資料",
+          plate_badge: "本機標本圖版",
+          plate_vernacular: "喙麗嘉德麗雅蘭 · 湖心島 · 栽培檔案標本",
+          ledger_k1: "儲存方式", ledger_v1: "裝置本機 SQLite WAL",
+          ledger_k2: "分類學基礎", ledger_v2: "邱園 WCVP (CC BY 4.0)",
+          ledger_k3: "蘭友移交", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "隱私防護", ledger_v4: "匯出自動移除 EXIF GPS",
+          fact_1: "所有檔案與照片均儲存在您的 iPhone 本機 SQLite，零遠端伺服器。",
+          fact_2: "涵蓋全球與全歐洲 24 種語言完整在地化與蘭協術語校對。",
+          fact_3: "無帳號要求、無廣告 SDK、無數據追蹤、無雲端綁定。",
+          fact_4: "提供 SHA-256 完整性驗證之 JSON 備份與 .orchidpass 移交檔。",
+          cap_kicker: "圖版 I — 核心功能",
+          cap_title: "為長期蘭花收藏家匠心打造",
+          cap_desc: "每項功能皆兼顧植物分類學嚴謹度、藏家隱私邊界與跨越數年的緩慢栽培節奏。",
+          cap1_t: "離線花牌與訂單 OCR 辨識",
+          cap1_d: "結合 Apple Vision 與內建 CoreML PaddleOCR 模型，無須連網即可辨識蘭園花牌與訂單截圖，快速完成建檔。",
+          cap2_t: "開品逐日變化跟拍",
+          cap2_d: "支援相機連拍與相簿單次選取 12 張照片，智慧辨識 45 天內活躍花期追加今日照片，詳情頁清晰呈現逐日花況。",
+          cap3_t: ".orchidpass 移交檔與成長履歷 PDF",
+          cap3_d: "分株轉讓時可匯出附帶母本開品參考與 SHA-256 驗證的 .orchidpass 檔案或 A4 成長履歷 PDF，自動移除價格、賣家、訂單、私密備註與 EXIF GPS。",
+          cap4_t: "盲盒蘭與無牌蘭（NOID）管理",
+          cap4_d: "一鍵建檔避免誤配品種，列表獨立篩選不混併；初花綻放後可確認品種或保留 NOID 並取專屬愛稱。",
+          cap5_t: "邱園 WCVP 名錄與 24 語支援",
+          cap5_d: "採用英國皇家植物園邱園 WCVP 維管植物名錄，完整在地化 24 種語言，涵蓋亞太、歐洲與美洲。",
+          cap6_t: "永久自主掌握您的資料",
+          cap6_d: "隨時匯出經 SHA-256 驗證的本機 JSON 備份至「檔案」或 Mac，您的典藏紀錄永遠歸您所有。",
+          seal_kicker: "架構級隱私承諾",
+          seal_title: "您的蘭園，絕不離開您的裝置。",
+          seal_desc: "從本機資料庫到對外匯出，《我的蘭園》確保收藏、拍攝、掃描與蘭友交流都不必將您的帳目或住家座標上傳至任何雲端。",
+          seal_cta: "檢視完整隱私政策",
+          seal_p1: "100% 裝置本機 SQLite 儲存；無雲端上傳、無分析統計、無廣告 SDK。",
+          seal_p2: "匯出分享卡、.orchidpass 移交包或 PDF 前自動移除照片 EXIF GPS。",
+          seal_p3: "購入價格、賣家、訂單編號、地點與私密備註絕不納入公開預覽、移交檔或 CSV。",
+          footer_copy: "© 2026 Zhe Yuan · 我的蘭園 (My Orchid Archive). 保留所有權利。"
+        },
+        ja: {
+          title: "My Orchid Archive（私の蘭園）— ラン栽培記録・開花アーカイブ",
+          skip: "本文へスキップ",
+          brand_name: "私の蘭園",
+          brand_sub: "MY ORCHID ARCHIVE · 植物標本台帳",
+          nav_home: "概要",
+          nav_privacy: "プライバシー",
+          nav_support: "サポート",
+          hero_kicker: "IOS 17+ · ネイティブ SWIFTUI · 100% 端末内保存",
+          hero_title: "大切に育てる一鉢一鉢のための、静かな植物標本台帳。",
+          hero_lead: "『私の蘭園（My Orchid Archive）』は、iPhone 向けの完全ローカル型ラン栽培・開花アーカイブです。オフラインでのラベル OCR 登録、開花経過の連日記録、ラベル不明株（NOID）の管理、プライバシー保護済みの .orchidpass 引き継ぎファイル作成まで——アカウント不要・クラウド送信ゼロ・トラッキングゼロで完結します。",
+          cta_privacy: "プライバシーポリシーを読む",
+          cta_support: "サポートと FAQ",
+          trust_offline: "100% オフライン動作",
+          trust_not_collected: "App Store プライバシー：データ収集なし",
+          plate_badge: "端末内標本プレート",
+          plate_vernacular: "リンコレリオカトレア · 栽培個体アーカイブ",
+          ledger_k1: "保存方式", ledger_v1: "端末内 SQLite WAL",
+          ledger_k2: "分類学基盤", ledger_v2: "キュー植物園 WCVP",
+          ledger_k3: "株の引き継ぎ", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "プライバシー", ledger_v4: "EXIF GPS 自動削除",
+          fact_1: "すべての記録と写真は iPhone 内の SQLite に保存。外部サーバーなし。",
+          fact_2: "ラン専門用語を検証済みの 24 言語ローカライズ対応。",
+          fact_3: "アカウント登録、広告 SDK、アクセス解析、クラウド依存は一切ゼロ。",
+          fact_4: "SHA-256 検証付き JSON バックアップと .orchidpass 引き継ぎに対応。",
+          cap_kicker: "PLATE I — 主な機能",
+          cap_title: "長くランを育てる収集家のために",
+          cap_desc: "分類学的な正確さ、収集家のプライバシー、そして何年もかけて向き合う栽培のリズムを大切に設計しました。",
+          cap1_t: "オフライン花札・注文スクショ OCR",
+          cap1_d: "Apple Vision と同梱 CoreML PaddleOCR により、通信環境なしでも栽培ラベルや購入履歴スクリーンショットを読み取り登録できます。",
+          cap2_t: "開花の連日変化フォトストリップ",
+          cap2_d: "カメラ連写やアルバムから最大 12 枚を一括選択。45 日以内の開花期を自動判別し、日々の咲き進みを時系列で記録します。",
+          cap3_t: ".orchidpass 引き継ぎ＆成長履歴 PDF",
+          cap3_d: "株分けの譲渡時に、親株の開花履歴を含む SHA-256 署名付き .orchidpass や A4 成長履歴 PDF を出力。価格・購入先・注文番号・非公開メモ・EXIF GPS は完全に除外されます。",
+          cap4_t: "お楽しみ株・NOID（名無し株）管理",
+          cap4_d: "誤った品種名への強制紐付けを防ぎ、独立フィルタで管理。初開花時に品種を確定するか、NOID のまま愛称を付けて記録できます。",
+          cap5_t: "キュー植物園 WCVP ＆ 24 言語対応",
+          cap5_d: "英国王立植物園キュー（Kew）の WCVP 分類データを参照し、アジア太平洋・欧州・米州の 24 言語に対応しています。",
+          cap6_t: "永続的なデータ主権",
+          cap6_d: "SHA-256 検証付きの JSON バックアップをいつでも「ファイル」や Mac へ書き出し可能。外部サービス終了に左右されません。",
+          seal_kicker: "設計段階からのプライバシー保護",
+          seal_title: "あなたの温室は、端末の外へ出ません。",
+          seal_desc: "収集記録、写真撮影、OCR 読み取り、愛好家同士の共有まで、購入履歴や自宅の位置情報を外部サーバーに預ける必要はありません。",
+          seal_cta: "プライバシーポリシー全文を見る",
+          seal_p1: "100% 端末内 SQLite 保存。クラウド送信・解析ツール・広告 SDK は一切不使用。",
+          seal_p2: "共有カード、.orchidpass、PDF の出力前に写真の EXIF GPS 情報を自動除去。",
+          seal_p3: "購入価格、販売元、注文番号、購入場所、非公開メモは共有ファイルや CSV に一切含まれません。",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
+        },
+        de: {
+          title: "My Orchid Archive — Botanisches Orchideen-Archiv & Blühjournal",
+          skip: "Zum Hauptinhalt springen",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBARIUM & BLÜHARCHIV",
+          nav_home: "Übersicht",
+          nav_privacy: "Datenschutz",
+          nav_support: "Support",
+          hero_kicker: "IOS 17+ · NATIVES SWIFTUI · 100% LOKALER SPEICHER",
+          hero_title: "Ein ruhiges Herbarium für jede Orchidee Ihrer Sammlung.",
+          hero_lead: "My Orchid Archive ist ein rein lokales botanisches Sammlungs- und Blühjournal für das iPhone. Scannen Sie Pflanzenschilder offline, dokumentieren Sie den täglichen Blühverlauf, verwalten Sie namenlose NOID-Pflanzen und übergeben Sie geprüfte .orchidpass-Dossiers – ganz ohne Cloud-Konto, Abo oder Tracking.",
+          cta_privacy: "Datenschutzerklärung lesen",
+          cta_support: "Support & FAQ",
+          trust_offline: "100% offline nutzbar",
+          trust_not_collected: "App Store Datenschutz: Keine Datenerhebung",
+          plate_badge: "LOKALE HERBARTAFEL",
+          plate_vernacular: "Rhyncholaeliocattleya · Kultivierter Sammlungsbeleg",
+          ledger_k1: "SPEICHER", ledger_v1: "Lokales SQLite WAL",
+          ledger_k2: "TAXONOMIE", ledger_v2: "Kew WCVP (CC BY 4.0)",
+          ledger_k3: "ÜBERGABE", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "PRIVATSPHÄRE", ledger_v4: "EXIF-GPS entfernt",
+          fact_1: "Lokale SQLite-Datenbank auf Ihrem iPhone – keinerlei Fremdserver.",
+          fact_2: "Sorgfältig lokalisierte Sprachen mit botanischer Fachsprache.",
+          fact_3: "Konten, Werbe-SDKs, Analyse-Tracker oder Cloud-Zwang.",
+          fact_4: "SHA-256-geprüfte JSON-Backups & .orchidpass-Übergabearchive.",
+          cap_kicker: "TAFEL I — FUNKTIONEN",
+          cap_title: "Geschaffen für langjährige Orchideensammler",
+          cap_desc: "Jedes Detail respektiert botanische Präzision, persönliche Privatsphäre und den ruhigen Rhythmus mehrjähriger Pflege.",
+          cap1_t: "Offline-OCR für Schilder & Bestellungen",
+          cap1_d: "Erfassen Sie Gärtnerei-Etiketten und Bestell-Screenshots vollständig offline per Apple Vision und integriertem CoreML PaddleOCR.",
+          cap2_t: "Täglicher Blühverlauf",
+          cap2_d: "Serienaufnahmen oder bis zu 12 Fotos auf einmal. Erkennt aktive 45-Tage-Blühphasen automatisch und ergänzt die tägliche Entwicklungsleiste.",
+          cap3_t: ".orchidpass & A4-Wachstumsdossier (PDF)",
+          cap3_d: "Teilen Sie Abstammung und Blühchronik einer Teilpflanze als signierte .orchidpass-Datei oder A4-PDF – ohne Preise, Händler, Bestellnummern, Privatnotizen oder EXIF-GPS.",
+          cap4_t: "Überraschungs- & NOID-Lebenszyklus",
+          cap4_d: "Archivieren Sie unbeschriftete (NOID) Pflanzen sauber ohne Fehlzuordnung. Bei der Erstblüte bestimmen Sie den Kultivar oder vergeben einen persönlichen Namen.",
+          cap5_t: "Kew WCVP & 24 Sprachen",
+          cap5_d: "Gestützt auf die WCVP-Taxonomie der Royal Botanic Gardens, Kew und in 24 Sprachen für Europa, Asien-Pazifik und Amerika lokalisiert.",
+          cap6_t: "Volle Datenhoheit auf Dauer",
+          cap6_d: "Exportieren Sie jederzeit SHA-256-geprüfte JSON-Backups in Dateien oder auf Ihren Mac – unabhängig von jedem Server.",
+          seal_kicker: "DATENSCHUTZ DURCH ARCHITEKTUR",
+          seal_title: "Ihr Gewächshaus verlässt niemals Ihr Gerät.",
+          seal_desc: "Wir haben My Orchid Archive so konstruiert, dass Erfassung, Fotografie, OCR und Austausch niemals das Hochladen Ihrer Sammlung oder Wohnkoordinaten erfordern.",
+          seal_cta: "Vollständige Datenschutzerklärung",
+          seal_p1: "100% lokaler SQLite-Speicher; kein Cloud-Upload, keine Analytik, keine Werbe-SDKs.",
+          seal_p2: "EXIF-GPS-Metadaten werden vor dem Export von Karten, .orchidpass oder PDFs automatisch entfernt.",
+          seal_p3: "Kaufpreise, Verkäufer, Bestellnummern und private Notizen verbleiben strikt privat.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Alle Rechte vorbehalten."
+        },
+        fr: {
+          title: "My Orchid Archive — Herbier Botanique & Journal de Floraison",
+          skip: "Aller au contenu principal",
+          brand_name: "My Orchid Archive",
+          brand_sub: "HERBIER & REGISTRE BOTANIQUE",
+          nav_home: "Aperçu",
+          nav_privacy: "Confidentialité",
+          nav_support: "Assistance",
+          hero_kicker: "IOS 17+ · SWIFTUI NATIF · STOCKAGE 100 % LOCAL",
+          hero_title: "Un herbier paisible pour chaque orchidée que vous cultivez.",
+          hero_lead: "My Orchid Archive est un registre botanique strictement local pour iPhone. Numérisez vos étiquettes hors ligne, suivez l'évolution quotidienne de chaque floraison, gérez vos spécimens sans étiquette (NOID) et transmettez des dossiers .orchidpass vérifiés — sans compte cloud, sans abonnement et sans pistage.",
+          cta_privacy: "Politique de confidentialité",
+          cta_support: "Assistance & FAQ",
+          trust_offline: "100 % hors ligne",
+          trust_not_collected: "App Store : Aucune donnée collectée",
+          plate_badge: "PLANCHE D'HERBIER LOCALE",
+          plate_vernacular: "Rhyncholaeliocattleya · Spécimen de collection",
+          ledger_k1: "STOCKAGE", ledger_v1: "SQLite WAL sur l'appareil",
+          ledger_k2: "TAXONOMIE", ledger_v2: "Kew WCVP (CC BY 4.0)",
+          ledger_k3: "CESSION", ledger_v3: ".orchidpass · SHA-256",
+          ledger_k4: "VIE PRIVÉE", ledger_v4: "EXIF GPS supprimés",
+          fact_1: "Base SQLite locale sur votre iPhone — aucun serveur distant.",
+          fact_2: "Langues traduites avec terminologie orchidophile vérifiée.",
+          fact_3: "Compte requis, SDK publicitaire, outil d'analyse ou verrouillage cloud.",
+          fact_4: "Sauvegardes JSON et dossiers .orchidpass vérifiés par SHA-256.",
+          cap_kicker: "PLANCHE I — FONCTIONNALITÉS",
+          cap_title: "Conçu pour les collectionneurs d'orchidées au long cours",
+          cap_desc: "Chaque détail respecte la rigueur botanique, la vie privée du collectionneur et le rythme patient d'une culture sur plusieurs années.",
+          cap1_t: "OCR hors ligne d'étiquettes et commandes",
+          cap1_d: "Numérisez les étiquettes de pépinière et captures de commande entièrement hors ligne grâce à Apple Vision et CoreML PaddleOCR intégré.",
+          cap2_t: "Suivi quotidien de la floraison",
+          cap2_d: "Prises de vue en rafale ou sélection jusqu'à 12 photos. Reconnaît automatiquement les floraisons actives sur 45 jours pour composer la frise quotidienne.",
+          cap3_t: "Dossier .orchidpass & PDF de croissance A4",
+          cap3_d: "Transmettez la lignée et l'historique de floraison d'une division via un fichier .orchidpass signé ou un PDF A4 — prix, vendeur, commande, notes privées et EXIF GPS automatiquement retirés.",
+          cap4_t: "Cycle complet Boîte Mystère & NOID",
+          cap4_d: "Archivez vos orchidées sans étiquette (NOID) sans fausse correspondance. À la première floraison, confirmez le cultivar ou conservez le statut NOID avec un surnom.",
+          cap5_t: "Kew WCVP & 24 langues",
+          cap5_d: "Adossé à la taxonomie WCVP des Jardins botaniques royaux de Kew et localisé en 24 langues à travers l'Europe, l'Asie-Pacifique et les Amériques.",
+          cap6_t: "Souveraineté totale sur vos archives",
+          cap6_d: "Exportez à tout moment une sauvegarde JSON vérifiée par SHA-256 vers Fichiers ou votre Mac, sans dépendre d'aucun serveur tiers.",
+          seal_kicker: "CONFIDENTIALITÉ PAR CONCEPTION",
+          seal_title: "Votre serre ne quitte jamais votre appareil.",
+          seal_desc: "My Orchid Archive a été conçu pour que l'inventaire, la photographie, la reconnaissance optique et le partage ne nécessitent jamais d'envoyer vos données ou vos coordonnées GPS vers le cloud.",
+          seal_cta: "Lire la politique de confidentialité",
+          seal_p1: "Stockage SQLite 100 % sur l'appareil ; aucun envoi cloud, aucune analyse, aucun SDK publicitaire.",
+          seal_p2: "Suppression automatique des coordonnées EXIF GPS avant l'export de cartes, .orchidpass ou PDF.",
+          seal_p3: "Prix d'achat, vendeurs, numéros de commande et notes privées restent strictement confidentiels.",
+          footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Tous droits réservés."
+        }
+      };
+
+      function normalizeLang(raw) {
+        if (!raw) return null;
+        var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
+        if (s === "zh-hans" || s === "zh-cn" || s === "zh-sg" || s === "zh") return "zh-Hans";
+        if (s === "zh-hant" || s === "zh-tw" || s === "zh-hk" || s === "zh-mo") return "zh-Hant";
+        if (s.indexOf("ja") === 0) return "ja";
+        if (s.indexOf("de") === 0) return "de";
+        if (s.indexOf("fr") === 0) return "fr";
+        if (s.indexOf("en") === 0) return "en";
+        return null;
+      }
+
+      function detectLang() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = normalizeLang(params.get("lang"));
+          if (q) return q;
+        } catch (e) {}
+        try {
+          var saved = normalizeLang(window.localStorage.getItem("orchid_archive_lang"));
+          if (saved) return saved;
+        } catch (e) {}
+        var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < langs.length; i++) {
+          var m = normalizeLang(langs[i]);
+          if (m) return m;
+        }
+        return "en";
+      }
+
+      function applyLang(lang, persist) {
+        var dict = T[lang] || T.en;
+        document.documentElement.lang = lang;
+        document.title = dict.title;
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            nodes[i].textContent = dict[key];
+          }
+        }
+        var sel = document.getElementById("lang-select");
+        if (sel && sel.value !== lang) sel.value = lang;
+        if (persist) {
+          try { window.localStorage.setItem("orchid_archive_lang", lang); } catch (e) {}
+        }
+      }
+
+      var initial = detectLang();
+      applyLang(initial, false);
+
+      var select = document.getElementById("lang-select");
+      if (select) {
+        select.addEventListener("change", function () {
+          var next = normalizeLang(select.value) || "en";
+          applyLang(next, true);
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("lang", next);
+            window.history.replaceState({}, "", url.toString());
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
