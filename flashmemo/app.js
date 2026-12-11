@@ -1,10 +1,10 @@
-import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=27';
-import { I18N } from './assets/js/i18n.js?v=27';
+import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
+import { I18N } from './assets/js/i18n.js?v=28';
 
 const PURCHASE_CONFIG = {
   // Creem.io one-time lifetime checkout URLs (supports Card, Apple Pay, Google Pay, and China Alipay)
-  creemCnUrl: "",
-  creemGlobalUrl: "",
+  creemCnUrl: "https://www.creem.io/product/prod_Pz6mgcQXFusNoVjUZcWgR",
+  creemGlobalUrl: "https://www.creem.io/product/prod_63ZDBmUkABnQARvK53ngKm",
   redeemApiUrl: "https://license.foxlaoy.com/v1/redeem-order",
   activateLinkBase: "https://license.foxlaoy.com/activate",
   supportEmail: "flashmemo@foxlaoy.com",
