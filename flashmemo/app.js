@@ -1,10 +1,12 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=24';
-import { I18N } from './assets/js/i18n.js?v=25';
+import { I18N } from './assets/js/i18n.js?v=26';
 
 const PURCHASE_CONFIG = {
-  // Paste live checkout URLs here once Afdian / Creem stores are published
-  afdianUrl: "",
-  creemUrl: "",
+  // Creem.io one-time lifetime checkout URLs (supports Card, Apple Pay, Google Pay, and China Alipay)
+  creemCnUrl: "",
+  creemGlobalUrl: "",
+  redeemApiUrl: "https://license.foxlaoy.com/v1/redeem-order",
+  activateLinkBase: "https://license.foxlaoy.com/activate",
   supportEmail: "flashmemo@foxlaoy.com",
 };
 
@@ -774,11 +776,16 @@ if (copyShaBtn) {
   });
 }
 
-// Android Pro dual-track checkout, #buy deep link, and WeChat APK UA guard
+// Android Pro Creem one-time checkout, #buy/#redeem deep link, order recovery, and WeChat APK UA guard
 const buyCnBtn = document.getElementById("buy-cn-btn");
 const buyGlobalBtn = document.getElementById("buy-global-btn");
 const buyLookupTipBtn = document.getElementById("buy-lookup-tip-btn");
 const buyInlineNote = document.getElementById("buy-inline-note");
+const orderLookupPanel = document.getElementById("order-lookup-panel");
+const orderLookupForm = document.getElementById("order-lookup-form");
+const orderLookupInput = document.getElementById("order-lookup-input");
+const orderLookupSubmit = document.getElementById("order-lookup-submit");
+const orderLookupResult = document.getElementById("order-lookup-result");
 const purchaseCard = document.getElementById("android-pro-purchase-card");
 const downloadDialog = document.getElementById("download-modal");
 
@@ -786,21 +793,20 @@ function showPurchaseNote(mode) {
   if (!buyInlineNote) return;
   const isZh = currentLang === "zh-CN" || currentLang === "zh-TW";
   const subject = encodeURIComponent("[FLASH MEMO Pro] Android Lifetime License Request");
-  if (mode === "help") {
-    buyInlineNote.innerHTML = isZh
-      ? `激活方式：① 邮件直达点开魔法链接即可自动拉起 App 激活；② 在 App「设置 → Pro → 已有激活码」点「从剪贴板智能粘贴并激活」；③ 若已付款未收到激活码，可展开弹窗底部的<strong>「输入爱发电订单号兑换」</strong>。如需换绑，在旧设备释放或直接发送订单号至 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a>。`
-      : `Activation options: (1) Tap the magic activation link in your receipt email to open the app and activate automatically; (2) Copy your receipt and tap <strong>Smart Paste &amp; Activate</strong> in Settings → Pro; or (3) Use Afdian Order ID lookup inside the dialog. Need support? Email <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a>.`;
-  } else {
-    const channelName = mode === "cn" ? (isZh ? "中国大陆（爱发电 CNY ¥28）" : "China Mainland (Afdian CNY ¥28)") : "Global (Creem USD $11.99)";
-    buyInlineNote.innerHTML = isZh
-      ? `<strong>${channelName} 收银台通道配置中：</strong>当前页面已就绪 18 位激活码交付链路与 14 天试用，商户收银台链接正在最终审核。如需提前购买早鸟授权或获取测试激活码，请发邮件至 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> 或前往 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>。`
-      : `<strong>${channelName} Checkout Setup Pending:</strong> Client-side activation, 14-day reverse trial, and refund/terms policies are live while the merchant checkout URL is finalized. For early-bird license requests, contact <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>.`;
-  }
+  const channelName = mode === "cn"
+    ? (isZh ? "中国大陆（Creem · 支付宝 CNY ¥28）" : "China Mainland (Creem Alipay CNY ¥28)")
+    : "Global (Creem · Card / Apple Pay / Google Pay USD $11.99)";
+  buyInlineNote.innerHTML = isZh
+    ? `<strong>${channelName} 收银台连接中：</strong>Creem 商品结账页审核完成后填入即可直跳。如需提前购买早鸟授权，请联系 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> 或 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>。`
+    : `<strong>${channelName} Checkout Setup Pending:</strong> Client-side activation, 14-day reverse trial, and refund/terms policies are ready while the Creem checkout link is finalized. For early-bird license requests, contact <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>.`;
   buyInlineNote.dataset.mode = mode;
   buyInlineNote.hidden = false;
 }
 
-function handleCheckoutClick(url, mode) {
+function handleCheckoutClick(mode) {
+  const url = mode === "cn"
+    ? (PURCHASE_CONFIG.creemCnUrl || PURCHASE_CONFIG.creemGlobalUrl)
+    : (PURCHASE_CONFIG.creemGlobalUrl || PURCHASE_CONFIG.creemCnUrl);
   if (url && /^https:\/\//i.test(url)) {
     window.open(url, "_blank", "noopener");
     return;
@@ -808,15 +814,92 @@ function handleCheckoutClick(url, mode) {
   showPurchaseNote(mode);
 }
 
-if (buyCnBtn) buyCnBtn.addEventListener("click", () => handleCheckoutClick(PURCHASE_CONFIG.afdianUrl, "cn"));
-if (buyGlobalBtn) buyGlobalBtn.addEventListener("click", () => handleCheckoutClick(PURCHASE_CONFIG.creemUrl, "global"));
-if (buyLookupTipBtn && buyInlineNote) {
+if (buyCnBtn) buyCnBtn.addEventListener("click", () => handleCheckoutClick("cn"));
+if (buyGlobalBtn) buyGlobalBtn.addEventListener("click", () => handleCheckoutClick("global"));
+if (buyLookupTipBtn && orderLookupPanel) {
   buyLookupTipBtn.addEventListener("click", () => {
-    if (!buyInlineNote.hidden && buyInlineNote.dataset.mode === "help") {
-      buyInlineNote.hidden = true;
+    orderLookupPanel.hidden = !orderLookupPanel.hidden;
+    if (!orderLookupPanel.hidden && orderLookupInput) {
+      requestAnimationFrame(() => orderLookupInput.focus());
+    }
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+if (orderLookupForm && orderLookupInput && orderLookupResult) {
+  orderLookupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dict = I18N[currentLang] || I18N["zh-CN"];
+    const query = orderLookupInput.value.trim();
+    const isZh = currentLang === "zh-CN" || currentLang === "zh-TW";
+    const looksEmail = query.includes("@");
+    if (query.length < 5 || (looksEmail && !query.includes("."))) {
+      orderLookupResult.textContent = isZh
+        ? "请输入完整的 Creem 订单号（如 ord_...）或下单邮箱。"
+        : "Please enter a valid Creem order ID or checkout email.";
+      orderLookupResult.hidden = false;
       return;
     }
-    showPurchaseNote("help");
+
+    if (orderLookupSubmit) orderLookupSubmit.disabled = true;
+    orderLookupResult.textContent = isZh ? "正在向授权服务查询订单与激活码…" : "Looking up order & license key…";
+    orderLookupResult.hidden = false;
+
+    try {
+      const payload = {
+        app_id: "liusheng",
+        channel: "web_lookup",
+        ...(looksEmail ? { email: query.toLowerCase() } : { order_id: query, out_trade_no: query }),
+      };
+      const resp = await fetch(PURCHASE_CONFIG.redeemApiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json().catch(() => null);
+      const rawCode = data && (data.raw_code || data.code || data.license_code);
+      if (!resp.ok || !rawCode) {
+        const msg = (data && (data.error || data.message)) || `HTTP ${resp.status}`;
+        throw new Error(msg);
+      }
+      const activateHttps = `${PURCHASE_CONFIG.activateLinkBase}?code=${encodeURIComponent(rawCode)}`;
+      const activateScheme = `flashmemo://activate?code=${encodeURIComponent(rawCode)}`;
+      orderLookupResult.innerHTML = `
+        <div>${escapeHtml(isZh ? "已找回您的 18 位永久激活码：" : "Recovered your Pro license key:")}</div>
+        <div class="order-lookup-codebar">
+          <code>${escapeHtml(rawCode)}</code>
+          <button type="button" class="copy-sha-btn" id="lookup-copy-code-btn">${escapeHtml(dict.lookupCopyBtn)}</button>
+          <a class="action-btn action-btn--accent" href="${escapeHtml(activateHttps)}">${escapeHtml(dict.lookupOpenAppBtn)}</a>
+          <a href="${escapeHtml(activateScheme)}">${escapeHtml(isZh ? "备用直呼协议" : "Direct scheme")}</a>
+        </div>
+      `;
+      const copyCodeBtn = document.getElementById("lookup-copy-code-btn");
+      if (copyCodeBtn) {
+        copyCodeBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(rawCode);
+            copyCodeBtn.textContent = dict.lookupCopiedBtn;
+          } catch {
+            copyCodeBtn.textContent = rawCode;
+          }
+        });
+      }
+    } catch (err) {
+      const subject = encodeURIComponent("[FLASH MEMO Pro] License Key Recovery");
+      const body = encodeURIComponent(`Order ID / Checkout Email: ${query}\nNote: Unable to auto-recover online (${err && err.message ? err.message : "offline"}).`);
+      orderLookupResult.innerHTML = isZh
+        ? `暂未自动匹配到该订单（若订单刚刚完成请等待 1 分钟重试，或确认订单号/下单邮箱拼写）。也可点此 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}&body=${body}">发邮件至 ${PURCHASE_CONFIG.supportEmail}</a> 人工秒查补发。`
+        : `No matching license returned yet (${escapeHtml(err && err.message ? err.message : "service unavailable")}). Please wait 1 minute if you just paid, double-check your Creem order ID / email, or <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}&body=${body}">email ${PURCHASE_CONFIG.supportEmail}</a> for instant manual recovery.`;
+    } finally {
+      if (orderLookupSubmit) orderLookupSubmit.disabled = false;
+    }
   });
 }
 
@@ -824,9 +907,13 @@ function openBuyFromLocation() {
   if (isScreenshot || !downloadDialog || typeof downloadDialog.showModal !== "function") return;
   const hash = (window.location.hash || "").toLowerCase();
   const modalParam = (params.get("modal") || "").toLowerCase();
-  if (hash === "#buy" || hash === "#download" || modalParam === "buy" || modalParam === "download") {
+  const isRedeemTarget = hash === "#redeem" || hash === "#recover" || modalParam === "redeem";
+  if (hash === "#buy" || hash === "#download" || isRedeemTarget || modalParam === "buy" || modalParam === "download") {
     if (!downloadDialog.open) downloadDialog.showModal();
-    if ((hash === "#buy" || modalParam === "buy") && purchaseCard) {
+    if (isRedeemTarget && orderLookupPanel) {
+      orderLookupPanel.hidden = false;
+    }
+    if ((hash === "#buy" || isRedeemTarget || modalParam === "buy") && purchaseCard) {
       requestAnimationFrame(() => purchaseCard.scrollIntoView({ behavior: "smooth", block: "center" }));
     }
   }

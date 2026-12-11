@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -346,11 +346,19 @@
             </div>
             <p class="price-regions-note" data-i18n="buyRegionalNote">其他地区参考价：台湾 NT$210 (原 NT$260) · 日本 ¥1,500 (原 ¥1,900) · 한국 ₩15,000 (原 ₩19,000)</p>
             <div class="dl-actions">
-              <button type="button" class="action-btn action-btn--accent" id="buy-cn-btn" data-i18n="buyCnBtn">中国大陆购买 · ¥28（微信 / 支付宝）↗</button>
+              <button type="button" class="action-btn action-btn--accent" id="buy-cn-btn" data-i18n="buyCnBtn">中国大陆购买 · ¥28（支付宝 / 银行卡）↗</button>
               <button type="button" class="action-btn action-btn--solid" id="buy-global-btn" data-i18n="buyGlobalBtn">Global Checkout · $11.99 (Card / Apple Pay) ↗</button>
-              <button type="button" class="action-btn action-btn--ghost" id="buy-lookup-tip-btn" data-i18n="buyActivateHelpBtn">已付款？查看激活与换绑方式 ↓</button>
+              <button type="button" class="action-btn action-btn--ghost" id="buy-lookup-tip-btn" data-i18n="buyActivateHelpBtn">已付款？凭订单号 / 邮箱找回激活码 ↓</button>
             </div>
             <div id="buy-inline-note" class="buy-inline-note" hidden></div>
+            <div id="order-lookup-panel" class="order-lookup-panel" hidden>
+              <p class="order-lookup-hint" data-i18n="lookupHint">输入您的 Creem 订单号（如 ord_...）或购买时填写的邮箱，即可在线找回 18 位激活码并在 App 中一键激活；换绑旧设备可在 App 内「设置 → Pro」自助释放。</p>
+              <form id="order-lookup-form" class="order-lookup-form">
+                <input type="text" id="order-lookup-input" required maxlength="128" data-i18n-placeholder="lookupPlaceholder" placeholder="Creem 订单号（ord_...）或下单邮箱" />
+                <button type="submit" id="order-lookup-submit" class="action-btn action-btn--accent" data-i18n="lookupSubmitBtn">找回激活码</button>
+              </form>
+              <div id="order-lookup-result" class="order-lookup-result" role="status" aria-live="polite" hidden></div>
+            </div>
             <div class="buy-legal-row">
               <span data-i18n="buyLegalHint">支持 14 天无理由退款：</span>
               <a href="terms.html" target="_blank" rel="noopener" data-i18n="footTerms">服务条款</a>
@@ -503,6 +511,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=25"></script>
+  <script type="module" src="app.js?v=26"></script>
 </body>
 </html>
