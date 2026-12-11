@@ -1,5 +1,5 @@
-import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=24';
-import { I18N } from './assets/js/i18n.js?v=26';
+import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=27';
+import { I18N } from './assets/js/i18n.js?v=27';
 
 const PURCHASE_CONFIG = {
   // Creem.io one-time lifetime checkout URLs (supports Card, Apple Pay, Google Pay, and China Alipay)

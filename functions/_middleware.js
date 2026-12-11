@@ -15,7 +15,7 @@ import { onRequestGet as versionFeed } from './flashmemo/version.json.js';
 
 const FM_HOST = 'flashmemo.foxlaoy.com';
 
-const PUBLIC_RE = /^\/(index\.html|privacy(\.html)?|styles\.css|app\.js|version\.json|assets\/.+)?$/i;
+const PUBLIC_RE = /^\/(index\.html|privacy(\.html)?|terms(\.html)?|refund(\.html)?|styles\.css|app\.js|version\.json|assets\/.+)?$/i;
 const PRIVATE_RE = /^\/(lexicon-studio|cards-review|pro-matrix|version-internal)(\.html|\.json|\/|$)|^\/cards-review-data\.json$/i;
 
 export async function onRequest(context) {
