@@ -258,7 +258,9 @@
         <li><strong>使用期间定位权限（可选）：</strong>仅在你主动为闪念标注所在城市或附近地点时于前台按需获取一次，绝不在后台持续追踪位置。</li>
         <li><strong>通知与日历 / 提醒事项权限（可选）：</strong>用于备忘定时提醒排程，以及 Android 录音前台状态栏保活提示；已加锁私密笔记不会向系统提醒泄露正文。</li>
         <li><strong>生物识别权限（可选，Face ID / Touch ID / 指纹）：</strong>仅用于解锁本机应用锁与单条私密锁；生物特征校验完全由操作系统安全框架在端侧完成，应用无法读取你的生物特征数据。</li>
-        <li><strong>系统默认数字助理（仅 Android 可选）：</strong>仅用于响应你主动长按电源键一键呼出录音浮层，应用不监听、不截屏也不读取其他应用的屏幕内容。</li>
+        <li><strong>语音识别权限（仅 iOS）：</strong>仅在你录音并需要转写时，用于在本机把录音转写为文字；转写在设备本地完成，不会把音频上传到云端或开发者服务器。你可随时在系统设置中关闭该权限。</li>
+        <li><strong>后台音频（仅 iOS）：</strong>仅在你主动开始录音后，允许应用在切到后台或锁屏时继续录音；录音结束即停止，应用不会在后台监听或自动开始录音（Android 对应为录音期间的前台通知）。</li>
+            <li><strong>系统默认数字助理（仅 Android 可选）：</strong>仅用于响应你主动长按电源键一键呼出录音浮层，应用不监听、不截屏也不读取其他应用的屏幕内容。</li>
       </ul>
 
       <h2 id="rights">6. 数据保留、删除与用户控制权</h2>
@@ -341,7 +343,9 @@
               <li><strong>使用期間定位權限（選用）：</strong>僅於您主動為閃念標註所在城市或附近地點時於前景按需取得一次，絕不在背景持續追蹤位置。</li>
               <li><strong>通知與行事曆／提醒事項權限（選用）：</strong>用於備忘定時提醒排程，以及 Android 錄音前景狀態列保活提示；已加鎖私密筆記不會向系統提醒外洩正文。</li>
               <li><strong>生物辨識權限（選用，Face ID / Touch ID / 指紋）：</strong>僅用於解鎖本機應用鎖與單筆私密鎖；生物特徵驗證完全由作業系統安全框架於裝置端完成，應用程式無法讀取您的生物特徵資料。</li>
-              <li><strong>系統預設數位助理（僅 Android 選用）：</strong>僅用於回應您主動長按電源鍵一鍵呼出錄音浮層，應用程式不監聽、不截圖，亦不讀取其他應用程式的螢幕內容。</li>
+              <li><strong>語音辨識權限（僅 iOS）：</strong>僅在您錄音並需要轉寫時，用於在本機將錄音轉寫為文字；轉寫於裝置本機完成，不會將音訊上傳至雲端或開發者伺服器。您可隨時在系統設定中關閉此權限。</li>
+              <li><strong>背景音訊（僅 iOS）：</strong>僅在您主動開始錄音後，允許應用程式於切換到背景或鎖定畫面時繼續錄音；錄音結束即停止，應用程式不會在背景監聽或自動開始錄音（Android 對應為錄音期間的前景通知）。</li>
+            <li><strong>系統預設數位助理（僅 Android 選用）：</strong>僅用於回應您主動長按電源鍵一鍵呼出錄音浮層，應用程式不監聽、不截圖，亦不讀取其他應用程式的螢幕內容。</li>
             </ul>
 
             <h2 id="rights">6. 資料保留、刪除與使用者控制權</h2>
@@ -411,7 +415,9 @@
               <li><strong>Location While In Use (optional):</strong> Used only on demand in the foreground when you tag a note with your city or a nearby place; never tracked in the background.</li>
               <li><strong>Notifications &amp; Calendar/Reminders (optional):</strong> Used to schedule voice-parsed reminders and display Android’s foreground recording indicator; locked note contents are redacted from system reminders.</li>
               <li><strong>Biometrics (optional, Face ID / Touch ID / Fingerprint):</strong> Used solely to unlock App Lock and locked private notes locally through the operating system’s security framework; the app cannot access your biometric data.</li>
-              <li><strong>Default Digital Assistant (Android optional):</strong> Used solely to launch quick voice capture on power-button long press. The app never listens passively, captures screenshots, or inspects other apps.</li>
+              <li><strong>Speech Recognition (iOS only):</strong> Used only when you record and need a transcript, to convert the recording to text on your device. Transcription is completed locally and the audio is never uploaded to the cloud or to developer servers. You can turn this permission off in system Settings at any time.</li>
+              <li><strong>Background Audio (iOS only):</strong> Lets the app keep recording when it moves to the background or the screen locks, but only after you have started a recording yourself. It stops when the recording ends; the app never listens in the background or starts recording on its own (on Android this corresponds to the foreground notification shown while recording).</li>
+            <li><strong>Default Digital Assistant (Android optional):</strong> Used solely to launch quick voice capture on power-button long press. The app never listens passively, captures screenshots, or inspects other apps.</li>
             </ul>
 
             <h2 id="rights">6. Data Retention, Deletion &amp; Control</h2>
@@ -481,7 +487,9 @@
               <li><strong>使用中の位置情報（任意）：</strong>メモに現在の都市や近くの場所を付けるとき、フォアグラウンドで必要なときに 1 回だけ取得します。バックグラウンドで位置を追跡し続けることは決してありません。</li>
               <li><strong>通知とカレンダー／リマインダー（任意）：</strong>メモの時刻リマインダーの予約と、Android の録音中フォアグラウンド通知の表示に使用します。ロックされた非公開メモの本文がシステムのリマインダーに表示されることはありません。</li>
               <li><strong>生体認証（任意、Face ID / Touch ID / 指紋）：</strong>端末内のアプリロックとメモ単位のロックの解除にのみ使用します。生体認証は OS のセキュリティ機能が端末内で完結して処理し、アプリが生体情報を読み取ることはできません。</li>
-              <li><strong>既定のデジタルアシスタント（Android のみ・任意）：</strong>電源ボタンの長押しで録音オーバーレイを呼び出すためだけに使用します。アプリが常時待ち受けたり、スクリーンショットを撮ったり、他のアプリの画面内容を読み取ったりすることはありません。</li>
+              <li><strong>音声認識（iOS のみ）：</strong>録音して文字起こしが必要なときにだけ、録音を端末内で文字に変換するために使用します。文字起こしは端末内で完結し、音声がクラウドや開発者のサーバーにアップロードされることはありません。この権限はシステム設定からいつでもオフにできます。</li>
+            <li><strong>バックグラウンドオーディオ（iOS のみ）：</strong>ユーザー自身が録音を開始した後に限り、アプリがバックグラウンドに移ったりロックされたりしても録音を続けられるようにします。録音が終わると停止し、アプリがバックグラウンドで待ち受けたり、自動で録音を始めたりすることはありません（Android では録音中のフォアグラウンド通知に相当します）。</li>
+            <li><strong>既定のデジタルアシスタント（Android のみ・任意）：</strong>電源ボタンの長押しで録音オーバーレイを呼び出すためだけに使用します。アプリが常時待ち受けたり、スクリーンショットを撮ったり、他のアプリの画面内容を読み取ったりすることはありません。</li>
             </ul>
 
             <h2 id="rights">6. データの保持・削除とユーザーによるコントロール</h2>
@@ -551,7 +559,9 @@
               <li><strong>사용 중 위치(선택):</strong> 메모에 현재 도시나 주변 장소를 표시할 때 포그라운드에서 필요할 때 한 번만 가져오며, 백그라운드에서 위치를 계속 추적하지 않습니다.</li>
               <li><strong>알림 및 캘린더/미리 알림(선택):</strong> 메모 시간 알림 예약과 Android 녹음 중 포그라운드 상태 표시줄 알림에 사용됩니다. 잠금 처리된 비공개 메모의 본문은 시스템 알림에 노출되지 않습니다.</li>
               <li><strong>생체 인증(선택, Face ID / Touch ID / 지문):</strong> 기기 내 앱 잠금과 메모별 잠금을 해제하는 데만 사용합니다. 생체 인증은 OS 보안 프레임워크가 기기 안에서 처리하며 앱은 생체 정보를 읽을 수 없습니다.</li>
-              <li><strong>기본 디지털 어시스턴트(Android 한정, 선택):</strong> 전원 버튼을 길게 눌러 녹음 오버레이를 호출하는 용도로만 사용합니다. 앱은 상시 청취하거나 화면을 캡처하거나 다른 앱의 화면 내용을 읽지 않습니다.</li>
+              <li><strong>음성 인식(iOS 한정):</strong> 녹음하고 전사가 필요할 때만 녹음을 기기 안에서 텍스트로 변환하는 데 사용합니다. 전사는 기기 안에서 완료되며 음성이 클라우드나 개발자 서버로 업로드되지 않습니다. 이 권한은 시스템 설정에서 언제든 끌 수 있습니다.</li>
+            <li><strong>백그라운드 오디오(iOS 한정):</strong> 사용자가 직접 녹음을 시작한 뒤에만, 앱이 백그라운드로 가거나 화면이 잠겨도 녹음을 이어갈 수 있게 합니다. 녹음이 끝나면 중지되며 앱이 백그라운드에서 듣고 있거나 스스로 녹음을 시작하지 않습니다(Android에서는 녹음 중 표시되는 포그라운드 알림에 해당합니다).</li>
+            <li><strong>기본 디지털 어시스턴트(Android 한정, 선택):</strong> 전원 버튼을 길게 눌러 녹음 오버레이를 호출하는 용도로만 사용합니다. 앱은 상시 청취하거나 화면을 캡처하거나 다른 앱의 화면 내용을 읽지 않습니다.</li>
             </ul>
 
             <h2 id="rights">6. 데이터 보관, 삭제 및 사용자 통제권</h2>
