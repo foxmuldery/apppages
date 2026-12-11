@@ -1,5 +1,12 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=24';
-import { I18N } from './assets/js/i18n.js?v=24';
+import { I18N } from './assets/js/i18n.js?v=25';
+
+const PURCHASE_CONFIG = {
+  // Paste live checkout URLs here once Afdian / Creem stores are published
+  afdianUrl: "",
+  creemUrl: "",
+  supportEmail: "flashmemo@foxlaoy.com",
+};
 
 const params = new URLSearchParams(window.location.search);
 const isScreenshot = params.get("screenshot") === "1";
@@ -767,6 +774,102 @@ if (copyShaBtn) {
   });
 }
 
+// Android Pro dual-track checkout, #buy deep link, and WeChat APK UA guard
+const buyCnBtn = document.getElementById("buy-cn-btn");
+const buyGlobalBtn = document.getElementById("buy-global-btn");
+const buyLookupTipBtn = document.getElementById("buy-lookup-tip-btn");
+const buyInlineNote = document.getElementById("buy-inline-note");
+const purchaseCard = document.getElementById("android-pro-purchase-card");
+const downloadDialog = document.getElementById("download-modal");
+
+function showPurchaseNote(mode) {
+  if (!buyInlineNote) return;
+  const isZh = currentLang === "zh-CN" || currentLang === "zh-TW";
+  const subject = encodeURIComponent("[FLASH MEMO Pro] Android Lifetime License Request");
+  if (mode === "help") {
+    buyInlineNote.innerHTML = isZh
+      ? `激活方式：① 邮件直达点开魔法链接即可自动拉起 App 激活；② 在 App「设置 → Pro → 已有激活码」点「从剪贴板智能粘贴并激活」；③ 若已付款未收到激活码，可展开弹窗底部的<strong>「输入爱发电订单号兑换」</strong>。如需换绑，在旧设备释放或直接发送订单号至 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a>。`
+      : `Activation options: (1) Tap the magic activation link in your receipt email to open the app and activate automatically; (2) Copy your receipt and tap <strong>Smart Paste &amp; Activate</strong> in Settings → Pro; or (3) Use Afdian Order ID lookup inside the dialog. Need support? Email <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a>.`;
+  } else {
+    const channelName = mode === "cn" ? (isZh ? "中国大陆（爱发电 CNY ¥28）" : "China Mainland (Afdian CNY ¥28)") : "Global (Creem USD $11.99)";
+    buyInlineNote.innerHTML = isZh
+      ? `<strong>${channelName} 收银台通道配置中：</strong>当前页面已就绪 18 位激活码交付链路与 14 天试用，商户收银台链接正在最终审核。如需提前购买早鸟授权或获取测试激活码，请发邮件至 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> 或前往 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>。`
+      : `<strong>${channelName} Checkout Setup Pending:</strong> Client-side activation, 14-day reverse trial, and refund/terms policies are live while the merchant checkout URL is finalized. For early-bird license requests, contact <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>.`;
+  }
+  buyInlineNote.dataset.mode = mode;
+  buyInlineNote.hidden = false;
+}
+
+function handleCheckoutClick(url, mode) {
+  if (url && /^https:\/\//i.test(url)) {
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  showPurchaseNote(mode);
+}
+
+if (buyCnBtn) buyCnBtn.addEventListener("click", () => handleCheckoutClick(PURCHASE_CONFIG.afdianUrl, "cn"));
+if (buyGlobalBtn) buyGlobalBtn.addEventListener("click", () => handleCheckoutClick(PURCHASE_CONFIG.creemUrl, "global"));
+if (buyLookupTipBtn && buyInlineNote) {
+  buyLookupTipBtn.addEventListener("click", () => {
+    if (!buyInlineNote.hidden && buyInlineNote.dataset.mode === "help") {
+      buyInlineNote.hidden = true;
+      return;
+    }
+    showPurchaseNote("help");
+  });
+}
+
+function openBuyFromLocation() {
+  if (isScreenshot || !downloadDialog || typeof downloadDialog.showModal !== "function") return;
+  const hash = (window.location.hash || "").toLowerCase();
+  const modalParam = (params.get("modal") || "").toLowerCase();
+  if (hash === "#buy" || hash === "#download" || modalParam === "buy" || modalParam === "download") {
+    if (!downloadDialog.open) downloadDialog.showModal();
+    if ((hash === "#buy" || modalParam === "buy") && purchaseCard) {
+      requestAnimationFrame(() => purchaseCard.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
+  }
+}
+
+window.addEventListener("hashchange", openBuyFromLocation);
+
+const wechatOverlay = document.getElementById("wechat-apk-overlay");
+const wechatCopyBtn = document.getElementById("wechat-copy-url");
+const wechatCloseBtn = document.getElementById("wechat-overlay-close");
+const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent || "");
+
+if (wechatOverlay && isWeChatBrowser) {
+  document.addEventListener("click", (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href$=".apk"], #hero-android-btn, #dl-android-mirror, #dl-android-direct, #dl-android-lite') : null;
+    if (!link) return;
+    e.preventDefault();
+    wechatOverlay.hidden = false;
+  });
+}
+
+if (wechatCopyBtn) {
+  wechatCopyBtn.addEventListener("click", async () => {
+    const dict = I18N[currentLang] || I18N["zh-CN"];
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      wechatCopyBtn.textContent = dict.wechatCopiedBtn;
+    } catch {
+      wechatCopyBtn.textContent = window.location.href;
+    }
+    setTimeout(() => {
+      const curDict = I18N[currentLang] || I18N["zh-CN"];
+      wechatCopyBtn.textContent = curDict.wechatCopyBtn;
+    }, 2200);
+  });
+}
+
+if (wechatCloseBtn && wechatOverlay) {
+  wechatCloseBtn.addEventListener("click", () => {
+    wechatOverlay.hidden = true;
+  });
+}
+
 // Anonymous feedback mailbox (compatible with /api/feedback on flashmemo.foxlaoy.com and apps.foxlaoy.com)
 const fbForm = document.getElementById("feedback-form");
 const fbMsg = document.getElementById("fb-message");
@@ -902,6 +1005,7 @@ async function init() {
   warmChapterWindow(1);
   lastFrameTs = performance.now();
   requestAnimationFrame(tick);
+  openBuyFromLocation();
 }
 
 init();
