@@ -812,8 +812,8 @@ if (fbForm) {
       const body = encodeURIComponent(`${payload.message}\n\nContact: ${payload.contact || "Anonymous"}`);
       const fallbackText =
         currentLang === "en"
-          ? `Static preview does not host /api/feedback. Please <a href="mailto:foxmuldery@hotmail.com?subject=${subject}&body=${body}" style="color:#d99b43;text-decoration:underline;">send via Email</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener" style="color:#d99b43;text-decoration:underline;">Telegram @foxlaoytool</a>.`
-          : `当前静态预览未挂载后台信箱接口，请点此 <a href="mailto:foxmuldery@hotmail.com?subject=${subject}&body=${body}" style="color:#d99b43;text-decoration:underline;">用邮件发送</a> 或前往 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener" style="color:#d99b43;text-decoration:underline;">Telegram @foxlaoytool</a> 留言。`;
+          ? `Static preview does not host /api/feedback. Please <a href="mailto:flashmemo@foxlaoy.com?subject=${subject}&body=${body}" style="color:#d99b43;text-decoration:underline;">send via Email</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener" style="color:#d99b43;text-decoration:underline;">Telegram @foxlaoytool</a>.`
+          : `当前静态预览未挂载后台信箱接口，请点此 <a href="mailto:flashmemo@foxlaoy.com?subject=${subject}&body=${body}" style="color:#d99b43;text-decoration:underline;">用邮件发送</a> 或前往 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener" style="color:#d99b43;text-decoration:underline;">Telegram @foxlaoytool</a> 留言。`;
       formStatus.innerHTML = fallbackText;
     } finally {
       fbSubmit.disabled = false;
