@@ -262,7 +262,6 @@
 
   <script>
     (function () {
-      const LANG_KEY = 'flashmemo_lang';
 
       const CONTENT = {
         'zh-CN': {
@@ -425,10 +424,6 @@
           const urlLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
           if (urlLang) return urlLang;
         } catch (_) {}
-        try {
-          const saved = normalizeLang(localStorage.getItem(LANG_KEY));
-          if (saved) return saved;
-        } catch (_) {}
         const langs = Array.isArray(navigator.languages) && navigator.languages.length
           ? navigator.languages
           : [navigator.language || 'zh-CN'];
@@ -443,6 +438,8 @@
       const sheet = document.getElementById('policySheet');
       const backHomeLink = document.getElementById('backHomeLink');
       const portfolioLink = document.getElementById('portfolioLink');
+      let explicitLang = false;
+      try { explicitLang = !!normalizeLang(new URLSearchParams(window.location.search).get('lang')); } catch (_) {}
       let currentLang = detectInitialLang();
 
       function positionPill(immediate = false) {
@@ -470,7 +467,7 @@
 
         if (backHomeLink) {
           backHomeLink.textContent = data.backHome;
-          backHomeLink.href = `/flashmemo/?lang=${encodeURIComponent(currentLang)}`;
+          backHomeLink.href = explicitLang ? `/flashmemo/?lang=${encodeURIComponent(currentLang)}` : '/flashmemo/';
         }
         if (portfolioLink) portfolioLink.textContent = data.portfolio;
         if (sheet) sheet.innerHTML = data.bodyHtml;
@@ -482,7 +479,8 @@
         }
 
         if (persist) {
-          try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+          explicitLang = true;
+          if (backHomeLink) backHomeLink.href = `/flashmemo/?lang=${encodeURIComponent(currentLang)}`;
           try {
             const url = new URL(window.location.href);
             url.searchParams.set('lang', currentLang);
