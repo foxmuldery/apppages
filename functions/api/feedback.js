@@ -338,6 +338,7 @@ function isAllowedOrigin(origin) {
     const host = parsed.hostname.toLowerCase();
     return (
       host === 'apps.foxlaoy.com' ||
+      host === 'flashmemo.foxlaoy.com' ||
       host === 'apppages.pages.dev' ||
       host.endsWith('.apppages.pages.dev') ||
       host === 'localhost' ||

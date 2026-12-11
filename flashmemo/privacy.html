@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>隐私政策 — 留声闪记 FLASH MEMO</title>
   <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、可选个人云同步（WebDAV / iCloud Drive）与官网匿名反馈三类数据边界，不包含生成式 AI 服务，以及应用内购买与端侧隐私锁说明。" />
-  <link rel="icon" type="image/png" href="/flashmemo/assets/favicon-64.png" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <style>
     :root {
       --bg: #f3efe6;
@@ -186,7 +186,7 @@
   <header>
     <div class="nav">
       <div class="nav-left">
-        <a id="backHomeLink" href="/flashmemo/">← 返回留声闪记官网</a>
+        <a id="backHomeLink" href="./">← 返回留声闪记官网</a>
         <a class="nav-home-link" id="portfolioLink" href="/">老y的自制工具集</a>
       </div>
       <div class="spring-pill" id="langSwitcher" role="group" aria-label="Language">
@@ -227,7 +227,7 @@
 
       <h2><span class="tier-badge">TIER 03</span>3. 官网主动提交的匿名反馈信箱（可选）</h2>
       <ul>
-        <li><strong>仅在官网主动提交表单时传输：</strong>当你访问官网「匿名反馈 / 许愿信箱」（<code>/flashmemo/#feedback</code>）并主动点击提交时，页面才会将你<strong>当次在表单中主动填写和选择的字段</strong>（反馈类型、使用设备、留言正文以及你自愿选填的联系方式）通过官网接口投递至开发者信箱（用于问题排查、功能改进及在你留有联系方式时的定向回复）。</li>
+        <li><strong>仅在官网主动提交表单时传输：</strong>当你访问官网「匿名反馈 / 许愿信箱」（<code>flashmemo.foxlaoy.com/#feedback</code>）并主动点击提交时，页面才会将你<strong>当次在表单中主动填写和选择的字段</strong>（反馈类型、使用设备、留言正文以及你自愿选填的联系方式）通过官网接口投递至开发者信箱（用于问题排查、功能改进及在你留有联系方式时的定向回复）。</li>
         <li><strong>与 App 本地数据完全隔离：</strong>官网反馈表单运行在浏览器中，不会读取、采集或附带你在 App 内的任何录音、转写文本、本地卡片或设备唯一标识符。</li>
         <li><strong>保留口径：</strong>你主动提交的反馈留言仅在排查问题与跟进产品改进所需期间内留存于开发者接收渠道中，不会用于营销或转售给第三方。</li>
       </ul>
@@ -236,7 +236,7 @@
       <ul>
         <li><strong>应用内购买（Pro 解锁）：</strong>Pro 功能解锁通过 Apple App Store（StoreKit）或 Google Play 结算系统完成。付款与账单验证完全由 Apple 或 Google 处理，开发者不会获取、经手或存储你的银行卡号或支付账户凭据。</li>
         <li><strong>商店分发版更新机制：</strong>通过 Apple App Store、TestFlight 或 Google Play 分发的版本仅遵循对应官方商店的更新渠道；iOS 正式分发版不启用运行期代码热推送。</li>
-        <li><strong>Android 独立测试渠道更新与模型校验（仅独立测试包）：</strong>Android 独立测试 / 内测渠道在检查更新时会请求公开版本清单（<code>/flashmemo/version.json</code>）以获取版本号与 SHA-256 校验码；未预置模型的轻量包在首次启动或修复模型时会从公开镜像下载并校验 SenseVoice 离线模型，下载完成后全部语音识别均在端侧离线运行。上述请求不包含任何录音、转写文本、笔记或个人身份信息。</li>
+        <li><strong>Android 独立测试渠道更新与模型校验（仅独立测试包）：</strong>Android 独立测试 / 内测渠道在检查更新时会请求公开版本清单（<code>flashmemo.foxlaoy.com/version.json</code>）以获取版本号与 SHA-256 校验码；未预置模型的轻量包在首次启动或修复模型时会从公开镜像下载并校验 SenseVoice 离线模型，下载完成后全部语音识别均在端侧离线运行。上述请求不包含任何录音、转写文本、笔记或个人身份信息。</li>
         <li><strong>可选匿名结构化诊断上报（默认不自动发送）：</strong>仅当你主动点击「关于 → 一键上报匿名诊断」或手动开启默认关闭的「异常时自动匿名上报」开关时，应用才会使用无痕临时会话向 <code>fm-diag.foxlaoy.com</code> 提交严格白名单字段（平台、版本号、构建号、设备型号、系统主版本号、渲染档位与模块级告警/错误计数），<strong>零自由文本、零录音/转写/笔记内容、IP 永不落库</strong>，并由服务端定时自动清理 30 天前记录。</li>
       </ul>
 
@@ -306,7 +306,7 @@
 
             <h2><span class="tier-badge">TIER 03</span>3. 官網主動提交的匿名回饋信箱（選用）</h2>
             <ul>
-              <li><strong>僅於官網主動送出表單時傳輸：</strong>當您造訪官網「匿名回饋 / 許願信箱」（<code>/flashmemo/#feedback</code>）並主動點擊送出時，頁面才會將您<strong>當次在表單中主動填寫與選擇的欄位</strong>（回饋類型、使用裝置、留言內容以及您自願選填的聯絡方式）透過官網介面傳送至開發者信箱（用於問題排查、功能改進及於您留有聯絡方式時進行回覆）。</li>
+              <li><strong>僅於官網主動送出表單時傳輸：</strong>當您造訪官網「匿名回饋 / 許願信箱」（<code>flashmemo.foxlaoy.com/#feedback</code>）並主動點擊送出時，頁面才會將您<strong>當次在表單中主動填寫與選擇的欄位</strong>（回饋類型、使用裝置、留言內容以及您自願選填的聯絡方式）透過官網介面傳送至開發者信箱（用於問題排查、功能改進及於您留有聯絡方式時進行回覆）。</li>
               <li><strong>與 App 本機資料完全隔離：</strong>官網回饋表單運行於瀏覽器中，不會讀取、蒐集或夾帶您在 App 內的任何錄音、轉寫文字、本機卡片或裝置唯一識別碼。</li>
               <li><strong>保留原則：</strong>您主動提交的回饋留言僅於排查問題與追蹤產品改進所需期間內留存於開發者接收管道中，絕不用於行銷或轉售予第三方。</li>
             </ul>
@@ -315,7 +315,7 @@
             <ul>
               <li><strong>應用程式內購買（Pro 解鎖）：</strong>Pro 功能解鎖透過 Apple App Store（StoreKit）或 Google Play 結帳系統完成。付款與帳單驗證完全由 Apple 或 Google 處理，開發者不會取得、經手或儲存您的信用卡號或支付帳戶憑證。</li>
               <li><strong>商店分發版更新機制：</strong>透過 Apple App Store、TestFlight 或 Google Play 分發的版本僅遵循對應官方商店的更新管道；iOS 正式分發版不啟用執行期程式碼熱推送。</li>
-              <li><strong>Android 獨立測試管道更新與模型校驗（僅獨立測試包）：</strong>Android 獨立測試／內測管道在檢查更新時會請求公開版本清單（<code>/flashmemo/version.json</code>）以取得版本號與 SHA-256 校驗碼；未預載模型的輕量包在首次啟動或修復模型時會從公開鏡像下載並校驗 SenseVoice 離線模型，下載完成後所有語音辨識皆於裝置端離線執行。上述請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。</li>
+              <li><strong>Android 獨立測試管道更新與模型校驗（僅獨立測試包）：</strong>Android 獨立測試／內測管道在檢查更新時會請求公開版本清單（<code>flashmemo.foxlaoy.com/version.json</code>）以取得版本號與 SHA-256 校驗碼；未預載模型的輕量包在首次啟動或修復模型時會從公開鏡像下載並校驗 SenseVoice 離線模型，下載完成後所有語音辨識皆於裝置端離線執行。上述請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。</li>
               <li><strong>選用匿名結構化診斷回報（預設不自動傳送）：</strong>僅當您主動點擊「關於 → 一鍵上報匿名診斷」或手動開啟預設關閉的「異常時自動匿名上報」開關時，應用程式才會以無痕暫時連線向 <code>fm-diag.foxlaoy.com</code> 傳送嚴格白名單欄位（平台、版本號、建置號、裝置型號、系統主版本號、渲染檔位與模組級告警／錯誤計數），<strong>零自由文字、零錄音／轉寫／筆記內容、IP 永不落庫</strong>，並由伺服器端定時自動清除 30 天前記錄。</li>
             </ul>
 
@@ -372,7 +372,7 @@
 
             <h2><span class="tier-badge">TIER 03</span>3. Website Anonymous Feedback Mailbox (Optional)</h2>
             <ul>
-              <li><strong>Transmitted only when you submit the web form:</strong> When you visit the website feedback box (<code>/flashmemo/#feedback</code>) and click Submit, only the fields you explicitly enter (topic, device platform, message text, and optional contact info) are delivered to the developer for troubleshooting, product improvement, and optional follow-up.</li>
+              <li><strong>Transmitted only when you submit the web form:</strong> When you visit the website feedback box (<code>flashmemo.foxlaoy.com/#feedback</code>) and click Submit, only the fields you explicitly enter (topic, device platform, message text, and optional contact info) are delivered to the developer for troubleshooting, product improvement, and optional follow-up.</li>
               <li><strong>Completely isolated from the app:</strong> The website form runs in your browser and cannot read, access, or attach any audio, transcripts, notes, or device identifiers from the FLASH MEMO app.</li>
               <li><strong>Retention:</strong> Submitted feedback is retained only as long as needed to investigate issues or track product improvements, and is never sold or used for marketing.</li>
             </ul>
@@ -381,7 +381,7 @@
             <ul>
               <li><strong>Store-managed in-app purchases:</strong> Optional one-time Pro unlocks are processed exclusively by Apple App Store (StoreKit) or Google Play Billing. The developer never receives, processes, or stores your payment card details or billing credentials.</li>
               <li><strong>Official store updates:</strong> Builds distributed via Apple App Store, TestFlight, or Google Play rely solely on official store updates; iOS store/TestFlight builds do not perform runtime code push.</li>
-              <li><strong>Android standalone beta checks &amp; model verification (standalone beta builds only):</strong> Standalone Android beta builds fetch the public release manifest (<code>/flashmemo/version.json</code>) to verify build numbers and SHA-256 checksums. Lite packages without bundled weights download and verify the SenseVoice offline model from a public mirror on first launch or repair; afterward, all transcription runs strictly offline. These requests contain no audio, transcripts, notes, or personal identifiers.</li>
+              <li><strong>Android standalone beta checks &amp; model verification (standalone beta builds only):</strong> Standalone Android beta builds fetch the public release manifest (<code>flashmemo.foxlaoy.com/version.json</code>) to verify build numbers and SHA-256 checksums. Lite packages without bundled weights download and verify the SenseVoice offline model from a public mirror on first launch or repair; afterward, all transcription runs strictly offline. These requests contain no audio, transcripts, notes, or personal identifiers.</li>
               <li><strong>Optional anonymous structured diagnostics (off by default):</strong> Sent only when you tap “About → One-Click Anonymous Diagnostics” or explicitly enable the default-off “Auto-Report Previous Anomalies” switch. Uses a stateless no-cookie request to <code>fm-diag.foxlaoy.com</code> containing strictly allowlisted fields (platform, app version/build, device model, OS major version, renderer tier, and module-level warning/error counts)—<strong>zero free text, zero audio/transcripts/notes, and IP addresses are never stored</strong>. Records are automatically purged after 30 days.</li>
             </ul>
 
@@ -438,7 +438,7 @@
 
             <h2><span class="tier-badge">TIER 03</span>3. 公式サイトの匿名フィードバックボックス（任意）</h2>
             <ul>
-              <li><strong>フォームを送信したときだけ送信されます：</strong>公式サイトの「匿名フィードバック／ウィッシュボックス」（<code>/flashmemo/#feedback</code>）で送信ボタンを押した場合に限り、そのとき<strong>フォームにユーザー自身が入力・選択した項目</strong>（フィードバックの種類、使用機器、メッセージ本文、任意の連絡先）が、公式サイトの API を通じて開発者の受信箱へ届けられます（不具合の調査、機能改善、連絡先をいただいた場合の返信に使用します）。</li>
+              <li><strong>フォームを送信したときだけ送信されます：</strong>公式サイトの「匿名フィードバック／ウィッシュボックス」（<code>flashmemo.foxlaoy.com/#feedback</code>）で送信ボタンを押した場合に限り、そのとき<strong>フォームにユーザー自身が入力・選択した項目</strong>（フィードバックの種類、使用機器、メッセージ本文、任意の連絡先）が、公式サイトの API を通じて開発者の受信箱へ届けられます（不具合の調査、機能改善、連絡先をいただいた場合の返信に使用します）。</li>
               <li><strong>アプリ内のデータとは完全に分離：</strong>公式サイトのフォームはブラウザ内で動作し、アプリ内の録音、文字起こし、ローカルのカード、端末固有の識別子を読み取ったり、収集したり、添付したりすることはありません。</li>
               <li><strong>保存期間の考え方：</strong>送信されたフィードバックは、不具合の調査や製品改善の追跡に必要な期間だけ開発者の受信チャネルに保管され、マーケティングに使用されることも、第三者へ販売されることもありません。</li>
             </ul>
@@ -447,7 +447,7 @@
             <ul>
               <li><strong>アプリ内課金（Pro の解除）：</strong>Pro 機能の解除は Apple App Store（StoreKit）または Google Play 課金システムで処理されます。支払いと請求の検証はすべて Apple または Google が行い、開発者がユーザーのカード番号や決済アカウントの認証情報を取得・処理・保存することはありません。</li>
               <li><strong>ストア配信版のアップデート：</strong>Apple App Store、TestFlight、Google Play で配信されるバージョンは、各公式ストアの更新経路のみに従います。iOS のストア配信版では、実行時にコードを遠隔で差し替えるホットパッチ（ホットプッシュ）は行いません。</li>
-              <li><strong>Android 単体テスト版の更新確認とモデル検証（単体テスト版のみ）：</strong>Android の単体テスト／内部テスト版は、更新確認時に公開バージョン一覧（<code>/flashmemo/version.json</code>）を取得し、バージョン番号と SHA-256 チェックサムを確認します。モデルを同梱しない軽量パッケージは、初回起動時またはモデル修復時に公開ミラーから SenseVoice オフラインモデルをダウンロードして検証し、ダウンロード完了後はすべての音声認識が端末内でオフライン実行されます。これらの通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。</li>
+              <li><strong>Android 単体テスト版の更新確認とモデル検証（単体テスト版のみ）：</strong>Android の単体テスト／内部テスト版は、更新確認時に公開バージョン一覧（<code>flashmemo.foxlaoy.com/version.json</code>）を取得し、バージョン番号と SHA-256 チェックサムを確認します。モデルを同梱しない軽量パッケージは、初回起動時またはモデル修復時に公開ミラーから SenseVoice オフラインモデルをダウンロードして検証し、ダウンロード完了後はすべての音声認識が端末内でオフライン実行されます。これらの通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。</li>
               <li><strong>任意の匿名構造化診断レポート（既定では自動送信しません）：</strong>「About → One-Click Anonymous Diagnostics」（アプリ内では英語表記）をタップした場合、または既定でオフの「Auto-Report Previous Anomalies」スイッチ（同じく英語表記）を自分でオンにした場合にのみ、アプリは Cookie を使わない一時的な接続で <code>fm-diag.foxlaoy.com</code> に、厳密に限定した許可リストの項目（プラットフォーム、バージョン番号、ビルド番号、端末モデル、OS のメジャーバージョン、描画ティア、モジュール単位の警告／エラー件数）のみを送信します。<strong>自由記述は一切なく、録音・文字起こし・メモの内容も含まず、IP アドレスは保存されません。</strong>30 日より前の記録はサーバー側で定期的に自動削除されます。</li>
             </ul>
 
@@ -504,7 +504,7 @@
 
             <h2><span class="tier-badge">TIER 03</span>3. 웹사이트 익명 피드백함(선택)</h2>
             <ul>
-              <li><strong>양식을 제출할 때만 전송:</strong> 웹사이트의 “익명 피드백 / 소원함”(<code>/flashmemo/#feedback</code>)에서 제출 버튼을 누른 경우에만, 그때 <strong>양식에 사용자가 직접 입력·선택한 항목</strong>(피드백 유형, 사용 기기, 메시지 본문, 선택적으로 남긴 연락처)이 웹사이트 API를 통해 개발자 수신함으로 전달됩니다(문제 조사, 기능 개선, 연락처를 남긴 경우의 답변에 사용).</li>
+              <li><strong>양식을 제출할 때만 전송:</strong> 웹사이트의 “익명 피드백 / 소원함”(<code>flashmemo.foxlaoy.com/#feedback</code>)에서 제출 버튼을 누른 경우에만, 그때 <strong>양식에 사용자가 직접 입력·선택한 항목</strong>(피드백 유형, 사용 기기, 메시지 본문, 선택적으로 남긴 연락처)이 웹사이트 API를 통해 개발자 수신함으로 전달됩니다(문제 조사, 기능 개선, 연락처를 남긴 경우의 답변에 사용).</li>
               <li><strong>앱 내 데이터와 완전히 분리:</strong> 웹사이트 피드백 양식은 브라우저에서 동작하며 앱 내 녹음, 전사 텍스트, 로컬 카드, 기기 고유 식별자를 읽거나 수집하거나 첨부하지 않습니다.</li>
               <li><strong>보관 원칙:</strong> 제출한 피드백은 문제 조사와 제품 개선 추적에 필요한 기간 동안만 개발자 수신 채널에 보관되며, 마케팅에 사용하거나 제3자에게 판매하지 않습니다.</li>
             </ul>
@@ -513,7 +513,7 @@
             <ul>
               <li><strong>앱 내 구매(Pro 잠금 해제):</strong> Pro 기능 잠금 해제는 Apple App Store(StoreKit) 또는 Google Play 결제 시스템을 통해서만 처리됩니다. 결제와 청구 검증은 전적으로 Apple 또는 Google이 처리하며, 개발자는 카드 번호나 결제 계정 정보를 받거나 처리하거나 저장하지 않습니다.</li>
               <li><strong>스토어 배포판 업데이트:</strong> Apple App Store, TestFlight, Google Play로 배포되는 버전은 각 공식 스토어의 업데이트 경로만 따릅니다. iOS 스토어 배포판은 실행 중에 코드를 원격으로 교체하는 핫 패치(핫푸시)를 사용하지 않습니다.</li>
-              <li><strong>Android 독립 테스트판 업데이트 확인 및 모델 검증(독립 테스트 빌드에 한함):</strong> Android 독립/내부 테스트판은 업데이트를 확인할 때 공개 버전 목록(<code>/flashmemo/version.json</code>)을 요청해 버전 번호와 SHA-256 체크섬을 확인합니다. 모델이 포함되지 않은 경량 패키지는 첫 실행 또는 모델 복구 시 공개 미러에서 SenseVoice 오프라인 모델을 내려받아 검증하며, 다운로드 후의 모든 음성 인식은 기기 안에서 오프라인으로 실행됩니다. 이러한 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다.</li>
+              <li><strong>Android 독립 테스트판 업데이트 확인 및 모델 검증(독립 테스트 빌드에 한함):</strong> Android 독립/내부 테스트판은 업데이트를 확인할 때 공개 버전 목록(<code>flashmemo.foxlaoy.com/version.json</code>)을 요청해 버전 번호와 SHA-256 체크섬을 확인합니다. 모델이 포함되지 않은 경량 패키지는 첫 실행 또는 모델 복구 시 공개 미러에서 SenseVoice 오프라인 모델을 내려받아 검증하며, 다운로드 후의 모든 음성 인식은 기기 안에서 오프라인으로 실행됩니다. 이러한 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다.</li>
               <li><strong>선택형 익명 구조화 진단 리포트(기본적으로 자동 전송 안 함):</strong> “About → One-Click Anonymous Diagnostics”(앱에서는 영어로 표시됩니다)를 누르거나, 기본값이 꺼져 있는 “Auto-Report Previous Anomalies” 스위치(마찬가지로 영어로 표시됩니다)를 직접 켠 경우에만, 앱이 쿠키 없는 일회성 연결로 <code>fm-diag.foxlaoy.com</code>에 엄격하게 제한된 허용 목록 항목(플랫폼, 버전, 빌드 번호, 기기 모델, OS 주 버전, 렌더링 등급, 모듈 단위 경고/오류 횟수)만 전송합니다. <strong>자유 입력 텍스트는 전혀 없고 녹음·전사·메모 내용도 포함되지 않으며 IP 주소는 저장되지 않습니다.</strong> 30일이 지난 기록은 서버에서 정기적으로 자동 삭제됩니다.</li>
             </ul>
 
@@ -605,7 +605,7 @@
 
         if (backHomeLink) {
           backHomeLink.textContent = data.backHome;
-          backHomeLink.href = explicitLang ? `/flashmemo/?lang=${encodeURIComponent(currentLang)}` : '/flashmemo/';
+          backHomeLink.href = explicitLang ? `./?lang=${encodeURIComponent(currentLang)}` : './';
         }
         if (portfolioLink) portfolioLink.textContent = data.portfolio;
         if (sheet) sheet.innerHTML = data.bodyHtml;
@@ -618,7 +618,7 @@
 
         if (persist) {
           explicitLang = true;
-          if (backHomeLink) backHomeLink.href = `/flashmemo/?lang=${encodeURIComponent(currentLang)}`;
+          if (backHomeLink) backHomeLink.href = `./?lang=${encodeURIComponent(currentLang)}`;
           try {
             const url = new URL(window.location.href);
             url.searchParams.set('lang', currentLang);
