@@ -234,9 +234,10 @@
 
       <h2>4. 应用内购买（Pro）与必要网络请求说明</h2>
       <ul>
-        <li><strong>应用内购买（Pro 解锁）：</strong>Pro 功能解锁通过 Apple App Store（StoreKit）或 Google Play 结算系统完成。付款与账单验证完全由 Apple 或 Google 处理，开发者不会获取、经手或存储你的银行卡号或支付账户凭据。</li>
+        <li><strong>应用内购买与 Pro 解锁（按分发渠道区分）：</strong>通过 Apple App Store / TestFlight 分发的版本使用 Apple 应用内购买（StoreKit），通过 Google Play 分发的版本使用 Google Play 结算系统；付款与账单验证完全由 Apple 或 Google 处理，开发者不会获取、经手或存储你的银行卡号或支付账户凭据。从官网下载的 Android 官方安装包<strong>不使用商店结算</strong>，改用下方的激活码或离线凭证解锁。</li>
+        <li><strong>激活码激活（仅官网 Android 官方安装包）：</strong>你在「设置 → Pro」输入 18 位激活码时，应用会向开发者的授权服务（<code>license.foxlaoy.com</code>）提交该激活码以及用于设备绑定与防滥用的设备标识，换取授权证书；该请求不包含任何录音、转写文本、笔记或个人身份信息。使用离线凭证解锁时在本机校验，无需联网。</li>
         <li><strong>商店分发版更新机制：</strong>通过 Apple App Store、TestFlight 或 Google Play 分发的版本仅遵循对应官方商店的更新渠道；iOS 正式分发版不启用运行期代码热推送。</li>
-        <li><strong>Android 独立测试渠道更新与模型校验（仅独立测试包）：</strong>Android 独立测试 / 内测渠道在检查更新时会请求公开版本清单（<code>flashmemo.foxlaoy.com/version.json</code>）以获取版本号与 SHA-256 校验码；未预置模型的轻量包在首次启动或修复模型时会从公开镜像下载并校验 SenseVoice 离线模型，下载完成后全部语音识别均在端侧离线运行。上述请求不包含任何录音、转写文本、笔记或个人身份信息。</li>
+        <li><strong>Android 官网安装包更新与模型校验（仅官网独立安装包）：</strong>从官网下载的 Android 官方独立安装包在检查更新时会请求公开版本清单（<code>flashmemo.foxlaoy.com/version.json</code>）以获取版本号与 SHA-256 校验码；未预置模型的轻量包在首次启动或修复模型时会从公开镜像下载并校验 SenseVoice 离线模型，下载完成后全部语音识别均在端侧离线运行。上述请求不包含任何录音、转写文本、笔记或个人身份信息。</li>
         <li><strong>可选匿名结构化诊断上报（默认不自动发送）：</strong>仅当你主动点击「关于 → 一键上报匿名诊断」或手动开启默认关闭的「异常时自动匿名上报」开关时，应用才会使用无痕临时会话向 <code>fm-diag.foxlaoy.com</code> 提交严格白名单字段（平台、版本号、构建号、设备型号、系统主版本号、渲染档位与模块级告警/错误计数），<strong>零自由文本、零录音/转写/笔记内容、IP 永不落库</strong>，并由服务端定时自动清理 30 天前记录。</li>
       </ul>
 
@@ -313,9 +314,10 @@
 
             <h2>4. 應用程式內購買（Pro）與必要網路請求說明</h2>
             <ul>
-              <li><strong>應用程式內購買（Pro 解鎖）：</strong>Pro 功能解鎖透過 Apple App Store（StoreKit）或 Google Play 結帳系統完成。付款與帳單驗證完全由 Apple 或 Google 處理，開發者不會取得、經手或儲存您的信用卡號或支付帳戶憑證。</li>
+              <li><strong>應用程式內購買與 Pro 解鎖（依發行管道區分）：</strong>透過 Apple App Store / TestFlight 發行的版本使用 Apple 應用程式內購買（StoreKit），透過 Google Play 發行的版本使用 Google Play 結帳系統；付款與帳單驗證完全由 Apple 或 Google 處理，開發者不會取得、經手或儲存您的信用卡號或支付帳戶憑證。從官網下載的 Android 官方安裝包<strong>不使用商店結帳</strong>，改以下方的啟用碼或離線憑證解鎖。</li>
+              <li><strong>啟用碼啟用（僅官網 Android 官方安裝包）：</strong>您在「設定 → Pro」輸入 18 位啟用碼時，應用程式會向開發者的授權服務（<code>license.foxlaoy.com</code>）送出該啟用碼以及用於裝置綁定與防濫用的裝置識別資訊，以換取授權憑證；該請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。使用離線憑證解鎖時於本機驗證，毋須連線。</li>
               <li><strong>商店分發版更新機制：</strong>透過 Apple App Store、TestFlight 或 Google Play 分發的版本僅遵循對應官方商店的更新管道；iOS 正式分發版不啟用執行期程式碼熱推送。</li>
-              <li><strong>Android 獨立測試管道更新與模型校驗（僅獨立測試包）：</strong>Android 獨立測試／內測管道在檢查更新時會請求公開版本清單（<code>flashmemo.foxlaoy.com/version.json</code>）以取得版本號與 SHA-256 校驗碼；未預載模型的輕量包在首次啟動或修復模型時會從公開鏡像下載並校驗 SenseVoice 離線模型，下載完成後所有語音辨識皆於裝置端離線執行。上述請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。</li>
+              <li><strong>Android 官網安裝包更新與模型校驗（僅官網獨立安裝包）：</strong>從官網下載的 Android 官方獨立安裝包在檢查更新時會請求公開版本清單（<code>flashmemo.foxlaoy.com/version.json</code>）以取得版本號與 SHA-256 校驗碼；未預載模型的輕量包在首次啟動或修復模型時會從公開鏡像下載並校驗 SenseVoice 離線模型，下載完成後所有語音辨識皆於裝置端離線執行。上述請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。</li>
               <li><strong>選用匿名結構化診斷回報（預設不自動傳送）：</strong>僅當您主動點擊「關於 → 一鍵上報匿名診斷」或手動開啟預設關閉的「異常時自動匿名上報」開關時，應用程式才會以無痕暫時連線向 <code>fm-diag.foxlaoy.com</code> 傳送嚴格白名單欄位（平台、版本號、建置號、裝置型號、系統主版本號、渲染檔位與模組級告警／錯誤計數），<strong>零自由文字、零錄音／轉寫／筆記內容、IP 永不落庫</strong>，並由伺服器端定時自動清除 30 天前記錄。</li>
             </ul>
 
@@ -379,9 +381,10 @@
 
             <h2>4. In-App Purchases (Pro) &amp; Essential Network Requests</h2>
             <ul>
-              <li><strong>Store-managed in-app purchases:</strong> Optional one-time Pro unlocks are processed exclusively by Apple App Store (StoreKit) or Google Play Billing. The developer never receives, processes, or stores your payment card details or billing credentials.</li>
+              <li><strong>In-app purchases &amp; Pro unlock (by distribution channel):</strong> Builds from the Apple App Store / TestFlight use Apple in-app purchase (StoreKit); builds from Google Play use Google Play Billing. Payment and billing verification are handled entirely by Apple or Google, and the developer never receives, processes, or stores your payment card details or billing credentials. The official Android package downloaded from this website <strong>does not use store billing</strong>; it unlocks Pro with a license key or offline voucher (see below).</li>
+              <li><strong>License-key activation (website Android package only):</strong> When you enter an 18-character license key under Settings → Pro, the app sends that key together with a device identifier used for device binding and abuse prevention to the developer’s license service (<code>license.foxlaoy.com</code>) in exchange for a license certificate. The request contains no audio, transcripts, notes, or personal identity information. Offline vouchers are verified on your device and need no network connection.</li>
               <li><strong>Official store updates:</strong> Builds distributed via Apple App Store, TestFlight, or Google Play rely solely on official store updates; iOS store/TestFlight builds do not perform runtime code push.</li>
-              <li><strong>Android standalone beta checks &amp; model verification (standalone beta builds only):</strong> Standalone Android beta builds fetch the public release manifest (<code>flashmemo.foxlaoy.com/version.json</code>) to verify build numbers and SHA-256 checksums. Lite packages without bundled weights download and verify the SenseVoice offline model from a public mirror on first launch or repair; afterward, all transcription runs strictly offline. These requests contain no audio, transcripts, notes, or personal identifiers.</li>
+              <li><strong>Android website package update checks &amp; model verification (website package only):</strong> The official standalone Android package downloaded from this website fetches the public release manifest (<code>flashmemo.foxlaoy.com/version.json</code>) to verify build numbers and SHA-256 checksums. Lite packages without bundled weights download and verify the SenseVoice offline model from a public mirror on first launch or repair; afterward, all transcription runs strictly offline. These requests contain no audio, transcripts, notes, or personal identifiers.</li>
               <li><strong>Optional anonymous structured diagnostics (off by default):</strong> Sent only when you tap “About → One-Click Anonymous Diagnostics” or explicitly enable the default-off “Auto-Report Previous Anomalies” switch. Uses a stateless no-cookie request to <code>fm-diag.foxlaoy.com</code> containing strictly allowlisted fields (platform, app version/build, device model, OS major version, renderer tier, and module-level warning/error counts)—<strong>zero free text, zero audio/transcripts/notes, and IP addresses are never stored</strong>. Records are automatically purged after 30 days.</li>
             </ul>
 
@@ -445,9 +448,10 @@
 
             <h2>4. アプリ内課金（Pro）と必要なネットワーク通信</h2>
             <ul>
-              <li><strong>アプリ内課金（Pro の解除）：</strong>Pro 機能の解除は Apple App Store（StoreKit）または Google Play 課金システムで処理されます。支払いと請求の検証はすべて Apple または Google が行い、開発者がユーザーのカード番号や決済アカウントの認証情報を取得・処理・保存することはありません。</li>
+              <li><strong>アプリ内課金と Pro の解除（配布経路ごと）：</strong>Apple App Store / TestFlight 版は Apple のアプリ内課金（StoreKit）、Google Play 版は Google Play 課金システムを使用します。支払いと請求の検証はすべて Apple または Google が行い、開発者がカード番号や決済アカウントの認証情報を取得・処理・保存することはありません。公式サイトからダウンロードする Android 公式パッケージは<strong>ストア課金を使用せず</strong>、下記のアクティベーションコードまたはオフライン用バウチャーで解除します。</li>
+            <li><strong>アクティベーションコードの認証（公式サイトの Android 公式パッケージのみ）：</strong>「設定 → Pro」で 18 桁のアクティベーションコードを入力すると、アプリは開発者のライセンスサービス（<code>license.foxlaoy.com</code>）に、そのコードと、端末の紐付けおよび不正利用防止のための端末識別子を送信し、ライセンス証明書を受け取ります。この通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。オフライン用バウチャーでの解除は端末内で検証され、ネットワーク接続は不要です。</li>
               <li><strong>ストア配信版のアップデート：</strong>Apple App Store、TestFlight、Google Play で配信されるバージョンは、各公式ストアの更新経路のみに従います。iOS のストア配信版では、実行時にコードを遠隔で差し替えるホットパッチ（ホットプッシュ）は行いません。</li>
-              <li><strong>Android 単体テスト版の更新確認とモデル検証（単体テスト版のみ）：</strong>Android の単体テスト／内部テスト版は、更新確認時に公開バージョン一覧（<code>flashmemo.foxlaoy.com/version.json</code>）を取得し、バージョン番号と SHA-256 チェックサムを確認します。モデルを同梱しない軽量パッケージは、初回起動時またはモデル修復時に公開ミラーから SenseVoice オフラインモデルをダウンロードして検証し、ダウンロード完了後はすべての音声認識が端末内でオフライン実行されます。これらの通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。</li>
+              <li><strong>Android 公式サイト版パッケージの更新確認とモデル検証（公式サイト版のみ）：</strong>公式サイトからダウンロードした Android 公式パッケージは、更新確認時に公開バージョン一覧（<code>flashmemo.foxlaoy.com/version.json</code>）を取得し、バージョン番号と SHA-256 チェックサムを確認します。モデルを同梱しない軽量パッケージは、初回起動時またはモデル修復時に公開ミラーから SenseVoice オフラインモデルをダウンロードして検証し、ダウンロード完了後はすべての音声認識が端末内でオフライン実行されます。これらの通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。</li>
               <li><strong>任意の匿名構造化診断レポート（既定では自動送信しません）：</strong>「About → One-Click Anonymous Diagnostics」（アプリ内では英語表記）をタップした場合、または既定でオフの「Auto-Report Previous Anomalies」スイッチ（同じく英語表記）を自分でオンにした場合にのみ、アプリは Cookie を使わない一時的な接続で <code>fm-diag.foxlaoy.com</code> に、厳密に限定した許可リストの項目（プラットフォーム、バージョン番号、ビルド番号、端末モデル、OS のメジャーバージョン、描画ティア、モジュール単位の警告／エラー件数）のみを送信します。<strong>自由記述は一切なく、録音・文字起こし・メモの内容も含まず、IP アドレスは保存されません。</strong>30 日より前の記録はサーバー側で定期的に自動削除されます。</li>
             </ul>
 
@@ -511,9 +515,10 @@
 
             <h2>4. 앱 내 구매(Pro) 및 필수 네트워크 요청</h2>
             <ul>
-              <li><strong>앱 내 구매(Pro 잠금 해제):</strong> Pro 기능 잠금 해제는 Apple App Store(StoreKit) 또는 Google Play 결제 시스템을 통해서만 처리됩니다. 결제와 청구 검증은 전적으로 Apple 또는 Google이 처리하며, 개발자는 카드 번호나 결제 계정 정보를 받거나 처리하거나 저장하지 않습니다.</li>
+              <li><strong>앱 내 구매 및 Pro 잠금 해제(배포 경로별):</strong> Apple App Store / TestFlight 빌드는 Apple 앱 내 구매(StoreKit)를, Google Play 빌드는 Google Play 결제 시스템을 사용합니다. 결제와 청구 검증은 전적으로 Apple 또는 Google이 처리하며, 개발자는 카드 번호나 결제 계정 정보를 받거나 처리하거나 저장하지 않습니다. 공식 웹사이트에서 내려받는 Android 공식 패키지는 <strong>스토어 결제를 사용하지 않으며</strong>, 아래의 활성화 코드 또는 오프라인 바우처로 잠금을 해제합니다.</li>
+            <li><strong>활성화 코드 인증(웹사이트 Android 공식 패키지에 한함):</strong> “설정 → Pro”에서 18자리 활성화 코드를 입력하면 앱이 개발자의 라이선스 서비스(<code>license.foxlaoy.com</code>)에 해당 코드와 기기 연결 및 오남용 방지를 위한 기기 식별자를 전송해 라이선스 인증서를 받습니다. 이 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다. 오프라인 바우처로 잠금을 해제할 때는 기기 안에서 검증하며 네트워크 연결이 필요 없습니다.</li>
               <li><strong>스토어 배포판 업데이트:</strong> Apple App Store, TestFlight, Google Play로 배포되는 버전은 각 공식 스토어의 업데이트 경로만 따릅니다. iOS 스토어 배포판은 실행 중에 코드를 원격으로 교체하는 핫 패치(핫푸시)를 사용하지 않습니다.</li>
-              <li><strong>Android 독립 테스트판 업데이트 확인 및 모델 검증(독립 테스트 빌드에 한함):</strong> Android 독립/내부 테스트판은 업데이트를 확인할 때 공개 버전 목록(<code>flashmemo.foxlaoy.com/version.json</code>)을 요청해 버전 번호와 SHA-256 체크섬을 확인합니다. 모델이 포함되지 않은 경량 패키지는 첫 실행 또는 모델 복구 시 공개 미러에서 SenseVoice 오프라인 모델을 내려받아 검증하며, 다운로드 후의 모든 음성 인식은 기기 안에서 오프라인으로 실행됩니다. 이러한 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다.</li>
+              <li><strong>Android 웹사이트 패키지 업데이트 확인 및 모델 검증(웹사이트 패키지에 한함):</strong> 공식 웹사이트에서 내려받은 Android 공식 독립 패키지는 업데이트를 확인할 때 공개 버전 목록(<code>flashmemo.foxlaoy.com/version.json</code>)을 요청해 버전 번호와 SHA-256 체크섬을 확인합니다. 모델이 포함되지 않은 경량 패키지는 첫 실행 또는 모델 복구 시 공개 미러에서 SenseVoice 오프라인 모델을 내려받아 검증하며, 다운로드 후의 모든 음성 인식은 기기 안에서 오프라인으로 실행됩니다. 이러한 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다.</li>
               <li><strong>선택형 익명 구조화 진단 리포트(기본적으로 자동 전송 안 함):</strong> “About → One-Click Anonymous Diagnostics”(앱에서는 영어로 표시됩니다)를 누르거나, 기본값이 꺼져 있는 “Auto-Report Previous Anomalies” 스위치(마찬가지로 영어로 표시됩니다)를 직접 켠 경우에만, 앱이 쿠키 없는 일회성 연결로 <code>fm-diag.foxlaoy.com</code>에 엄격하게 제한된 허용 목록 항목(플랫폼, 버전, 빌드 번호, 기기 모델, OS 주 버전, 렌더링 등급, 모듈 단위 경고/오류 횟수)만 전송합니다. <strong>자유 입력 텍스트는 전혀 없고 녹음·전사·메모 내용도 포함되지 않으며 IP 주소는 저장되지 않습니다.</strong> 30일이 지난 기록은 서버에서 정기적으로 자동 삭제됩니다.</li>
             </ul>
 
