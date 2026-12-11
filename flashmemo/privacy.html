@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>隐私政策 — 留声闪记 FLASH MEMO</title>
-  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、可选个人云同步（WebDAV / iCloud Drive）、可选自备密钥 AI（BYOK）与官网匿名反馈四类数据边界，以及应用内购买与端侧隐私锁说明。" />
+  <meta name="description" content="留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、可选个人云同步（WebDAV / iCloud Drive）与官网匿名反馈三类数据边界，不包含生成式 AI 服务，以及应用内购买与端侧隐私锁说明。" />
   <link rel="icon" type="image/png" href="/flashmemo/assets/favicon-64.png" />
   <style>
     :root {
@@ -202,15 +202,15 @@
     <article class="sheet" id="policySheet">
       <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
       <h1>《留声闪记 FLASH MEMO》隐私政策</h1>
-      <div class="updated">生效与更新日期：2026 年 12 月 10 日 · 开发者：老y（Foxlaoy）</div>
+      <div class="updated">生效与更新日期：2026 年 12 月 11 日 · 开发者：老y（Foxlaoy）</div>
 
       <div class="summary-box">
-        <strong>一句话总结：</strong>留声闪记采用「默认本地离线」架构，不要求注册账号，不嵌入广告或行为统计追踪 SDK，也不会在后台擅自将你的录音、图片或笔记上传至开发者服务器。所有数据流向均严格划分为<strong>四类清晰边界</strong>：① 默认本地离线存储与端侧隐私锁；② 用户主动开启的个人云同步（任意标准 WebDAV 网盘 / Apple iCloud Drive）；③ 用户主动开启并授权的自备密钥 AI 整理（BYOK）；④ 用户在官网主动提交的匿名反馈信箱。
+        <strong>一句话总结：</strong>留声闪记采用「默认本地离线」架构，不要求注册账号，不嵌入广告或行为统计追踪 SDK，不提供任何生成式人工智能（AIGC）服务，也不会在后台擅自将你的录音、图片或笔记上传至开发者服务器。所有数据流向均严格划分为<strong>三类清晰边界</strong>：① 默认本地离线存储与端侧隐私锁；② 用户主动开启的个人云同步（任意标准 WebDAV 网盘 / Apple iCloud Drive）；③ 用户在官网主动提交的匿名反馈信箱。
       </div>
 
       <h2><span class="tier-badge">TIER 01</span>1. 默认本地离线存储与隐私保护（App 默认模式）</h2>
       <ul>
-        <li><strong>录音、转写、图片与笔记 100% 留存本机：</strong>在未主动开启云同步或自备 AI 的默认状态下，你的原始语音录音、端侧离线语音识别转写文本、配图、分类标签、自定义颜色、提醒记录及卡片内容均 100% 保存在你的设备本地应用沙盒中，不会向任何外部服务器上传。</li>
+        <li><strong>录音、转写、图片与笔记 100% 留存本机：</strong>在未主动开启个人云同步的默认状态下，你的原始语音录音、端侧离线语音识别转写文本、配图、分类标签、自定义颜色、提醒记录及卡片内容均 100% 保存在你的设备本地应用沙盒中，不会向任何外部服务器上传。</li>
         <li><strong>纯端侧离线语音转写：</strong>SenseVoice 离线语音识别模型完全运行在你的设备本地，断网状态下亦可正常录音与转写，绝不会向开发者或第三方云端语音接口发送你的音频。</li>
         <li><strong>整机隐私锁与单条私密锁脱敏：</strong>开启整机应用锁或单条私密锁后，解锁校验仅通过设备本地安全机制（Face ID / Touch ID / 指纹或设备锁屏密码）在端侧完成；已加锁笔记的正文会自动从系统桌面小组件、Apple Watch、分享扩展预览与系统日历 / 提醒通知中脱敏隐藏，防止锁屏或扩展面泄露私密内容。</li>
         <li><strong>本地加密备份与导出：</strong>当你主动导出本地加密 ZIP 备份包、高清卡片或调用系统分享时，文件仅写入你指定的本地目录 / 已授权相册，或交由操作系统原生分享面板处理。</li>
@@ -223,21 +223,14 @@
         <li><strong>凭据仅存于本机安全存储：</strong>你填写的 WebDAV 账号与应用密码仅保存在设备的系统安全存储（iOS Keychain / Android Keystore）中，不会发送给开发者。</li>
       </ul>
 
-      <h2><span class="tier-badge">TIER 03</span>3. 用户主动开启的自备密钥 AI 整理（BYOK AI，可选）</h2>
-      <ul>
-        <li><strong>默认关闭、需用户自填密钥并明确同意：</strong>AI 辅助整理能力完全可选且默认关闭。仅当你主动配置自己的 API Key 与兼容的第三方 AI 服务地址（如 OpenAI 兼容接口），并在首次发送前阅读并明确点击<strong>「同意并发送」</strong>隐私披露弹窗后，应用才会发起请求。</li>
-        <li><strong>直连你指定的第三方 AI 服务商：</strong>每次仅发送你当次主动选中的闪念正文文本，由你的设备直连你指定的第三方 AI 接口，<strong>不经由开发者服务器中转、记录或留存</strong>；原始语音文件不会上传至 AI 接口。</li>
-        <li><strong>密钥本地安全存放与第三方条款：</strong>你填写的 API Key 仅存储在设备系统安全存储（Keychain / Keystore）内，可随时在设置中修改或一键清除。你主动发送给第三方 AI 服务商的文本，其处理与留存规则适用该服务商的隐私政策与服务条款。</li>
-      </ul>
-
-      <h2><span class="tier-badge">TIER 04</span>4. 官网主动提交的匿名反馈信箱（可选）</h2>
+      <h2><span class="tier-badge">TIER 03</span>3. 官网主动提交的匿名反馈信箱（可选）</h2>
       <ul>
         <li><strong>仅在官网主动提交表单时传输：</strong>当你访问官网「匿名反馈 / 许愿信箱」（<code>/flashmemo/#feedback</code>）并主动点击提交时，页面才会将你<strong>当次在表单中主动填写和选择的字段</strong>（反馈类型、使用设备、留言正文以及你自愿选填的联系方式）通过官网接口投递至开发者信箱（用于问题排查、功能改进及在你留有联系方式时的定向回复）。</li>
         <li><strong>与 App 本地数据完全隔离：</strong>官网反馈表单运行在浏览器中，不会读取、采集或附带你在 App 内的任何录音、转写文本、本地卡片或设备唯一标识符。</li>
         <li><strong>保留口径：</strong>你主动提交的反馈留言仅在排查问题与跟进产品改进所需期间内留存于开发者接收渠道中，不会用于营销或转售给第三方。</li>
       </ul>
 
-      <h2>5. 应用内购买（Pro）与必要网络请求说明</h2>
+      <h2>4. 应用内购买（Pro）与必要网络请求说明</h2>
       <ul>
         <li><strong>应用内购买（Pro 解锁）：</strong>Pro 功能解锁通过 Apple App Store（StoreKit）或 Google Play 结算系统完成。付款与账单验证完全由 Apple 或 Google 处理，开发者不会获取、经手或存储你的银行卡号或支付账户凭据。</li>
         <li><strong>商店分发版更新机制：</strong>通过 Apple App Store、TestFlight 或 Google Play 分发的版本仅遵循对应官方商店的更新渠道；iOS 正式分发版不启用运行期代码热推送。</li>
@@ -245,7 +238,7 @@
         <li><strong>可选匿名结构化诊断上报（默认不自动发送）：</strong>仅当你主动点击「关于 → 一键上报匿名诊断」或手动开启默认关闭的「异常时自动匿名上报」开关时，应用才会使用无痕临时会话向 <code>fm-diag.foxlaoy.com</code> 提交严格白名单字段（平台、版本号、构建号、设备型号、系统主版本号、渲染档位与模块级告警/错误计数），<strong>零自由文本、零录音/转写/笔记内容、IP 永不落库</strong>，并由服务端定时自动清理 30 天前记录。</li>
       </ul>
 
-      <h2>6. 设备权限使用说明</h2>
+      <h2>5. 设备权限使用说明</h2>
       <ul>
         <li><strong>麦克风权限：</strong>仅在你主动点击录音按钮、或通过操作按钮 / 快捷指令 / 电源键 / Apple Watch 触发录音时启用，用于录制语音闪念。</li>
         <li><strong>相册与相机权限（可选）：</strong>仅在你主动拍摄配图、为卡片挑选背景图片或保存导出卡片至相册时请求。</li>
@@ -255,15 +248,14 @@
         <li><strong>系统默认数字助理（仅 Android 可选）：</strong>仅用于响应你主动长按电源键一键呼出录音浮层，应用不监听、不截屏也不读取其他应用的屏幕内容。</li>
       </ul>
 
-      <h2>7. 数据保留、删除与用户控制权</h2>
+      <h2 id="rights">6. 数据保留、删除与用户控制权</h2>
       <ul>
         <li><strong>本机数据（第一边界）：</strong>你对本机数据拥有 100% 控制权，可随时在应用内删除单条或批量卡片、清除历史录音与备份，或卸载应用彻底清除设备应用沙盒内的全部本地数据。</li>
         <li><strong>个人云盘同步数据（第二边界）：</strong>你可随时在 App 设置中关闭同步并清除本地保存的 WebDAV 凭据，并在你自己的 WebDAV 网盘 / NAS 或 Apple iCloud Drive 中直接删除同步目录与历史备份文件。</li>
-        <li><strong>自备密钥 AI 配置（第三边界）：</strong>你可随时在 AI 设置页面关闭开关、清除本地保存的 API Key 与撤回授权；如需删除已发送给第三方 AI 服务商的历史请求，请按该服务商的账号与数据管理政策操作。</li>
-        <li><strong>官网主动提交的反馈内容（第四边界）：</strong>如需删除你此前通过官网匿名信箱提交的留言或所留联系方式，请发邮件至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，注明提交时间或特征内容，我们将在核实后尽快删除。</li>
+        <li><strong>官网主动提交的反馈内容（第三边界）：</strong>如需删除你此前通过官网匿名信箱提交的留言或所留联系方式，请发邮件至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，注明提交时间或特征内容，我们将在核实后尽快删除。</li>
       </ul>
 
-      <h2>8. 联系我们</h2>
+      <h2>7. 联系我们</h2>
       <p>如对本隐私政策、数据边界或删除请求有任何疑问或建议，请发邮件至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>。</p>
     </article>
   </main>
@@ -276,7 +268,7 @@
         'zh-CN': {
           htmlLang: 'zh-CN',
           title: '隐私政策 — 留声闪记 FLASH MEMO',
-          desc: '留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、可选个人云同步（WebDAV / iCloud Drive）、可选自备密钥 AI（BYOK）与官网匿名反馈四类数据边界，以及应用内购买与端侧隐私锁说明。',
+          desc: '留声闪记（FLASH MEMO）隐私政策：明确区分默认本地离线存储、可选个人云同步（WebDAV / iCloud Drive）与官网匿名反馈三类数据边界，不包含生成式 AI 服务，以及应用内购买与端侧隐私锁说明。',
           backHome: '← 返回留声闪记官网',
           portfolio: '老y的自制工具集',
           bodyHtml: document.getElementById('policySheet').innerHTML
@@ -284,21 +276,21 @@
         'zh-TW': {
           htmlLang: 'zh-TW',
           title: '隱私權政策 — 留聲閃記 FLASH MEMO',
-          desc: '留聲閃記（FLASH MEMO）隱私權政策：清楚區分預設本機離線儲存、選用個人雲端同步（WebDAV / iCloud Drive）、選用自備金鑰 AI（BYOK）與官網匿名回饋四類資料邊界，以及 App 內購買與裝置端隱私鎖說明。',
+          desc: '留聲閃記（FLASH MEMO）隱私權政策：清楚區分預設本機離線儲存、選用個人雲端同步（WebDAV / iCloud Drive）與官網匿名回饋三類資料邊界，不含生成式 AI 服務，以及 App 內購買與裝置端隱私鎖說明。',
           backHome: '← 返回留聲閃記官網',
           portfolio: '老y的自製工具集',
           bodyHtml: `
             <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
             <h1>《留聲閃記 FLASH MEMO》隱私權政策</h1>
-            <div class="updated">生效與更新日期：2026 年 12 月 10 日 · 開發者：老y（Foxlaoy）</div>
+            <div class="updated">生效與更新日期：2026 年 12 月 11 日 · 開發者：老y（Foxlaoy）</div>
 
             <div class="summary-box">
-              <strong>一句話總結：</strong>留聲閃記採用「預設本機離線」架構，無須註冊帳號，不內嵌廣告或行為追蹤分析 SDK，也不會在背景擅自將您的錄音、圖片或筆記上傳至開發者伺服器。所有資料流向皆嚴格劃分為<strong>四類明確邊界</strong>：① 預設本機離線儲存與裝置端隱私鎖；② 使用者主動開啟的個人雲端同步（任意標準 WebDAV 雲端 / Apple iCloud Drive）；③ 使用者主動開啟並授權的自備金鑰 AI 整理（BYOK）；④ 使用者於官網主動提交的匿名回饋信箱。
+              <strong>一句話總結：</strong>留聲閃記採用「預設本機離線」架構，無須註冊帳號，不內嵌廣告或行為追蹤分析 SDK，不提供任何生成式人工智慧（AIGC）服務，也不會在背景擅自將您的錄音、圖片或筆記上傳至開發者伺服器。所有資料流向皆嚴格劃分為<strong>三類明確邊界</strong>：① 預設本機離線儲存與裝置端隱私鎖；② 使用者主動開啟的個人雲端同步（任意標準 WebDAV 雲端 / Apple iCloud Drive）；③ 使用者於官網主動提交的匿名回饋信箱。
             </div>
 
             <h2><span class="tier-badge">TIER 01</span>1. 預設本機離線儲存與隱私保護（App 預設模式）</h2>
             <ul>
-              <li><strong>錄音、轉寫、圖片與筆記 100% 留存本機：</strong>在未主動開啟雲端同步或自備 AI 的預設狀態下，您的原始語音錄音、裝置端離線語音辨識轉寫文字、配圖、分類標籤、自訂顏色、提醒紀錄及卡片內容均 100% 儲存在裝置本機 App 沙盒中，不會上傳至任何外部伺服器。</li>
+              <li><strong>錄音、轉寫、圖片與筆記 100% 留存本機：</strong>在未主動開啟雲端同步的預設狀態下，您的原始語音錄音、裝置端離線語音辨識轉寫文字、配圖、分類標籤、自訂顏色、提醒紀錄及卡片內容均 100% 儲存在裝置本機 App 沙盒中，不會上傳至任何外部伺服器。</li>
               <li><strong>純本機離線語音轉寫：</strong>SenseVoice 語音轉文字模型完全運行於您的裝置本機，斷網狀態下亦可正常錄音與轉寫，絕不會向開發者或第三方雲端語音介面傳送您的音訊。</li>
               <li><strong>整機隱私鎖與單筆私密鎖去識別遮蔽：</strong>開啟整機應用鎖或單筆私密鎖後，解鎖驗證僅透過裝置本機安全機制（Face ID / Touch ID / 指紋或裝置密碼）於本機完成；已加鎖筆記的正文會自動自系統桌面小工具、Apple Watch、分享擴充預覽與系統行事曆／提醒通知中遮蔽隱藏，避免在鎖定畫面或擴充介面外洩私密內容。</li>
               <li><strong>本機加密備份與匯出：</strong>當您主動匯出本機加密 ZIP 備份檔、高解析卡片或呼叫系統分享功能時，檔案僅寫入您指定的本機目錄／授權相簿，或交由作業系統原生分享面板處理。</li>
@@ -311,21 +303,14 @@
               <li><strong>憑證僅存於本機安全儲存：</strong>您填寫的 WebDAV 帳號與應用程式密碼僅保存在裝置的系統安全儲存區（iOS Keychain / Android Keystore）內，不會傳送給開發者。</li>
             </ul>
 
-            <h2><span class="tier-badge">TIER 03</span>3. 使用者主動開啟的自備金鑰 AI 整理（BYOK AI，選用）</h2>
-            <ul>
-              <li><strong>預設關閉、須由使用者自填金鑰並明確同意：</strong>AI 輔助整理能力完全選用且預設關閉。僅當您主動填入自己的 API Key 與相容的第三方 AI 服務端點（如 OpenAI 相容介面），並於首次傳送前閱讀且明確點擊<strong>「同意並傳送」</strong>隱私揭露彈窗後，應用程式才會發出請求。</li>
-              <li><strong>直連您指定的第三方 AI 服務商：</strong>每次僅傳送您當次主動選取的閃念正文文字，由您的裝置直連您指定的第三方 AI 介面，<strong>不經由開發者伺服器中轉、記錄或留存</strong>；原始語音音檔不會上傳至 AI 介面。</li>
-              <li><strong>金鑰本機安全存放與第三方條款：</strong>您填寫的 API Key 僅儲存於裝置系統安全儲存區（Keychain / Keystore）內，可隨時於設定中修改或一鍵清除。您主動傳送予第三方 AI 服務商的文字，其處理與留存規則適用該服務商之隱私權政策與服務條款。</li>
-            </ul>
-
-            <h2><span class="tier-badge">TIER 04</span>4. 官網主動提交的匿名回饋信箱（選用）</h2>
+            <h2><span class="tier-badge">TIER 03</span>3. 官網主動提交的匿名回饋信箱（選用）</h2>
             <ul>
               <li><strong>僅於官網主動送出表單時傳輸：</strong>當您造訪官網「匿名回饋 / 許願信箱」（<code>/flashmemo/#feedback</code>）並主動點擊送出時，頁面才會將您<strong>當次在表單中主動填寫與選擇的欄位</strong>（回饋類型、使用裝置、留言內容以及您自願選填的聯絡方式）透過官網介面傳送至開發者信箱（用於問題排查、功能改進及於您留有聯絡方式時進行回覆）。</li>
               <li><strong>與 App 本機資料完全隔離：</strong>官網回饋表單運行於瀏覽器中，不會讀取、蒐集或夾帶您在 App 內的任何錄音、轉寫文字、本機卡片或裝置唯一識別碼。</li>
               <li><strong>保留原則：</strong>您主動提交的回饋留言僅於排查問題與追蹤產品改進所需期間內留存於開發者接收管道中，絕不用於行銷或轉售予第三方。</li>
             </ul>
 
-            <h2>5. 應用程式內購買（Pro）與必要網路請求說明</h2>
+            <h2>4. 應用程式內購買（Pro）與必要網路請求說明</h2>
             <ul>
               <li><strong>應用程式內購買（Pro 解鎖）：</strong>Pro 功能解鎖透過 Apple App Store（StoreKit）或 Google Play 結帳系統完成。付款與帳單驗證完全由 Apple 或 Google 處理，開發者不會取得、經手或儲存您的信用卡號或支付帳戶憑證。</li>
               <li><strong>商店分發版更新機制：</strong>透過 Apple App Store、TestFlight 或 Google Play 分發的版本僅遵循對應官方商店的更新管道；iOS 正式分發版不啟用執行期程式碼熱推送。</li>
@@ -333,7 +318,7 @@
               <li><strong>選用匿名結構化診斷回報（預設不自動傳送）：</strong>僅當您主動點擊「關於 → 一鍵上報匿名診斷」或手動開啟預設關閉的「異常時自動匿名上報」開關時，應用程式才會以無痕暫時連線向 <code>fm-diag.foxlaoy.com</code> 傳送嚴格白名單欄位（平台、版本號、建置號、裝置型號、系統主版本號、渲染檔位與模組級告警／錯誤計數），<strong>零自由文字、零錄音／轉寫／筆記內容、IP 永不落庫</strong>，並由伺服器端定時自動清除 30 天前記錄。</li>
             </ul>
 
-            <h2>6. 裝置權限使用說明</h2>
+            <h2>5. 裝置權限使用說明</h2>
             <ul>
               <li><strong>麥克風權限：</strong>僅於您主動點擊錄音鍵，或透過動作按鈕／捷徑／電源鍵／Apple Watch 觸發錄音時啟用，用於錄製語音閃念。</li>
               <li><strong>相簿與相機權限（選用）：</strong>僅於您主動拍攝配圖、為卡片挑選背景圖片或將匯出卡片儲存至相簿時請求。</li>
@@ -343,36 +328,35 @@
               <li><strong>系統預設數位助理（僅 Android 選用）：</strong>僅用於回應您主動長按電源鍵一鍵呼出錄音浮層，應用程式不監聽、不截圖，亦不讀取其他應用程式的螢幕內容。</li>
             </ul>
 
-            <h2>7. 資料保留、刪除與使用者控制權</h2>
+            <h2 id="rights">6. 資料保留、刪除與使用者控制權</h2>
             <ul>
               <li><strong>本機資料（第一邊界）：</strong>您對本機資料擁有 100% 控制權，可隨時於 App 內刪除單筆或批次卡片、清除歷史錄音與備份，或直接解除安裝 App 徹底清除本機沙盒內所有資料。</li>
               <li><strong>個人雲端同步資料（第二邊界）：</strong>您可隨時在 App 設定中關閉同步並清除本機儲存的 WebDAV 憑證，並於您自己的 WebDAV 雲端 / NAS 或 Apple iCloud Drive 中直接刪除同步目錄與歷史備份檔案。</li>
-              <li><strong>自備金鑰 AI 設定（第三邊界）：</strong>您可隨時於 AI 設定頁面關閉開關、清除本機儲存的 API Key 與撤回授權；如需刪除已傳送至第三方 AI 服務商的歷史請求，請依該服務商之帳號與資料管理政策辦理。</li>
-              <li><strong>官網主動提交的回饋內容（第四邊界）：</strong>如需刪除您先前透過官網匿名信箱送出的留言或聯絡方式，請來信至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，註明送出時間或特徵內容，我們將於核實後儘速刪除。</li>
+              <li><strong>官網主動提交的回饋內容（第三邊界）：</strong>如需刪除您先前透過官網匿名信箱送出的留言或聯絡方式，請來信至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>，註明送出時間或特徵內容，我們將於核實後儘速刪除。</li>
             </ul>
 
-            <h2>8. 聯絡我們</h2>
+            <h2>7. 聯絡我們</h2>
             <p>如對本隱私權政策、資料邊界或刪除請求有任何疑問或建議，請來信至 <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>。</p>
           `
         },
         'en': {
           htmlLang: 'en',
           title: 'Privacy Policy — FLASH MEMO',
-          desc: 'FLASH MEMO Privacy Policy: clear separation across local-first offline storage & privacy locks, optional personal cloud sync (WebDAV / iCloud Drive), optional user-configured BYOK AI, optional website feedback, and store-managed in-app purchases.',
+          desc: 'FLASH MEMO Privacy Policy: clear separation across local-first offline storage & privacy locks, optional personal cloud sync (WebDAV / iCloud Drive), optional website feedback, zero generative AI services, and store-managed in-app purchases.',
           backHome: '← Back to FLASH MEMO',
           portfolio: 'Foxlaoy Tools',
           bodyHtml: `
             <div class="kicker">PRIVACY POLICY · LOCAL-FIRST &amp; EXPLICIT BOUNDARIES</div>
             <h1>FLASH MEMO Privacy Policy</h1>
-            <div class="updated">Effective &amp; Updated: December 10, 2026 · Developer: Foxlaoy</div>
+            <div class="updated">Effective &amp; Updated: December 11, 2026 · Developer: Foxlaoy</div>
 
             <div class="summary-box">
-              <strong>In short:</strong> FLASH MEMO is built on a local-first, offline-by-default architecture. It requires no account, includes zero ads or analytics tracking SDKs, and never silently uploads your recordings, photos, or notes to developer servers. Every data flow falls into one of <strong>four explicit boundaries</strong>: (1) local on-device storage and privacy locks by default, (2) optional personal cloud sync you configure yourself (any standard WebDAV service or Apple iCloud Drive), (3) optional Bring-Your-Own-Key (BYOK) AI assistance after explicit consent, and (4) optional anonymous feedback submitted on this website.
+              <strong>In short:</strong> FLASH MEMO is built on a local-first, offline-by-default architecture. It requires no account, includes zero ads or analytics tracking SDKs, provides no generative AI (AIGC) services, and never silently uploads your recordings, photos, or notes to developer servers. Every data flow falls into one of <strong>three explicit boundaries</strong>: (1) local on-device storage and privacy locks by default, (2) optional personal cloud sync you configure yourself (any standard WebDAV service or Apple iCloud Drive), and (3) optional anonymous feedback submitted on this website.
             </div>
 
             <h2><span class="tier-badge">TIER 01</span>1. Local Offline Storage &amp; On-Device Privacy (Default Mode)</h2>
             <ul>
-              <li><strong>100% on-device recordings, transcripts, photos, and notes:</strong> By default, with cloud sync and BYOK AI turned off, your voice recordings, SenseVoice on-device transcripts, attached photos, categories, custom colors, reminders, and card contents stay strictly inside your device’s local app sandbox and are never sent to external servers.</li>
+              <li><strong>100% on-device recordings, transcripts, photos, and notes:</strong> By default, with cloud sync turned off, your voice recordings, SenseVoice on-device transcripts, attached photos, categories, custom colors, reminders, and card contents stay strictly inside your device’s local app sandbox and are never sent to external servers.</li>
               <li><strong>Fully offline transcription:</strong> The SenseVoice speech-to-text model runs entirely on your device. Capture and transcription work offline without transmitting audio to the developer or any third-party cloud speech API.</li>
               <li><strong>App Lock &amp; per-note Privacy Lock redaction:</strong> When you enable App Lock or lock individual notes, authentication is verified locally through your device’s OS security framework (Face ID, Touch ID, fingerprint, or device passcode). Locked note bodies are automatically redacted from iOS Widgets, Apple Watch, Share Extension previews, and system Calendar/Reminder notifications.</li>
               <li><strong>Local encrypted backups &amp; system export:</strong> Optional local encrypted ZIP backups and high-resolution card exports are written only to your chosen local location or authorized photo library, or passed directly to the operating system’s native share sheet.</li>
@@ -385,21 +369,14 @@
               <li><strong>Credentials stay in OS secure storage:</strong> Any WebDAV username and app password you enter are stored solely in your device’s secure storage (iOS Keychain / Android Keystore) and are never transmitted to the developer.</li>
             </ul>
 
-            <h2><span class="tier-badge">TIER 03</span>3. Optional Bring-Your-Own-Key (BYOK) AI Organization</h2>
-            <ul>
-              <li><strong>Off by default with explicit first-time consent:</strong> AI-assisted organization is completely optional and disabled by default. Requests are sent only after you enter your own API key and compatible third-party AI endpoint (such as an OpenAI-compatible provider) and explicitly tap <strong>“Agree &amp; Send”</strong> on the in-app data-disclosure consent dialog.</li>
-              <li><strong>Direct to your chosen AI provider:</strong> Only the text of the specific note(s) you choose to process is transmitted directly from your device to your configured third-party AI endpoint—<strong>never proxied, logged, or stored by developer servers</strong>. Raw audio recordings are not uploaded to AI endpoints.</li>
-              <li><strong>Key security &amp; third-party terms:</strong> Your API key is stored locally in OS secure storage (Keychain / Keystore) and can be edited or deleted anytime. Text you choose to send is governed by the privacy policy and terms of your selected third-party AI provider.</li>
-            </ul>
-
-            <h2><span class="tier-badge">TIER 04</span>4. Website Anonymous Feedback Mailbox (Optional)</h2>
+            <h2><span class="tier-badge">TIER 03</span>3. Website Anonymous Feedback Mailbox (Optional)</h2>
             <ul>
               <li><strong>Transmitted only when you submit the web form:</strong> When you visit the website feedback box (<code>/flashmemo/#feedback</code>) and click Submit, only the fields you explicitly enter (topic, device platform, message text, and optional contact info) are delivered to the developer for troubleshooting, product improvement, and optional follow-up.</li>
               <li><strong>Completely isolated from the app:</strong> The website form runs in your browser and cannot read, access, or attach any audio, transcripts, notes, or device identifiers from the FLASH MEMO app.</li>
               <li><strong>Retention:</strong> Submitted feedback is retained only as long as needed to investigate issues or track product improvements, and is never sold or used for marketing.</li>
             </ul>
 
-            <h2>5. In-App Purchases (Pro) &amp; Essential Network Requests</h2>
+            <h2>4. In-App Purchases (Pro) &amp; Essential Network Requests</h2>
             <ul>
               <li><strong>Store-managed in-app purchases:</strong> Optional one-time Pro unlocks are processed exclusively by Apple App Store (StoreKit) or Google Play Billing. The developer never receives, processes, or stores your payment card details or billing credentials.</li>
               <li><strong>Official store updates:</strong> Builds distributed via Apple App Store, TestFlight, or Google Play rely solely on official store updates; iOS store/TestFlight builds do not perform runtime code push.</li>
@@ -407,7 +384,7 @@
               <li><strong>Optional anonymous structured diagnostics (off by default):</strong> Sent only when you tap “About → One-Click Anonymous Diagnostics” or explicitly enable the default-off “Auto-Report Previous Anomalies” switch. Uses a stateless no-cookie request to <code>fm-diag.foxlaoy.com</code> containing strictly allowlisted fields (platform, app version/build, device model, OS major version, renderer tier, and module-level warning/error counts)—<strong>zero free text, zero audio/transcripts/notes, and IP addresses are never stored</strong>. Records are automatically purged after 30 days.</li>
             </ul>
 
-            <h2>6. Device Permissions</h2>
+            <h2>5. Device Permissions</h2>
             <ul>
               <li><strong>Microphone:</strong> Used only when you actively tap Record or trigger capture via the Action button, Shortcuts, power button, or Apple Watch.</li>
               <li><strong>Photos &amp; Camera (optional):</strong> Requested only when you capture a photo, pick a card background image, or save exported cards to your library.</li>
@@ -417,15 +394,14 @@
               <li><strong>Default Digital Assistant (Android optional):</strong> Used solely to launch quick voice capture on power-button long press. The app never listens passively, captures screenshots, or inspects other apps.</li>
             </ul>
 
-            <h2>7. Data Retention, Deletion &amp; Control</h2>
+            <h2 id="rights">6. Data Retention, Deletion &amp; Control</h2>
             <ul>
               <li><strong>Local data (Tier 01):</strong> You have full control at all times. Delete single or multiple records, recordings, or local backups inside the app anytime, or uninstall the app to wipe the entire local sandbox.</li>
               <li><strong>Personal cloud data (Tier 02):</strong> Disable sync and clear saved WebDAV credentials in Settings anytime, and delete the sync folder or backups directly inside your WebDAV cloud / NAS or Apple iCloud Drive.</li>
-              <li><strong>BYOK AI configuration (Tier 03):</strong> Disable AI assistance, clear your saved API key, and revoke consent anytime inside AI Settings; manage any previously sent prompts directly under your chosen AI provider’s data policy.</li>
-              <li><strong>Website feedback (Tier 04):</strong> To request deletion of a message or contact detail previously sent through the website mailbox, email <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a> with the approximate time or identifying text and we will remove it promptly.</li>
+              <li><strong>Website feedback (Tier 03):</strong> To request deletion of a message or contact detail previously sent through the website mailbox, email <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a> with the approximate time or identifying text and we will remove it promptly.</li>
             </ul>
 
-            <h2>8. Contact</h2>
+            <h2>7. Contact</h2>
             <p>For questions, suggestions, or deletion requests regarding this Privacy Policy, email <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>.</p>
           `
         }
