@@ -1,5 +1,5 @@
-import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=21';
-import { I18N } from './assets/js/i18n.js?v=21';
+import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=22';
+import { I18N } from './assets/js/i18n.js?v=22';
 
 const params = new URLSearchParams(window.location.search);
 const isScreenshot = params.get("screenshot") === "1";
