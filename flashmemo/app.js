@@ -1,5 +1,5 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=30';
+import { I18N } from './assets/js/i18n.js?v=31';
 import { initPurchase } from './assets/js/purchase.js?v=30';
 
 const params = new URLSearchParams(window.location.search);
@@ -33,7 +33,6 @@ const dlAndroidBadge = document.getElementById("dl-android-badge");
 const dlShaCode = document.getElementById("dl-sha-code");
 const copyShaBtn = document.getElementById("copy-sha-btn");
 const dlAndroidMirror = document.getElementById("dl-android-mirror");
-const dlAndroidDirect = document.getElementById("dl-android-direct");
 const dlAndroidLite = document.getElementById("dl-android-lite");
 
 const TOTAL_SCENES = 7;
@@ -83,7 +82,6 @@ const releaseState = {
   liteSizeLabel: "46.1 MB",
   sha256: "3c0a7d247eff520a2fde1814248e4e2bdd15a3b1eb741ac987313adabe1156a5",
   mirrorUrl: "https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-release.apk",
-  directUrl: "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4159/app-release.apk",
   liteMirrorUrl: "https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-ota-lite.apk",
 };
 
@@ -139,7 +137,6 @@ function renderDynamicReleaseCopy() {
     copyShaBtn.textContent = dict.dlCopySha;
   }
   if (dlAndroidMirror) dlAndroidMirror.href = releaseState.mirrorUrl;
-  if (dlAndroidDirect) dlAndroidDirect.href = releaseState.directUrl;
   if (dlAndroidLite) {
     dlAndroidLite.textContent = dict.dlLiteBtn.replace("{size}", releaseState.liteSizeLabel);
     if (releaseState.liteMirrorUrl) dlAndroidLite.href = releaseState.liteMirrorUrl;
@@ -188,9 +185,9 @@ document.querySelectorAll(".lang-switch button[data-lang]").forEach((btn) => {
 // =========================================================================
 // Strict Host-Validated Release Manifest Sync (/flashmemo/version.json)
 // =========================================================================
-const TRUSTED_RELEASE_HOSTS = new Set(["github.com", "fm-release.foxlaoy.com", "apps.foxlaoy.com", "flashmemo.foxlaoy.com"]);
 const TRUSTED_MIRROR_HOSTS = new Set(["fm-release.foxlaoy.com", "apps.foxlaoy.com", "flashmemo.foxlaoy.com"]);
-const GITHUB_RELEASE_PATH_RE = /^\/foxmuldery\/starcardhomepage\/releases\/download\/([^/]+)\/([^/]+)$/;
+const TRUSTED_RELEASE_HOSTS = new Set(["github.com", ...TRUSTED_MIRROR_HOSTS]);
+const UPSTREAM_RELEASE_PATH_RE = /^\/foxmuldery\/starcardhomepage\/releases\/download\/([^/]+)\/([^/]+)$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/i;
 const BUILD_STR_RE = /^[1-9]\d{0,8}$/;
@@ -207,25 +204,16 @@ function parseTrustedUrl(rawUrl, allowedHosts) {
   return parsed;
 }
 
-function parseTrustedReleaseUrls(rawUrl, rawMirrorUrl = "") {
+function resolveOfficialDownloadUrl(rawUrl, rawMirrorUrl) {
+  const explicitMirror = parseTrustedUrl(rawMirrorUrl, TRUSTED_MIRROR_HOSTS);
+  if (explicitMirror) return explicitMirror.href;
+
   const parsed = parseTrustedUrl(rawUrl, TRUSTED_RELEASE_HOSTS);
   if (!parsed) return null;
+  if (TRUSTED_MIRROR_HOSTS.has(parsed.hostname)) return parsed.href;
 
-  const explicitMirror = parseTrustedUrl(rawMirrorUrl, TRUSTED_MIRROR_HOSTS);
-  if (explicitMirror) {
-    return { directUrl: parsed.href, mirrorUrl: explicitMirror.href };
-  }
-
-  if (parsed.hostname.toLowerCase() === "github.com") {
-    const m = GITHUB_RELEASE_PATH_RE.exec(parsed.pathname);
-    if (m) {
-      return {
-        directUrl: parsed.href,
-        mirrorUrl: `https://fm-release.foxlaoy.com/v1/download/${m[1]}/${m[2]}`,
-      };
-    }
-  }
-  return { directUrl: parsed.href, mirrorUrl: parsed.href };
+  const upstream = UPSTREAM_RELEASE_PATH_RE.exec(parsed.pathname);
+  return upstream ? `https://fm-release.foxlaoy.com/v1/download/${upstream[1]}/${upstream[2]}` : null;
 }
 
 function formatSizeMb(bytes) {
@@ -241,8 +229,8 @@ function validateReleaseManifest(data) {
       : typeof data.downloadUrl === "string" && data.downloadUrl.trim()
         ? data.downloadUrl.trim()
         : "";
-  const urls = parseTrustedReleaseUrls(rawUrl, data.mirrorApkUrl);
-  if (!urls) return null;
+  const mirrorUrl = resolveOfficialDownloadUrl(rawUrl, data.mirrorApkUrl);
+  if (!mirrorUrl) return null;
 
   if (typeof data.version !== "string") return null;
   const version = data.version.trim();
@@ -268,7 +256,7 @@ function validateReleaseManifest(data) {
       : typeof data.liteDownloadUrl === "string" && data.liteDownloadUrl.trim()
         ? data.liteDownloadUrl.trim()
         : "";
-  const liteUrls = rawLiteUrl ? parseTrustedReleaseUrls(rawLiteUrl, data.mirrorLiteApkUrl) : null;
+  const liteMirrorUrl = resolveOfficialDownloadUrl(rawLiteUrl, data.mirrorLiteApkUrl);
   const liteSizeLabel =
     typeof data.liteSize === "number" && Number.isSafeInteger(data.liteSize) && data.liteSize > 0
       ? formatSizeMb(data.liteSize)
@@ -279,9 +267,8 @@ function validateReleaseManifest(data) {
     buildNumber,
     sha256,
     sizeLabel: formatSizeMb(data.size),
-    directUrl: urls.directUrl,
-    mirrorUrl: urls.mirrorUrl,
-    liteMirrorUrl: liteUrls ? liteUrls.mirrorUrl : null,
+    mirrorUrl,
+    liteMirrorUrl,
     liteSizeLabel,
   };
 }
@@ -321,7 +308,6 @@ async function syncLatestReleaseFromManifest() {
             releaseState.androidSizeLabel = v.sizeLabel;
             releaseState.sha256 = v.sha256;
             releaseState.mirrorUrl = v.mirrorUrl;
-            releaseState.directUrl = v.directUrl;
             if (v.liteMirrorUrl) releaseState.liteMirrorUrl = v.liteMirrorUrl;
             if (v.liteSizeLabel) releaseState.liteSizeLabel = v.liteSizeLabel;
             updated = true;
@@ -349,7 +335,6 @@ async function syncLatestReleaseFromManifest() {
       releaseState.androidSizeLabel = v.sizeLabel;
       releaseState.sha256 = v.sha256;
       releaseState.mirrorUrl = v.mirrorUrl;
-      releaseState.directUrl = v.directUrl;
       if (v.liteMirrorUrl) releaseState.liteMirrorUrl = v.liteMirrorUrl;
       if (v.liteSizeLabel) releaseState.liteSizeLabel = v.liteSizeLabel;
       renderDynamicReleaseCopy();
@@ -787,7 +772,7 @@ const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent || "");
 
 if (wechatOverlay && isWeChatBrowser) {
   document.addEventListener("click", (e) => {
-    const link = e.target && e.target.closest ? e.target.closest('a[href$=".apk"], #hero-android-btn, #dl-android-mirror, #dl-android-direct, #dl-android-lite') : null;
+    const link = e.target && e.target.closest ? e.target.closest('a[href$=".apk"], #hero-android-btn, #dl-android-mirror, #dl-android-lite') : null;
     if (!link) return;
     e.preventDefault();
     wechatOverlay.hidden = false;
