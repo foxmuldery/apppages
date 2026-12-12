@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>我的兰园 · 灵动岛 10 大方案互动评选站 (v17.0 轻透明玻璃 × 一屏一铜)</title>
+  <style>
+    /* =========================================================================
+       OrchidDesignTokens_ArtDeco_v17.0 — 严格两层分离 × 一屏一铜 × 器物四辅色
+       ========================================================================= */
+    :root, html[data-theme="dark"] {
+      --bg-canvas: #040A07;
+      --surface-top: #11221A;
+      --surface-bot: #0B1611;
+      --surface-elevated: #152920;
+      --ink-primary: #FAF6EC;     /* 7:1 深色中文高对比防御线 */
+      --ink-secondary: #A6B0A8;
+      --ink-muted: #6F7D74;
+      --card-top-light: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(16, 33, 25, 0.66);
+      --glass-bg-strong: rgba(10, 22, 16, 0.86);
+      --glass-rim: rgba(255, 255, 255, 0.20);
+      --glass-specular: rgba(255, 255, 255, 0.28);
+      --shadow-card: 0 18px 42px rgba(1, 6, 4, 0.68);
+      --input-bg: rgba(4, 10, 7, 0.55);
+
+      /* 器物四辅色 */
+      --jade-bg: rgba(56, 162, 114, 0.22);
+      --jade-ink: #92E8BF;
+      --celadon-bg: rgba(132, 184, 178, 0.20);
+      --celadon-ink: #B9E0DC;
+      --terracotta-bg: rgba(190, 120, 68, 0.24);
+      --terracotta-ink: #F4C392;
+      --plum-bg: rgba(154, 96, 128, 0.24);
+      --plum-ink: #E2B4CE;
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #F9F4DC;       /* 乳白宣纸 */
+      --surface-top: #FDFBF6;
+      --surface-bot: #F4EFE2;
+      --surface-elevated: #EEDEB0; /* 牙色 */
+      --ink-primary: #0E1D15;     /* 11.2:1 深松墨 */
+      --ink-secondary: #5D675E;
+      --ink-muted: #7B857C;
+      --card-top-light: rgba(255, 255, 255, 0.85);
+      --glass-bg: rgba(253, 251, 246, 0.74);
+      --glass-bg-strong: rgba(249, 244, 220, 0.92);
+      --glass-rim: rgba(14, 29, 21, 0.14);
+      --glass-specular: rgba(255, 255, 255, 0.90);
+      --shadow-card: 0 14px 32px rgba(13, 29, 21, 0.10);
+      --input-bg: rgba(14, 29, 21, 0.05);
+
+      --jade-bg: rgba(28, 124, 84, 0.14);
+      --jade-ink: #146342;
+      --celadon-bg: rgba(54, 116, 110, 0.14);
+      --celadon-ink: #225C57;
+      --terracotta-bg: rgba(168, 96, 36, 0.15);
+      --terracotta-ink: #8C4A12;
+      --plum-bg: rgba(136, 68, 108, 0.14);
+      --plum-ink: #732E56;
+    }
+
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Iowan Old Style", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --base-scale: 1;
+    }
+
+    body.ax5-large {
+      --base-scale: 1.16;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: calc(14px * var(--base-scale));
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    /* 严禁中文斜体 */
+    em, i {
+      font-style: normal;
+    }
+    .latin-taxon {
+      font-family: Georgia, "Iowan Old Style", serif;
+      font-style: italic;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif {
+      font-family: var(--font-serif);
+      font-style: normal;
+    }
+
+    /* 悬浮控键层：iOS 26 透明液态玻璃 + Reduce Transparency 高对比实底兜底 */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid var(--glass-rim);
+      box-shadow: inset 0 1px 0 var(--glass-specular), 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    body.reduce-transparency .liquid-glass {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: var(--surface-elevated) !important;
+      border-color: var(--glass-rim) !important;
+    }
+
+    /* 内容层：严格无框深玉明暗面阶差（零金线描边、绝不套毛玻璃） */
+    .unframed-surface {
+      background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface-bot) 100%);
+      box-shadow: inset 0 1px 0 var(--card-top-light), var(--shadow-card);
+      border: none;
+    }
+
+    /* Top Floating Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 11px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border-bottom: 1px solid var(--glass-rim);
+    }
+    body.reduce-transparency .topbar {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--surface-top);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .sync-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--jade-ink);
+      box-shadow: 0 0 10px rgba(146, 232, 191, 0.65);
+    }
+
+    .brand-name {
+      font-size: calc(15px * var(--base-scale));
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-meta {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .nav-capsule {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .nav-seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms var(--ease-out), background-color 180ms ease, color 180ms ease;
+    }
+    .nav-seg-btn:active { transform: scale(0.97); }
+    .nav-seg-btn.active {
+      background: rgba(146, 232, 191, 0.18);
+      color: var(--ink-primary);
+      box-shadow: inset 0 1px 0 var(--glass-specular);
+    }
+
+    .top-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-btn {
+      appearance: none;
+      border: 1px solid var(--glass-rim);
+      background: var(--glass-bg);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 150ms var(--ease-out), background-color 180ms ease;
+    }
+    .glass-btn:active { transform: scale(0.965); }
+    .glass-btn.active {
+      background: var(--jade-bg);
+      color: var(--jade-ink);
+    }
+
+    /* 器物四辅色微标 */
+    .mineral-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .m-jade { background: var(--jade-bg); color: var(--jade-ink); }
+    .m-celadon { background: var(--celadon-bg); color: var(--celadon-ink); }
+    .m-terracotta { background: var(--terracotta-bg); color: var(--terracotta-ink); }
+    .m-plum { background: var(--plum-bg); color: var(--plum-ink); }
+
+    /* =========================================================================
+       VIEW A: 10-SCHEME INTERACTIVE SELECTION GALLERY (默认桌面主屏)
+       ========================================================================= */
+    .gallery-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 20px 104px;
+    }
+
+    .hero-header-card {
+      border-radius: 26px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-title {
+      font-size: clamp(21px, 2.5vw, 29px);
+      font-weight: 600;
+      margin: 4px 0 8px;
+      line-height: 1.28;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      max-width: 720px;
+      font-size: calc(13px * var(--base-scale));
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scheme-card {
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 180ms var(--ease-out), opacity 200ms ease;
+    }
+
+    .scheme-card.state-p0 {
+      box-shadow: inset 0 2px 0 var(--jade-ink), var(--shadow-card);
+    }
+    .scheme-card.state-p1 {
+      box-shadow: inset 0 2px 0 var(--celadon-ink), var(--shadow-card);
+    }
+    .scheme-card.state-skip {
+      opacity: 0.56;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--celadon-bg);
+      color: var(--celadon-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-h3 {
+      margin: 0;
+      font-size: calc(16.5px * var(--base-scale));
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .card-kicker {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* 3-Tier Interactive Voting Control */
+    .vote-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      gap: 3px;
+    }
+
+    .vote-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 130ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+    }
+    .vote-btn:active { transform: scale(0.95); }
+    .vote-btn.v-p0.active { background: var(--jade-bg); color: var(--jade-ink); }
+    .vote-btn.v-p1.active { background: var(--celadon-bg); color: var(--celadon-ink); }
+    .vote-btn.v-skip.active { background: var(--terracotta-bg); color: var(--terracotta-ink); }
+
+    /* Live 60fps Mini Animation Stage + Concept Blueprint Canvas */
+    .stage-box {
+      position: relative;
+      width: 100%;
+      height: 224px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #030705;
+    }
+
+    .stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .stage-toolbar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 9px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .beat-tag {
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(5, 12, 9, 0.80);
+      color: #A6B0A8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .mini-chip-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 22, 16, 0.84);
+      color: #FAF6EC;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-out);
+    }
+    .mini-chip-btn:active { transform: scale(0.95); }
+    .mini-chip-btn.active {
+      background: rgba(146, 232, 191, 0.25);
+      color: #92E8BF;
+      border-color: rgba(146, 232, 191, 0.5);
+    }
+
+    .card-body-copy {
+      margin: 0;
+      font-size: calc(12.5px * var(--base-scale));
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .note-input {
+      flex: 1;
+      border: none;
+      background: var(--input-bg);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+    .note-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    /* =========================================================================
+       FLOATING DECISION DOCK — 全屏唯一实体拉丝黄铜视觉锚点 (One Brass Anchor)
+       ========================================================================= */
+    .decision-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      width: calc(100% - 28px);
+      max-width: 1020px;
+      border-radius: 27px;
+      padding: 8px 12px 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* 唯一实体拉丝黄铜锚点 (OrchidBrassBudget = 1) */
+    .sole-brass-button {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #FFF4D2 0%, #EDD18C 28%, #C79A41 68%, #9B7324 100%);
+      color: #171104;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 22px; /* 同心圆角: 27pt 外框 - 5pt 内距 = 22pt */
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      transition: transform 150ms var(--ease-out);
+    }
+    .sole-brass-button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       VIEW B: DESKTOP DEVICE SHELL + PARAMETER LAB (真机壳 + 参数实验室)
+       ========================================================================= */
+    .lab-wrap {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 20px 104px;
+      grid-template-columns: 310px minmax(350px, 1fr) 370px;
+      gap: 20px;
+      align-items: start;
+    }
+    .lab-wrap.active {
+      display: grid;
+    }
+    @media (max-width: 1160px) {
+      .lab-wrap.active { grid-template-columns: 290px 1fr; }
+      .lab-right-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 780px) {
+      .lab-wrap.active { grid-template-columns: 1fr; }
+    }
+
+    .lab-panel {
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .lab-list-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      padding: 9px 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .lab-list-btn.selected {
+      background: var(--jade-bg);
+    }
+
+    .iphone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 388px;
+      height: 720px;
+      margin: 0 auto;
+      border-radius: 52px;
+      padding: 11px;
+      background: linear-gradient(145deg, #3A403D 0%, #1C201E 45%, #2B302D 100%);
+      box-shadow: 0 28px 66px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.26);
+      transition: max-width 280ms var(--ease-drawer), height 280ms var(--ease-drawer);
+    }
+    .iphone-shell.is-standby {
+      max-width: 600px;
+      height: 350px;
+      border-radius: 44px;
+    }
+
+    .iphone-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
+      overflow: hidden;
+      background: #040A07;
+      color: #FAF6EC;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .island-mount {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .live-island-pill {
+      position: relative;
+      background: #000000;
+      color: #FAF6EC;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), inset 0 0 0 0.75px rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      overflow: hidden;
+      transition: width 280ms var(--ease-drawer), height 280ms var(--ease-drawer), border-radius 280ms var(--ease-drawer), transform 140ms var(--ease-out);
+    }
+    .live-island-pill:active { transform: scale(0.975); }
+    .live-island-pill.p-compact { width: 234px; height: 36px; }
+    .live-island-pill.p-minimal { width: 146px; height: 36px; }
+    .live-island-pill.p-ios27 { width: 172px; height: 34px; }
+    .live-island-pill.p-expanded { width: 342px; height: 176px; border-radius: 37px; cursor: default; }
+    .live-island-pill.p-expanded:active { transform: none; }
+
+    .sensor-cutout {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 76px;
+      height: 22px;
+      border-radius: 999px;
+      background: #050506;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* 真机内唯一黄铜锚点：右下角 45° 旋转拉丝黄铜菱形 + 钮 */
+    .sole-brass-diamond {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #FFF4D2 0%, #EDD18C 28%, #C79A41 68%, #9B7324 100%);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sole-brass-diamond span {
+      transform: rotate(-45deg);
+      color: #181104;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       VIEW C: MOBILE AUTO FULL-SCREEN MODE (手机扫码直开 1:1 物理灵动岛体验)
+       ========================================================================= */
+    .mobile-fullscreen-app {
+      display: none;
+      min-height: 100vh;
+      background: #040A07;
+      color: #FAF6EC;
+      padding: env(safe-area-inset-top, 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 18px);
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    body.is-mobile-full .topbar,
+    body.is-mobile-full .gallery-wrap,
+    body.is-mobile-full .lab-wrap,
+    body.is-mobile-full .decision-dock {
+      display: none !important;
+    }
+
+    body.is-mobile-full .mobile-fullscreen-app {
+      display: flex;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 8, 6, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      max-width: 960px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .toast-pill {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(16, 33, 25, 0.96);
+      color: #FAF6EC;
+      border: 1px solid rgba(146, 232, 191, 0.4);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* DevAnnotator */
+    .annotator-tip {
+      display: none;
+      position: fixed;
+      top: 64px;
+      right: 20px;
+      z-index: 90;
+      background: rgba(190, 120, 68, 0.94);
+      color: #FFF8F0;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    body.annotate-on .annotator-tip { display: block; }
+    body.annotate-on [data-component]:hover {
+      outline: 1.5px dashed #F4C392;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 100ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & Parameter Quick Toggles -->
+  <header class="topbar" data-component="TopFloatingGlassBar">
+    <div class="brand-cluster">
+      <div class="sync-led" id="syncLed" title="局域网双端实时同步已就绪"></div>
+      <div>
+        <div class="brand-name">我的兰园 · 灵动岛 10 大方案互动评选站</div>
+        <div class="brand-meta mono" id="lanStatusText">v17.0 轻透明玻璃 × 一屏一铜 · 局域网同步在线</div>
+      </div>
+    </div>
+
+    <div class="nav-capsule liquid-glass" data-component="ViewModeCapsule">
+      <button type="button" class="nav-seg-btn active" id="btnNavGallery">✦ 10 款小动画评选画廊</button>
+      <button type="button" class="nav-seg-btn" id="btnNavLab">📱 真机壳 + 参数实验室</button>
+    </div>
+
+    <div class="top-tools">
+      <button type="button" class="glass-btn" id="btnQrModal">📱 手机扫码真机选</button>
+      <button type="button" class="glass-btn" id="btnThemeSwitch">◐ 幽篁暗室 / 宣纸</button>
+      <button type="button" class="glass-btn active" id="btnSoundSwitch">🔊 实录拟音：开</button>
+      <button type="button" class="glass-btn" id="btnAnnotate" title="Alt+Shift+A">⌖ 批注</button>
+    </div>
+  </header>
+
+  <div class="annotator-tip">UI 批注模式已激活：点击任意卡片或控件即可复制结构化定位 Markdown</div>
+
+  <!-- =======================================================================
+       VIEW A: 10 INDIVIDUAL MINI-ANIMATION SELECTION CARDS
+       ======================================================================= -->
+  <main id="viewGallery" class="gallery-wrap">
+    <section class="hero-header-card unframed-surface" data-component="HeroEditorialHeader">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="mineral-pill m-jade mono">一屏一铜门禁 1/1 ✓</span>
+          <span class="mineral-pill m-celadon mono">零金线框 · 两层分离 ✓</span>
+          <span class="mineral-pill m-plum mono">0xdead10cc 离线免疫 ✓</span>
+        </div>
+        <h1 class="hero-title serif">十款灵动岛微交互独立小动画 · 互动点选定案台</h1>
+        <p class="hero-subtitle">
+          每张卡片均在独立运行 60 帧四拍物理小动画（遵循 Apple HIG ≤ 8 小时有界过程规范与 100% 本地离线架构）。<strong>点击小动画画面可亲自触发指尖涟漪与阶段跃迁</strong>；在每张卡片右上角点选 <strong>「★ 首发 P0 / ◈ 二期 P1 / ✕ 暂缓」</strong> 或填写微调备注，电脑与手机扫码端实时双向同步保存。
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <button type="button" class="glass-btn" id="btnToggleAllBlueprint">📐 一键切换：小动画 ↔ 16:9 概念蓝图</button>
+        <button type="button" class="glass-btn active" id="btnToggleGlobalPlay">⏸ 全站小动画：循环运行中</button>
+      </div>
+    </section>
+
+    <div class="filter-bar" data-component="FilterBar">
+      <div class="filter-group">
+        <button type="button" class="glass-btn active" data-filter="all">全部方案 (<span class="mono">10</span>)</button>
+        <button type="button" class="glass-btn" data-filter="p0">★ 首发必做 P0 (<span class="mono" id="cntP0">0</span>)</button>
+        <button type="button" class="glass-btn" data-filter="p1">◈ 二期跟进 P1 (<span class="mono" id="cntP1">0</span>)</button>
+        <button type="button" class="glass-btn" data-filter="care">防灾与湿手养护 (<span class="mono">5</span>)</button>
+        <button type="button" class="glass-btn" data-filter="media">星云传花·兰展·影像 (<span class="mono">5</span>)</button>
+      </div>
+      <div class="mono" style="font-size:11.5px;color:var(--ink-secondary);" id="syncTimestampLabel">
+        选单自动落盘保存中
+      </div>
+    </div>
+
+    <div id="cardsGrid" class="cards-grid"></div>
+  </main>
+
+  <!-- =======================================================================
+       VIEW B: TITANIUM DEVICE SHELL + V17.0 PARAMETER LAB
+       ======================================================================= -->
+  <section id="viewLab" class="lab-wrap">
+    <!-- Left: 10 Scheme Switcher -->
+    <div class="lab-panel unframed-surface" data-component="LabSchemeList">
+      <div style="font-size:11px;color:var(--ink-secondary);margin-bottom:10px;display:flex;justify-content:space-between;">
+        <span>选择方案载入真机壳</span>
+        <span class="mono">01 — 10</span>
+      </div>
+      <div id="labSchemeList"></div>
+    </div>
+
+    <!-- Center: Titanium iPhone Pro 5-State Simulator -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div class="nav-capsule liquid-glass" data-component="IslandStateSelector">
+        <button type="button" class="nav-seg-btn active" data-pstate="expanded">展开交互态</button>
+        <button type="button" class="nav-seg-btn" data-pstate="compact">紧凑一瞥态</button>
+        <button type="button" class="nav-seg-btn" data-pstate="minimal">极简双活态</button>
+        <button type="button" class="nav-seg-btn" data-pstate="ios27">iOS 27 横屏 28pt</button>
+        <button type="button" class="nav-seg-btn" data-pstate="standby">StandBy 200% 夜视</button>
+      </div>
+
+      <div id="iphoneShell" class="iphone-shell" data-component="TitaniumSimulator">
+        <div class="iphone-viewport" id="iphoneViewport">
+          <!-- Procedural Botanical Darkroom Backdrop Canvas -->
+          <canvas id="phoneBackdropCanvas" width="380" height="700" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;"></canvas>
+
+          <!-- Status Bar -->
+          <div id="phoneStatusBar" style="position:relative;z-index:15;padding:13px 24px 0;display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+            <span class="mono">09:41</span>
+            <span class="mono" style="font-size:11.5px;">5G · 100%</span>
+          </div>
+
+          <!-- Hardware + Software Dynamic Island -->
+          <div class="island-mount" id="phoneIslandMount">
+            <div id="liveIslandPill" class="live-island-pill p-expanded">
+              <div class="sensor-cutout"></div>
+              <div id="liveIslandContent" style="width:100%;height:100%;"></div>
+            </div>
+          </div>
+
+          <!-- StandBy 200% Night Red-Shift Overlay -->
+          <div id="phoneStandbyOverlay" style="display:none;position:absolute;inset:0;z-index:30;background:radial-gradient(circle at 30% 50%, #1E0503 0%, #070101 82%);color:#FF5E4D;padding:26px 32px;flex-direction:column;justify-content:space-between;"></div>
+
+          <!-- Companion Widget & ControlWidget Triggers -->
+          <div id="phoneMidStack" style="position:relative;z-index:10;margin-top:164px;padding:0 16px;display:flex;flex-direction:column;gap:11px;transition:margin-top 260ms var(--ease-drawer);">
+            <div id="phoneCompanionWidget" class="unframed-surface" style="border-radius:22px;padding:14px;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+              <button type="button" id="btnPhoneToggleIsland" class="liquid-glass" style="border-radius:18px;padding:10px 12px;color:#FAF6EC;text-align:left;cursor:pointer;">
+                <div style="font-size:12px;font-weight:600;">收拢 / 展开灵动岛</div>
+                <div class="mono" style="font-size:10px;opacity:0.72;margin-top:2px;">ControlWidget 触发</div>
+              </button>
+              <button type="button" id="btnPhoneStepAction" class="liquid-glass" style="border-radius:18px;padding:10px 12px;color:#FAF6EC;text-align:left;cursor:pointer;">
+                <div style="font-size:12px;font-weight:600;">触发阶段跃迁</div>
+                <div class="mono" style="font-size:10px;opacity:0.72;margin-top:2px;">LiveActivityIntent</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- v17.0 Split Liquid Glass Dock + SOLE Brass 45° Diamond FAB -->
+          <div id="phoneBottomBar" style="position:relative;z-index:15;padding:0 16px 18px;display:flex;align-items:center;gap:12px;">
+            <div class="liquid-glass" style="flex:1;height:52px;border-radius:27px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;">
+              <div style="height:40px;border-radius:22px;background:rgba(250,246,236,0.16);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">藏阁</div>
+              <div style="display:flex;align-items:center;justify-content:center;font-size:12px;opacity:0.7;">名录</div>
+              <div style="display:flex;align-items:center;justify-content:center;font-size:12px;opacity:0.7;">记事</div>
+              <div style="display:flex;align-items:center;justify-content:center;font-size:12px;opacity:0.7;">私阁</div>
+            </div>
+            <button type="button" class="sole-brass-diamond" id="btnSoleBrassFab" title="一屏一铜唯一黄铜锚点：45° 旋转拉丝黄铜菱形钮">
+              <span>+</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: v17.0 Parameter Lab & Haptics Telemetry -->
+    <div class="lab-panel unframed-surface lab-right-col" data-component="ParameterAuditLab">
+      <div style="font-size:11px;color:var(--ink-secondary);margin-bottom:10px;display:flex;justify-content:space-between;">
+        <span>v17.0 参数验收实验室 & 投票</span>
+        <span class="mineral-pill m-jade mono">WCAG 7:1</span>
+      </div>
+
+      <h3 id="labTitle" class="serif" style="margin:0 0 8px;font-size:18px;"></h3>
+      <div id="labVoteMount" style="margin-bottom:14px;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+        <button type="button" class="glass-btn" id="btnLabReduceTrans" style="justify-content:space-between;width:100%;">
+          <span>Reduce Transparency 降透实底兜底</span>
+          <span class="mono" id="lblReduceTrans">OFF</span>
+        </button>
+        <button type="button" class="glass-btn" id="btnLabAx5" style="justify-content:space-between;width:100%;">
+          <span>Dynamic Type AX5 大字号防截断检验</span>
+          <span class="mono" id="lblAx5">OFF</span>
+        </button>
+        <button type="button" class="glass-btn" id="btnLabWidgetGlass" style="justify-content:space-between;width:100%;">
+          <span>桌面小组件材质（实底 / Clear 玻璃 / 去色）</span>
+          <span class="mono" id="lblWidgetGlass">实底</span>
+        </button>
+      </div>
+
+      <div style="padding:12px;border-radius:15px;background:var(--input-bg);margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--ink-secondary);">Core Haptics 触觉瞬态遥测</div>
+        <div id="hapticText" class="mono" style="font-size:12px;color:var(--jade-ink);margin:4px 0 8px;">islandBreath · Intensity 0.42 / Sharpness 0.48</div>
+        <div id="hapticWaveBars" style="display:flex;align-items:flex-end;gap:4px;height:22px;">
+          <div style="width:4px;height:8px;background:var(--jade-ink);border-radius:2px;"></div>
+          <div style="width:4px;height:16px;background:var(--jade-ink);border-radius:2px;"></div>
+          <div style="width:4px;height:11px;background:var(--jade-ink);border-radius:2px;"></div>
+          <div style="width:4px;height:19px;background:var(--jade-ink);border-radius:2px;"></div>
+          <div style="width:4px;height:12px;background:var(--jade-ink);border-radius:2px;"></div>
+          <div style="width:4px;height:6px;background:var(--jade-ink);border-radius:2px;"></div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--ink-secondary);margin-bottom:6px;" class="mono">Swift 6 ActivityKit 数据契约</div>
+      <pre id="labSwiftCode" style="margin:0;padding:12px;border-radius:14px;background:#050B08;color:#CBE5D6;font-size:11px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;" class="mono"></pre>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW C: MOBILE AUTO FULL-SCREEN 1:1 DYNAMIC ISLAND EXPERIENCE
+       ======================================================================= -->
+  <section id="mobileFullApp" class="mobile-fullscreen-app">
+    <!-- Top 1:1 True-Scale Interactive Dynamic Island right at top of iPhone -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div id="mobIslandPill" class="live-island-pill p-expanded" style="margin:0 auto;"></div>
+      <div style="font-size:11px;color:#A6B0A8;">轻点上方 1:1 灵动岛切换紧凑/展开态 · 点击按钮直接体验闭环</div>
+    </div>
+
+    <!-- Middle 60fps Live Mini Animation + Scheme Details -->
+    <div class="unframed-surface" style="border-radius:22px;padding:15px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span id="mobCodeBadge" class="mineral-pill m-jade mono">01 / 10</span>
+        <button type="button" id="btnExitMobileMode" class="glass-btn" style="padding:4px 10px;font-size:11px;">切回完整画廊</button>
+      </div>
+      <h2 id="mobTitle" class="serif" style="margin:0;font-size:19px;"></h2>
+      <div style="height:195px;border-radius:15px;overflow:hidden;background:#030705;">
+        <canvas id="mobAnimCanvas" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+      <p id="mobDesc" style="margin:0;font-size:12.5px;line-height:1.55;color:#A6B0A8;"></p>
+
+      <!-- Thumb-Friendly 3-Tier Vote Buttons (Synced instantly with Mac!) -->
+      <div id="mobVoteRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px;"></div>
+    </div>
+
+    <!-- Bottom Prev / Next Thumb Bar -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" id="btnMobPrev" class="glass-btn" style="justify-content:center;padding:12px;font-size:13px;font-weight:600;">← 上一款方案</button>
+      <button type="button" id="btnMobNext" class="glass-btn active" style="justify-content:center;padding:12px;font-size:13px;font-weight:600;">下一款方案 →</button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       BOTTOM FLOATING DECISION DOCK (SOLE BRASS ANCHOR ON GALLERY SCREEN)
+       ======================================================================= -->
+  <footer class="decision-dock liquid-glass" id="decisionDock" data-component="FloatingDecisionDock">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:13px;font-weight:600;">选定进度：</span>
+      <span id="dockSummaryText" class="mono" style="font-size:12px;color:var(--jade-ink);"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="glass-btn" id="btnResetVotes" style="padding:7px 12px;font-size:11.5px;">重置默认推荐</button>
+      <button type="button" class="sole-brass-button" id="btnConfirmExport">
+        <span>✦ 确认选择并生成投产清单</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- QR Code LAN Sync Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card unframed-surface" style="max-width:440px;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="serif" style="font-size:17px;font-weight:600;">iPhone 扫码全屏真机体验 & 同步投票</span>
+        <button type="button" class="glass-btn" id="btnCloseQr">✕</button>
+      </div>
+      <div style="width:210px;height:210px;margin:8px auto 14px;padding:10px;border-radius:18px;background:#FAF6EC;box-shadow:inset 0 0 0 1px rgba(14,29,21,0.14);">
+        <img id="qrSvgImg" alt="扫码直达真机全屏模式" style="width:100%;height:100%;display:block;">
+      </div>
+      <div class="mono" id="qrUrlLabel" style="font-size:12px;color:var(--jade-ink);margin-bottom:8px;word-break:break-all;"></div>
+      <p id="qrDescText" style="margin:0;font-size:12px;color:var(--ink-secondary);line-height:1.55;">
+        iPhone 相机扫码直达 1:1 顶部真机灵动岛盲操模式；局域网服务模式下支持 Mac ⇄ iPhone 实时同步「★ 首发 P0 / ◈ 二期 P1」投票与批注。
+      </p>
+    </div>
+  </div>
+
+  <!-- Exported Deliverable Markdown Modal -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-card unframed-surface" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="serif" style="font-size:18px;font-weight:600;">《我的兰园》灵动岛定案投产清单（已自动复制到剪贴板）</span>
+        <button type="button" class="glass-btn" id="btnCloseExport">✕ 关闭</button>
+      </div>
+      <pre id="exportMarkdownBox" class="mono" style="background:#050B08;color:#CBE5D6;padding:14px;border-radius:15px;font-size:11.5px;line-height:1.55;max-height:58vh;overflow-y:auto;white-space:pre-wrap;margin:0 0 12px;"></pre>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="glass-btn active" id="btnCopyAgain">再次复制完整清单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen 16:9 Architectural Blueprint Lightbox -->
+  <div class="modal-backdrop" id="blueprintModal">
+    <div class="modal-card unframed-surface" style="max-width:980px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="bpModalTitle" class="serif" style="font-size:17px;font-weight:600;"></span>
+        <button type="button" class="glass-btn" id="btnCloseBp">✕ 关闭蓝图</button>
+      </div>
+      <div style="width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#030705;">
+        <canvas id="bpFullCanvas" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastPill" class="toast-pill"></div>
+
+  <script>
+    (function() {
+      const SCENARIOS = [
+        {
+          id: 1, code: "01", category: "care",
+          name: "浸盆沥水 · 防烂根非线性虹吸岛",
+          kicker: "正弦水位漫升 ➔ 末段 25% 琥珀预警 ➔ 10 分钟虹吸沥水",
+          mineral: "m-celadon", mineralLabel: "汝窑天青", accent: "#B9E0DC",
+          folio: "LY-018", specimen: "春兰 · 宋梅",
+          duration: "20 分钟浸盆 + 10 分钟沥水", benchmark: "Uber 非线性进度 + Flighty",
+          desc: "解决水苔与树皮盆「泡上水转身忙忘，3 小时后闷根烂根」头号惨剧。最后 3 分钟放大映射至进度轨末段 25% 并转紫砂琥珀预警；湿手一键切入 10 分钟盆底沥水与吹叶心阶段，完成后写入浇水日志并退场。",
+          btns: ["💧 已提盆·转沥水 10m", "✓ 归架落库"],
+          swift: `struct SoakDrainAttributes: ActivityAttributes {\n  struct ContentState: Codable, Hashable {\n    enum Phase: String, Codable { case soaking, draining, done }\n    var phase: Phase\n    var endDate: Date // Text(timerInterval:) 离线零唤醒驱动\n  }\n  let folioCode: String // "LY-018" (0 价格脱敏)\n}`
+        },
+        {
+          id: 2, code: "02", category: "media",
+          name: "星云传花 · 跨屏引力岛（联动方法四）",
+          kicker: "零二维码五色花粉星尘入挖孔奇点 ➔ 逆向凝结成花",
+          mineral: "m-plum", mineralLabel: "黛紫星云", accent: "#E2B4CE",
+          folio: "OA-0412", specimen: "C. Roebling 'Blue Indigo'",
+          duration: "30 秒 — 3 分钟当面对频", benchmark: "方法四星云 × AWDL 直连",
+          desc: "无缝衔接刚定稿的「兰花 ⇄ 16,000 粒子星云」零二维码面对面传花：原深感黑色挖孔直接化作引力奇点，实提 5 色花谱微粒沿传感器环绕呼吸并显示 24 张无 GPS 历年开品直传进度，凝结成花后岛内一键收入吾园。",
+          btns: ["✦ 星尘汇聚 (+6 张)", "✓ 直接收入吾园"],
+          swift: `struct NebulaTransferAttributes: ActivityAttributes {\n  struct ContentState: Codable, Hashable {\n    var receivedCount: Int\n    var totalCount: Int // 24 张无 GPS 历年开品\n    var paletteHex: [UInt32]\n  }\n  let lineageTag: String // "Division · 母株谱系核验"\n}`
+        },
+        {
+          id: 3, code: "03", category: "media",
+          name: "国际兰展 · 连拍扫牌速记舱",
+          kicker: "1 花照 + 1 塑料牌左右滑入 ➔ 离线 OCR 磁吸成组",
+          mineral: "m-jade", mineralLabel: "翠玉巡展", accent: "#92E8BF",
+          folio: "TIOS-08", specimen: "Rlc. Burdekin Wonder '湖心岛'",
+          duration: "1 — 4 小时逛展会话", benchmark: "Slopes 会话 + 零报价防窥",
+          desc: "面向东京巨蛋、迈阿密、台南与兰陵兰展现场无信号且双手捧花痛点：开启逛展速记后自动按奇偶帧将紧邻拍下的「花照 + 塑料花牌」离线 OCR 成组配对为邱园 WCVP 学名，锁屏全程隐藏摊位报价。",
+          btns: ["📸 拍花+扫牌 (+1 组)", "◈ 切换心愿 / 已入袋"],
+          swift: `struct ShowCaptureAttributes: ActivityAttributes {\n  struct ContentState: Codable, Hashable {\n    var pairedCount: Int\n    var matchedLatinName: String\n    var waitingForTag: Bool\n  }\n  let exhibitionName: String\n}`
+        },
+        {
+          id: 4, code: "04", category: "care",
+          name: "换盆修根 · 切口风干愈合沙漏",
+          kicker: "微水汽蒸发升腾 ➔ 根系张力弧由天青渐变为结痂暖玉",
+          mineral: "m-terracotta", mineralLabel: "紫砂结痂", accent: "#F4C392",
+          folio: "LY-041", specimen: "春兰 · 宋梅（分株晾根）",
+          duration: "1 — 4 小时晾根结痂期", benchmark: "Mela 实操压暗流",
+          desc: "修剪烂根或分株切开假鳞茎后立刻上盆极易感染软腐病，晾太久又伤水晶根。沙漏在风干期内将备好的新盆植料配方（Orchiata 70% · 珍珠岩 30%）置顶备忘，支持阴雨天 +30 分钟顺延与一键写入换盆月份。",
+          btns: ["+30m 阴天顺延", "✓ 确认上盆写履历"],
+          swift: `struct RootCallusAttributes: ActivityAttributes {\n  struct ContentState: Codable, Hashable {\n    var targetDryDate: Date\n    var substrateRecipe: String\n  }\n  let specimenID: UUID\n}`
+        },
+        {
+          id: 5, code: "05", category: "care",
+          name: "开窗通风 · 微气候防冻日灼守卫",
+          kicker: "三缕层流微风绕岛 ➔ 傍晚降温主动撑开提醒合窗护苞",
+          mineral: "m-celadon", mineralLabel: "天青微风", accent: "#B9E0DC",
+          folio: "南窗 A 区", specimen: "春化含苞组 · 12 株",
+          duration: "30 — 90 分钟物理换气", benchmark: "CARROT 阈值上岛 + 0 定位",
+          desc: "冬春晴日中午给兰棚开窗通风或午间晒背，最怕傍晚寒潮忘记关窗冻消花苞。严守 100% 离线零定位上传底线，由控制中心一键开启物理换气倒计时，到点温和撑开岛体提醒合窗。",
+          btns: ["⚠ 模拟降温提醒", "✓ 已合窗归位"],
+          swift: `struct CloseVentWindowIntent: LiveActivityIntent {\n  static let title: LocalizedStringResource = "确认已合窗保温"\n  func perform() async throws -> some IntentResult {\n    await VentCoordinator.shared.finishSession()\n    return .result()\n  }\n}`
+        },
+        {
+          id: 6, code: "06", category: "media",
+          name: "45 天花期 · 黄金时刻叠影追光岛",
+          kicker: "日落前柔光窗本地唤醒 ➔ D05 虚线与 D06 叠影磁吸对齐",
+          mineral: "m-terracotta", mineralLabel: "紫砂追光", accent: "#F4C392",
+          folio: "OA-0418", specimen: "Rlc. Lake Land · 第 6 帧",
+          duration: "日落前 45 分钟散射柔光窗", benchmark: "Lumy (2025 ADA) 离线天文",
+          desc: "深度赋能 Build 53 活跃花期每日跟拍演变带：纯离线计算每日黄金散射光窗口准点唤醒，一键拉起带昨日半透明洋葱皮（Onion-Skin）轮廓的对齐直拍相机；当晚未拍则日落后无痕消散，零红点惩罚。",
+          btns: ["◎ 叠影拍今日第 6 帧", "☾ 今晚静默跳过"],
+          swift: `let activity = try Activity.request(\n  attributes: BloomTimelapseAttributes(folio: "OA-0418", day: 6),\n  content: content,\n  pushType: nil,\n  start: offlineGoldenHourStart\n)`
+        },
+        {
+          id: 7, code: "07", category: "care",
+          name: "施药叶肥 · 双阶安全防烧苗轮巡舱",
+          kicker: "几何安全盾阳台禁入静置 ➔ 清水回冲兜兰叶心同步手表",
+          mineral: "m-terracotta", mineralLabel: "琥珀安全盾", accent: "#F4C392",
+          folio: "养护批 #3", specimen: "兜兰与春兰组 · 叶面肥",
+          duration: "40 分钟静置 + 清水洗叶心", benchmark: "SmartGym Watch .small 协同",
+          desc: "阳台喷施杀菌剂或高浓叶面肥后，阶段一以无障碍几何三角安全盾警示家人宠物勿入阳台；静置期满自动切入阶段二提醒「清水回喷洗叶心防肥害烧苗」，并同步至 Apple Watch 抬腕一瞥。",
+          btns: ["💧 转清水冲叶心", "✓ 已吹干记施肥"],
+          swift: `ActivityConfiguration(for: FoliarSafetyAttributes.self) { ctx in\n  FoliarBanner(ctx)\n} dynamicIsland: { ctx in\n  FoliarIsland(ctx)\n}.supplementalActivityFamilies([.small])`
+        },
+        {
+          id: 8, code: "08", category: "media",
+          name: "盲盒初花 · 破苞开盒见证台",
+          kicker: "NOID 花苞微颤 ➔ 裂萼·吐唇·五瓣程序化全开定名",
+          mineral: "m-plum", mineralLabel: "黛紫开盒", accent: "#E2B4CE",
+          folio: "NOID #04", specimen: "未知卡特兰盲盒 · 初花破苞",
+          duration: "2 — 6 小时初花展瓣期", benchmark: "(Not Boring) 情绪仪式感",
+          desc: "专为 Build 53 盲盒兰（isBlindBoxNOID）养育一年终于裂瓣吐唇的最高光 4 小时设计：实时陪伴「裂萼 ➔ 吐唇 ➔ 全开定型」，完全绽放后一键深链跳入关联邱园 WCVP 词库定名或封存专属爱称。",
+          btns: ["✿ 推进展瓣阶段", "✦ 揭晓初花开盒"],
+          swift: `struct BlindBoxBloomAttributes: ActivityAttributes {\n  struct ContentState: Codable, Hashable {\n    var stageIndex: Int // 1:裂萼 2:吐唇 3:全开\n    var stageTitle: String\n  }\n  let blindBoxCode: String\n}`
+        },
+        {
+          id: 9, code: "09", category: "care",
+          name: "湿手巡园 · 单手盲操点水队列岛",
+          kicker: "44pt 超大湿手防误触热区 ➔ 6 盆队列卡片弹簧横滑补位",
+          mineral: "m-jade", mineralLabel: "翠玉队列", accent: "#92E8BF",
+          folio: "队列 3/6", specimen: "LY-018 宋梅 · 植金石偏干",
+          duration: "10 — 30 分钟集中巡园", benchmark: "Hevy 湿手锁屏 + Things 3",
+          desc: "周末提喷壶浇几十盆花时满手泥水，无法解锁翻三级列表打卡。提壶前通过小组件或操作按钮拉起待探干湿的 6 株队列，锁屏 44pt+ 超大按钮单拇指一点即乐观滑入下一株，6 株点完 3 秒自动消散。",
+          btns: ["💧 已浇透 (下一株)", "↷ 盆尚润跳过"],
+          swift: `struct AdvancePatrolPotIntent: LiveActivityIntent {\n  @Parameter(title: "队列索引") var idx: Int\n  func perform() async throws -> some IntentResult {\n    // 仅写 App Group JSON 队列快照，主库留 Documents 防 0xdead10cc\n    await PatrolQueue.shared.markAndAdvance(idx)\n    return .result()\n  }\n}`
+        },
+        {
+          id: 10, code: "10", category: "media",
+          name: "夜香暗房 · 静赏记香与 StandBy 红移夜钟",
+          kicker: "富贵兰声香波纹扩散 ➔ 横置秒变 200% 暗房红移护眼钟",
+          mineral: "m-plum", mineralLabel: "幽篁夜赏", accent: "#E2B4CE",
+          folio: "LY-067", specimen: "富贵兰 · 黄玉殿（人工培植）",
+          duration: "30 — 90 分钟夜赏 / 暗房拍摄", benchmark: "谜底时钟 StandBy + 零蓝光",
+          desc: "回应富贵兰、夜夫人等夜间吐香特性及档案严谨香况字段：岛内零打字一键点选当晚香阶（清幽 / 浓馥 / 柑橘微香）；手机横置花架旁即刻放大为 StandBy 200% 红移夜视屏，不伤暗室人眼且零蓝光干扰短日照催花。",
+          btns: ["❀ 切换夜香香阶", "◐ 切 StandBy 红移"],
+          swift: `@Environment(\\.isLuminanceReduced) private var isAOD\n@Environment(\\.activityFamily) private var family`
+        }
+      ];
+
+      const isMobileParam = window.location.search.includes("mobile=1") || window.innerWidth <= 660;
+
+      const state = {
+        view: "gallery", // gallery | lab
+        mobileFull: isMobileParam,
+        theme: "dark",
+        soundOn: true,
+        globalPlay: true,
+        allBlueprint: false,
+        filter: "all",
+        reduceTrans: false,
+        ax5: false,
+        widgetGlassIdx: 0, // 0:实底 1:Clear玻璃 2:去色
+        annotate: window.location.search.includes("annotate=1"),
+        selectedId: 1,
+        islandPres: "expanded", // expanded | compact | minimal | ios27 | standby
+        decisions: { "1": "p0", "2": "p0", "6": "p1", "9": "p0" },
+        notes: {},
+        lanIp: window.location.hostname || "127.0.0.1",
+        port: window.location.port || "8788",
+        updatedAt: ""
+      };
+
+      const cardRuntime = {};
+      const simSteps = {};
+      SCENARIOS.forEach((s, idx) => {
+        cardRuntime[s.id] = {
+          t: (idx * 0.62) % 6.0,
+          blueprint: false,
+          visible: true
+        };
+        simSteps[s.id] = { step: 0, done: false, note: s.kicker };
+      });
+
+      // =========================================================================
+      // LAN REAL-TIME STATE SYNC (MAC <-> IPHONE)
+      // =========================================================================
+      let isSaving = false;
+      const IS_STATIC_HOST = location.hostname.endsWith("github.io") || location.protocol === "file:";
+      async function pullServerState(silent) {
+        if (IS_STATIC_HOST) {
+          const lanTxt = document.getElementById("lanStatusText");
+          if (lanTxt) lanTxt.textContent = "v17.0 轻透明玻璃 × 一屏一铜 · 在线评选版（本地自动保存）";
+          try {
+            const local = localStorage.getItem("orchid_v17_decisions");
+            if (local && !state.updatedAt) {
+              const p = JSON.parse(local);
+              state.decisions = p.decisions || state.decisions;
+              state.notes = p.notes || {};
+              state.updatedAt = "local";
+              updateCountsAndDock();
+              if (!silent) syncVoteHighlightsInDOM();
+            }
+          } catch (_) {}
+          return;
+        }
+        try {
+          const r = await fetch("/api/state", { cache: "no-store" });
+          if (!r.ok) return;
+          const data = await r.json();
+          if (data.lanIp) state.lanIp = data.lanIp;
+          if (data.port) state.port = data.port;
+          if (data.updatedAt && data.updatedAt !== state.updatedAt && !isSaving) {
+            state.updatedAt = data.updatedAt;
+            state.decisions = data.decisions || {};
+            state.notes = data.notes || {};
+            updateCountsAndDock();
+            if (!silent) {
+              syncVoteHighlightsInDOM();
+            }
+          }
+          const lanTxt = document.getElementById("lanStatusText");
+          if (lanTxt) {
+            lanTxt.textContent = `v17.0 轻透明玻璃 × 一屏一铜 · 内网直连 http://${state.lanIp}:${state.port}`;
+          }
+        } catch (e) {
+          try {
+            const local = localStorage.getItem("orchid_v17_decisions");
+            if (local && !state.updatedAt) {
+              const p = JSON.parse(local);
+              state.decisions = p.decisions || state.decisions;
+              state.notes = p.notes || {};
+            }
+          } catch (_) {}
+        }
+      }
+
+      async function pushServerState() {
+        isSaving = true;
+        try {
+          localStorage.setItem("orchid_v17_decisions", JSON.stringify({ decisions: state.decisions, notes: state.notes }));
+        } catch (_) {}
+        if (IS_STATIC_HOST) {
+          const lbl = document.getElementById("syncTimestampLabel");
+          if (lbl) lbl.textContent = "已保存在本机浏览器 · " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
+        } else {
+          try {
+            const r = await fetch("/api/state", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ decisions: state.decisions, notes: state.notes })
+            });
+            if (r.ok) {
+              const saved = await r.json();
+              state.updatedAt = saved.updatedAt || "";
+              const lbl = document.getElementById("syncTimestampLabel");
+              if (lbl) lbl.textContent = "已同步落盘 · " + (state.updatedAt.split("T")[1] || "刚刚");
+            }
+          } catch (_) {}
+        }
+        isSaving = false;
+      }
+
+      // =========================================================================
+      // ORGANIC ACOUSTIC & CORE HAPTICS TELEMETRY
+      // =========================================================================
+      let audioCtx = null;
+      function playCue(kind) {
+        const hMap = {
+          jadeTap: ["jadeTap · Intensity 0.55 / Sharpness 0.80", [17, 9, 5, 4, 6, 4]],
+          waterDrop: ["waterDrop · Intensity 0.45→0.32 / Sharpness 0.25", [15, 7, 14, 9, 5, 3]],
+          brassClose: ["brassClose · Intensity 0.34 / Sharpness 0.30", [9, 13, 7, 4, 3, 3]],
+          chimeConfirm: ["chimeConfirm · Intensity 0.42→0.56 / Sharpness 0.50", [12, 9, 19, 15, 10, 5]],
+          islandBreath: ["islandBreath · Intensity 0.42 / Sharpness 0.48", [8, 14, 18, 12, 8, 5]]
+        };
+        const h = hMap[kind] || hMap.islandBreath;
+        const hTxt = document.getElementById("hapticText");
+        if (hTxt) hTxt.textContent = h[0];
+        const bars = document.querySelectorAll("#hapticWaveBars > div");
+        bars.forEach((b, i) => { b.style.height = (h[1][i] || 8) + "px"; });
+
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (kind === "waterDrop") {
+            [0, 0.075].forEach((off, i) => {
+              const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine";
+              o.frequency.setValueAtTime(i === 0 ? 520 : 640, now + off);
+              o.frequency.exponentialRampToValueAtTime(i === 0 ? 880 : 1050, now + off + 0.08);
+              g.gain.setValueAtTime(0.001, now + off);
+              g.gain.linearRampToValueAtTime(0.055, now + off + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + off + 0.11);
+              o.connect(g).connect(audioCtx.destination);
+              o.start(now + off); o.stop(now + off + 0.12);
+            });
+          } else if (kind === "jadeTap") {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(1680, now);
+            o.frequency.exponentialRampToValueAtTime(820, now + 0.046);
+            g.gain.setValueAtTime(0.05, now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.052);
+            o.connect(g).connect(audioCtx.destination);
+            o.start(now); o.stop(now + 0.055);
+          } else if (kind === "chimeConfirm") {
+            [659.25, 987.77].forEach((f, i) => {
+              const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              const t = now + i * 0.066;
+              o.type = "sine";
+              o.frequency.setValueAtTime(f, t);
+              g.gain.setValueAtTime(0.001, t);
+              g.gain.linearRampToValueAtTime(0.05, t + 0.014);
+              g.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+              o.connect(g).connect(audioCtx.destination);
+              o.start(t); o.stop(t + 0.24);
+            });
+          } else {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(kind === "brassClose" ? 940 : 523.25, now);
+            o.frequency.exponentialRampToValueAtTime(kind === "brassClose" ? 460 : 659.25, now + 0.12);
+            g.gain.setValueAtTime(0.042, now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
+            o.connect(g).connect(audioCtx.destination);
+            o.start(now); o.stop(now + 0.16);
+          }
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById("toastPill");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      // =========================================================================
+      // 60FPS MINI-ANIMATION & 16:9 ARCHITECTURAL CONCEPT BLUEPRINT ENGINE
+      // =========================================================================
+      const stardust = Array.from({ length: 115 }, (_, i) => ({
+        a: (i / 115) * Math.PI * 2 + (i % 7) * 0.35,
+        r: 22 + (i * 19) % 124,
+        spd: 1.15 + (i % 5) * 0.34,
+        sz: 1.3 + (i % 4) * 0.55,
+        col: ["#E2B4CE", "#B589E8", "#DFC073", "#B9E0DC", "#FAF6EC"][i % 5],
+        ta: (i % 5) * ((Math.PI * 2) / 5) + ((i % 13) - 6) * 0.055,
+        tr: 7 + (i % 20) * 1.1
+      }));
+
+      function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+      function easeOut(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
+      function easeInOut(x) { const t = clamp01(x); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function spring(x) { const t = clamp01(x); return 1 - Math.exp(-6.4 * t) * Math.cos(9.2 * t); }
+
+      function rrect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawOrchid(ctx, cx, cy, sc, openAmt, pCol, lCol) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+        const op = 0.25 + 0.75 * clamp01(openAmt);
+        for (let i = 0; i < 5; i++) {
+          ctx.save();
+          ctx.rotate(-Math.PI / 2 + (i * Math.PI * 2) / 5);
+          ctx.fillStyle = pCol;
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath();
+          ctx.ellipse(0, -11 * op, 5.2 * op, 12 * op, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = lCol;
+        ctx.beginPath();
+        ctx.arc(0, 2 * op, 5.5 * op, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRipple(ctx, x, y, p, col) {
+        if (p <= 0 || p >= 1) return;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = (1 - p) * 0.85;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 6 + easeOut(p) * 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 16:9 Architectural Concept Blueprint Renderer (Sharp 2x Vector Concept Board)
+      function drawConceptBlueprint(canvasEl, s) {
+        if (!canvasEl || !s) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = canvasEl.clientWidth || 560;
+        const H = canvasEl.clientHeight || 224;
+        if (canvasEl.width !== Math.round(W * dpr) || canvasEl.height !== Math.round(H * dpr)) {
+          canvasEl.width = Math.round(W * dpr);
+          canvasEl.height = Math.round(H * dpr);
+        }
+        const ctx = canvasEl.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = "#040A07";
+        ctx.fillRect(0, 0, W, H);
+
+        // Blueprint Grid
+        ctx.strokeStyle = "rgba(146,232,191,0.055)";
+        ctx.lineWidth = 1;
+        for (let x = 20; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 16; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+        // Header Spec Title
+        ctx.fillStyle = s.accent;
+        ctx.font = "600 10px 'SF Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`CONCEPT SPEC ${s.code} // APPLE HIG CONCENTRIC ARCHITECTURE`, 18, 22);
+        ctx.fillStyle = "#FAF6EC";
+        ctx.font = "600 14px 'Songti SC', serif";
+        ctx.fillText(s.name, 18, 42);
+
+        // Left Bezel: Compact State (52.33 x 36.67pt slots)
+        const lx = 20, ly = 58, lw = W * 0.41, lh = H - 72;
+        rrect(ctx, lx, ly, lw, lh, 24);
+        ctx.fillStyle = "#0B1611"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const cPillW = Math.min(166, lw - 26), cPillH = 30;
+        const cpx = lx + (lw - cPillW) / 2, cpy = ly + 14;
+        rrect(ctx, cpx, cpy, cPillW, cPillH, 15);
+        ctx.fillStyle = "#000000"; ctx.fill();
+        ctx.strokeStyle = s.accent + "66"; ctx.lineWidth = 1; ctx.stroke();
+
+        drawOrchid(ctx, cpx + 18, cpy + 15, 0.55, 1, s.accent, "#FAF6EC");
+        ctx.fillStyle = s.accent;
+        ctx.font = "600 10.5px 'SF Mono', monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(s.folio, cpx + cPillW - 11, cpy + 19);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#A6B0A8";
+        ctx.font = "10px 'SF Mono', monospace";
+        ctx.fillText("01 / COMPACT (36.67pt)", lx + 14, ly + lh - 28);
+        ctx.fillStyle = "#FAF6EC";
+        ctx.font = "10.5px -apple-system, sans-serif";
+        ctx.fillText("单核心信号 · 零文字截断", lx + 14, ly + lh - 12);
+
+        // Right Bezel: Expanded State (Zero Forehead Concentric 44pt-margin)
+        const rx = lx + lw + 14, ry = 58, rw = W - rx - 18, rh = H - 72;
+        rrect(ctx, rx, ry, rw, rh, 24);
+        ctx.fillStyle = "#0B1611"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const epx = rx + 10, epy = ry + 10, epw = rw - 20, eph = rh - 22;
+        rrect(ctx, epx, epy, epw, eph, 22);
+        ctx.fillStyle = "#000000"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.stroke();
+
+        // TrueDepth Cutout
+        rrect(ctx, epx + epw * 0.5 - 26, epy + 5, 52, 14, 7);
+        ctx.fillStyle = "#090B0E"; ctx.fill();
+
+        ctx.fillStyle = s.accent;
+        ctx.font = "600 9.5px 'SF Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(s.folio, epx + 12, epy + 16);
+        ctx.textAlign = "right";
+        ctx.fillText("≤8H HIG", epx + epw - 12, epy + 16);
+
+        drawOrchid(ctx, epx + 28, epy + 46, 0.95, 1, s.accent, "#DFC073");
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FAF6EC";
+        ctx.font = "600 11.5px -apple-system, sans-serif";
+        ctx.fillText(s.specimen, epx + 52, epy + 43);
+        ctx.fillStyle = "#A6B0A8";
+        ctx.font = "9.8px -apple-system, sans-serif";
+        ctx.fillText(s.benchmark, epx + 52, epy + 58);
+
+        // Two Action Pills inside Blueprint
+        const btnY = epy + eph - 32, btnW = (epw - 28) / 2;
+        rrect(ctx, epx + 10, btnY, btnW, 23, 11.5);
+        ctx.fillStyle = s.accent + "30"; ctx.fill();
+        rrect(ctx, epx + 18 + btnW, btnY, btnW, 23, 11.5);
+        ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+
+        ctx.fillStyle = "#FAF6EC";
+        ctx.font = "600 9.5px -apple-system, sans-serif";
+        ctx.fillText(s.btns[0].slice(0, 10), epx + 18, btnY + 15);
+        ctx.fillText(s.btns[1].slice(0, 9), epx + 28 + btnW, btnY + 15);
+
+        ctx.restore();
+      }
+
+      // Live 60fps 4-Beat Mini Animation Renderer
+      function drawMiniAnimation(canvasEl, s, t) {
+        if (!canvasEl || !s) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = canvasEl.clientWidth || 560;
+        const H = canvasEl.clientHeight || 224;
+        if (canvasEl.width !== Math.round(W * dpr) || canvasEl.height !== Math.round(H * dpr)) {
+          canvasEl.width = Math.round(W * dpr);
+          canvasEl.height = Math.round(H * dpr);
+        }
+        const ctx = canvasEl.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.25, 8, W * 0.5, H * 0.55, W * 0.65);
+        bg.addColorStop(0, "#10231A");
+        bg.addColorStop(1, "#030705");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        let exp = 0;
+        if (t >= 1.25 && t < 4.9) exp = spring((t - 1.25) / 0.55);
+        else if (t >= 4.9) exp = 1 - easeInOut((t - 4.9) / 0.65);
+        exp = clamp01(exp);
+
+        // Scheme 10 StandBy 200% Red-Shift Morph during Beat 3-4
+        const sbAmt = (s.id === 10 && t >= 3.35 && t < 5.3) ? 1 : 0;
+        const frameW = Math.min(W - 22, 376);
+        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.lineWidth = 2;
+        rrect(ctx, W * 0.5 - frameW * 0.5, 8, frameW, H - 14, 34);
+        ctx.stroke();
+
+        if (sbAmt > 0.5) {
+          rrect(ctx, W * 0.5 - (frameW - 16) * 0.5, 14, frameW - 16, H - 52, 26);
+          ctx.fillStyle = "#140302"; ctx.fill();
+          ctx.strokeStyle = "rgba(255,94,77,0.4)"; ctx.stroke();
+          const lx = W * 0.5 - (frameW - 16) * 0.5 + 20;
+          ctx.fillStyle = "#FF5E4D";
+          ctx.font = "700 38px 'SF Mono', monospace";
+          ctx.fillText("02:47", lx, 78);
+          ctx.font = "600 11.5px -apple-system, sans-serif";
+          ctx.fillStyle = "#FF8E80";
+          ctx.fillText("STANDBY 200% · 暗房红移零蓝光护眼", lx, 106);
+          ctx.fillText("LY-067 黄玉殿 · 浓馥甜香 ✓", lx, 128);
+          const rx = W * 0.5 + (frameW - 16) * 0.5 - 52, ry = 86;
+          for (let k = 0; k < 3; k++) {
+            const p = (t * 0.75 + k * 0.33) % 1;
+            ctx.strokeStyle = `rgba(255,94,77,${(1 - p) * 0.45})`;
+            ctx.beginPath(); ctx.arc(rx, ry, 12 + p * 28, 0, Math.PI * 2); ctx.stroke();
+          }
+          drawOrchid(ctx, rx, ry, 1.2, 1, "#FF7666", "#FFB2A6");
+          ctx.restore();
+          return;
+        }
+
+        const cW = Math.min(212, frameW - 36), cH = 35;
+        const eW = Math.min(334, frameW - 20), eH = 148;
+        const curW = cW + (eW - cW) * exp;
+        const curH = cH + (eH - cH) * exp;
+        const curR = 18 + (32 - 18) * exp;
+        const ix = W * 0.5 - curW * 0.5, iy = 18;
+
+        rrect(ctx, ix, iy, curW, curH, curR);
+        ctx.fillStyle = "#000000"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.stroke();
+
+        // TrueDepth Sensor
+        rrect(ctx, W * 0.5 - 34, iy + 7, 68, 20, 10);
+        ctx.fillStyle = "#07080A"; ctx.fill();
+
+        const tapped = t >= 3.2;
+        const rip = (t >= 3.1 && t <= 3.7) ? (t - 3.1) / 0.6 : 0;
+
+        ctx.save();
+        rrect(ctx, ix, iy, curW, curH, curR);
+        ctx.clip();
+
+        if (s.id === 1) {
+          const wave = !tapped ? (1 - clamp01(t / 3.0) * 0.76) : clamp01((t - 3.2) / 1.4);
+          const cx = ix + 22, cy = iy + 17.5;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = "rgba(185,224,220,0.16)"; ctx.fillRect(cx - 11, cy - 11, 22, 22);
+          ctx.fillStyle = tapped ? "#92E8BF" : (t > 2.0 ? "#F4C392" : "#B9E0DC");
+          const wy = cy - 9 + wave * 17 + Math.sin(t * 7) * 1.6;
+          ctx.beginPath(); ctx.moveTo(cx - 11, cy + 11); ctx.lineTo(cx - 11, wy);
+          ctx.quadraticCurveTo(cx, wy + 2.5, cx + 11, wy); ctx.lineTo(cx + 11, cy + 11); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = tapped ? "#92E8BF" : (t > 2.0 ? "#F4C392" : "#B9E0DC");
+          ctx.font = "600 11.5px 'SF Mono', monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(t > 4.7 ? "✓ 归架" : (tapped ? "沥水 09:58" : "02:58"), ix + curW - 13, iy + 21.5);
+
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 13px 'Songti SC', serif";
+            ctx.fillText("LY-018 春兰·宋梅", ix + 16, iy + 54);
+            ctx.fillStyle = "#A6B0A8"; ctx.font = "10.8px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "阶段 2：盆底虹吸沥水中 · 防叶心积水" : "阶段 1：末段 25% 琥珀预警 · 请准备提盆", ix + 16, iy + 71);
+
+            const bx = ix + 16, by = iy + 83, bw = curW - 32;
+            rrect(ctx, bx, by, bw, 6, 3); ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill();
+            const pr = tapped ? (1 - clamp01((t - 3.2) / 1.5) * 0.65) : clamp01(0.56 + t * 0.14);
+            rrect(ctx, bx, by, bw * pr, 6, 3);
+            ctx.fillStyle = tapped ? "#92E8BF" : (pr > 0.75 ? "#F4C392" : "#B9E0DC"); ctx.fill();
+
+            if (tapped && t < 4.7) {
+              for (let d = 0; d < 4; d++) {
+                const dp = (t * 2.4 + d * 0.24) % 1;
+                ctx.fillStyle = "#B9E0DC";
+                ctx.beginPath(); ctx.arc(ix + curW - 48 + d * 7, iy + 46 + dp * 30, 2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            rrect(ctx, bx, iy + 101, bw * 0.56, 31, 15.5);
+            ctx.fillStyle = tapped ? "rgba(146,232,191,0.26)" : "rgba(185,224,220,0.18)"; ctx.fill();
+            rrect(ctx, bx + bw * 0.60, iy + 101, bw * 0.40, 31, 15.5);
+            ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 沥水计时中" : "💧 转沥水 10m", bx + 16, iy + 120);
+            ctx.fillText("归架落库", bx + bw * 0.60 + 26, iy + 120);
+            drawRipple(ctx, bx + bw * 0.28, iy + 116, rip, "#92E8BF");
+          }
+        } else if (s.id === 2) {
+          const cond = tapped ? easeOut((t - 3.15) / 0.9) : 0;
+          const fx = ix + 42, fy = iy + 75;
+          stardust.forEach(p => {
+            const ca = p.a + t * p.spd;
+            const pull = clamp01(t / 2.8);
+            const ox = W * 0.5 + Math.cos(ca) * (p.r * (1 - pull * 0.55));
+            const oy = iy + 17.5 + Math.sin(ca) * (p.r * 0.27 * (1 - pull * 0.45));
+            const dx = fx + Math.cos(p.ta) * p.tr, dy = fy + Math.sin(p.ta) * p.tr;
+            ctx.fillStyle = p.col; ctx.globalAlpha = 0.78;
+            ctx.beginPath(); ctx.arc(ox + (dx - ox) * cond, oy + (dy - oy) * cond, p.sz, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          const cnt = Math.min(24, Math.floor(6 + (t / 2.8) * 18));
+          ctx.fillStyle = "#E2B4CE"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("✦ 星云对频", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(t > 4.6 ? "✓ 入园" : `${cnt} / 24 张`, ix + curW - 13, iy + 21.5);
+
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            if (cond > 0.36) drawOrchid(ctx, fx, fy, 1.25 * cond, cond, "#B993F4", "#6B21A8");
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 13px -apple-system, sans-serif";
+            ctx.fillText("C. Roebling 'Blue Indigo'", ix + 78, iy + 63);
+            ctx.fillStyle = "#A6B0A8"; ctx.font = "10.8px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "星尘已凝回真花 · 分株谱系核验通过" : "零二维码光学握手 · AWDL 直传中", ix + 78, iy + 81);
+            rrect(ctx, ix + 78, iy + 100, curW - 94, 31, 15.5);
+            ctx.fillStyle = tapped ? "rgba(226,180,206,0.30)" : "rgba(255,255,255,0.12)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 已携 24 张开品收入吾园" : "+ 凝结完成 · 直接收入吾园", ix + 106, iy + 119);
+            drawRipple(ctx, ix + 165, iy + 115, rip, "#E2B4CE");
+          }
+        } else if (s.id === 3) {
+          ctx.fillStyle = "#92E8BF"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("📸 巡展成组", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(tapped ? "#08 ✓" : "#07", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const sn = tapped ? easeOut((t - 3.15) / 0.5) : 0;
+            const c1 = ix + 18 + sn * 9, c2 = ix + 74 - sn * 11;
+            rrect(ctx, c1, iy + 46, 44, 48, 9); ctx.fillStyle = "#261733"; ctx.fill();
+            drawOrchid(ctx, c1 + 22, iy + 70, 0.88, 1, "#D896FF", "#8E24AA");
+            rrect(ctx, c2, iy + 46, 40, 48, 8); ctx.fillStyle = "#EFECE4"; ctx.fill();
+            ctx.fillStyle = "#18241C"; ctx.font = "700 6.8px monospace"; ctx.textAlign = "left";
+            ctx.fillText("RLC.", c2 + 5, iy + 62); ctx.fillText("LAKE", c2 + 5, iy + 73); ctx.fillText("LAND", c2 + 5, iy + 84);
+            if (!tapped) {
+              const sy = iy + 48 + ((t * 48) % 42);
+              ctx.strokeStyle = "#92E8BF"; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(c2 - 2, sy); ctx.lineTo(c2 + 42, sy); ctx.stroke();
+            }
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "italic 600 12.5px Georgia, serif";
+            ctx.fillText("Rlc. Burdekin Wonder", ix + 126, iy + 63);
+            ctx.fillStyle = "#92E8BF"; ctx.font = "10.8px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 花照+插牌离线成组 (#08 · 零报价)" : "离线 Vision 正在匹配邱园 WCVP...", ix + 126, iy + 81);
+            rrect(ctx, ix + 16, iy + 104, curW - 32, 30, 15);
+            ctx.fillStyle = "rgba(146,232,191,0.18)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 已归入心愿单 · 待拍下一组" : "📸 磁吸锁定成组并归入心愿单", ix + 76, iy + 123);
+            drawRipple(ctx, ix + curW * 0.5, iy + 119, rip, "#92E8BF");
+          }
+        } else if (s.id === 4) {
+          const dry = clamp01(t / 4.2);
+          ctx.fillStyle = dry > 0.55 ? "#F4C392" : "#B9E0DC";
+          ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("晾根沙漏", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(tapped ? "已上盆 ✓" : "01:15", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const rx = ix + 44, ry = iy + 78;
+            ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 4.5;
+            ctx.beginPath(); ctx.arc(rx, ry, 21, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
+            ctx.strokeStyle = dry > 0.5 ? "#F4C392" : "#B9E0DC";
+            ctx.beginPath(); ctx.arc(rx, ry, 21, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * dry)); ctx.stroke();
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px 'Songti SC', serif";
+            ctx.fillText("LY-041 宋梅 · 伤口结痂度 " + Math.round(45 + dry * 55) + "%", ix + 78, iy + 60);
+            ctx.fillStyle = "#A6B0A8"; ctx.font = "10.5px 'SF Mono', monospace";
+            ctx.fillText("备盆: Orchiata 70% · 珍珠岩 30%", ix + 78, iy + 79);
+            rrect(ctx, ix + 78, iy + 98, curW - 94, 31, 15.5);
+            ctx.fillStyle = tapped ? "rgba(244,195,146,0.30)" : "rgba(244,195,146,0.18)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 已上盆并更新换盆月份履历" : "✓ 伤口干爽 · 确认上盆写履历", ix + 104, iy + 117);
+            drawRipple(ctx, ix + 180, iy + 113, rip, "#F4C392");
+          }
+        } else if (s.id === 5) {
+          const warn = t > 1.8 && !tapped;
+          ctx.fillStyle = warn ? "#F4C392" : "#B9E0DC";
+          ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("≋ 南窗通风", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(tapped ? "已合窗 ✓" : (warn ? "+4°C 护苞" : "18:00"), ix + curW - 13, iy + 21.5);
+          if (!tapped) {
+            for (let b = 0; b < 3; b++) {
+              ctx.strokeStyle = warn ? "rgba(244,195,146,0.35)" : "rgba(185,224,220,0.38)";
+              ctx.lineWidth = 1.5; ctx.beginPath();
+              for (let x = ix + 16; x < ix + curW - 16; x += 10) {
+                const y = iy + 80 + b * 8 + Math.sin(x * 0.045 - t * 5 + b) * 4.5;
+                if (x === ix + 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            }
+          }
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 南窗已合拢保温 · 12 株花苞安好" : "傍晚降温提醒 · 宜合上南窗保护春化花苞", ix + 16, iy + 58);
+            rrect(ctx, ix + 16, iy + 104, curW - 32, 30, 15);
+            ctx.fillStyle = tapped ? "rgba(146,232,191,0.24)" : "rgba(244,195,146,0.22)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 通风会话圆满退场" : "✓ 我已合窗归位（结束守护）", ix + 86, iy + 123);
+            drawRipple(ctx, ix + curW * 0.5, iy + 119, rip, "#F4C392");
+          }
+        } else if (s.id === 6) {
+          ctx.fillStyle = "#F4C392"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("☀ 柔光追光", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(tapped ? "第 6 帧 ✓" : "D06·28m", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const ap = clamp01((t - 1.45) / 1.65);
+            const ox = ix + 50, oy = iy + 78;
+            ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "#B9E0DC";
+            ctx.beginPath(); ctx.arc(ox, oy, 20, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            drawOrchid(ctx, ox + (1 - easeOut(ap)) * 18, oy - (1 - easeOut(ap)) * 7, 1.08, 0.7 + ap * 0.3, "#F4C392", "#D97706");
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px -apple-system, sans-serif";
+            ctx.fillText("OA-0418 湖心岛 · 45 天花期跟拍", ix + 88, iy + 60);
+            ctx.fillStyle = "#F4C392"; ctx.font = "10.8px 'SF Mono', monospace";
+            ctx.fillText(`洋葱皮叠影重合度: ${(82 + ap * 17.4).toFixed(1)}%`, ix + 88, iy + 79);
+            rrect(ctx, ix + 88, iy + 98, curW - 104, 31, 15.5);
+            ctx.fillStyle = "rgba(244,195,146,0.24)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 第 6 帧已追加至演变带" : "◎ 磁吸对齐 · 拍今日第 6 帧", ix + 114, iy + 117);
+            drawRipple(ctx, ix + 185, iy + 113, rip, "#F4C392");
+          }
+        } else if (s.id === 7) {
+          ctx.fillStyle = tapped ? "#B9E0DC" : "#F4C392";
+          ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("△ 施药安全", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(tapped ? "冲叶心" : "16:20", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const sx = ix + 40, sy = iy + 76;
+            ctx.strokeStyle = tapped ? "#B9E0DC" : "#F4C392"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(sx, sy - 16); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx - 16, sy + 13); ctx.closePath(); ctx.stroke();
+            if (tapped && t < 4.7) {
+              for (let k = 0; k < 4; k++) {
+                const kp = (t * 2.5 + k * 0.25) % 1;
+                ctx.fillStyle = "#B9E0DC";
+                ctx.beginPath(); ctx.arc(sx - 9 + k * 6, sy - 16 + kp * 28, 2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "阶段 2：清水回冲兜兰叶心防烧苗" : "阶段 1：阳台药雾密闭静置（勿入内）", ix + 70, iy + 60);
+            ctx.fillStyle = "#A6B0A8"; ctx.font = "10.8px -apple-system, sans-serif";
+            ctx.fillText("⌚ Apple Watch 智能叠放实时同步中", ix + 70, iy + 79);
+            rrect(ctx, ix + 70, iy + 98, curW - 86, 31, 15.5);
+            ctx.fillStyle = tapped ? "rgba(185,224,220,0.25)" : "rgba(244,195,146,0.22)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 已吹干叶心 · 记入施肥档" : "💧 静置期满 · 转清水冲叶心", ix + 104, iy + 117);
+            drawRipple(ctx, ix + 182, iy + 113, rip, "#B9E0DC");
+          }
+        } else if (s.id === 8) {
+          const bo = clamp01((t - 0.8) / 2.6);
+          ctx.fillStyle = "#E2B4CE"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("✿ NOID #04", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(bo > 0.8 ? "3/3 全开" : "2/3 吐唇", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            drawOrchid(ctx, ix + 45, iy + 77, 1.35, bo, "#E2B4CE", "#EC4899");
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✓ 已开盒定名：关联邱园 WCVP 名录" : "盲盒初花见证：裂萼 ➔ 吐唇 ➔ 全开", ix + 80, iy + 60);
+            ctx.fillStyle = "#E2B4CE"; ctx.font = "10.8px -apple-system, sans-serif";
+            ctx.fillText("双路径：正式词库绑定 / 封存专属爱称", ix + 80, iy + 79);
+            rrect(ctx, ix + 80, iy + 98, curW - 96, 31, 15.5);
+            ctx.fillStyle = "rgba(226,180,206,0.25)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11px -apple-system, sans-serif";
+            ctx.fillText(tapped ? "✦ 初花封面与通行卡已点亮" : "✦ 揭晓初花开盒 · 一键定名", ix + 116, iy + 117);
+            drawRipple(ctx, ix + 185, iy + 113, rip, "#E2B4CE");
+          }
+        } else if (s.id === 9) {
+          const qs = t < 2.3 ? 3 : (t < 3.4 ? 4 : (t < 4.3 ? 5 : 6));
+          ctx.fillStyle = "#92E8BF"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("💧 湿手巡园", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText(`${qs} / 6 株`, ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const list = ["LY-018 宋梅 · 植金石偏干", "LY-041 宋梅 · 树皮微干", "LY-067 黄玉殿 · 水苔待润", "✓ 6 / 6 株全部浇透圆满！"];
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 13px -apple-system, sans-serif";
+            ctx.fillText(list[Math.min(3, qs - 3)], ix + 18, iy + 56);
+            const gap = (curW - 56) / 5;
+            for (let q = 1; q <= 6; q++) {
+              const qx = ix + 28 + (q - 1) * gap, qy = iy + 78;
+              if (q < 6) {
+                ctx.strokeStyle = q < qs ? "#92E8BF" : "rgba(255,255,255,0.15)";
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(qx + 5, qy); ctx.lineTo(qx + gap - 5, qy); ctx.stroke();
+              }
+              ctx.fillStyle = q <= qs ? "#92E8BF" : "rgba(255,255,255,0.18)";
+              ctx.beginPath(); ctx.arc(qx, qy, q === qs ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+            }
+            rrect(ctx, ix + 16, iy + 98, (curW - 40) * 0.62, 34, 17);
+            ctx.fillStyle = "rgba(146,232,191,0.28)"; ctx.fill();
+            rrect(ctx, ix + 24 + (curW - 40) * 0.62, iy + 98, (curW - 40) * 0.38, 34, 17);
+            ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+            ctx.fillStyle = "#FAF6EC"; ctx.font = "600 11.5px -apple-system, sans-serif";
+            ctx.fillText("💧 已浇透 · 下一株", ix + 44, iy + 119);
+            ctx.fillText("盆润跳过", ix + 40 + (curW - 40) * 0.62, iy + 119);
+            drawRipple(ctx, ix + 96, iy + 115, rip, "#92E8BF");
+          }
+        } else if (s.id === 10) {
+          ctx.fillStyle = "#E2B4CE"; ctx.font = "600 11px 'SF Mono', monospace";
+          ctx.textAlign = "left"; ctx.fillText("❀ 夜香静赏", ix + 13, iy + 21.5);
+          ctx.textAlign = "right"; ctx.fillText("LY-067", ix + curW - 13, iy + 21.5);
+          if (exp > 0.35) {
+            ctx.globalAlpha = clamp01((exp - 0.35) / 0.5);
+            const fx = ix + 44, fy = iy + 75;
+            for (let r = 0; r < 3; r++) {
+              const rp = (t * 0.8 + r * 0.33) % 1;
+              ctx.strokeStyle = `rgba(226,180,206,${(1 - rp) * 0.55})`;
+              ctx.beginPath(); ctx.arc(fx, fy, 10 + rp * 24, 0, Math.PI * 2); ctx.stroke();
+            }
+            drawOrchid(ctx, fx, fy, 1.18, 1, "#FAF6EC", "#E2B4CE");
+            ctx.textAlign = "left"; ctx.fillStyle = "#FAF6EC"; ctx.font = "600 12.5px 'Songti SC', serif";
+            ctx.fillText("富贵兰·黄玉殿（人工培植 · 夜间吐香）", ix + 80, iy + 60);
+            ["清幽冷香", "浓馥甜香", "柑橘微香"].forEach((txt, i) => {
+              const px = ix + 80 + i * 77;
+              rrect(ctx, px, iy + 93, 71, 29, 14.5);
+              ctx.fillStyle = (i === 1 && t > 2.2) ? "rgba(226,180,206,0.34)" : "rgba(255,255,255,0.10)";
+              ctx.fill();
+              ctx.fillStyle = "#FAF6EC"; ctx.font = "600 10.8px -apple-system, sans-serif";
+              ctx.fillText(txt, px + 13, iy + 111);
+            });
+            drawRipple(ctx, ix + 115 + 77, iy + 107, clamp01((t - 2.2) / 0.55), "#E2B4CE");
+          }
+        }
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // RENDER SELECTION GALLERY CARDS & VOTING CONTROLS
+      // =========================================================================
+      let observer = null;
+
+      function voteButtonsHTML(id) {
+        const cur = state.decisions[String(id)] || "";
+        return `
+          <div class="vote-group">
+            <button type="button" class="vote-btn v-p0 ${cur === "p0" ? "active" : ""}" data-vid="${id}" data-vval="p0">★ 首发 P0</button>
+            <button type="button" class="vote-btn v-p1 ${cur === "p1" ? "active" : ""}" data-vid="${id}" data-vval="p1">◈ 二期 P1</button>
+            <button type="button" class="vote-btn v-skip ${cur === "skip" ? "active" : ""}" data-vid="${id}" data-vval="skip">✕ 暂缓</button>
+          </div>
+        `;
+      }
+
+      function setVote(id, val) {
+        const k = String(id);
+        if (state.decisions[k] === val) {
+          delete state.decisions[k];
+          playCue("brassClose");
+        } else {
+          state.decisions[k] = val;
+          playCue(val === "p0" ? "chimeConfirm" : "jadeTap");
+        }
+        updateCountsAndDock();
+        syncVoteHighlightsInDOM();
+        pushServerState();
+      }
+
+      function syncVoteHighlightsInDOM() {
+        document.querySelectorAll(".scheme-card").forEach(card => {
+          const id = card.getAttribute("data-cid");
+          const v = state.decisions[id] || "";
+          card.classList.remove("state-p0", "state-p1", "state-skip");
+          if (v) card.classList.add("state-" + v);
+        });
+        document.querySelectorAll("[data-vid]").forEach(btn => {
+          const id = btn.getAttribute("data-vid");
+          const val = btn.getAttribute("data-vval");
+          btn.classList.toggle("active", (state.decisions[id] || "") === val);
+        });
+        document.querySelectorAll("[data-note-id]").forEach(inp => {
+          const id = inp.getAttribute("data-note-id");
+          if (document.activeElement !== inp) {
+            inp.value = state.notes[id] || "";
+          }
+        });
+        renderMobileVoteRow();
+      }
+
+      function updateCountsAndDock() {
+        const p0 = [], p1 = [];
+        SCENARIOS.forEach(s => {
+          const v = state.decisions[String(s.id)];
+          if (v === "p0") p0.push(s);
+          else if (v === "p1") p1.push(s);
+        });
+        const c0 = document.getElementById("cntP0"), c1 = document.getElementById("cntP1");
+        if (c0) c0.textContent = String(p0.length);
+        if (c1) c1.textContent = String(p1.length);
+
+        const sum = document.getElementById("dockSummaryText");
+        if (sum) {
+          const p0Str = p0.length ? `首发 P0 (${p0.length} 款): ${p0.map(x => x.code).join("/")}` : "首发 P0: 暂未选";
+          const p1Str = p1.length ? ` ｜ 二期 P1 (${p1.length} 款): ${p1.map(x => x.code).join("/")}` : "";
+          sum.textContent = p0Str + p1Str;
+        }
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById("cardsGrid");
+        const list = SCENARIOS.filter(s => {
+          const v = state.decisions[String(s.id)] || "";
+          if (state.filter === "p0") return v === "p0";
+          if (state.filter === "p1") return v === "p1";
+          if (state.filter === "care") return s.category === "care";
+          if (state.filter === "media") return s.category === "media";
+          return true;
+        });
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="unframed-surface" style="grid-column:1/-1;border-radius:22px;padding:42px;text-align:center;">
+              <div class="serif" style="font-size:18px;margin-bottom:8px;">当前筛选下暂无方案</div>
+              <button type="button" class="glass-btn active" id="btnResetFilterAll">返回查看全部 10 款方案</button>
+            </div>
+          `;
+          document.getElementById("btnResetFilterAll").addEventListener("click", () => {
+            state.filter = "all";
+            document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.getAttribute("data-filter") === "all"));
+            renderGallery();
+          });
+          return;
+        }
+
+        grid.innerHTML = list.map(s => {
+          const v = state.decisions[String(s.id)] || "";
+          const rt = cardRuntime[s.id];
+          const isBp = state.allBlueprint || rt.blueprint;
+          const noteVal = (state.notes[String(s.id)] || "").replace(/"/g, "&quot;");
+          return `
+            <article class="scheme-card unframed-surface ${v ? "state-" + v : ""}" data-cid="${s.id}" data-component="SchemeCard_${s.code}">
+              <div class="card-head">
+                <div style="display:flex;align-items:flex-start;gap:10px;">
+                  <div class="card-num mono">${s.code}</div>
+                  <div>
+                    <h3 class="card-h3 serif">${s.name}</h3>
+                    <div class="card-kicker">${s.kicker}</div>
+                  </div>
+                </div>
+                ${voteButtonsHTML(s.id)}
+              </div>
+
+              <div class="stage-box">
+                <canvas id="stageCv_${s.id}" class="stage-canvas" data-cvid="${s.id}" title="点击画面：手动触发弹簧展开或岛内就地动作"></canvas>
+                <div class="stage-toolbar">
+                  <span id="beatLbl_${s.id}" class="beat-tag mono">${isBp ? "16:9 工业概念蓝图" : "Beat 1 · 紧凑上岛"}</span>
+                  <div class="stage-actions">
+                    <button type="button" class="mini-chip-btn" data-tapid="${s.id}">👆 点按试玩</button>
+                    <button type="button" class="mini-chip-btn ${isBp ? "active" : ""}" data-bpid="${s.id}">${isBp ? "▶ 看小动画" : "📐 概念蓝图"}</button>
+                    <button type="button" class="mini-chip-btn" data-zoombp="${s.id}" title="全屏放大概念蓝图">⤢</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="card-body-copy">${s.desc}</p>
+
+              <div class="note-row">
+                <input type="text" class="note-input" data-note-id="${s.id}" value="${noteVal}" placeholder="添加你的微调想法（例如：默认时长改成 15 分钟）...">
+              </div>
+
+              <div class="card-foot">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="mineral-pill ${s.mineral}">${s.mineralLabel}</span>
+                  <span class="mineral-pill" style="background:var(--input-bg);color:var(--ink-secondary);">${s.duration}</span>
+                </div>
+                <button type="button" class="glass-btn" style="padding:5px 11px;font-size:11.5px;" data-jump-lab="${s.id}">
+                  真机五态测试 →
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-vid]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            setVote(parseInt(btn.getAttribute("data-vid"), 10), btn.getAttribute("data-vval"));
+          });
+        });
+
+        function manualStepCard(id) {
+          const rt = cardRuntime[id];
+          rt.blueprint = false;
+          if (state.allBlueprint) state.allBlueprint = false;
+          if (rt.t >= 1.25 && rt.t < 3.1) {
+            rt.t = 3.12;
+            playCue(id === 1 || id === 7 || id === 9 ? "waterDrop" : "chimeConfirm");
+            toast(`方案 0${id}`.replace("010", "10") + "：触发岛内 LiveActivityIntent 就地闭环");
+          } else {
+            rt.t = 1.28;
+            playCue("islandBreath");
+            toast(`方案 0${id}`.replace("010", "10") + "：弹簧展开大卡（再点一次触发按钮动作）");
+          }
+        }
+
+        grid.querySelectorAll(".stage-canvas").forEach(cv => {
+          cv.addEventListener("click", () => manualStepCard(parseInt(cv.getAttribute("data-cvid"), 10)));
+        });
+        grid.querySelectorAll("[data-tapid]").forEach(b => {
+          b.addEventListener("click", () => manualStepCard(parseInt(b.getAttribute("data-tapid"), 10)));
+        });
+        grid.querySelectorAll("[data-bpid]").forEach(b => {
+          b.addEventListener("click", () => {
+            const id = parseInt(b.getAttribute("data-bpid"), 10);
+            cardRuntime[id].blueprint = !(state.allBlueprint || cardRuntime[id].blueprint);
+            if (!cardRuntime[id].blueprint) state.allBlueprint = false;
+            playCue("jadeTap");
+            renderGallery();
+          });
+        });
+        grid.querySelectorAll("[data-zoombp]").forEach(b => {
+          b.addEventListener("click", () => {
+            const id = parseInt(b.getAttribute("data-zoombp"), 10);
+            const s = SCENARIOS.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById("bpModalTitle").textContent = `${s.code}｜${s.name} — v17.0 规格蓝图`;
+            document.getElementById("blueprintModal").classList.add("open");
+            setTimeout(() => drawConceptBlueprint(document.getElementById("bpFullCanvas"), s), 20);
+            playCue("islandBreath");
+          });
+        });
+
+        grid.querySelectorAll("[data-note-id]").forEach(inp => {
+          inp.addEventListener("change", () => {
+            const id = inp.getAttribute("data-note-id");
+            state.notes[id] = inp.value.trim();
+            pushServerState();
+            toast("备注已自动保存同步");
+          });
+        });
+
+        grid.querySelectorAll("[data-jump-lab]").forEach(b => {
+          b.addEventListener("click", () => {
+            state.selectedId = parseInt(b.getAttribute("data-jump-lab"), 10);
+            switchView("lab");
+            playCue("islandBreath");
+          });
+        });
+
+        if (observer) observer.disconnect();
+        if ("IntersectionObserver" in window) {
+          observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+              const cid = parseInt(e.target.getAttribute("data-cid"), 10);
+              if (cardRuntime[cid]) cardRuntime[cid].visible = e.isIntersecting;
+            });
+          }, { threshold: 0.05 });
+          grid.querySelectorAll(".scheme-card").forEach(el => observer.observe(el));
+        }
+
+        // Draw blueprints immediately for cards in blueprint mode
+        list.forEach(s => {
+          if (state.allBlueprint || cardRuntime[s.id].blueprint) {
+            drawConceptBlueprint(document.getElementById(`stageCv_${s.id}`), s);
+          }
+        });
+      }
+
+      // =========================================================================
+      // DESKTOP TITANIUM SIMULATOR + MOBILE 1:1 FULLSCREEN RENDERER
+      // =========================================================================
+      function drawPhoneBackdrop(s) {
+        const cv = document.getElementById("phoneBackdropCanvas");
+        if (!cv || !s) return;
+        const ctx = cv.getContext("2d");
+        const W = cv.width, H = cv.height;
+        ctx.fillStyle = "#040A07";
+        ctx.fillRect(0, 0, W, H);
+        const aura = ctx.createRadialGradient(W * 0.5, H * 0.34, 15, W * 0.5, H * 0.36, 210);
+        aura.addColorStop(0, s.accent + "38");
+        aura.addColorStop(1, "transparent");
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, W, H);
+        drawOrchid(ctx, W * 0.5, H * 0.37, 4.8, 1, s.accent, "#FAF6EC");
+        const scrim = ctx.createLinearGradient(0, 0, 0, H);
+        scrim.addColorStop(0, "rgba(4,10,7,0.68)");
+        scrim.addColorStop(0.32, "rgba(4,10,7,0.08)");
+        scrim.addColorStop(0.75, "rgba(4,10,7,0.88)");
+        scrim.addColorStop(1, "#040A07");
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function buildIslandDOM(s, pres, forMobile) {
+        const st = simSteps[s.id];
+        const rightTxt = st.done ? "✓ 完成" : (st.step > 0 ? "阶段 2" : "进行中");
+        if (pres === "compact") {
+          return `
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;">
+              <span class="mono" style="font-size:11.5px;color:${s.accent};font-weight:600;">● ${s.folio}</span>
+              <span class="mono" style="font-size:12px;color:${s.accent};font-weight:600;">${rightTxt}</span>
+            </div>
+          `;
+        }
+        if (pres === "minimal" || pres === "ios27") {
+          return `
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 10px;">
+              <span style="font-size:12px;color:${s.accent};">◈</span>
+              <span class="mono" style="font-size:11px;color:${s.accent};font-weight:700;">${s.code}</span>
+            </div>
+          `;
+        }
+        const b1Id = forMobile ? "mobActBtn1" : "simActBtn1";
+        const b2Id = forMobile ? "mobActBtn2" : "simActBtn2";
+        return `
+          <div style="width:100%;height:100%;padding:8px 14px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:center;min-height:24px;">
+              <span class="mono" style="font-size:11px;color:${s.accent};font-weight:600;">● ${s.folio}</span>
+              <span class="mono" style="font-size:11.5px;color:${s.accent};font-weight:600;">${rightTxt}</span>
+            </div>
+            <div>
+              <div class="serif" style="font-size:14px;font-weight:600;color:#FAF6EC;">${s.specimen}</div>
+              <div style="font-size:11px;color:#A6B0A8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${st.note}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" id="${b1Id}" style="height:35px;border-radius:18px;border:none;background:${s.accent}33;color:${s.accent};font-size:11.5px;font-weight:600;cursor:pointer;">${s.btns[0]}</button>
+              <button type="button" id="${b2Id}" style="height:35px;border-radius:18px;border:none;background:rgba(255,255,255,0.12);color:#FAF6EC;font-size:11.5px;font-weight:600;cursor:pointer;">${s.btns[1]}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function runSimStep(s, slot) {
+        const st = simSteps[s.id];
+        if (slot === 1) {
+          st.step += 1;
+          st.done = false;
+          st.note = `已触发动作 (${st.step})：${s.btns[0]} · 状态实时刷新`;
+          playCue(s.id === 1 || s.id === 7 || s.id === 9 ? "waterDrop" : "jadeTap");
+          toast(`${s.code} 已执行就地动作：${s.btns[0]}`);
+        } else {
+          st.done = true;
+          st.note = "✓ 已完成本地 SQLite 落库 · 即将优雅收拢退场";
+          playCue("chimeConfirm");
+          toast(`${s.code} 已闭环归档`);
+        }
+        renderLab();
+        renderMobileFull();
+      }
+
+      function renderLab() {
+        const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+        const listEl = document.getElementById("labSchemeList");
+        listEl.innerHTML = SCENARIOS.map(item => {
+          const v = state.decisions[String(item.id)];
+          const badge = v === "p0" ? "★ P0" : (v === "p1" ? "◈ P1" : "");
+          return `
+            <button type="button" class="lab-list-btn ${item.id === s.id ? "selected" : ""}" data-labsel="${item.id}">
+              <span style="font-size:12.5px;font-weight:600;"><span class="mono" style="opacity:0.65;margin-right:6px;">${item.code}</span>${item.name.split(" · ")[0]}</span>
+              <span class="mono" style="font-size:11px;color:var(--jade-ink);">${badge}</span>
+            </button>
+          `;
+        }).join("");
+        listEl.querySelectorAll("[data-labsel]").forEach(b => {
+          b.addEventListener("click", () => {
+            state.selectedId = parseInt(b.getAttribute("data-labsel"), 10);
+            if (state.islandPres === "standby" && state.selectedId !== 10) state.islandPres = "expanded";
+            playCue("jadeTap");
+            renderLab();
+          });
+        });
+
+        document.querySelectorAll("[data-pstate]").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-pstate") === state.islandPres);
+        });
+
+        drawPhoneBackdrop(s);
+        const shell = document.getElementById("iphoneShell");
+        const sbOverlay = document.getElementById("phoneStandbyOverlay");
+        const isSb = state.islandPres === "standby";
+        shell.classList.toggle("is-standby", isSb);
+        sbOverlay.style.display = isSb ? "flex" : "none";
+        document.getElementById("phoneIslandMount").style.display = isSb ? "none" : "flex";
+        document.getElementById("phoneMidStack").style.display = isSb ? "none" : "flex";
+        document.getElementById("phoneBottomBar").style.display = isSb ? "none" : "flex";
+        document.getElementById("phoneStatusBar").style.display = isSb ? "none" : "flex";
+
+        if (isSb) {
+          sbOverlay.innerHTML = `
+            <div style="display:flex;justify-content:space-between;" class="mono">
+              <span style="font-size:12px;">STANDBY 200% · NIGHT RED-SHIFT</span>
+              <span style="font-size:12px;">${s.folio}</span>
+            </div>
+            <div>
+              <div class="mono" style="font-size:54px;font-weight:700;line-height:1;">02:47</div>
+              <div class="serif" style="font-size:20px;margin-top:8px;color:#FF8E80;">${s.specimen}</div>
+              <div style="font-size:12.5px;opacity:0.8;margin-top:4px;">零蓝光暗房护眼 · 不干扰短日照兰花催花周期</div>
+            </div>
+            <div>
+              <button type="button" id="btnExitSb" class="glass-btn" style="color:#FFB4A8;border-color:rgba(255,94,77,0.35);">返回竖屏灵动岛</button>
+            </div>
+          `;
+          document.getElementById("btnExitSb").addEventListener("click", () => {
+            state.islandPres = "expanded";
+            playCue("brassClose");
+            renderLab();
+          });
+        } else {
+          const pill = document.getElementById("liveIslandPill");
+          pill.className = "live-island-pill p-" + state.islandPres;
+          document.getElementById("liveIslandContent").innerHTML = buildIslandDOM(s, state.islandPres, false);
+          document.getElementById("phoneMidStack").style.marginTop = state.islandPres === "expanded" ? "168px" : "60px";
+
+          const b1 = document.getElementById("simActBtn1"), b2 = document.getElementById("simActBtn2");
+          if (b1) b1.addEventListener("click", (e) => { e.stopPropagation(); runSimStep(s, 1); });
+          if (b2) b2.addEventListener("click", (e) => { e.stopPropagation(); runSimStep(s, 2); });
+        }
+
+        // Companion Widget Mode
+        const wEl = document.getElementById("phoneCompanionWidget");
+        if (state.widgetGlassIdx === 1) {
+          wEl.className = "liquid-glass";
+          wEl.style.filter = "none";
+        } else if (state.widgetGlassIdx === 2) {
+          wEl.className = "liquid-glass";
+          wEl.style.filter = "grayscale(100%)";
+        } else {
+          wEl.className = "unframed-surface";
+          wEl.style.filter = "none";
+        }
+        wEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="mono" style="font-size:10px;opacity:0.7;">WIDGETKIT · 桌面协同组件</span>
+            <span class="mineral-pill ${s.mineral}">${s.mineralLabel}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="serif" style="font-size:14px;font-weight:600;color:#FAF6EC;">${s.specimen}</div>
+              <div style="font-size:11px;color:#A6B0A8;margin-top:2px;">距上次探盆 <span class="mono">4</span> 天 · 状态安好</div>
+            </div>
+            <button type="button" id="btnWidgetFire" class="glass-btn" style="font-size:11px;padding:5px 10px;color:#FAF6EC;">AppIntent</button>
+          </div>
+        `;
+        document.getElementById("btnWidgetFire").addEventListener("click", () => {
+          state.islandPres = "expanded";
+          runSimStep(s, 1);
+        });
+
+        // Right Inspector Vote & Code
+        document.getElementById("labTitle").textContent = `${s.code}｜${s.name}`;
+        const vm = document.getElementById("labVoteMount");
+        vm.innerHTML = voteButtonsHTML(s.id);
+        vm.querySelectorAll("[data-vid]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            setVote(parseInt(btn.getAttribute("data-vid"), 10), btn.getAttribute("data-vval"));
+            renderLab();
+          });
+        });
+        document.getElementById("labSwiftCode").textContent = s.swift;
+      }
+
+      function renderMobileVoteRow() {
+        const row = document.getElementById("mobVoteRow");
+        if (!row) return;
+        const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+        const cur = state.decisions[String(s.id)] || "";
+        row.innerHTML = `
+          <button type="button" class="glass-btn ${cur === "p0" ? "active" : ""}" style="justify-content:center;padding:10px;" data-mvote="p0">★ 首发 P0</button>
+          <button type="button" class="glass-btn ${cur === "p1" ? "active" : ""}" style="justify-content:center;padding:10px;" data-mvote="p1">◈ 二期 P1</button>
+          <button type="button" class="glass-btn ${cur === "skip" ? "active" : ""}" style="justify-content:center;padding:10px;" data-mvote="skip">✕ 暂缓</button>
+        `;
+        row.querySelectorAll("[data-mvote]").forEach(b => {
+          b.addEventListener("click", () => setVote(s.id, b.getAttribute("data-mvote")));
+        });
+      }
+
+      function renderMobileFull() {
+        document.body.classList.toggle("is-mobile-full", state.mobileFull);
+        if (!state.mobileFull) return;
+        const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+        const mp = document.getElementById("mobIslandPill");
+        const pres = state.islandPres === "standby" ? "expanded" : state.islandPres;
+        mp.className = "live-island-pill p-" + pres;
+        mp.innerHTML = `<div class="sensor-cutout"></div>` + buildIslandDOM(s, pres, true);
+
+        const b1 = document.getElementById("mobActBtn1"), b2 = document.getElementById("mobActBtn2");
+        if (b1) b1.addEventListener("click", (e) => { e.stopPropagation(); runSimStep(s, 1); });
+        if (b2) b2.addEventListener("click", (e) => { e.stopPropagation(); runSimStep(s, 2); });
+
+        document.getElementById("mobCodeBadge").textContent = `方案 ${s.code} / 10 · ${s.mineralLabel}`;
+        document.getElementById("mobTitle").textContent = s.name;
+        document.getElementById("mobDesc").textContent = s.desc;
+        renderMobileVoteRow();
+      }
+
+      // =========================================================================
+      // MASTER 60FPS ANIMATION LOOP
+      // =========================================================================
+      let lastNow = performance.now();
+      function frameLoop(now) {
+        const dt = Math.min(0.08, (now - lastNow) / 1000);
+        lastNow = now;
+
+        if (state.mobileFull) {
+          const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+          const rt = cardRuntime[s.id];
+          rt.t = (rt.t + dt) % 6.0;
+          drawMiniAnimation(document.getElementById("mobAnimCanvas"), s, rt.t);
+        } else if (state.view === "gallery") {
+          SCENARIOS.forEach(s => {
+            const rt = cardRuntime[s.id];
+            if (!rt || !rt.visible || state.allBlueprint || rt.blueprint) return;
+            if (state.globalPlay) rt.t = (rt.t + dt) % 6.0;
+            const cv = document.getElementById(`stageCv_${s.id}`);
+            if (cv) {
+              drawMiniAnimation(cv, s, rt.t);
+              const lbl = document.getElementById(`beatLbl_${s.id}`);
+              if (lbl) {
+                lbl.textContent = rt.t < 1.25 ? "Beat 1 · 紧凑上岛" : (rt.t < 3.1 ? "Beat 2 · 弹簧展开与实时演进" : (rt.t < 4.85 ? "Beat 3 · 指尖交互闭环" : "Beat 4 · 落库退场"));
+              }
+            }
+          });
+        }
+        requestAnimationFrame(frameLoop);
+      }
+
+      // =========================================================================
+      // GLOBAL UI EVENT BINDINGS
+      // =========================================================================
+      function switchView(v) {
+        state.view = v;
+        document.getElementById("viewGallery").style.display = v === "gallery" ? "block" : "none";
+        document.getElementById("viewLab").classList.toggle("active", v === "lab");
+        document.getElementById("btnNavGallery").classList.toggle("active", v === "gallery");
+        document.getElementById("btnNavLab").classList.toggle("active", v === "lab");
+        if (v === "lab") renderLab();
+        else renderGallery();
+      }
+
+      document.getElementById("btnNavGallery").addEventListener("click", () => { playCue("jadeTap"); switchView("gallery"); });
+      document.getElementById("btnNavLab").addEventListener("click", () => { playCue("jadeTap"); switchView("lab"); });
+
+      document.getElementById("btnThemeSwitch").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        playCue("jadeTap");
+        toast(state.theme === "dark" ? "已切换至：幽篁暗室 (#040A07)" : "已切换至：乳白宣纸浅色 (#F9F4DC)");
+      });
+
+      document.getElementById("btnSoundSwitch").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        const b = document.getElementById("btnSoundSwitch");
+        b.classList.toggle("active", state.soundOn);
+        b.textContent = state.soundOn ? "🔊 实录拟音：开" : "🔇 实录拟音：静音";
+        if (state.soundOn) playCue("jadeTap");
+      });
+
+      document.getElementById("btnToggleGlobalPlay").addEventListener("click", () => {
+        state.globalPlay = !state.globalPlay;
+        const b = document.getElementById("btnToggleGlobalPlay");
+        b.classList.toggle("active", state.globalPlay);
+        b.textContent = state.globalPlay ? "⏸ 全站小动画：循环运行中" : "▶ 全站小动画：已暂停";
+        playCue("jadeTap");
+      });
+
+      document.getElementById("btnToggleAllBlueprint").addEventListener("click", () => {
+        state.allBlueprint = !state.allBlueprint;
+        SCENARIOS.forEach(s => { cardRuntime[s.id].blueprint = state.allBlueprint; });
+        document.getElementById("btnToggleAllBlueprint").classList.toggle("active", state.allBlueprint);
+        playCue("jadeTap");
+        renderGallery();
+      });
+
+      document.querySelectorAll("[data-filter]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.filter = b.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x === b));
+          playCue("jadeTap");
+          renderGallery();
+        });
+      });
+
+      // Parameter Lab Toggles
+      document.getElementById("btnLabReduceTrans").addEventListener("click", () => {
+        state.reduceTrans = !state.reduceTrans;
+        document.body.classList.toggle("reduce-transparency", state.reduceTrans);
+        document.getElementById("lblReduceTrans").textContent = state.reduceTrans ? "ON" : "OFF";
+        playCue("jadeTap");
+      });
+
+      document.getElementById("btnLabAx5").addEventListener("click", () => {
+        state.ax5 = !state.ax5;
+        document.body.classList.toggle("ax5-large", state.ax5);
+        document.getElementById("lblAx5").textContent = state.ax5 ? "ON" : "OFF";
+        playCue("jadeTap");
+      });
+
+      document.getElementById("btnLabWidgetGlass").addEventListener("click", () => {
+        state.widgetGlassIdx = (state.widgetGlassIdx + 1) % 3;
+        document.getElementById("lblWidgetGlass").textContent = ["实底", "Clear玻璃", "去色检验"][state.widgetGlassIdx];
+        playCue("jadeTap");
+        renderLab();
+      });
+
+      document.getElementById("liveIslandPill").addEventListener("click", () => {
+        state.islandPres = state.islandPres === "expanded" ? "compact" : "expanded";
+        playCue(state.islandPres === "expanded" ? "islandBreath" : "brassClose");
+        renderLab();
+      });
+
+      document.querySelectorAll("[data-pstate]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.islandPres = b.getAttribute("data-pstate");
+          playCue("jadeTap");
+          renderLab();
+        });
+      });
+
+      document.getElementById("btnPhoneToggleIsland").addEventListener("click", () => {
+        state.islandPres = state.islandPres === "expanded" ? "compact" : "expanded";
+        playCue("islandBreath");
+        renderLab();
+      });
+
+      document.getElementById("btnPhoneStepAction").addEventListener("click", () => {
+        const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+        state.islandPres = "expanded";
+        runSimStep(s, 1);
+      });
+
+      document.getElementById("btnSoleBrassFab").addEventListener("click", () => {
+        const s = SCENARIOS.find(x => x.id === state.selectedId) || SCENARIOS[0];
+        state.islandPres = "expanded";
+        runSimStep(s, 1);
+      });
+
+      // Mobile Fullscreen Controls
+      document.getElementById("mobIslandPill").addEventListener("click", () => {
+        state.islandPres = state.islandPres === "expanded" ? "compact" : "expanded";
+        playCue("islandBreath");
+        renderMobileFull();
+      });
+      document.getElementById("btnMobPrev").addEventListener("click", () => {
+        state.selectedId = state.selectedId <= 1 ? 10 : state.selectedId - 1;
+        playCue("jadeTap");
+        renderMobileFull();
+      });
+      document.getElementById("btnMobNext").addEventListener("click", () => {
+        state.selectedId = (state.selectedId % 10) + 1;
+        playCue("jadeTap");
+        renderMobileFull();
+      });
+      document.getElementById("btnExitMobileMode").addEventListener("click", () => {
+        state.mobileFull = false;
+        renderMobileFull();
+        renderGallery();
+      });
+
+      // Pure JS ISO/IEC 18004 QR SVG Generator (Ver 3-L / 4-L / 5-L, dark ink on warm vellum)
+      function makeClientQrSvgDataUrl(text) {
+        const raw = Array.from(new TextEncoder().encode(text));
+        let size, dataCw, ecCw, align;
+        if (raw.length <= 53) { size = 29; dataCw = 55; ecCw = 15; align = [6, 22]; }
+        else if (raw.length <= 78) { size = 33; dataCw = 80; ecCw = 20; align = [6, 26]; }
+        else { raw.length = Math.min(raw.length, 106); size = 37; dataCw = 108; ecCw = 26; align = [6, 30]; }
+        const exp = new Array(512).fill(0), log = new Array(256).fill(0);
+        let x = 1;
+        for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+        for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+        const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : exp[log[a] + log[b]];
+        let gen = [1];
+        for (let i = 0; i < ecCw; i++) {
+          const nxt = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) { nxt[j] ^= gen[j]; nxt[j + 1] ^= gfMul(gen[j], exp[i]); }
+          gen = nxt;
+        }
+        const bits = [];
+        const pushBits = (v, len) => { for (let i = len - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+        pushBits(0b0100, 4); pushBits(raw.length, 8);
+        raw.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, Math.max(0, dataCw * 8 - bits.length)));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const cw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0; for (let k = 0; k < 8; k++) v = (v << 1) | bits[i + k]; cw.push(v);
+        }
+        const pads = [0xec, 0x11]; let pi = 0;
+        while (cw.length < dataCw) cw.push(pads[pi++ % 2]);
+        const res = cw.concat(new Array(ecCw).fill(0));
+        for (let i = 0; i < cw.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) for (let j = 1; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+        }
+        const full = cw.concat(res.slice(cw.length));
+        const stream = [];
+        full.forEach(b => { for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1); });
+        for (let i = 0; i < 7; i++) stream.push(0);
+        const grid = Array.from({ length: size }, () => new Array(size).fill(false));
+        const isF = Array.from({ length: size }, () => new Array(size).fill(false));
+        const setF = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { grid[r][c] = v; isF[r][c] = true; } };
+        const finder = (t, l) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const out = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6);
+            const core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setF(t + dr, l + dc, out || core);
+          }
+        };
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+        for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+        align.forEach(ar => align.forEach(ac => {
+          if (isF[ar][ac]) return;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            const d = Math.max(Math.abs(dr), Math.abs(dc)); setF(ar + dr, ac + dc, d === 0 || d === 2);
+          }
+        }));
+        for (let i = 0; i < 9; i++) { if (!isF[8][i]) setF(8, i, false); if (!isF[i][8]) setF(i, 8, false); }
+        for (let i = 0; i < 8; i++) { if (!isF[8][size - 1 - i]) setF(8, size - 1 - i, false); if (!isF[size - 1 - i][8]) setF(size - 1 - i, 8, false); }
+        setF(size - 8, 8, true);
+        let bi = 0, up = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? (size - 1 - step) : step;
+            for (let dc = 0; dc >= -1; dc--) {
+              const c = col + dc;
+              if (!isF[r][c]) {
+                let bit = bi < stream.length ? stream[bi++] === 1 : false;
+                if ((r + c) % 2 === 0) bit = !bit;
+                grid[r][c] = bit;
+              }
+            }
+          }
+          up = !up;
+        }
+        const fmt = 0x77c4;
+        const fb = Array.from({ length: 15 }, (_, i) => ((fmt >> i) & 1) === 1);
+        const tl = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        tl.forEach(([r, c], i) => { grid[r][c] = fb[14 - i]; });
+        for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = fb[14 - i];
+        for (let i = 7; i < 15; i++) grid[8][size - 15 + i] = fb[14 - i];
+        const q = 4, tot = size + q * 2;
+        let rects = "";
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) rects += `<rect x="${c + q}" y="${r + q}" width="1" height="1" rx="0.14"/>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" shape-rendering="geometricPrecision"><rect width="${tot}" height="${tot}" rx="2.4" fill="#FAF6EC"/><g fill="#0E1D15">${rects}</g></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      // QR Modal
+      document.getElementById("btnQrModal").addEventListener("click", () => {
+        const base = IS_STATIC_HOST ? (location.origin + location.pathname.replace(/index\.html$/, "")) : `http://${state.lanIp}:${state.port}/`;
+        const mobUrl = base + (base.includes("?") ? "&mobile=1" : "?mobile=1");
+        document.getElementById("qrUrlLabel").textContent = mobUrl;
+        document.getElementById("qrSvgImg").src = IS_STATIC_HOST ? makeClientQrSvgDataUrl(mobUrl) : `/api/qr.svg?url=${encodeURIComponent(mobUrl)}&t=${Date.now()}`;
+        document.getElementById("qrModal").classList.add("open");
+        playCue("islandBreath");
+      });
+      document.getElementById("btnCloseQr").addEventListener("click", () => document.getElementById("qrModal").classList.remove("open"));
+
+      // Blueprint Modal Close
+      document.getElementById("btnCloseBp").addEventListener("click", () => document.getElementById("blueprintModal").classList.remove("open"));
+
+      // Reset & Export Deliverable Markdown
+      document.getElementById("btnResetVotes").addEventListener("click", () => {
+        state.decisions = { "1": "p0", "2": "p0", "6": "p1", "9": "p0" };
+        updateCountsAndDock();
+        syncVoteHighlightsInDOM();
+        pushServerState();
+        playCue("jadeTap");
+        toast("已恢复推荐组合：01 + 02 + 09 首发 P0，06 二期 P1");
+      });
+
+      function copyStr(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).catch(() => fallbackCp(str));
+        } else {
+          fallbackCp(str);
+        }
+      }
+      function fallbackCp(str) {
+        const ta = document.createElement("textarea");
+        ta.value = str; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function buildExportMarkdown() {
+        const p0 = SCENARIOS.filter(s => state.decisions[String(s.id)] === "p0");
+        const p1 = SCENARIOS.filter(s => state.decisions[String(s.id)] === "p1");
+        const lines = [
+          "# 《我的兰园》(My Orchid Archive) 灵动岛交互定案与投产指令",
+          `- 基线分支：\`feat/port-local-optimizations\` (v1.1.0 Build 54+ · Swift 6)`,
+          `- 视觉与架构红线：严格执行 v17.0「轻透明玻璃 × 一屏一铜」、主库留 \`Documents/\` 禁入 App Group（根除 \`0xdead10cc\`）、\`LiveActivityIntent\` 与桌面 \`AppIntent\` 分离、锁屏零价格/卖家/GPS 泄露。`,
+          ""
+        ];
+        lines.push(`## 一、首发必做方案 P0（共 ${p0.length} 款）`);
+        if (p0.length === 0) lines.push("- （尚未勾选 P0 方案）");
+        p0.forEach(s => {
+          const note = state.notes[String(s.id)] ? ` ｜ 备注：${state.notes[String(s.id)]}` : "";
+          lines.push(`- **${s.code}｜${s.name}**（${s.duration} · ${s.mineralLabel}）${note}`);
+        });
+        lines.push("");
+        lines.push(`## 二、二期规划方案 P1（共 ${p1.length} 款）`);
+        if (p1.length === 0) lines.push("- （无）");
+        p1.forEach(s => {
+          const note = state.notes[String(s.id)] ? ` ｜ 备注：${state.notes[String(s.id)]}` : "";
+          lines.push(`- **${s.code}｜${s.name}**（${s.duration}）${note}`);
+        });
+        return lines.join("\n");
+      }
+
+      document.getElementById("btnConfirmExport").addEventListener("click", () => {
+        const md = buildExportMarkdown();
+        copyStr(md);
+        document.getElementById("exportMarkdownBox").textContent = md;
+        document.getElementById("exportModal").classList.add("open");
+        playCue("chimeConfirm");
+        toast("定案投产清单已复制到剪贴板");
+      });
+
+      document.getElementById("btnCopyAgain").addEventListener("click", () => {
+        copyStr(document.getElementById("exportMarkdownBox").textContent);
+        playCue("jadeTap");
+        toast("已再次复制清单");
+      });
+      document.getElementById("btnCloseExport").addEventListener("click", () => document.getElementById("exportModal").classList.remove("open"));
+
+      // DevAnnotator
+      document.getElementById("btnAnnotate").addEventListener("click", () => {
+        state.annotate = !state.annotate;
+        document.body.classList.toggle("annotate-on", state.annotate);
+        document.getElementById("btnAnnotate").classList.toggle("active", state.annotate);
+        playCue("jadeTap");
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.altKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+          state.annotate = !state.annotate;
+          document.body.classList.toggle("annotate-on", state.annotate);
+          document.getElementById("btnAnnotate").classList.toggle("active", state.annotate);
+        } else if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!state.annotate) return;
+        const t = e.target.closest("[data-component]");
+        if (!t || e.target.closest("#btnAnnotate")) return;
+        const r = t.getBoundingClientRect();
+        const md = `### UI 批注定位\n- 组件: \`${t.getAttribute("data-component")}\`\n- 主题: \`${state.theme}\`\n- 坐标: \`x:${Math.round(r.left)}, y:${Math.round(r.top)}, ${Math.round(r.width)}×${Math.round(r.height)}px\``;
+        copyStr(md);
+        toast(`已复制 [${t.getAttribute("data-component")}] 批注 Markdown`);
+      }, true);
+
+      // Boot
+      document.body.classList.toggle("annotate-on", state.annotate);
+      updateCountsAndDock();
+      renderGallery();
+      renderLab();
+      renderMobileFull();
+      pullServerState(false);
+      setInterval(() => pullServerState(false), 2200);
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>
