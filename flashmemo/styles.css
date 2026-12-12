@@ -940,6 +940,20 @@ a {
 .form-footer { margin-top: 0.2rem; display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
 .form-status { font-size: 0.85rem; line-height: 1.5; color: var(--accent-amber); }
 
+.cover-buy-link { background: var(--ink-dark); color: var(--ink-light); }
+.purchase-dialog { width: min(44rem, 92vw); }
+.purchase-options .action-btn { justify-content: center; margin-top: auto; }
+.purchase-price { font: 600 1.35rem var(--font-mono); color: var(--ink-light); }
+.purchase-note { margin-top: 0.75rem; }
+.purchase-redeem { margin-top: 1rem; }
+.purchase-redeem .contact-form { margin-top: 0.8rem; }
+.purchase-redeem .form-status:not(:empty), .purchase-redeem .sha-bar { margin-top: 0.75rem; }
+.purchase-redeem .sha-bar[hidden] { display: none; }
+.purchase-redeem code { overflow-wrap: anywhere; font-size: 1rem; user-select: all; }
+.purchase-policy { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; margin-bottom: 0; }
+.purchase-policy a { margin-left: 0; }
+.purchase-dialog :focus-visible { outline: 2px solid var(--accent-amber); outline-offset: 3px; }
+
 /* ==========================================================================
    Mobile & Portrait Optimization
    ========================================================================== */
@@ -1076,92 +1090,15 @@ a {
 
   .dialog-inner { max-height: 88dvh; }
   .dl-grid, .tier-grid, .field-row { grid-template-columns: 1fr; }
+  .purchase-options { gap: 0.55rem; }
+  .purchase-options .dl-card { padding: 0.75rem 0.85rem; }
   .field-group input, .field-group select, .field-group textarea { font-size: 16px; }
 }
 
-/* Android Pro Purchase Card, 3-Step Install Guide & WeChat UA Overlay */
+/* Android installation guide and WeChat download prompt */
 .dl-card--purchase {
   border-color: rgba(217, 155, 67, 0.34);
   background: linear-gradient(155deg, rgba(217, 155, 67, 0.08), rgba(25, 28, 33, 0.94));
-}
-
-.price-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin-top: 0.25rem;
-}
-
-.price-chip {
-  background: rgba(14, 16, 20, 0.65);
-  border: 1px solid rgba(243, 239, 230, 0.12);
-  border-radius: 4px;
-  padding: 0.65rem 0.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-}
-
-.price-chip__label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  color: rgba(213, 207, 195, 0.74);
-}
-
-.price-chip__val {
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--ink-light);
-}
-
-.price-chip__val s {
-  margin-left: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: rgba(213, 207, 195, 0.5);
-}
-
-.price-regions-note {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  line-height: 1.55;
-  color: rgba(213, 207, 195, 0.72);
-}
-
-.buy-inline-note {
-  margin-top: 0.35rem;
-  padding: 0.85rem 1rem;
-  background: rgba(12, 14, 17, 0.78);
-  border: 1px solid rgba(217, 155, 67, 0.3);
-  border-radius: 4px;
-  font-size: 0.83rem;
-  line-height: 1.65;
-  color: var(--ink-light-muted);
-}
-
-.buy-inline-note[hidden] {
-  display: none;
-}
-
-.buy-inline-note a {
-  color: var(--accent-amber);
-  text-decoration: underline;
-}
-
-.buy-legal-row {
-  margin-top: 0.2rem;
-  font-size: 0.78rem;
-  color: rgba(213, 207, 195, 0.68);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 0.9rem;
-}
-
-.buy-legal-row a {
-  color: var(--accent-amber);
-  border-bottom: 1px solid rgba(217, 155, 67, 0.4);
 }
 
 .apk-install-guide {
@@ -1249,81 +1186,8 @@ a {
   margin-top: 0.25rem;
 }
 
-@media (max-width: 680px) {
-  .price-strip { grid-template-columns: 1fr; }
-  .order-lookup-form { flex-direction: column; }
-}
-
-.order-lookup-panel {
-  margin-top: 0.35rem;
-  padding: 0.9rem 1rem;
-  background: rgba(12, 14, 17, 0.84);
-  border: 1px solid rgba(243, 239, 230, 0.16);
-  border-radius: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.order-lookup-panel[hidden] {
-  display: none;
-}
-
-.order-lookup-hint {
-  font-size: 0.81rem;
-  line-height: 1.55;
-  color: var(--ink-light-muted);
-}
-
-.order-lookup-form {
-  display: flex;
-  gap: 0.55rem;
-  align-items: stretch;
-}
-
-.order-lookup-form input {
-  flex: 1 1 auto;
-  min-width: 0;
-  background: #121417;
-  color: var(--ink-light);
-  border: 1px solid rgba(243, 239, 230, 0.24);
-  border-radius: 3px;
-  padding: 0.55rem 0.78rem;
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-}
-
-.order-lookup-result {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--ink-light-muted);
-}
-
-.order-lookup-result[hidden] {
-  display: none;
-}
-
-.order-lookup-result a {
-  color: var(--accent-amber);
-  text-decoration: underline;
-}
-
-.order-lookup-codebar {
-  margin-top: 0.45rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  background: #171a1f;
-  border: 1px solid rgba(217, 155, 67, 0.35);
-  border-radius: 4px;
-  padding: 0.5rem 0.7rem;
-}
-
-.order-lookup-codebar code {
-  font-family: var(--font-mono);
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--accent-amber);
-  letter-spacing: 0.04em;
+@media (max-width: 420px) {
+  .brand-wordmark { flex-shrink: 0; font-size: 0.82rem; letter-spacing: 0.04em; }
+  .header-actions { justify-content: flex-end; flex-wrap: wrap; gap: 0.3rem; }
+  .header-actions .action-btn { padding-inline: 0.42rem; font-size: 0.72rem; }
 }

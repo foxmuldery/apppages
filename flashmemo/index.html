@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#e6e1d8" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -57,6 +58,7 @@
       <button type="button" class="action-btn action-btn--ghost" data-open-modal="guide-modal" data-i18n="navGuide">
         隐私与问答
       </button>
+      <button type="button" class="action-btn action-btn--ghost" data-open-modal="purchase-modal" data-i18n="buyTitle">购买 Pro</button>
       <button type="button" class="action-btn action-btn--accent" data-open-modal="download-modal" data-i18n="navDownload">
         免费下载
       </button>
@@ -182,6 +184,7 @@
       <button type="button" class="cover-more-link" data-open-modal="download-modal" data-i18n="heroAllPlatforms">
         手表端与全部下载 →
       </button>
+      <button type="button" class="cover-more-link cover-buy-link" data-open-modal="purchase-modal" data-i18n="buyTitle">购买 Pro</button>
     </div>
 
     <!-- Ultra-minimal 3D drag hint & cover shell toggle -->
@@ -263,6 +266,7 @@
         <p class="beat-body" data-i18n="s7Body">拒绝臃肿文件夹与云端焦虑，用模拟 VU 表、彩色书脊纸叠与物理阻尼接住每一次灵光。全端共享一致手感与简 / 繁 / EN / 日本語 / 한국어 五语界面，欢迎订阅克制的更新频道或直接留言反馈。</p>
         <div class="beat-actions">
           <button type="button" class="action-btn action-btn--accent" data-open-modal="download-modal" data-i18n="s7Cta1">全平台下载</button>
+          <button type="button" class="action-btn action-btn--ghost" data-open-modal="purchase-modal" data-i18n="buyTitle">购买 Pro</button>
           <button type="button" class="action-btn action-btn--ghost" data-open-modal="feedback-modal" data-i18n="s7Cta2">更新频道与匿名信箱</button>
           <button type="button" class="action-btn action-btn--ghost" data-open-modal="guide-modal" data-i18n="s7Cta3">常见疑问 FAQ</button>
         </div>
@@ -289,7 +293,7 @@
         <button type="button" class="dialog-close" data-close-modal data-i18n="modalClose">关闭</button>
       </div>
       <div class="dialog-body">
-        <p class="dialog-lead" data-i18n="dlLead">免费基础版 + 激活码解锁完整 Pro · 简 / 繁 / EN / 日 / 韩五语界面 · 支持 5 语离线语音转写</p>
+        <p class="dialog-lead" data-i18n="dlLead">基础功能免费。官网 Android 版用激活码解锁 Pro，商店版在 App 内购买。</p>
         <div class="dl-grid">
           <article class="dl-card">
             <div class="dl-head">
@@ -328,42 +332,11 @@
             </details>
           </article>
 
-          <article class="dl-card dl-card--wide dl-card--purchase" id="android-pro-purchase-card">
-            <div class="dl-head">
-              <h3 data-i18n="buyTitle">Android 官网版 Pro 永久买断（无订阅 · 14 天免费试用）</h3>
-              <span class="dl-badge" data-i18n="buyBadge">早鸟特惠 · 含 2 台设备换绑 + 离线凭证</span>
-            </div>
+          <article class="dl-card dl-card--wide dl-card--purchase">
+            <h3 data-i18n="buyTitle">购买 Pro</h3>
             <p class="dl-desc" data-i18n="buyDesc">无强制锁死，不删任何历史记录：14 天全功能试用后，基础录音转写（3 分钟内）与 .zip 导出永久免费。一次付费即可永久解锁不限时录音、8 款 300DPI 胶片无水印导出、长图合集与暗色外观。</p>
-            <div class="price-strip">
-              <div class="price-chip">
-                <span class="price-chip__label" data-i18n="buyCnLabel">中国大陆 · CNY 买断价</span>
-                <span class="price-chip__val">¥28 <s>¥38</s></span>
-              </div>
-              <div class="price-chip">
-                <span class="price-chip__label" data-i18n="buyGlobalLabel">Global / US · USD 买断价</span>
-                <span class="price-chip__val">$11.99 <s>$14.99</s></span>
-              </div>
-            </div>
-            <p class="price-regions-note" data-i18n="buyRegionalNote">其他地区参考价：台湾 NT$210 (原 NT$260) · 日本 ¥1,500 (原 ¥1,900) · 한국 ₩15,000 (原 ₩19,000)</p>
             <div class="dl-actions">
-              <button type="button" class="action-btn action-btn--accent" id="buy-cn-btn" data-i18n="buyCnBtn">中国大陆购买 · ¥28（支付宝 / 银行卡）↗</button>
-              <button type="button" class="action-btn action-btn--solid" id="buy-global-btn" data-i18n="buyGlobalBtn">Global Checkout · $11.99 (Card / Apple Pay) ↗</button>
-              <button type="button" class="action-btn action-btn--ghost" id="buy-lookup-tip-btn" data-i18n="buyActivateHelpBtn">已付款？凭订单号 / 邮箱找回激活码 ↓</button>
-            </div>
-            <div id="buy-inline-note" class="buy-inline-note" hidden></div>
-            <div id="order-lookup-panel" class="order-lookup-panel" hidden>
-              <p class="order-lookup-hint" data-i18n="lookupHint">输入您的 Creem 订单号（如 ord_...）或购买时填写的邮箱，即可在线找回 18 位激活码并在 App 中一键激活；换绑旧设备可在 App 内「设置 → Pro」自助释放。</p>
-              <form id="order-lookup-form" class="order-lookup-form">
-                <input type="text" id="order-lookup-input" required maxlength="128" data-i18n-placeholder="lookupPlaceholder" placeholder="Creem 订单号（ord_...）或下单邮箱" />
-                <button type="submit" id="order-lookup-submit" class="action-btn action-btn--accent" data-i18n="lookupSubmitBtn">找回激活码</button>
-              </form>
-              <div id="order-lookup-result" class="order-lookup-result" role="status" aria-live="polite" hidden></div>
-            </div>
-            <div class="buy-legal-row">
-              <span data-i18n="buyLegalHint">支持 14 天无理由退款：</span>
-              <a href="terms.html" target="_blank" rel="noopener" data-i18n="footTerms">服务条款</a>
-              <a href="refund.html" target="_blank" rel="noopener" data-i18n="footRefund">退款政策</a>
-              <a href="privacy.html" target="_blank" rel="noopener" data-i18n="footPrivacy">隐私政策</a>
+              <button type="button" class="action-btn action-btn--accent" data-open-modal="purchase-modal" data-i18n="buyTitle">购买 Pro</button>
             </div>
           </article>
 
@@ -381,6 +354,69 @@
             </div>
           </article>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="purchase-modal" class="studio-dialog purchase-dialog" aria-labelledby="purchase-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="purchase-title" class="dialog-title" data-i18n="buyTitle">购买 Pro</h2>
+        <button type="button" class="dialog-close" data-close-modal data-i18n="modalClose">关闭</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead" data-i18n="buyLead">官网 Android 版 · 一次付款，永久解锁 Pro，限 2 台个人设备</p>
+        <div class="dl-grid purchase-options">
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3 id="purchase-cn-title" data-i18n="buyCn">中国大陆早鸟</h3>
+              <span class="purchase-price">US$3.99</span>
+            </div>
+            <a class="action-btn action-btn--accent" aria-labelledby="purchase-cn-action purchase-cn-title" href="https://www.creem.io/product/prod_Pz6mgcQXFusNoVjUZcWgR"><span id="purchase-cn-action" data-i18n="buyCheckout">前往付款</span></a>
+          </article>
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3 id="purchase-global-title" data-i18n="buyGlobal">国际早鸟</h3>
+              <span class="purchase-price">US$11.99</span>
+            </div>
+            <a class="action-btn action-btn--accent" aria-labelledby="purchase-global-action purchase-global-title" href="https://www.creem.io/product/prod_63ZDBmUkABnQARvK53ngKm"><span id="purchase-global-action" data-i18n="buyCheckout">前往付款</span></a>
+          </article>
+        </div>
+        <p class="dl-note purchase-note" data-i18n="buyPaymentNote">Creem 处理付款。应付金额和可用支付方式以结账页为准。</p>
+        <p class="dl-desc purchase-note" data-i18n="buyStoreNote">App Store 和 Google Play 版请在 App 内购买，无需激活码。</p>
+
+        <details id="purchase-redeem" class="faq-item purchase-redeem">
+          <summary data-i18n="buyRedeemTitle">已付款？领取或找回激活码</summary>
+          <p class="dl-desc" data-i18n="buyRedeemHint">使用 Creem 收据里的订单号和下单邮箱查询。在官网 Android 版的「设置 → Pro」输入激活码。</p>
+          <form id="purchase-redeem-form" class="contact-form">
+            <div class="field-row">
+              <label class="field-group">
+                <span data-i18n="buyOrder">订单号</span>
+                <input id="purchase-order" type="text" placeholder="ord_…" required pattern="ord_[A-Za-z0-9_\-]{6,76}" maxlength="80" autocapitalize="off" spellcheck="false" />
+              </label>
+              <label class="field-group">
+                <span data-i18n="buyEmail">下单邮箱</span>
+                <input id="purchase-email" type="email" required maxlength="160" autocomplete="email" />
+              </label>
+            </div>
+            <div class="form-footer">
+              <button class="action-btn action-btn--solid" id="purchase-lookup" type="submit" data-i18n="buyLookup">查询激活码</button>
+            </div>
+          </form>
+          <div class="form-status" id="purchase-status" role="status"></div>
+          <div class="sha-bar" id="purchase-result" hidden>
+            <code id="purchase-code"></code>
+            <button class="copy-sha-btn" id="purchase-copy" type="button" data-i18n="buyCopy">复制激活码</button>
+          </div>
+        </details>
+
+        <p class="policy-link-row purchase-policy">
+          <a href="terms.html" target="_blank" rel="noopener" data-i18n="footTerms">服务条款</a>
+          <a href="refund.html" target="_blank" rel="noopener" data-i18n="footRefund">退款政策</a>
+          <a href="https://www.creem.io/buyer-terms" target="_blank" rel="noopener" data-i18n="buyTerms">Creem 购买条款</a>
+          <a href="privacy.html" target="_blank" rel="noopener" data-i18n="buyPrivacy">隐私政策</a>
+          <a href="mailto:flashmemo@foxlaoy.com" data-i18n="buySupport">订单与退款协助</a>
+        </p>
       </div>
     </div>
   </dialog>
@@ -515,6 +551,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=28"></script>
+  <script type="module" src="app.js?v=29"></script>
 </body>
 </html>

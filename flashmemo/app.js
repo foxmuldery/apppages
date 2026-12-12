@@ -1,14 +1,6 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=28';
-
-const PURCHASE_CONFIG = {
-  // Creem.io one-time lifetime checkout URLs (supports Card, Apple Pay, Google Pay, and China Alipay)
-  creemCnUrl: "https://www.creem.io/product/prod_Pz6mgcQXFusNoVjUZcWgR",
-  creemGlobalUrl: "https://www.creem.io/product/prod_63ZDBmUkABnQARvK53ngKm",
-  redeemApiUrl: "https://license.foxlaoy.com/v1/redeem-order",
-  activateLinkBase: "https://license.foxlaoy.com/activate",
-  supportEmail: "flashmemo@foxlaoy.com",
-};
+import { I18N } from './assets/js/i18n.js?v=29';
+import { initPurchase } from './assets/js/purchase.js?v=29';
 
 const params = new URLSearchParams(window.location.search);
 const isScreenshot = params.get("screenshot") === "1";
@@ -776,150 +768,17 @@ if (copyShaBtn) {
   });
 }
 
-// Android Pro Creem one-time checkout, #buy/#redeem deep link, order recovery, and WeChat APK UA guard
-const buyCnBtn = document.getElementById("buy-cn-btn");
-const buyGlobalBtn = document.getElementById("buy-global-btn");
-const buyLookupTipBtn = document.getElementById("buy-lookup-tip-btn");
-const buyInlineNote = document.getElementById("buy-inline-note");
-const orderLookupPanel = document.getElementById("order-lookup-panel");
-const orderLookupForm = document.getElementById("order-lookup-form");
-const orderLookupInput = document.getElementById("order-lookup-input");
-const orderLookupSubmit = document.getElementById("order-lookup-submit");
-const orderLookupResult = document.getElementById("order-lookup-result");
-const purchaseCard = document.getElementById("android-pro-purchase-card");
 const downloadDialog = document.getElementById("download-modal");
 
-function showPurchaseNote(mode) {
-  if (!buyInlineNote) return;
-  const isZh = currentLang === "zh-CN" || currentLang === "zh-TW";
-  const subject = encodeURIComponent("[FLASH MEMO Pro] Android Lifetime License Request");
-  const channelName = mode === "cn"
-    ? (isZh ? "中国大陆（Creem · 支付宝 CNY ¥28）" : "China Mainland (Creem Alipay CNY ¥28)")
-    : "Global (Creem · Card / Apple Pay / Google Pay USD $11.99)";
-  buyInlineNote.innerHTML = isZh
-    ? `<strong>${channelName} 收银台连接中：</strong>Creem 商品结账页审核完成后填入即可直跳。如需提前购买早鸟授权，请联系 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> 或 <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>。`
-    : `<strong>${channelName} Checkout Setup Pending:</strong> Client-side activation, 14-day reverse trial, and refund/terms policies are ready while the Creem checkout link is finalized. For early-bird license requests, contact <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}">${PURCHASE_CONFIG.supportEmail}</a> or <a href="https://t.me/foxlaoytool" target="_blank" rel="noopener">Telegram @foxlaoytool</a>.`;
-  buyInlineNote.dataset.mode = mode;
-  buyInlineNote.hidden = false;
-}
-
-function handleCheckoutClick(mode) {
-  const url = mode === "cn"
-    ? (PURCHASE_CONFIG.creemCnUrl || PURCHASE_CONFIG.creemGlobalUrl)
-    : (PURCHASE_CONFIG.creemGlobalUrl || PURCHASE_CONFIG.creemCnUrl);
-  if (url && /^https:\/\//i.test(url)) {
-    window.open(url, "_blank", "noopener");
-    return;
-  }
-  showPurchaseNote(mode);
-}
-
-if (buyCnBtn) buyCnBtn.addEventListener("click", () => handleCheckoutClick("cn"));
-if (buyGlobalBtn) buyGlobalBtn.addEventListener("click", () => handleCheckoutClick("global"));
-if (buyLookupTipBtn && orderLookupPanel) {
-  buyLookupTipBtn.addEventListener("click", () => {
-    orderLookupPanel.hidden = !orderLookupPanel.hidden;
-    if (!orderLookupPanel.hidden && orderLookupInput) {
-      requestAnimationFrame(() => orderLookupInput.focus());
-    }
-  });
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-if (orderLookupForm && orderLookupInput && orderLookupResult) {
-  orderLookupForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const dict = I18N[currentLang] || I18N["zh-CN"];
-    const query = orderLookupInput.value.trim();
-    const isZh = currentLang === "zh-CN" || currentLang === "zh-TW";
-    const looksEmail = query.includes("@");
-    if (query.length < 5 || (looksEmail && !query.includes("."))) {
-      orderLookupResult.textContent = isZh
-        ? "请输入完整的 Creem 订单号（如 ord_...）或下单邮箱。"
-        : "Please enter a valid Creem order ID or checkout email.";
-      orderLookupResult.hidden = false;
-      return;
-    }
-
-    if (orderLookupSubmit) orderLookupSubmit.disabled = true;
-    orderLookupResult.textContent = isZh ? "正在向授权服务查询订单与激活码…" : "Looking up order & license key…";
-    orderLookupResult.hidden = false;
-
-    try {
-      const payload = {
-        app_id: "liusheng",
-        channel: "web_lookup",
-        ...(looksEmail ? { email: query.toLowerCase() } : { order_id: query, out_trade_no: query }),
-      };
-      const resp = await fetch(PURCHASE_CONFIG.redeemApiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await resp.json().catch(() => null);
-      const rawCode = data && (data.raw_code || data.code || data.license_code);
-      if (!resp.ok || !rawCode) {
-        const msg = (data && (data.error || data.message)) || `HTTP ${resp.status}`;
-        throw new Error(msg);
-      }
-      const activateHttps = `${PURCHASE_CONFIG.activateLinkBase}?code=${encodeURIComponent(rawCode)}`;
-      const activateScheme = `flashmemo://activate?code=${encodeURIComponent(rawCode)}`;
-      orderLookupResult.innerHTML = `
-        <div>${escapeHtml(isZh ? "已找回您的 18 位永久激活码：" : "Recovered your Pro license key:")}</div>
-        <div class="order-lookup-codebar">
-          <code>${escapeHtml(rawCode)}</code>
-          <button type="button" class="copy-sha-btn" id="lookup-copy-code-btn">${escapeHtml(dict.lookupCopyBtn)}</button>
-          <a class="action-btn action-btn--accent" href="${escapeHtml(activateHttps)}">${escapeHtml(dict.lookupOpenAppBtn)}</a>
-          <a href="${escapeHtml(activateScheme)}">${escapeHtml(isZh ? "备用直呼协议" : "Direct scheme")}</a>
-        </div>
-      `;
-      const copyCodeBtn = document.getElementById("lookup-copy-code-btn");
-      if (copyCodeBtn) {
-        copyCodeBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(rawCode);
-            copyCodeBtn.textContent = dict.lookupCopiedBtn;
-          } catch {
-            copyCodeBtn.textContent = rawCode;
-          }
-        });
-      }
-    } catch (err) {
-      const subject = encodeURIComponent("[FLASH MEMO Pro] License Key Recovery");
-      const body = encodeURIComponent(`Order ID / Checkout Email: ${query}\nNote: Unable to auto-recover online (${err && err.message ? err.message : "offline"}).`);
-      orderLookupResult.innerHTML = isZh
-        ? `暂未自动匹配到该订单（若订单刚刚完成请等待 1 分钟重试，或确认订单号/下单邮箱拼写）。也可点此 <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}&body=${body}">发邮件至 ${PURCHASE_CONFIG.supportEmail}</a> 人工秒查补发。`
-        : `No matching license returned yet (${escapeHtml(err && err.message ? err.message : "service unavailable")}). Please wait 1 minute if you just paid, double-check your Creem order ID / email, or <a href="mailto:${PURCHASE_CONFIG.supportEmail}?subject=${subject}&body=${body}">email ${PURCHASE_CONFIG.supportEmail}</a> for instant manual recovery.`;
-    } finally {
-      if (orderLookupSubmit) orderLookupSubmit.disabled = false;
-    }
-  });
-}
-
-function openBuyFromLocation() {
-  if (isScreenshot || !downloadDialog || typeof downloadDialog.showModal !== "function") return;
-  const hash = (window.location.hash || "").toLowerCase();
-  const modalParam = (params.get("modal") || "").toLowerCase();
-  const isRedeemTarget = hash === "#redeem" || hash === "#recover" || modalParam === "redeem";
-  if (hash === "#buy" || hash === "#download" || isRedeemTarget || modalParam === "buy" || modalParam === "download") {
-    if (!downloadDialog.open) downloadDialog.showModal();
-    if (isRedeemTarget && orderLookupPanel) {
-      orderLookupPanel.hidden = false;
-    }
-    if ((hash === "#buy" || isRedeemTarget || modalParam === "buy") && purchaseCard) {
-      requestAnimationFrame(() => purchaseCard.scrollIntoView({ behavior: "smooth", block: "center" }));
-    }
+function openDownloadFromLocation() {
+  if (isScreenshot || downloadDialog.open) return;
+  if (window.location.hash.toLowerCase() === "#download" ||
+      (params.get("modal") || "").toLowerCase() === "download") {
+    downloadDialog.showModal();
   }
 }
 
-window.addEventListener("hashchange", openBuyFromLocation);
+window.addEventListener("hashchange", openDownloadFromLocation);
 
 const wechatOverlay = document.getElementById("wechat-apk-overlay");
 const wechatCopyBtn = document.getElementById("wechat-copy-url");
@@ -1050,6 +909,7 @@ function tick(now) {
 
 async function init() {
   applyLanguage(currentLang);
+  if (!isScreenshot) initPurchase(() => I18N[currentLang]);
   measureLayout();
   syncLatestReleaseFromManifest();
 
@@ -1092,7 +952,7 @@ async function init() {
   warmChapterWindow(1);
   lastFrameTs = performance.now();
   requestAnimationFrame(tick);
-  openBuyFromLocation();
+  openDownloadFromLocation();
 }
 
 init();
