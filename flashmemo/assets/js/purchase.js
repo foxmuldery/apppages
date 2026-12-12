@@ -1,8 +1,17 @@
+const creemCheckoutUrl = "https://www.creem.io/product/prod_63ZDBmUkABnQARvK53ngKm";
+const PROMO_CODE = /^[A-Za-z0-9_-]{2,40}$/;
 const REDEEM_URL = "https://license.foxlaoy.com/api/v1/redeem";
 const CHECKOUT_ID = /^ch_[A-Za-z0-9_-]{6,77}$/;
 
+function resolvePromoCode() {
+  const params = new URLSearchParams(window.location.search);
+  return [params.get("discount_code"), params.get("promo")]
+    .find((code) => code !== null && PROMO_CODE.test(code));
+}
+
 export function initPurchase(getCopy) {
   const dialog = document.getElementById("purchase-modal");
+  const checkout = document.getElementById("purchase-checkout");
   const details = document.getElementById("purchase-redeem");
   const form = document.getElementById("purchase-redeem-form");
   const order = document.getElementById("purchase-order");
@@ -13,6 +22,16 @@ export function initPurchase(getCopy) {
   const code = document.getElementById("purchase-code");
   const copy = document.getElementById("purchase-copy");
   let currentRequest;
+
+  function updateCheckoutUrl() {
+    const url = new URL(creemCheckoutUrl);
+    const discountCode = resolvePromoCode();
+    if (discountCode) url.searchParams.set("discount_code", discountCode);
+    checkout.href = url.href;
+  }
+
+  updateCheckoutUrl();
+  checkout.addEventListener("click", updateCheckoutUrl);
 
   const showStatus = (key) => {
     status.textContent = key ? getCopy()[key] : "";

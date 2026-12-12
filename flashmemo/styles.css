@@ -942,8 +942,9 @@ a {
 
 .cover-buy-link { background: var(--ink-dark); color: var(--ink-light); }
 .purchase-dialog { width: min(44rem, 92vw); }
-.purchase-options .action-btn { justify-content: center; margin-top: auto; }
-.purchase-price { font: 600 1.35rem var(--font-mono); color: var(--ink-light); }
+.purchase-options { display: grid; grid-template-columns: 1fr; margin-top: 1.15rem; }
+.purchase-options .action-btn { min-height: 48px; padding: 0.65rem 0.8rem; flex-wrap: wrap; }
+.purchase-price { font-family: var(--font-mono); white-space: nowrap; }
 .purchase-note { margin-top: 0.75rem; }
 .purchase-redeem { margin-top: 1rem; }
 .purchase-redeem .contact-form { margin-top: 0.8rem; }
@@ -1090,8 +1091,6 @@ a {
 
   .dialog-inner { max-height: 88dvh; }
   .dl-grid, .tier-grid, .field-row { grid-template-columns: 1fr; }
-  .purchase-options { gap: 0.55rem; }
-  .purchase-options .dl-card { padding: 0.75rem 0.85rem; }
   .field-group input, .field-group select, .field-group textarea { font-size: 16px; }
 }
 
