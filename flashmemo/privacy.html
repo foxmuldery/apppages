@@ -222,7 +222,7 @@
         <li><strong>录音、转写、图片与笔记 100% 留存本机：</strong>在未主动开启个人云同步的默认状态下，你的原始语音录音、端侧离线语音识别转写文本、配图、分类标签、自定义颜色、提醒记录及卡片内容均 100% 保存在你的设备本地应用沙盒中，不会向任何外部服务器上传。</li>
         <li><strong>纯端侧离线语音转写：</strong>SenseVoice 离线语音识别模型完全运行在你的设备本地，断网状态下亦可正常录音与转写，绝不会向开发者或第三方云端语音接口发送你的音频。</li>
         <li><strong>整机隐私锁与单条私密锁脱敏：</strong>开启整机应用锁或单条私密锁后，解锁校验仅通过设备本地安全机制（Face ID / Touch ID / 指纹或设备锁屏密码）在端侧完成；已加锁笔记的正文会自动从系统桌面小组件、Apple Watch、分享扩展预览与系统日历 / 提醒通知中脱敏隐藏，防止锁屏或扩展面泄露私密内容。</li>
-        <li><strong>本地加密备份与导出：</strong>当你主动导出本地加密 ZIP 备份包、高清卡片或调用系统分享时，文件仅写入你指定的本地目录 / 已授权相册，或交由操作系统原生分享面板处理。</li>
+        <li>离线 ZIP 是未加密的明文文件，可能含私密闪记、录音和照片。应用先写入本机临时目录，再通过系统分享面板交给你选择的目标。请妥善保管副本。</li>
       </ul>
 
       <h2><span class="tier-badge">TIER 02</span>2. 用户主动开启的个人云同步（WebDAV 通用协议 / Apple iCloud Drive）</h2>
@@ -242,14 +242,14 @@
       <h2>4. 应用内购买（Pro）与必要网络请求说明</h2>
       <p class="channel-note">不同分发渠道的版本在 Pro 解锁与联网方面有差异，对照如下：</p>
       <div class="channel-wrap"><table class="channel-table"><thead><tr><th>分发渠道</th><th>Pro 解锁方式</th><th>付款处理</th><th>激活与更新</th></tr></thead><tbody><tr><td>Apple App Store / TestFlight<br>（iOS、iPadOS、macOS、watchOS）</td><td>Apple 应用内购买（StoreKit），无需激活码</td><td>Apple</td><td>无需激活，不连接开发者授权服务；通过 App Store / TestFlight 更新</td></tr><tr><td>Google Play（Android）</td><td>Google Play 结算，无需激活码</td><td>Google</td><td>无需激活，不连接开发者授权服务；通过 Google Play 更新</td></tr><tr><td>官网 Android 官方安装包（APK）</td><td>18 位激活码或离线凭证</td><td>Creem 处理官网付款</td><td>需要激活（见下文）；检查更新读取 <code>version.json</code>；轻量包首次启动下载语音模型</td></tr></tbody></table></div>
-      <p class="channel-note">所有版本共同适用第 1–3 节、第 5–6 节的数据边界，且均不收集或上报诊断与崩溃数据。</p>
+      <p class="channel-note">以下说明区分诊断、授权与更新。</p>
       <ul>
         <li><strong>应用内购买与 Pro 解锁（按分发渠道区分）：</strong>通过 Apple App Store / TestFlight 分发的版本使用 Apple 应用内购买（StoreKit），通过 Google Play 分发的版本使用 Google Play 结算系统；付款与账单验证完全由 Apple 或 Google 处理，开发者不会获取、经手或存储你的银行卡号或支付账户凭据。从官网下载的 Android 官方安装包<strong>不使用商店结算</strong>，改用下方的激活码或离线凭证解锁。</li>
         <li><strong>官网订单与领码：</strong> Creem 处理官网 Android 版的付款。付款后，授权服务会收到订单标识、商品与订单状态，以及下单邮箱，用于发放、查找激活码和处理订单。官网领码使用付款回跳标识，或你填写的订单号与下单邮箱。开发者不经手银行卡号或支付账户凭据。</li>
-        <li><strong>激活码激活（仅官网 Android 官方安装包）：</strong>你在「设置 → Pro」输入 18 位激活码时，应用会向开发者的授权服务（<code>license.foxlaoy.com</code>）提交该激活码以及用于设备绑定与防滥用的设备标识，换取授权证书；该请求不包含任何录音、转写文本、笔记或个人身份信息。使用离线凭证解锁时在本机校验，无需联网。除此次激活请求外，应用不会定期或在后台向开发者上报使用统计、活跃度等数据；Apple 与 Google Play 版本不会连接该授权服务。</li>
+        <li><strong>激活码激活（仅官网 Android 官方安装包）：</strong>你在「设置 → Pro」输入 18 位激活码时，应用会向开发者的授权服务（<code>license.foxlaoy.com</code>）提交该激活码以及用于设备绑定与防滥用的设备标识，换取授权证书；该请求不包含任何录音、转写文本、笔记或个人身份信息。使用离线凭证解锁时在本机校验，无需联网。官网直装版在启动后可能按日发送设备指纹哈希、系统平台、版本、授权状态及方案，免费用户也适用。授权接近到期时可自动续期。提供自动试用的版本会在首次保存后向授权服务提交设备指纹组成项、哈希和设备名称以申领试用。商店版本不使用这项直装授权服务。</li>
         <li><strong>商店分发版更新机制：</strong>通过 Apple App Store、TestFlight 或 Google Play 分发的版本仅遵循对应官方商店的更新渠道；iOS 正式分发版不启用运行期代码热推送。</li>
         <li><strong>Android 官网安装包更新与模型校验（仅官网独立安装包）：</strong>从官网下载的 Android 官方独立安装包在检查更新时会请求公开版本清单（<code>flashmemo.foxlaoy.com/version.json</code>）以获取版本号与 SHA-256 校验码；未预置模型的轻量包在首次启动或修复模型时会从公开镜像下载并校验 SenseVoice 离线模型，下载完成后全部语音识别均在端侧离线运行。上述请求不包含任何录音、转写文本、笔记或个人身份信息。</li>
-        <li><strong>诊断与崩溃数据（不收集）：</strong>应用不收集、不自动上传也不通过应用内通道向开发者服务器发送任何诊断、崩溃或遥测数据。如需自行排查问题，你可在「关于 → 导出运行日志」中将脱敏后的本地运行日志通过操作系统原生分享面板自行保存或转发，是否分享及发送给谁完全由你决定。</li>
+        <li>手动上报或主动开启自动上报后，应用可发送模块计数、结构化事件、启动次数、设备型号、GPU 标签、应用与系统版本。自动上报默认关闭。内容不含录音、笔记正文或自由文本。手动分享日志另由你选择接收方。</li>
       </ul>
 
       <h2>5. 设备权限使用说明</h2>
@@ -308,7 +308,7 @@
               <li><strong>錄音、轉寫、圖片與筆記 100% 留存本機：</strong>在未主動開啟雲端同步的預設狀態下，您的原始語音錄音、裝置端離線語音辨識轉寫文字、配圖、分類標籤、自訂顏色、提醒紀錄及卡片內容均 100% 儲存在裝置本機 App 沙盒中，不會上傳至任何外部伺服器。</li>
               <li><strong>純本機離線語音轉寫：</strong>SenseVoice 語音轉文字模型完全運行於您的裝置本機，斷網狀態下亦可正常錄音與轉寫，絕不會向開發者或第三方雲端語音介面傳送您的音訊。</li>
               <li><strong>整機隱私鎖與單筆私密鎖去識別遮蔽：</strong>開啟整機應用鎖或單筆私密鎖後，解鎖驗證僅透過裝置本機安全機制（Face ID / Touch ID / 指紋或裝置密碼）於本機完成；已加鎖筆記的正文會自動自系統桌面小工具、Apple Watch、分享擴充預覽與系統行事曆／提醒通知中遮蔽隱藏，避免在鎖定畫面或擴充介面外洩私密內容。</li>
-              <li><strong>本機加密備份與匯出：</strong>當您主動匯出本機加密 ZIP 備份檔、高解析卡片或呼叫系統分享功能時，檔案僅寫入您指定的本機目錄／授權相簿，或交由作業系統原生分享面板處理。</li>
+        <li>離線 ZIP 為未加密的明文檔案，可能包含私密筆記、錄音和照片。應用程式先將檔案寫入暫存目錄，再交給您選擇的分享目標。請妥善保管副本。</li>
             </ul>
 
             <h2><span class="tier-badge">TIER 02</span>2. 使用者主動開啟的個人雲端同步（WebDAV 通用協定 / Apple iCloud Drive）</h2>
@@ -328,14 +328,14 @@
             <h2>4. 應用程式內購買（Pro）與必要網路請求說明</h2>
       <p class="channel-note">不同發行管道的版本在 Pro 解鎖與連線方面有差異，對照如下：</p>
       <div class="channel-wrap"><table class="channel-table"><thead><tr><th>發行管道</th><th>Pro 解鎖方式</th><th>付款處理</th><th>啟用與更新</th></tr></thead><tbody><tr><td>Apple App Store / TestFlight<br>（iOS、iPadOS、macOS、watchOS）</td><td>Apple 應用程式內購買（StoreKit），無須啟用碼</td><td>Apple</td><td>無須啟用，不連線開發者授權服務；透過 App Store / TestFlight 更新</td></tr><tr><td>Google Play（Android）</td><td>Google Play 結帳，無須啟用碼</td><td>Google</td><td>無須啟用，不連線開發者授權服務；透過 Google Play 更新</td></tr><tr><td>官網 Android 官方安裝包（APK）</td><td>18 位啟用碼或離線憑證</td><td>Creem 處理官網付款</td><td>需要啟用（見下文）；檢查更新讀取 <code>version.json</code>；輕量包首次啟動下載語音模型</td></tr></tbody></table></div>
-      <p class="channel-note">所有版本共同適用第 1–3 節、第 5–6 節的資料邊界，且皆不蒐集或回報診斷與當機資料。</p>
+      <p class="channel-note">以下分別說明診斷、授權與更新。</p>
             <ul>
               <li><strong>應用程式內購買與 Pro 解鎖（依發行管道區分）：</strong>透過 Apple App Store / TestFlight 發行的版本使用 Apple 應用程式內購買（StoreKit），透過 Google Play 發行的版本使用 Google Play 結帳系統；付款與帳單驗證完全由 Apple 或 Google 處理，開發者不會取得、經手或儲存您的信用卡號或支付帳戶憑證。從官網下載的 Android 官方安裝包<strong>不使用商店結帳</strong>，改以下方的啟用碼或離線憑證解鎖。</li>
               <li><strong>官網訂單與領碼：</strong> Creem 處理官網 Android 版的付款。付款後，授權服務會收到訂單識別資訊、商品與訂單狀態，以及購買時的電子郵件，用於提供或找回啟用碼及處理訂單。官網領碼使用付款返回識別資訊，或您填寫的訂單編號與購買時的電子郵件。開發者不經手信用卡號或付款帳戶憑證。</li>
-              <li><strong>啟用碼啟用（僅官網 Android 官方安裝包）：</strong>您在「設定 → Pro」輸入 18 位啟用碼時，應用程式會向開發者的授權服務（<code>license.foxlaoy.com</code>）送出該啟用碼以及用於裝置綁定與防濫用的裝置識別資訊，以換取授權憑證；該請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。使用離線憑證解鎖時於本機驗證，毋須連線。除此次啟用請求外，應用程式不會定期或在背景向開發者回報使用統計、活躍度等資料；Apple 與 Google Play 版本不會連線至該授權服務。</li>
+              <li><strong>啟用碼啟用（僅官網 Android 官方安裝包）：</strong>您在「設定 → Pro」輸入 18 位啟用碼時，應用程式會向開發者的授權服務（<code>license.foxlaoy.com</code>）送出該啟用碼以及用於裝置綁定與防濫用的裝置識別資訊，以換取授權憑證；該請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。使用離線憑證解鎖時於本機驗證，毋須連線。官網直裝版啟動後可能每日傳送裝置指紋雜湊、平台、版本、授權狀態與方案，免費使用者亦適用。授權即將到期時可能自動續期。提供自動試用的版本在首次儲存後會提交裝置指紋組成項、雜湊及裝置名稱以申領試用。商店版本不使用此授權服務。</li>
               <li><strong>商店分發版更新機制：</strong>透過 Apple App Store、TestFlight 或 Google Play 分發的版本僅遵循對應官方商店的更新管道；iOS 正式分發版不啟用執行期程式碼熱推送。</li>
               <li><strong>Android 官網安裝包更新與模型校驗（僅官網獨立安裝包）：</strong>從官網下載的 Android 官方獨立安裝包在檢查更新時會請求公開版本清單（<code>flashmemo.foxlaoy.com/version.json</code>）以取得版本號與 SHA-256 校驗碼；未預載模型的輕量包在首次啟動或修復模型時會從公開鏡像下載並校驗 SenseVoice 離線模型，下載完成後所有語音辨識皆於裝置端離線執行。上述請求不包含任何錄音、轉寫文字、筆記或個人身分資訊。</li>
-              <li><strong>診斷與當機資料（不蒐集）：</strong>應用程式不蒐集、不自動上傳，亦不透過應用程式內管道向開發者伺服器傳送任何診斷、當機或遙測資料。如需自行排查問題，您可在「關於」頁面匯出去識別化後的本機執行日誌，並透過作業系統原生分享面板自行儲存或轉寄，是否分享及傳送對象完全由您決定。</li>
+        <li>手動回報或啟用自動回報後，可能傳送模組計數、結構化事件、啟動次數、裝置型號、GPU 標籤、應用程式與系統版本。自動回報預設關閉。內容不含錄音、筆記正文或自由文字。分享日誌時由您選擇收件者。</li>
             </ul>
 
             <h2>5. 裝置權限使用說明</h2>
@@ -381,7 +381,7 @@
               <li><strong>100% on-device recordings, transcripts, photos, and notes:</strong> By default, with cloud sync turned off, your voice recordings, SenseVoice on-device transcripts, attached photos, categories, custom colors, reminders, and card contents stay strictly inside your device’s local app sandbox and are never sent to external servers.</li>
               <li><strong>Fully offline transcription:</strong> The SenseVoice speech-to-text model runs entirely on your device. Capture and transcription work offline without transmitting audio to the developer or any third-party cloud speech API.</li>
               <li><strong>App Lock &amp; per-note Privacy Lock redaction:</strong> When you enable App Lock or lock individual notes, authentication is verified locally through your device’s OS security framework (Face ID, Touch ID, fingerprint, or device passcode). Locked note bodies are automatically redacted from iOS Widgets, Apple Watch, Share Extension previews, and system Calendar/Reminder notifications.</li>
-              <li><strong>Local encrypted backups &amp; system export:</strong> Optional local encrypted ZIP backups and high-resolution card exports are written only to your chosen local location or authorized photo library, or passed directly to the operating system’s native share sheet.</li>
+        <li>Offline ZIP files are unencrypted and may include private notes, audio and photos. A temporary local copy is created before sharing. Keep exported copies private.</li>
             </ul>
 
             <h2><span class="tier-badge">TIER 02</span>2. User-Enabled Personal Cloud Sync (Standard WebDAV / iCloud Drive)</h2>
@@ -401,14 +401,14 @@
             <h2>4. In-App Purchases (Pro) &amp; Essential Network Requests</h2>
       <p class="channel-note">Builds from different distribution channels differ in how Pro is unlocked and what they connect to:</p>
       <div class="channel-wrap"><table class="channel-table"><thead><tr><th>Distribution channel</th><th>Pro unlock</th><th>Payment handled by</th><th>Activation &amp; updates</th></tr></thead><tbody><tr><td>Apple App Store / TestFlight<br>(iOS, iPadOS, macOS, watchOS)</td><td>Apple in-app purchase (StoreKit); no license key needed</td><td>Apple</td><td>No activation needed and no connection to the developer’s license service; updates via App Store / TestFlight</td></tr><tr><td>Google Play (Android)</td><td>Google Play Billing; no license key needed</td><td>Google</td><td>No activation needed and no connection to the developer’s license service; updates via Google Play</td></tr><tr><td>Official Android package from this website (APK)</td><td>18-character license key or offline voucher</td><td>Creem handles website payments</td><td>Activation required (see below); update checks read <code>version.json</code>; the lite package downloads the speech model on first launch</td></tr></tbody></table></div>
-      <p class="channel-note">Sections 1–3 and 5–6 apply to every build, and no build collects or reports diagnostic or crash data.</p>
+      <p class="channel-note">Diagnostics, licensing and update behavior vary by channel.</p>
             <ul>
               <li><strong>In-app purchases &amp; Pro unlock (by distribution channel):</strong> Builds from the Apple App Store / TestFlight use Apple in-app purchase (StoreKit); builds from Google Play use Google Play Billing. Payment and billing verification are handled entirely by Apple or Google, and the developer never receives, processes, or stores your payment card details or billing credentials. The official Android package downloaded from this website <strong>does not use store billing</strong>; it unlocks Pro with a license key or offline voucher (see below).</li>
               <li><strong>Website orders and license keys:</strong> Creem handles payment for the direct-download Android edition. After payment, our license service receives order identifiers, product and order status, and the purchase email to issue or recover keys and handle orders. To retrieve a key on the website, we use the checkout reference from your return link or the order ID and purchase email you enter. The developer does not handle card numbers or payment account credentials.</li>
-              <li><strong>License-key activation (website Android package only):</strong> When you enter an 18-character license key under Settings → Pro, the app sends that key together with a device identifier used for device binding and abuse prevention to the developer’s license service (<code>license.foxlaoy.com</code>) in exchange for a license certificate. The request contains no audio, transcripts, notes, or personal identity information. Offline vouchers are verified on your device and need no network connection. Apart from this activation request, the app does not periodically or silently report usage statistics or activity to the developer, and the Apple and Google Play builds never connect to this license service.</li>
+              <li><strong>License-key activation (website Android package only):</strong> When you enter an 18-character license key under Settings → Pro, the app sends that key together with a device identifier used for device binding and abuse prevention to the developer’s license service (<code>license.foxlaoy.com</code>) in exchange for a license certificate. The request contains no audio, transcripts, notes, or personal identity information. Offline vouchers are verified on your device and need no network connection. Website Android builds may send a daily device fingerprint hash, platform, app version, license status and plan, including for free users. A license may renew in the background. Builds with automatic trials submit device fingerprint components, hash and device name after the first save. Store builds do not use this license service.</li>
               <li><strong>Official store updates:</strong> Builds distributed via Apple App Store, TestFlight, or Google Play rely solely on official store updates; iOS store/TestFlight builds do not perform runtime code push.</li>
               <li><strong>Android website package update checks &amp; model verification (website package only):</strong> The official standalone Android package downloaded from this website fetches the public release manifest (<code>flashmemo.foxlaoy.com/version.json</code>) to verify build numbers and SHA-256 checksums. Lite packages without bundled weights download and verify the SenseVoice offline model from a public mirror on first launch or repair; afterward, all transcription runs strictly offline. These requests contain no audio, transcripts, notes, or personal identifiers.</li>
-              <li><strong>Diagnostics &amp; crash data (not collected):</strong> The app does not collect, automatically upload, or transmit any diagnostic, crash, or telemetry data to developer servers. If you choose to troubleshoot an issue, you can use “About → Export Runtime Logs” to generate a redacted local log file and hand it to your operating system’s native share sheet—whether to share it and with whom is entirely under your control.</li>
+        <li>Manual diagnostics and optional automatic reports can include module counts, structured events, launch count, device model, GPU label, app version and OS version. Automatic reporting is off by default. Reports exclude audio, note bodies and free text. You choose who receives manually shared logs.</li>
             </ul>
 
             <h2>5. Device Permissions</h2>
@@ -454,7 +454,7 @@
               <li><strong>録音・文字起こし・画像・メモは 100% 端末内に保存：</strong>個人クラウド同期を有効にしていない既定の状態では、元の音声録音、端末内の音声認識による文字起こし、添付画像、分類タグ、カスタムカラー、リマインダー、カードの内容のすべてが、お使いの端末のアプリ専用領域（サンドボックス）にのみ保存され、外部サーバーへは送信されません。</li>
               <li><strong>完全オフラインの文字起こし：</strong>SenseVoice 音声認識モデルはお使いの端末上だけで動作します。ネットワークに接続していなくても録音と文字起こしができ、音声が開発者やサードパーティのクラウド音声 API へ送られることはありません。</li>
               <li><strong>アプリロックとメモ単位のプライバシーロック（本文の非表示）：</strong>アプリ全体のロックまたはメモ単位のロックを有効にすると、認証は端末の OS のセキュリティ機能（Face ID / Touch ID / 指紋認証 / 端末のパスコード）だけで端末内で行われます。ロックされたメモの本文は、ホーム画面ウィジェット、Apple Watch、共有拡張のプレビュー、システムのカレンダー／リマインダー通知から自動的に隠されます。</li>
-              <li><strong>ローカルの暗号化バックアップとエクスポート：</strong>暗号化 ZIP バックアップや高解像度カードを書き出す場合、またはシステムの共有機能を呼び出す場合、ファイルはユーザーが指定した端末内のフォルダ／許可したフォトライブラリに保存されるか、OS 標準の共有シートに渡されるだけです。</li>
+        <li>オフライン ZIP は暗号化されず、非公開メモ、録音、写真が含まれる場合があります。共有前に端末内の一時ファイルを作成します。保存先にご注意ください。</li>
             </ul>
 
             <h2><span class="tier-badge">TIER 02</span>2. ユーザーが有効にする個人クラウド同期（標準 WebDAV / Apple iCloud Drive）</h2>
@@ -474,14 +474,14 @@
             <h2>4. アプリ内課金（Pro）と必要なネットワーク通信</h2>
       <p class="channel-note">配布経路によって、Pro の解除方法と通信先が異なります。</p>
       <div class="channel-wrap"><table class="channel-table"><thead><tr><th>配布経路</th><th>Pro の解除方法</th><th>支払いの処理</th><th>認証と更新</th></tr></thead><tbody><tr><td>Apple App Store / TestFlight<br>（iOS、iPadOS、macOS、watchOS）</td><td>Apple のアプリ内課金（StoreKit）。アクティベーションコードは不要</td><td>Apple</td><td>認証不要で、開発者のライセンスサービスにも接続しません。App Store / TestFlight 経由で更新</td></tr><tr><td>Google Play（Android）</td><td>Google Play 課金。アクティベーションコードは不要</td><td>Google</td><td>認証不要で、開発者のライセンスサービスにも接続しません。Google Play 経由で更新</td></tr><tr><td>公式サイトの Android 公式パッケージ（APK）</td><td>18 桁のアクティベーションコードまたはオフライン用バウチャー</td><td>公式サイトでの決済は Creem が処理</td><td>認証が必要（下記参照）。更新確認で <code>version.json</code> を取得。軽量版は初回起動時に音声モデルをダウンロード</td></tr></tbody></table></div>
-      <p class="channel-note">セクション 1〜3 および 5〜6 のデータ境界はすべてのビルドに共通であり、いずれのビルドでも診断データやクラッシュデータを収集・送信しません。</p>
+      <p class="channel-note">診断、ライセンス、更新の仕組みは配布経路によって異なります。</p>
             <ul>
               <li><strong>アプリ内課金と Pro の解除（配布経路ごと）：</strong>Apple App Store / TestFlight 版は Apple のアプリ内課金（StoreKit）、Google Play 版は Google Play 課金システムを使用します。支払いと請求の検証はすべて Apple または Google が行い、開発者がカード番号や決済アカウントの認証情報を取得・処理・保存することはありません。公式サイトからダウンロードする Android 公式パッケージは<strong>ストア課金を使用せず</strong>、下記のアクティベーションコードまたはオフライン用バウチャーで解除します。</li>
               <li><strong>公式サイトでの注文とライセンスキーの取得：</strong> 公式サイト配布の Android 版の決済は Creem が処理します。決済後、ライセンスサービスは、注文の識別情報、商品と注文の状態、購入時のメールアドレスを受け取り、キーの発行・再表示と注文対応に使用します。公式サイトでキーを取得する際は、決済後の戻り先リンクに含まれる識別情報、または入力された注文番号と購入時のメールアドレスを使用します。開発者はカード番号や決済アカウントの認証情報を取り扱いません。</li>
-            <li><strong>アクティベーションコードの認証（公式サイトの Android 公式パッケージのみ）：</strong>「設定 → Pro」で 18 桁のアクティベーションコードを入力すると、アプリは開発者のライセンスサービス（<code>license.foxlaoy.com</code>）に、そのコードと、端末の紐付けおよび不正利用防止のための端末識別子を送信し、ライセンス証明書を受け取ります。この通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。オフライン用バウチャーでの解除は端末内で検証され、ネットワーク接続は不要です。この認証通信を除き、アプリが利用統計やアクティビティを定期的に、またはバックグラウンドで開発者へ送信することはなく、Apple 版と Google Play 版がこのライセンスサービスに接続することもありません。</li>
+            <li><strong>アクティベーションコードの認証（公式サイトの Android 公式パッケージのみ）：</strong>「設定 → Pro」で 18 桁のアクティベーションコードを入力すると、アプリは開発者のライセンスサービス（<code>license.foxlaoy.com</code>）に、そのコードと、端末の紐付けおよび不正利用防止のための端末識別子を送信し、ライセンス証明書を受け取ります。この通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。オフライン用バウチャーでの解除は端末内で検証され、ネットワーク接続は不要です。公式サイト版は無料利用時も含め、起動後に端末識別ハッシュ、プラットフォーム、バージョン、認証状態とプランを日ごとに送信する場合があります。期限前に自動更新することがあります。自動試用版では初回保存後、端末識別情報の構成要素、ハッシュ、端末名を送信します。ストア版はこのサービスを使用しません。</li>
               <li><strong>ストア配信版のアップデート：</strong>Apple App Store、TestFlight、Google Play で配信されるバージョンは、各公式ストアの更新経路のみに従います。iOS のストア配信版では、実行時にコードを遠隔で差し替えるホットパッチ（ホットプッシュ）は行いません。</li>
               <li><strong>Android 公式サイト版パッケージの更新確認とモデル検証（公式サイト版のみ）：</strong>公式サイトからダウンロードした Android 公式パッケージは、更新確認時に公開バージョン一覧（<code>flashmemo.foxlaoy.com/version.json</code>）を取得し、バージョン番号と SHA-256 チェックサムを確認します。モデルを同梱しない軽量パッケージは、初回起動時またはモデル修復時に公開ミラーから SenseVoice オフラインモデルをダウンロードして検証し、ダウンロード完了後はすべての音声認識が端末内でオフライン実行されます。これらの通信に、録音、文字起こし、メモ、個人を特定する情報は含まれません。</li>
-              <li><strong>診断データおよびクラッシュデータ（収集しません）：</strong>アプリは診断データ、クラッシュデータ、テレメトリを一切収集せず、自動送信もアプリ内から開発者のサーバーへ送信することも行いません。不具合の調査のために必要な場合は、「About → Export Runtime Logs」から本文を除いたローカルの実行ログを書き出し、OS 標準の共有シート経由でユーザー自身が保存・共有するかどうかを完全に選択できます。</li>
+        <li>手動または任意の自動診断で、モジュール別件数、構造化イベント、起動回数、機種、GPU、アプリと OS のバージョンを送信することがあります。自動送信は初期設定でオフです。録音、メモ本文、自由記述は含みません。共有ログの送信先はご自身で選択します。</li>
             </ul>
 
             <h2>5. 端末の権限について</h2>
@@ -527,7 +527,7 @@
               <li><strong>녹음·전사·이미지·메모를 100% 기기 안에 보관:</strong> 개인 클라우드 동기화를 켜지 않은 기본 상태에서는 원본 음성 녹음, 기기 내 음성 인식 전사 텍스트, 첨부 이미지, 분류 태그, 사용자 지정 색상, 알림 기록, 카드 내용이 모두 기기의 앱 샌드박스에만 저장되며 외부 서버로 전송되지 않습니다.</li>
               <li><strong>완전 오프라인 음성 전사:</strong> SenseVoice 음성 인식 모델은 기기에서만 실행됩니다. 인터넷에 연결되지 않아도 녹음과 전사가 가능하며, 음성이 개발자나 제3자 클라우드 음성 API로 전송되지 않습니다.</li>
               <li><strong>앱 잠금 및 메모별 개인정보 잠금(본문 가림):</strong> 앱 전체 잠금 또는 메모별 잠금을 켜면 인증은 기기 OS의 보안 기능(Face ID / Touch ID / 지문 / 기기 암호)만으로 기기 안에서 처리됩니다. 잠금 메모의 본문은 홈 화면 위젯, Apple Watch, 공유 확장 미리보기, 시스템 캘린더/미리 알림 알림에서 자동으로 가려집니다.</li>
-              <li><strong>로컬 암호화 백업 및 내보내기:</strong> 암호화 ZIP 백업, 고해상도 카드를 내보내거나 시스템 공유 기능을 호출하면, 파일은 사용자가 지정한 기기 내 폴더/허용한 사진 보관함에 저장되거나 OS 기본 공유 시트로만 전달됩니다.</li>
+        <li>오프라인 ZIP은 암호화되지 않으며 비공개 메모, 녹음과 사진이 포함될 수 있습니다. 공유 전 기기에 임시 파일이 생성됩니다. 사본을 안전하게 보관하세요.</li>
             </ul>
 
             <h2><span class="tier-badge">TIER 02</span>2. 사용자가 직접 켜는 개인 클라우드 동기화(표준 WebDAV / Apple iCloud Drive)</h2>
@@ -547,14 +547,14 @@
             <h2>4. 앱 내 구매(Pro) 및 필수 네트워크 요청</h2>
       <p class="channel-note">배포 경로에 따라 Pro 잠금 해제 방식과 통신 대상이 다릅니다.</p>
       <div class="channel-wrap"><table class="channel-table"><thead><tr><th>배포 경로</th><th>Pro 잠금 해제</th><th>결제 처리</th><th>활성화 및 업데이트</th></tr></thead><tbody><tr><td>Apple App Store / TestFlight<br>(iOS, iPadOS, macOS, watchOS)</td><td>Apple 앱 내 구매(StoreKit), 활성화 코드 불필요</td><td>Apple</td><td>활성화가 필요 없고 개발자 라이선스 서비스에도 연결하지 않습니다. App Store / TestFlight로 업데이트</td></tr><tr><td>Google Play(Android)</td><td>Google Play 결제, 활성화 코드 불필요</td><td>Google</td><td>활성화가 필요 없고 개발자 라이선스 서비스에도 연결하지 않습니다. Google Play로 업데이트</td></tr><tr><td>공식 웹사이트의 Android 공식 패키지(APK)</td><td>18자리 활성화 코드 또는 오프라인 바우처</td><td>공식 웹사이트 결제는 Creem에서 처리</td><td>활성화 필요(아래 참조). 업데이트 확인 시 <code>version.json</code> 조회. 경량 패키지는 첫 실행 때 음성 모델 다운로드</td></tr></tbody></table></div>
-      <p class="channel-note">섹션 1~3, 5~6의 데이터 경계는 모든 빌드에 공통 적용되며, 어떤 빌드에서도 진단 데이터나 충돌 데이터를 수집하거나 전송하지 않습니다.</p>
+      <p class="channel-note">진단, 라이선스 및 업데이트 방식은 배포 경로에 따라 다릅니다.</p>
             <ul>
               <li><strong>앱 내 구매 및 Pro 잠금 해제(배포 경로별):</strong> Apple App Store / TestFlight 빌드는 Apple 앱 내 구매(StoreKit)를, Google Play 빌드는 Google Play 결제 시스템을 사용합니다. 결제와 청구 검증은 전적으로 Apple 또는 Google이 처리하며, 개발자는 카드 번호나 결제 계정 정보를 받거나 처리하거나 저장하지 않습니다. 공식 웹사이트에서 내려받는 Android 공식 패키지는 <strong>스토어 결제를 사용하지 않으며</strong>, 아래의 활성화 코드 또는 오프라인 바우처로 잠금을 해제합니다.</li>
               <li><strong>공식 웹사이트 주문 및 활성화 코드 발급:</strong> 공식 웹사이트에서 받은 Android 버전의 결제는 Creem에서 처리합니다. 결제 후 라이선스 서비스는 주문 식별 정보, 상품 및 주문 상태, 구매 이메일을 받아 코드 발급·조회 및 주문 처리에 사용합니다. 웹사이트에서 코드를 받을 때는 결제 후 돌아오는 링크의 식별 정보 또는 직접 입력한 주문 번호와 구매 이메일을 사용합니다. 개발자는 카드 번호나 결제 계정 인증 정보를 처리하지 않습니다.</li>
-            <li><strong>활성화 코드 인증(웹사이트 Android 공식 패키지에 한함):</strong> “설정 → Pro”에서 18자리 활성화 코드를 입력하면 앱이 개발자의 라이선스 서비스(<code>license.foxlaoy.com</code>)에 해당 코드와 기기 연결 및 오남용 방지를 위한 기기 식별자를 전송해 라이선스 인증서를 받습니다. 이 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다. 오프라인 바우처로 잠금을 해제할 때는 기기 안에서 검증하며 네트워크 연결이 필요 없습니다. 이 활성화 요청을 제외하고 앱은 사용 통계나 활동 정보를 정기적으로 또는 백그라운드에서 개발자에게 전송하지 않으며, Apple 및 Google Play 빌드는 이 라이선스 서비스에 연결하지 않습니다.</li>
+            <li><strong>활성화 코드 인증(웹사이트 Android 공식 패키지에 한함):</strong> “설정 → Pro”에서 18자리 활성화 코드를 입력하면 앱이 개발자의 라이선스 서비스(<code>license.foxlaoy.com</code>)에 해당 코드와 기기 연결 및 오남용 방지를 위한 기기 식별자를 전송해 라이선스 인증서를 받습니다. 이 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다. 오프라인 바우처로 잠금을 해제할 때는 기기 안에서 검증하며 네트워크 연결이 필요 없습니다. 웹사이트 설치판은 무료 사용자도 실행 후 기기 지문 해시, 플랫폼, 버전, 인증 상태 및 요금제를 하루 단위로 전송할 수 있습니다. 만료 전에 자동 갱신될 수 있습니다. 자동 체험판에서는 첫 저장 후 기기 지문 구성 요소, 해시 및 기기 이름을 전송합니다. 스토어 버전은 이 서비스를 이용하지 않습니다.</li>
               <li><strong>스토어 배포판 업데이트:</strong> Apple App Store, TestFlight, Google Play로 배포되는 버전은 각 공식 스토어의 업데이트 경로만 따릅니다. iOS 스토어 배포판은 실행 중에 코드를 원격으로 교체하는 핫 패치(핫푸시)를 사용하지 않습니다.</li>
               <li><strong>Android 웹사이트 패키지 업데이트 확인 및 모델 검증(웹사이트 패키지에 한함):</strong> 공식 웹사이트에서 내려받은 Android 공식 독립 패키지는 업데이트를 확인할 때 공개 버전 목록(<code>flashmemo.foxlaoy.com/version.json</code>)을 요청해 버전 번호와 SHA-256 체크섬을 확인합니다. 모델이 포함되지 않은 경량 패키지는 첫 실행 또는 모델 복구 시 공개 미러에서 SenseVoice 오프라인 모델을 내려받아 검증하며, 다운로드 후의 모든 음성 인식은 기기 안에서 오프라인으로 실행됩니다. 이러한 요청에는 녹음, 전사 텍스트, 메모, 개인 식별 정보가 포함되지 않습니다.</li>
-              <li><strong>진단 및 충돌 데이터(수집하지 않음):</strong> 앱은 어떠한 진단, 충돌 또는 텔레메트리 데이터도 수집하지 않으며, 자동으로 업로드하거나 앱 내 경로로 개발자 서버에 전송하지 않습니다. 문제 해결이 필요한 경우 “About → Export Runtime Logs”에서 민감 정보가 제거된 로컬 실행 로그를 내보내 OS 기본 공유 시트를 통해 사용자가 직접 저장하거나 전달할지 여부를 전적으로 결정할 수 있습니다.</li>
+        <li>수동 보고 또는 선택적 자동 보고 시 모듈별 횟수, 구조화 이벤트, 실행 횟수, 기기 모델, GPU, 앱 및 OS 버전이 전송될 수 있습니다. 자동 보고는 기본적으로 꺼져 있습니다. 녹음, 메모 본문과 자유 입력 텍스트는 제외됩니다. 로그 공유 대상은 직접 선택합니다.</li>
             </ul>
 
             <h2>5. 기기 권한 사용 안내</h2>
