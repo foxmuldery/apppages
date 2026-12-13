@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4161,
+  "buildNumber": 4162,
   "channel": "internal",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4161/app-release.apk",
-  "sha256": "4a5d88dce95f5a7222f41bb6975157346a3e658c25a862ac54b2f29a3648fc9b",
-  "size": 208598176,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4161/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4161/app-ota-lite.apk",
-  "liteSha256": "11648dc78ad915dda197c1839a62360fd329b3afc4afd8efdf598e0d915e44c5",
-  "liteSize": 48429160,
-  "publishedAt": "2026-12-13T09:46:22+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4162/app-release.apk",
+  "sha256": "3fe89572eac6e791083a0a7d164ffda92aa275dad892deae61046b3eee319490",
+  "size": 208603828,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4162/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4162/app-ota-lite.apk",
+  "liteSha256": "606bf6b57ee11da7ad63c993aa821a4ff6228e95e9039dbdede3c585d853e2c1",
+  "liteSize": 48434924,
+  "publishedAt": "2026-12-13T15:40:59+08:00",
   "forceUpdate": false,
-  "releaseNotes": "修复首页按下录音后，起始声音可能丢失的问题。"
+  "releaseNotes": "Craft 1 & 3 机主内测。深色录音面板改用枪灰色机身与暖色电平，悬浮语音胶囊适配左右停靠，紧凑宽度下计时文字完整显示。"
 }
