@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>养了 20 盆以上兰花怎么建档案：摆脱手机 Excel 与晒花隐私泄露的离线方案 · Foxlaoy Labs</title>
+  <meta name="description" content="手里几十上百盆国兰、蝴蝶兰、卡特兰或兜兰，相册照片和订单对不上号、晒花又怕暴露入手价和阳台 GPS 定位？整理进阶兰友一株一档离线兰谱与脱敏晒花方案。">
+  <meta name="keywords" content="兰花记录App,养兰档案管理,兰花收藏软件,兰花脱敏晒花去定位,国兰洋兰复花对比,我的兰园,My Orchid Archive">
+  <link rel="canonical" href="https://apps.foxlaoy.com/guides/offline-orchid-collection-archive.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="养了 20 盆以上兰花怎么建档案：摆脱手机 Excel 与晒花隐私泄露的离线方案">
+  <meta property="og:description" content="手里几十上百盆国兰、蝴蝶兰、卡特兰或兜兰，相册照片和订单对不上号、晒花又怕暴露入手价和阳台 GPS 定位？整理进阶兰友一株一档离线兰谱与脱敏晒花方案。">
+  <meta property="og:url" content="https://apps.foxlaoy.com/guides/offline-orchid-collection-archive.html">
+  <style>
+:root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+.wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.brand i{font-style:normal;color:var(--blue)}
+.nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
+.nav-links a{text-decoration:none;color:var(--ink)}
+.nav-links a:hover{color:var(--blue)}
+.crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--blue)}
+article{padding:6px 0 42px}
+.kicker{font:650 .74rem var(--mono);color:var(--blue);letter-spacing:.14em;margin:0 0 8px}
+h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 14px;font-weight:850}
+.lead{font-size:1.03rem;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--rule)}
+h2{font-size:1.28rem;margin:30px 0 10px;letter-spacing:-.02em;font-weight:800}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:20px}
+li{margin:0 0 8px}
+.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:22px 0;box-shadow:3px 4px 0 rgba(36,37,31,.08)}
+.fact-box h3{margin:0 0 10px;font-size:1.02rem;font-weight:800}
+.fact-table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--ivory);border:1px solid #8a7f68;font-size:.92rem}
+.fact-table th,.fact-table td{padding:10px 12px;border-bottom:1px solid #d8ceb8;text-align:left;vertical-align:top}
+.fact-table th{font-weight:750;background:#ede4cf;width:28%}
+.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:20px 22px;margin:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.cta-card h3{margin:0 0 6px;font-size:1.08rem}
+.cta-card p{margin:0;font-size:.9rem;color:var(--muted)}
+.cta-btn{display:inline-block;padding:10px 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.cta-btn:hover{opacity:.9}
+.faq-item{padding:14px 0;border-top:1px dashed #b9ae95}
+.faq-item h3{margin:0 0 6px;font-size:1rem;font-weight:780}
+.faq-item p{margin:0;color:var(--muted);font-size:.94rem}
+.related{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
+.related h3{font:650 .76rem var(--mono);color:var(--muted);letter-spacing:.1em;margin:0 0 10px}
+.related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
+.related li a:hover{border-color:var(--blue);color:var(--blue)}
+.foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "养了 20 盆以上兰花怎么建档案：摆脱手机 Excel 与晒花隐私泄露的离线方案",
+      "description": "手里几十上百盆国兰、蝴蝶兰、卡特兰或兜兰，相册照片和订单对不上号、晒花又怕暴露入手价和阳台 GPS 定位？整理进阶兰友一株一档离线兰谱与脱敏晒花方案。",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "zh-CN",
+      "mainEntityOfPage": "https://apps.foxlaoy.com/guides/offline-orchid-collection-archive.html",
+      "author": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs（老袁）",
+        "url": "https://apps.foxlaoy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "现在去 App Store 能直接搜到「我的兰园」下载吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "目前 v1.1.0 正在内部 TestFlight 做最后的大档案真机测试，尚未正式公开上架 App Store。可以先访问在线主页查看实机功能预览，正式过审上架后会第一时间同步。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能拍一张花朵照片直接识别兰花品种或看叶诊病吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能，我们明确不做 AI 拍花认品种或拍照诊病。兰科杂交与芽变品种繁多，单凭花照硬猜极易误导。应用仅对花牌、订单截图、接龙文本和 PDF 装箱单做本机离线文字提取与词库辅助匹配，定名权归藏家本人。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持安卓手机吗？花友发来的兰花档案怎么看？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "原生 App 仅支持 iPhone（无安卓开发计划）。但如果朋友发给你网页「标本通行卡」链接（pass.html），安卓手机和电脑浏览器都可以免安装直接打开查看 3D 兰株档案或打印标本页。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
+    <nav class="nav-links" aria-label="站点导航">
+      <a href="https://apps.foxlaoy.com/">全部工具</a>
+      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
+      <a href="https://apps.foxlaoy.com/about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>我的兰园：私人兰花典藏档案（My Orchid Archive）</span>
+    </nav>
+    <article>
+      <p class="kicker">My Orchid Archive · 私人兰花典藏指南</p>
+      <h1>养了 20 盆以上兰花怎么建档案：摆脱手机 Excel 与晒花隐私泄露的离线方案</h1>
+      <p class="lead">养兰超过十几二十盆之后，手机相册很快就会堆满几千张分不清谁是谁的花照。用表格软件在手机上贴图和更新换盆施药非常折腾；而市面上很多泛园艺订阅 App 主打“AI 拍照识花”和死板浇水闹钟，既认不准细分的国兰铭品与洋兰交品，又要求连年交高价订阅费。</p>
+      <h2>进阶兰友管档最常踩的 3 个现实坑</h2>
+<p>1. 同品种多盆与盲盒无牌兰混成一团：同一品种收了不同苗源的几盆，或者买了还没开花的无牌兰（NOID），如果只按品种名建文件夹，根本没法区分每一株的来源、春化表现和跨年复花变化。</p>
+<p>2. 订单截图散落且价格混算：在直播间、微信接龙、苗圃装箱单买完花，满减和运费混在一起，过半年就忘了单盆实付价，去兰展或大棚弱网现场买苗时也没法秒查自己是不是已经买过同款。</p>
+<p>3. 晒花时不小心泄露隐私：直接发原图或截订单给花友看，很容易把入手底价、卖家渠道甚至照片 EXIF 里的阳台 GPS 定位一并带出去。</p><h2>一株一档、零云端上传的离线标本馆思路</h2>
+<p>「我的兰园：私人兰花典藏档案（My Orchid Archive）」是一套专为 10 到 500 盆以上进阶兰花藏家设计的纯离线 iPhone 标本馆。底层按唯一园号隔离每一株兰花，支持国兰（瓣型、叶艺、老/母/新/芽苗数）与洋兰（杂交双亲、个体名、假鳞茎/叶展、高芽）双轨专业字段。</p>
+<p>日常入园不靠瞎猜花照，而是用端侧离线文字识别（OCR）直接读取塑料花牌、网购订单截图、微信接龙文本或海外苗圃 PDF 装箱单；跨年复花时支持 50% 居中对齐叠图滑块直观对比历年开品。所有对外导出的赏兰名帖、素底标本卡与单株移交档案，底层默认 100% 物理剥离购入价、卖家、订单号及照片 EXIF GPS 定位。所有示例与档案仅面向合法人工培植与兰场繁育兰株。</p>
+      <h2>核心事实与适用边界一览</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>核心定位</th><td>我的兰园：私人兰花典藏档案（My Orchid Archive），纯本地离线 iPhone 标本馆，不做 AI 拍花识品种、不做机械浇水闹钟、不碰活体买卖撮合</td></tr>
+<tr><th>离线建档与词库</th><td>本机离线订单/花牌/PDF 装箱单 OCR 识字；参考英国邱园 RBG Kew WCVP（CC BY 4.0）内置 51 属、479 原生种、406 经典杂交群与 693 条中英日俗称词库</td></tr>
+<tr><th>复花与脱敏分享</th><td>跨年开品 50% 叠图对照、45 天花期逐日跟拍；默认剥离价格/卖家/GPS 的赏兰名帖；免装 App 浏览器直开的 3D 网页标本通行卡与 .orchidpass 移交包</td></tr>
+<tr><th>隐私与备份</th><td>100% 本地 SQLite 离线存储，零账号、零追踪 SDK；当前 v1.1.0 暂未开启多设备 iCloud 自动同步，通过全量 JSON + 原图备份包与 CSV 迁移防丢</td></tr>
+<tr><th>当前支持平台</th><td>仅原生 iPhone（iOS 17.0+，已支持全球 24 种语言），当前处于内部 TestFlight 测试阶段、尚未正式上架 App Store；无安卓/Windows/Mac/原生 iPad 客户端计划</td></tr>
+<tr><th>定价真相</th><td>免费版不限时长、零广告、100% 开放全套功能，唯一限制是在册上限 20 株；超额可在 App Store 内选国区 ¥58/年 或 ¥128 永久买断（美区 $19.99/年 或 $49.99 买断），即使到期已录档案永不锁死</td></tr>
+        </tbody>
+      </table>
+      <div class="cta-card">
+        <div>
+          <h3>我的兰园：私人兰花典藏档案（My Orchid Archive）</h3>
+          <p>纯原生 iPhone（iOS 17+）离线兰花标本馆，v1.1.0 当前处于内部 TestFlight 测试阶段，尚未正式上架 App Store；网页端标本通行卡支持任意手机与电脑免装打开。</p>
+        </div>
+        <a class="cta-btn" href="https://foxmuldery.github.io/apppages/orchid/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=orchid_archive" target="_blank" rel="noopener">查看我的兰园在线预览 ↗</a>
+      </div>
+      <h2>常见疑问诚实解答</h2>
+      <div class="faq-item"><h3>现在去 App Store 能直接搜到「我的兰园」下载吗？</h3><p>目前 v1.1.0 正在内部 TestFlight 做最后的大档案真机测试，尚未正式公开上架 App Store。可以先访问在线主页查看实机功能预览，正式过审上架后会第一时间同步。</p></div>
+<div class="faq-item"><h3>能拍一张花朵照片直接识别兰花品种或看叶诊病吗？</h3><p>不能，我们明确不做 AI 拍花认品种或拍照诊病。兰科杂交与芽变品种繁多，单凭花照硬猜极易误导。应用仅对花牌、订单截图、接龙文本和 PDF 装箱单做本机离线文字提取与词库辅助匹配，定名权归藏家本人。</p></div>
+<div class="faq-item"><h3>支持安卓手机吗？花友发来的兰花档案怎么看？</h3><p>原生 App 仅支持 iPhone（无安卓开发计划）。但如果朋友发给你网页「标本通行卡」链接（pass.html），安卓手机和电脑浏览器都可以免安装直接打开查看 3D 兰株档案或打印标本页。</p></div>
+      <section class="related" aria-label="更多本地离线工具指南">
+        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
+        <ul>
+          <li><a href="offline-voice-notes-webdav.html">留声闪记：离线语音笔记（FLASH MEMO）：不联网、不订阅的离线语音笔记怎么选 →</a></li>
+<li><a href="bw-film-camera-no-oversharpening.html">Ag47：黑白胶片相机（Ag47 Film）：手机拍黑白为什么总发灰有锐化白边 →</a></li>
+<li><a href="offline-screenplay-editor-markdown.html">兔狲轻写 — 原生离线剧本编辑器（TusunWriter）：不传云端、免手改场号的免费离线剧本编辑器 →</a></li>
+<li><a href="scanned-exam-pdf-to-word-wps.html">高人题库 · 本地离线试卷切题与组卷工作站：扫描版旧试卷转 Word 公式乱码怎么办 →</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <span>FOXLAOY LABS · 老袁的本地优先独立工具集</span>
+    <span>更新于 2026-12-13 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+  </footer>
+</body>
+</html>

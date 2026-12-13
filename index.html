@@ -76,7 +76,107 @@ dialog figure{border:1px solid color-mix(in srgb,var(--tone) 29%,transparent);ba
 @media(max-width:640px){.catalog{gap:11px 10px}.front{padding:7px 7px 0}.unseal{margin-inline:-7px;padding-inline:10px}.quick{margin-inline:7px}.card article{border-radius:8px}.card article::before{inset:3px}.eyebrow .edition-no{padding-left:3px}dialog{padding:11px 12px 15px}#detail{padding:9px 12px 12px}.back-stamp{right:9px;top:55px}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.card article:hover{transform:none}}
 
-</style></head><body>
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://apps.foxlaoy.com/#org",
+      "name": "Foxlaoy Labs（老袁 / 老y）",
+      "url": "https://apps.foxlaoy.com/",
+      "sameAs": [
+        "https://x.com/fox_laoy",
+        "https://letter.foxlaoy.com/",
+        "https://t.me/foxlaoytool"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://apps.foxlaoy.com/#website",
+      "name": "Foxlaoy Labs — 老袁的自制工具集",
+      "url": "https://apps.foxlaoy.com/",
+      "publisher": {
+        "@id": "https://apps.foxlaoy.com/#org"
+      },
+      "description": "Foxlaoy Labs（老袁）独立开发的本地优先离线软件与创意小工具合集，涵盖高人题库、Ag47：黑白胶片相机、我的兰园、留声闪记与兔狲轻写。"
+    },
+    {
+      "@type": "ItemList",
+      "name": "Foxlaoy Labs 核心独立产品",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "高人题库 · 本地离线试卷切题与组卷工作站",
+            "alternateName": "Gaoren Tiku (Exam Workbench)",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Windows 10, Windows 11, macOS (Apple Silicon)",
+            "url": "https://gaoren.foxlaoy.com/",
+            "description": "断网把扫描PDF与旧卷切成个人私有题库，一键导出WPS可双击修改原生公式的双版Word试卷与答题卡，支持14天全功能免费试用。"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Ag47：黑白胶片相机",
+            "alternateName": "Ag47 Film",
+            "applicationCategory": "PhotographyApplication",
+            "operatingSystem": "iOS 17.0+, Android 8.0+",
+            "url": "https://ag47.foxlaoy.com/",
+            "description": "告别手机算法灰泥感，基于81波段连续光谱物理引擎的纯本地离线黑白银盐相机与机械暗房，零账号零订阅，一次性买断。"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "我的兰园：私人兰花典藏档案",
+            "alternateName": "My Orchid Archive",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "iOS 17.0+",
+            "url": "https://foxmuldery.github.io/apppages/orchid/",
+            "description": "纯本地离线iPhone兰花标本馆，支持订单与花牌端侧识字建档、跨年复花叠图对照、默认剥离价格与GPS的脱敏晒花卡及单株移交。"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "留声闪记：离线语音笔记",
+            "alternateName": "FLASH MEMO — Offline Voice Notes",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Android 7.0+, iOS, iPadOS, watchOS",
+            "url": "https://apps.foxlaoy.com/flashmemo/",
+            "description": "不联网免登录，1秒录下闪念并在本机完成中英粤日韩5语离线转文字，支持自配WebDAV或iCloud Drive同步与永久免费本地.zip导出。"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "兔狲轻写 — 原生离线剧本编辑器",
+            "alternateName": "TusunWriter — Offline Screenplay Editor",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "macOS 13.0+, iOS 16.0+, iPadOS 16.0+",
+            "url": "https://writer.bianjuziyuan.com/",
+            "description": "永久免费、纯本地标准.md明文离线剧本编辑器，支持好莱坞居中与国产剧宋体双版式无损瞬切、自动顺延场次号与端侧离线语音写戏。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head><body>
 <header class="mast wrap"><a class="brand" href="./">FOXLAOY <i>LABS</i></a><a class="mast-about" href="./about.html">关于</a></header>
 <main class="wrap"><div class="intro"><div><span class="rubric">THE GIFT SHOP · VOL. 01</span><h1>小工具</h1><p>拍照、写戏、教学、记事。点开一张，看看里面是什么。</p></div></div>
 <div class="tools"><div class="filters" role="group" aria-label="按用途筛选">
@@ -156,7 +256,7 @@ dialog figure{border:1px solid color-mix(in srgb,var(--tone) 29%,transparent);ba
  </button><a class="quick" href="https://apps.foxlaoy.com/catbreak/" aria-label="直接打开CatBreak">打开工具 <span aria-hidden="true">↗</span></a></article>
  </li>
 </ul><p class="empty" role="status" hidden>没找到相符的礼物卡。</p>
-</main><footer class="foot wrap"><span>FOXLAOY LABS · 老袁的工具集</span><a href="https://t.me/foxlaoytool">更新频道 ↗</a></footer>
+</main><footer class="foot wrap"><span>FOXLAOY LABS · 老袁的工具集</span><span><a href="/guides/" style="margin-right:16px">实操指南</a><a href="https://foxmuldery.github.io/apppages/orchid/" target="_blank" rel="noopener" style="margin-right:16px">我的兰园预览</a><a href="https://t.me/foxlaoytool">更新频道 ↗</a></span></footer>
 <dialog aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="翻回正面" autofocus>×</button></form><div id="detail"></div></dialog>
 <template id="back-memo">
  <p class="detail-serial"><span>卡片背面</span> No. 04 · VOICE NOTES</p><span class="back-stamp" aria-hidden="true">FOX<br>LABS</span>

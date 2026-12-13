@@ -42,13 +42,24 @@
     {
       "source": "/tusun-independent-tools/:path*",
       "destination": "https://apppages.pages.dev/tusun-independent-tools/:path*"
+    },
+    {
+      "source": "/guides",
+      "destination": "/guides/index.html"
+    },
+    {
+      "source": "/guides/",
+      "destination": "/guides/index.html"
     }
   ],
   "headers": [
     {
       "source": "/flashmemo/(version.*\\.json)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=60" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, s-maxage=60"
+        }
       ]
     }
   ]

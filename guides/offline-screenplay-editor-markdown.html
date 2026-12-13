@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>不传云端、免手改场号的免费离线剧本编辑器：纯文本 Markdown 双版式写戏方案 · Foxlaoy Labs</title>
+  <meta name="description" content="写影视剧或短剧剧本，不想被云端锁稿或昂贵海外订阅绑架，又烦国产剧宋体与好莱坞居中版式来回重排？介绍永久免费纯原生离线剧本编辑器「兔狲轻写」的 .md 语法与离线语音写戏工作流。">
+  <meta name="keywords" content="免费剧本编辑器,离线写剧本软件,Mac剧本软件,国产剧剧本格式,好莱坞剧本格式,Markdown剧本,兔狲轻写,TusunWriter">
+  <link rel="canonical" href="https://apps.foxlaoy.com/guides/offline-screenplay-editor-markdown.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="不传云端、免手改场号的免费离线剧本编辑器：纯文本 Markdown 双版式写戏方案">
+  <meta property="og:description" content="写影视剧或短剧剧本，不想被云端锁稿或昂贵海外订阅绑架，又烦国产剧宋体与好莱坞居中版式来回重排？介绍永久免费纯原生离线剧本编辑器「兔狲轻写」的 .md 语法与离线语音写戏工作流。">
+  <meta property="og:url" content="https://apps.foxlaoy.com/guides/offline-screenplay-editor-markdown.html">
+  <style>
+:root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+.wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.brand i{font-style:normal;color:var(--blue)}
+.nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
+.nav-links a{text-decoration:none;color:var(--ink)}
+.nav-links a:hover{color:var(--blue)}
+.crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--blue)}
+article{padding:6px 0 42px}
+.kicker{font:650 .74rem var(--mono);color:var(--blue);letter-spacing:.14em;margin:0 0 8px}
+h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 14px;font-weight:850}
+.lead{font-size:1.03rem;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--rule)}
+h2{font-size:1.28rem;margin:30px 0 10px;letter-spacing:-.02em;font-weight:800}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:20px}
+li{margin:0 0 8px}
+.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:22px 0;box-shadow:3px 4px 0 rgba(36,37,31,.08)}
+.fact-box h3{margin:0 0 10px;font-size:1.02rem;font-weight:800}
+.fact-table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--ivory);border:1px solid #8a7f68;font-size:.92rem}
+.fact-table th,.fact-table td{padding:10px 12px;border-bottom:1px solid #d8ceb8;text-align:left;vertical-align:top}
+.fact-table th{font-weight:750;background:#ede4cf;width:28%}
+.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:20px 22px;margin:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.cta-card h3{margin:0 0 6px;font-size:1.08rem}
+.cta-card p{margin:0;font-size:.9rem;color:var(--muted)}
+.cta-btn{display:inline-block;padding:10px 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.cta-btn:hover{opacity:.9}
+.faq-item{padding:14px 0;border-top:1px dashed #b9ae95}
+.faq-item h3{margin:0 0 6px;font-size:1rem;font-weight:780}
+.faq-item p{margin:0;color:var(--muted);font-size:.94rem}
+.related{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
+.related h3{font:650 .76rem var(--mono);color:var(--muted);letter-spacing:.1em;margin:0 0 10px}
+.related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
+.related li a:hover{border-color:var(--blue);color:var(--blue)}
+.foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "不传云端、免手改场号的免费离线剧本编辑器：纯文本 Markdown 双版式写戏方案",
+      "description": "写影视剧或短剧剧本，不想被云端锁稿或昂贵海外订阅绑架，又烦国产剧宋体与好莱坞居中版式来回重排？介绍永久免费纯原生离线剧本编辑器「兔狲轻写」的 .md 语法与离线语音写戏工作流。",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "zh-CN",
+      "mainEntityOfPage": "https://apps.foxlaoy.com/guides/offline-screenplay-editor-markdown.html",
+      "author": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs（老袁）",
+        "url": "https://apps.foxlaoy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "真的永久免费吗？以后会不会导出加水印或限制场次数？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "全功能永久免费，0 元下载，没有广告、内购、试用天数或字数场次限制，导出的 PDF 和 Word（.docx）也 100% 无水印。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持 Windows 或安卓吗？能多人云端实时协同吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "目前正式支持 macOS 13.0+ 和 iPhone / iPad（iOS 16+）；Android 正在做上架前适配暂未上线；Windows 暂不支持（但 .md 底稿在 Windows 上可用任何文本编辑器直接打开）。软件不设账号和云端服务器，不支持多人在线实时协同。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能直接导入 Word (.docx) 或 Final Draft (.fdx) 剧本吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "导出支持无水印 .docx、PDF 和 Markdown；日常打开与导入目前仅面向 .md 和纯文本，暂不支持直接解析导入 .docx 或 .fdx 专有格式。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
+    <nav class="nav-links" aria-label="站点导航">
+      <a href="https://apps.foxlaoy.com/">全部工具</a>
+      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
+      <a href="https://apps.foxlaoy.com/about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>兔狲轻写 — 原生离线剧本编辑器（TusunWriter）</span>
+    </nav>
+    <article>
+      <p class="kicker">TusunWriter · 离线剧本写作指南</p>
+      <h1>不传云端、免手改场号的免费离线剧本编辑器：纯文本 Markdown 双版式写戏方案</h1>
+      <p class="lead">未立项的原创剧本底稿对保密性要求极高，很多编剧不放心把整部戏放进必须联网登录的在线文档里。更头疼的是排版：投电影节创投常用好莱坞居中版式，交给国内制片统筹和责编批注又需要国产剧宋体版式加 .docx，每次增删一场戏还要从头手改几十个场次号。</p>
+      <h2>为什么用标准 .md 明文写剧本最安心</h2>
+<p>很多传统专业编剧软件采用私有二进制格式，换一台电脑或停止续费后，连打开自己写过的旧稿都变得麻烦。把底稿保存为标准的纯文本 Markdown（.md），哪怕离开专用软件，在 Windows、Mac、VS Code、Obsidian 或系统记事本里随时都能无损打开修改，彻底消除格式锁死焦虑。</p>
+<p>「兔狲轻写」只用 6 个极轻的纯文本前缀符号驱动工业级剧本渲染：!（场景）、+（动作）、@（人物）、#（台词）、¥（括号舞台提示）、//（编剧内部批注）。写大纲和人物小传时，一键切回纯净笔记模式即可。</p><h2>同一份底稿，好莱坞居中 ⇄ 国产剧宋体一键瞬切</h2>
+<p>在不改动原文任何一个字符的前提下，按快捷键即可在好莱坞标准居中版式与国产剧标准宋体版式（自动生成每场人物清单、左槽 △ 动作三角号与同行角色悬挂缩进）之间无损切换。</p>
+<p>正文双侧显示场次号，点选修改任意场号会自动向后顺延重排；写短剧或散步念台词时，还提供强制端侧纯离线的 8 槽位语音写戏（场景、动作 + A–F 六位预设角色），断网直接口述归位排版，导出正式 PDF 或 Word（.docx）时自动剔除 // 内部备注且 100% 无水印。</p>
+      <h2>核心事实与适用边界一览</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>核心定位</th><td>兔狲轻写（TusunWriter），100% 纯 Swift 原生离线剧本编辑器；零生成式 AI 代笔、不做按页数折算银幕时长</td></tr>
+<tr><th>存储与语法</th><td>标准 .md 纯文本本地存储，6 符号轻量语法，VS Code / Obsidian / 记事本均可无损读写</td></tr>
+<tr><th>版式与导出</th><td>好莱坞居中 ⇄ 国产剧宋体无损瞬切；自动顺延场次号；一键导出无水印 PDF / Word (.docx) / Markdown（导入面向 .md/纯文本，暂不支持直接导入 .docx/.fdx）</td></tr>
+<tr><th>离线语音写戏</th><td>调用系统端侧纯离线语音引擎（移除云端回退，飞行模式可用），8 槽位按场景/动作/预设角色自动归位</td></tr>
+<tr><th>当前支持平台</th><td>macOS 13.0+ 官网直下（Apple Silicon 与 Intel 通用，约 4.6 MB）；iOS / iPadOS 16+ 已过审待放行（TestFlight 公测可用）；Android 筹备中暂未上线；无 Windows/Linux/Web 版</td></tr>
+<tr><th>定价与隐私</th><td>¥0 / $0 全功能永久免费，零广告、零内购、零账号、零云端上传；跨苹果设备通过个人 iCloud 云盘目录或 AirDrop 传 .md 接力</td></tr>
+        </tbody>
+      </table>
+      <div class="cta-card">
+        <div>
+          <h3>兔狲轻写 — 原生离线剧本编辑器（TusunWriter）</h3>
+          <p>macOS 13.0+ 官方公证版（仅 4.6 MB）已免费上线；iOS / iPadOS 16+ 正式版已过审即将放行（TestFlight 公测可用）；全功能 ¥0 永久免费、导出零水印。</p>
+        </div>
+        <a class="cta-btn" href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=screenplay_editor" target="_blank" rel="noopener">前往兔狲轻写官网免费下载 ↗</a>
+      </div>
+      <h2>常见疑问诚实解答</h2>
+      <div class="faq-item"><h3>真的永久免费吗？以后会不会导出加水印或限制场次数？</h3><p>全功能永久免费，0 元下载，没有广告、内购、试用天数或字数场次限制，导出的 PDF 和 Word（.docx）也 100% 无水印。</p></div>
+<div class="faq-item"><h3>支持 Windows 或安卓吗？能多人云端实时协同吗？</h3><p>目前正式支持 macOS 13.0+ 和 iPhone / iPad（iOS 16+）；Android 正在做上架前适配暂未上线；Windows 暂不支持（但 .md 底稿在 Windows 上可用任何文本编辑器直接打开）。软件不设账号和云端服务器，不支持多人在线实时协同。</p></div>
+<div class="faq-item"><h3>能直接导入 Word (.docx) 或 Final Draft (.fdx) 剧本吗？</h3><p>导出支持无水印 .docx、PDF 和 Markdown；日常打开与导入目前仅面向 .md 和纯文本，暂不支持直接解析导入 .docx 或 .fdx 专有格式。</p></div>
+      <section class="related" aria-label="更多本地离线工具指南">
+        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
+        <ul>
+          <li><a href="offline-voice-notes-webdav.html">留声闪记：离线语音笔记（FLASH MEMO）：不联网、不订阅的离线语音笔记怎么选 →</a></li>
+<li><a href="bw-film-camera-no-oversharpening.html">Ag47：黑白胶片相机（Ag47 Film）：手机拍黑白为什么总发灰有锐化白边 →</a></li>
+<li><a href="offline-orchid-collection-archive.html">我的兰园：私人兰花典藏档案（My Orchid Archive）：养了 20 盆以上兰花怎么建档案 →</a></li>
+<li><a href="scanned-exam-pdf-to-word-wps.html">高人题库 · 本地离线试卷切题与组卷工作站：扫描版旧试卷转 Word 公式乱码怎么办 →</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <span>FOXLAOY LABS · 老袁的本地优先独立工具集</span>
+    <span>更新于 2026-12-13 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+  </footer>
+</body>
+</html>

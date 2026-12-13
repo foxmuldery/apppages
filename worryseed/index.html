@@ -1137,7 +1137,84 @@
           margin-top: 8px;
         }
       }
+    
+      .fox-cross-promo {
+        padding: 40px 0 8px;
+      }
+      .fox-cross-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 24px;
+        border-radius: 16px;
+        border: 1px solid rgba(130, 168, 107, 0.28);
+        background: rgba(23, 37, 31, 0.05);
+      }
+      .fox-cross-kicker {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--forest-700);
+        margin: 0 0 4px;
+      }
+      .fox-cross-title {
+        font-family: var(--serif);
+        font-size: 18px;
+        margin: 0 0 4px;
+        color: var(--ink);
+      }
+      .fox-cross-desc {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .fox-cross-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .fox-cross-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--forest-800);
+        color: var(--cream);
+        background: var(--forest-800);
+        transition: opacity 0.2s ease;
+      }
+      .fox-cross-btn:hover { opacity: 0.88; }
+      .fox-cross-btn--ghost {
+        background: transparent;
+        color: var(--forest-800);
+      }
+
     </style>
+  
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WorrySeed — 烦恼种子",
+  "url": "https://apps.foxlaoy.com/worryseed/",
+  "applicationCategory": "LifestyleApplication",
+  "description": "把尚未想明白的事轻轻埋下，留一份只给自己看的私人记录与情绪成长空间。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Foxlaoy Labs",
+    "url": "https://apps.foxlaoy.com/"
+  }
+}
+    </script>
   </head>
   <body>
     <div class="page-shell">
@@ -1358,6 +1435,22 @@
           </div>
         </section>
       </main>
+
+            <section class="fox-cross-promo" aria-label="同系列离线记录工具推荐">
+        <div class="container">
+          <div class="fox-cross-card">
+            <div>
+              <p class="fox-cross-kicker">FROM FOXLAOY LABS · 同作者离线工具</p>
+              <h3 class="fox-cross-title">散步或睡前闪过的念头，想直接用声音留下来？</h3>
+              <p class="fox-cross-desc">试试同样零账号、纯本地离线的「留声闪记」：1 秒开录，本机离线转成文字，数据只留在自己手里。</p>
+            </div>
+            <div class="fox-cross-actions">
+              <a class="fox-cross-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer">了解留声闪记 ↗</a>
+              <a class="fox-cross-btn fox-cross-btn--ghost" href="https://apps.foxlaoy.com/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer">更多小工具</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <footer class="footer">
         <div class="container footer-inner">
