@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换 · Foxlaoy Labs</title>
+  <meta name="description" content="写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。">
+  <meta name="keywords" content="国产剧宋体剧本格式,好莱坞居中剧本格式,免费离线剧本编辑器,Markdown写剧本,自动重排场次号,兔狲轻写">
+  <link rel="canonical" href="https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换">
+  <meta property="og:description" content="写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。">
+  <meta property="og:url" content="https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html">
+  <style>
+:root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+.wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.brand i{font-style:normal;color:var(--blue)}
+.nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
+.nav-links a{text-decoration:none;color:var(--ink)}
+.nav-links a:hover{color:var(--blue)}
+.crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--blue)}
+article{padding:6px 0 42px}
+.kicker{font:650 .74rem var(--mono);color:var(--blue);letter-spacing:.14em;margin:0 0 8px}
+h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 14px;font-weight:850}
+.lead{font-size:1.03rem;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--rule)}
+h2{font-size:1.28rem;margin:30px 0 10px;letter-spacing:-.02em;font-weight:800}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:20px}
+li{margin:0 0 8px}
+.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:22px 0;box-shadow:3px 4px 0 rgba(36,37,31,.08)}
+.fact-box h3{margin:0 0 10px;font-size:1.02rem;font-weight:800}
+.fact-table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--ivory);border:1px solid #8a7f68;font-size:.92rem}
+.fact-table th,.fact-table td{padding:10px 12px;border-bottom:1px solid #d8ceb8;text-align:left;vertical-align:top}
+.fact-table th{font-weight:750;background:#ede4cf;width:28%}
+.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:20px 22px;margin:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.cta-card h3{margin:0 0 6px;font-size:1.08rem}
+.cta-card p{margin:0;font-size:.9rem;color:var(--muted)}
+.cta-btn{display:inline-block;padding:10px 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.cta-btn:hover{opacity:.9}
+.faq-item{padding:14px 0;border-top:1px dashed #b9ae95}
+.faq-item h3{margin:0 0 6px;font-size:1rem;font-weight:780}
+.faq-item p{margin:0;color:var(--muted);font-size:.94rem}
+.related{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
+.related h3{font:650 .76rem var(--mono);color:var(--muted);letter-spacing:.1em;margin:0 0 10px}
+.related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
+.related li a:hover{border-color:var(--blue);color:var(--blue)}
+.foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换",
+      "description": "写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "zh-CN",
+      "mainEntityOfPage": "https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html",
+      "author": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "切换好莱坞版式和国产剧宋体版式会修改我的原始文字吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会修改原文任何一个字符。底层始终是同一份标准 .md 纯文本底稿，快捷键 ⌘⇧L 只切换渲染引擎与导出模板，导出 PDF 和 Word（.docx）均所见即所得且全程无水印。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "兔狲轻写真的永久免费吗？支持导入以前的 Word 或 .fdx 剧本吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "0 元永久免费，无广告、无内购、无字数场次限制，导出 PDF/Word/Markdown 均无水印。目前导出支持 .docx / PDF / .md，打开与导入仅支持 .md 和纯文本，暂不支持直接解析导入 .docx 或 .fdx 专有格式。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有没有 Windows 或安卓版？能帮我按页数算时长或者 AI 续写吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "目前正式支持 macOS 13.0+（通用公证包约 4.6 MB）与 iOS/iPadOS 16.0+；Android 版仍在合规适配中暂未公开上线，Windows 与网页版暂不支持（但 .md 底稿可在任意电脑文本编辑器打开）。软件不含生成式 AI 代笔，也绝不按页数折算银幕分钟数。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
+    <nav class="nav-links" aria-label="站点导航">
+      <a href="https://apps.foxlaoy.com/">全部工具</a>
+      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
+      <a href="https://apps.foxlaoy.com/about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>兔狲轻写 · 中西双版式瞬切</span>
+    </nav>
+    <article>
+      <p class="kicker">TusunWriter · 中西双版式无损切换指南</p>
+      <h1>同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换</h1>
+      <p class="lead">国内编剧写戏有一个绕不开的现实麻烦：投节展创投或跟海外团队沟通时，对方习惯好莱坞标准居中对话格式；一进国内制片审稿和演员围读环节，又得交一份严格左对齐、带每场「人物：…」清单和「△」动作三角号的国产剧宋体 Word（.docx）。</p>
+
+      <h2>手工在文字处理软件里维护两份格式的三大坑</h2>
+      <ul>
+        <li><strong>一改剧情就得双倍返工</strong>：一旦把同一部剧本另存成“创投版”和“剧组版”两个文档，后面每次改台词、调场序都得两边同步修改，极易出现两版剧情对不上的事故。</li>
+        <li><strong>删场插场后手改场次号最耗神</strong>：五六十场之后随便挪动一场戏，手动往后顺延场次号既枯燥又容易漏改，而且国产剧版式里每场开头的出场人物清单还要人工重新核对。</li>
+        <li><strong>字体和样式跨机错乱</strong>：在自己电脑里用空格和 Tab 强行敲出来的居中缩进，发给制片人电脑一打开经常全线错位；用云端在线工具又担心未开拍底稿泄密或订阅到期锁导出。</li>
+      </ul>
+
+      <h2>根治思路：让“语义底稿”和“版式渲染”彻底分离</h2>
+      <p>想避免一稿两排，最干净的办法不是在 Word 里反复刷格式刷，而是把底稿回归成带轻量语义标记的纯文本（类似 Markdown 或 Fountain 的思路）：写作时只标清楚这一行是“场景、动作、人物、括号提示还是台词”，排版样式全部交给渲染器和导出器自动生成。</p>
+      <p>这样无论以后换什么设备、投什么渠道，你的核心资产始终是一份任何记事本都能打开的纯文本文件，彻底摆脱私有格式绑架。</p>
+
+      <h2>用「兔狲轻写」实现 6 符号写戏与双版式无损瞬切</h2>
+      <p>我自己在一线写剧本时也常被双版式和改场号拖慢节奏，干脆用纯 Swift 原生做了「兔狲轻写」（macOS 与 iOS/iPadOS 可用，0 元永久免费、纯本地离线运行）：</p>
+      <ul>
+        <li><strong>6 个纯文本符号管全稿</strong>：底稿为标准 <code>.md</code> 纯文本，只用 <code>!</code>（场景）、<code>+</code>（动作）、<code>@</code>（人物）、<code>#</code>（台词）、<code>¥</code>（括号提示）、<code>//</code>（编剧内部批注，导出正式稿自动剔除）六个符号；写前期大纲与人物小传还能一键切回纯净「笔记模式」。</li>
+        <li><strong>快捷键 ⌘⇧L 零修改瞬切中西双版式</strong>：不改动底稿任何一个字符，即可在「好莱坞居中版式」与「国产剧宋体版式（自动汇总每场人物清单、左槽 △ 动作号、角色同行悬挂缩进并严格左基准线对齐）」之间即时切换，所见即所得一键导出无水印 PDF 与 Word（.docx），全程调用系统原生字体无版权隐患。</li>
+        <li><strong>双侧场号顺延 + 8 槽位纯离线语音</strong>：正文双侧显示场次号，点任一场号修改即可自动向后顺延重排；敲键盘累了还能用底部「1 场景 · 2 动作 · A–F 六位角色」8 槽位本机离线语音边走边念（开飞行模式可用，零音频上传，仅做语音转文字与槽位归位，不含 AI 代笔）。</li>
+      </ul>
+
+      <h2>核心事实与适用边界一览</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>费用与导出规则</th><td>¥0 / $0 全功能永久免费，零广告、零内购、无字数场次限制；导出 PDF / Word（.docx）/ Markdown 100% 无水印</td></tr>
+          <tr><th>当前支持平台</th><td>macOS 13.0+（官网直下 Apple 官方公证通用版 v0.8.4，约 4.6 MB，支持 M 芯片与 Intel）与 iPhone / iPad（iOS/iPadOS 16.0+，App Store 免费下载）</td></tr>
+          <tr><th>隐私与跨端接力</th><td>100% 纯本地离线、零账号体系、无私有云盘；苹果三端通过系统「文件」个人 iCloud 目录或 AirDrop 无损接力 .md 底稿</td></tr>
+          <tr><th>暂不支持的边界</th><td>暂不支持 Windows、Linux、网页在线写稿；Android 仍在适配中暂未公开上线；暂不支持直接导入 .docx / .fdx 专有格式；不做多人在线实时协同、不做 AI 代笔、不按页数折算银幕时长</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta-card">
+        <div>
+          <h3>兔狲轻写 — 原生离线剧本编辑器（TusunWriter）</h3>
+          <p>0 元永久免费，无水印、免登录；内置新手用法模板与完整剧作样稿，3 分钟上手。</p>
+        </div>
+        <a class="cta-btn" href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=dual_layout" target="_blank" rel="noopener">前往兔狲轻写官网下载 ↗</a>
+      </div>
+
+      <h2>常见疑问诚实解答</h2>
+      <div class="faq-item"><h3>切换好莱坞版式和国产剧宋体版式会修改我的原始文字吗？</h3><p>不会修改原文任何一个字符。底层始终是同一份标准 .md 纯文本底稿，快捷键 ⌘⇧L 只切换渲染引擎与导出模板，导出 PDF 和 Word（.docx）均所见即所得且全程无水印。</p></div>
+      <div class="faq-item"><h3>兔狲轻写真的永久免费吗？支持导入以前的 Word 或 .fdx 剧本吗？</h3><p>0 元永久免费，无广告、无内购、无字数场次限制，导出 PDF/Word/Markdown 均无水印。目前导出支持 .docx / PDF / .md，打开与导入仅支持 .md 和纯文本，暂不支持直接解析导入 .docx 或 .fdx 专有格式。</p></div>
+      <div class="faq-item"><h3>有没有 Windows 或安卓版？能帮我按页数算时长或者 AI 续写吗？</h3><p>目前正式支持 macOS 13.0+（通用公证包约 4.6 MB）与 iOS/iPadOS 16.0+；Android 版仍在合规适配中暂未公开上线，Windows 与网页版暂不支持（但 .md 底稿可在任意电脑文本编辑器打开）。软件不含生成式 AI 代笔，也绝不按页数折算银幕分钟数。</p></div>
+
+      <section class="related" aria-label="更多本地离线工具指南">
+        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
+        <ul>
+          <li><a href="offline-screenplay-editor-markdown.html">兔狲轻写：纯文本 Markdown 离线剧本编辑器总览 →</a></li>
+          <li><a href="wps-omml-formula-not-garbled.html">高人题库：扫描试卷数理化公式贴进 WPS 变乱码怎么办 →</a></li>
+          <li><a href="offline-voice-notes-webdav.html">留声闪记：不联网、不订阅的离线语音笔记怎么选 →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47：手机拍黑白为什么总发灰有锐化白边 →</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <span>FOXLAOY LABS · 本地优先独立工具集</span>
+    <span>更新于 2026-12-14 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+  </footer>
+</body>
+</html>

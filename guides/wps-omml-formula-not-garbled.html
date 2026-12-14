@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操 · Foxlaoy Labs</title>
+  <meta name="description" content="扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。">
+  <meta name="keywords" content="扫描试卷公式导入WPS乱码,原生OMML公式,WPS可编辑公式,MathType替代,理科扫描PDF转Word,高人题库">
+  <link rel="canonical" href="https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操">
+  <meta property="og:description" content="扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。">
+  <meta property="og:url" content="https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html">
+  <style>
+:root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+.wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.brand i{font-style:normal;color:var(--blue)}
+.nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
+.nav-links a{text-decoration:none;color:var(--ink)}
+.nav-links a:hover{color:var(--blue)}
+.crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--blue)}
+article{padding:6px 0 42px}
+.kicker{font:650 .74rem var(--mono);color:var(--blue);letter-spacing:.14em;margin:0 0 8px}
+h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 14px;font-weight:850}
+.lead{font-size:1.03rem;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--rule)}
+h2{font-size:1.28rem;margin:30px 0 10px;letter-spacing:-.02em;font-weight:800}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:20px}
+li{margin:0 0 8px}
+.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:22px 0;box-shadow:3px 4px 0 rgba(36,37,31,.08)}
+.fact-box h3{margin:0 0 10px;font-size:1.02rem;font-weight:800}
+.fact-table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--ivory);border:1px solid #8a7f68;font-size:.92rem}
+.fact-table th,.fact-table td{padding:10px 12px;border-bottom:1px solid #d8ceb8;text-align:left;vertical-align:top}
+.fact-table th{font-weight:750;background:#ede4cf;width:28%}
+.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:20px 22px;margin:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.cta-card h3{margin:0 0 6px;font-size:1.08rem}
+.cta-card p{margin:0;font-size:.9rem;color:var(--muted)}
+.cta-btn{display:inline-block;padding:10px 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.cta-btn:hover{opacity:.9}
+.faq-item{padding:14px 0;border-top:1px dashed #b9ae95}
+.faq-item h3{margin:0 0 6px;font-size:1rem;font-weight:780}
+.faq-item p{margin:0;color:var(--muted);font-size:.94rem}
+.related{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
+.related h3{font:650 .76rem var(--mono);color:var(--muted);letter-spacing:.1em;margin:0 0 10px}
+.related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
+.related li a:hover{border-color:var(--blue);color:var(--blue)}
+.foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操",
+      "description": "扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "zh-CN",
+      "mainEntityOfPage": "https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html",
+      "author": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "学校办公电脑只有国产 WPS、没装付费 MathType，导出的公式真能直接改吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。高人题库导出 .docx 时直接将公式序列化为 Microsoft Word 与 WPS 原生支持的 OMML 对象（并做了 WPS 正体渲染与化学双条件反应箭头补丁），在 WPS 里双击公式就能改数字、指数和下标，不需要安装 MathType。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "化学方程式里的上下标、气体沉淀符号和反应条件能自动整理吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。客户端内置基于 GB 3100 规范的理科清洗引擎，支持化学式与离子电荷自动上下标、双条件化学反应箭头转换，以及高频理科 OCR 错字的一键纠错。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "离线识别和切题需要联网买识别额度吗？支持在手机或信创系统用吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要联网也不按页计费，OCR 推理全程在本机离线完成。当前支持 Windows 10/11（64位）与 Apple Silicon（M 系列芯片）macOS，暂不支持 Android、iOS/iPad、Linux、统信 UOS 或银河麒麟等信创系统。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
+    <nav class="nav-links" aria-label="站点导航">
+      <a href="https://apps.foxlaoy.com/">全部工具</a>
+      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
+      <a href="https://apps.foxlaoy.com/about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>高人题库 · 理科公式与 WPS 兼容</span>
+    </nav>
+    <article>
+      <p class="kicker">Exam Workbench · WPS 原生 OMML 公式实操</p>
+      <h1>扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操</h1>
+      <p class="lead">初高中数理化老师整理旧卷子时，最常遇到的拦路虎并不是“文字识别不出来”，而是转换出来的公式贴进学校办公机的 WPS 后直接崩掉——要么变成一团糊掉的静态截图改不了系数，要么吐出一串美元符号包着的 LaTeX 代码，或者化学反应箭头上下条件错位。</p>
+
+      <h2>为什么公式在 WPS 里经常乱码或没法双击修改</h2>
+      <p>绝大多数文档转换乱码，本质上不是 WPS 本身坏了，而是转换工具输出的底层对象格式不对路。常见翻车原因主要有三类：</p>
+      <ul>
+        <li><strong>输出的是静态图片或旧版 OLE 对象</strong>：不少在线 PDF 转 Word 工具为了保版面，直接把公式区域裁成模糊小图贴进文档，或者转成依赖第三方插件（如付费 MathType）才能打开的旧对象。学校文印机和教师办公电脑往往只装了国产 WPS，双击直接报错。</li>
+        <li><strong>只吐纯文本 LaTeX 源码</strong>：把截图丢给通用大模型虽然能认出公式，但返回的是 <code>\frac{1}{2}mv^2</code> 这类源码，直接粘进 Word / WPS 不会自动渲染，还得再找插件二次转换。</li>
+        <li><strong>缺少 WPS 正体与化学双条件兼容补丁</strong>：即使部分工具转成了标准 OMML（Office Math Markup Language），在 WPS 里也经常把化学元素符号、物理单位（如 <code>m/s</code>、<code>mol</code>）全部强行压成斜体，或者把带“高温、催化剂”的双条件反应箭头拆断。</li>
+      </ul>
+
+      <h2>低成本排查与通用替代思路（偶尔改几道题够用）</h2>
+      <p>如果你平时只是偶尔从老试卷里抽一两道压轴题，完全没必要折腾复杂工具：</p>
+      <ul>
+        <li>优先选择能直接输出 <strong>原生 OMML（Word 内置公式格式）</strong> 的识别工具，不要导出图片公式。</li>
+        <li>在 WPS 里拿到 OMML 公式后，如果发现物理单位被自动斜体，选中对应字母按公式栏里的「普通文本」切回正体，能避免文印出来不符合国标排版习惯。</li>
+        <li>遇到带手写红蓝批注的纸质旧卷，先用扫描软件去底色或转高对比度灰度图，再喂给公式识别，能显著降低把红笔批改误认成指数或上下标的概率。</li>
+      </ul>
+
+      <h2>批量处理几十套旧卷的纯本地离线做法</h2>
+      <p>如果手头攒了十几套甚至上百套历年扫描 PDF、双栏 8 开教辅和纸质卷，一道题一道题截图转换显然耗不起，而且校内自命题和密卷也不适合传到按页扣费的云端服务器。</p>
+      <p>我们自己之前也烦这几件事，干脆做了纯本地桌面工具「高人题库」（Windows 10/11 64 位与 Apple Silicon M 芯片 Mac 可用，断网照常运行）。它把 RapidOCR 与 Pix2Text 理科公式推理打包进本机离线进程，不按页收算力费，专门针对国内初高中试卷做了几件贴身处理：</p>
+      <ul>
+        <li><strong>自动分栏切题 + 去手写批注</strong>：面对 A3 双栏、三栏和 8 开纯图片扫描 PDF，按竖直投影自动分栏并缝合跨栏断题，一键滤除红蓝手写字迹和装订黑边。</li>
+        <li><strong>导出 Word / WPS 双端原生可改 OMML 公式</strong>：内置公式序列化器与 GB 3100 理科清洗引擎，化学式、离子电荷自动上下标、双条件反应箭头转换一次到位，导出的 <code>.docx</code> 在国产 WPS 里双击即可直接改数字，无需安装 MathType。</li>
+        <li><strong>原图左右对照精修 + 双版出卷</strong>：内置「原图核对」视图，左边改公式与解析、右边同步看原始扫描切片；组好卷后一键输出「学生空白卷（物理隔离答案防漏印）+ 教师解析卷 + 配套答题卡」。</li>
+      </ul>
+
+      <h2>核心事实与适用边界一览</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>核心定位</th><td>纯本地离线试卷切题与组卷桌面工具（纯空壳生产力软件，不内置现成题库，也不支持爬取任何第三方商业题库网站）</td></tr>
+          <tr><th>公式与排版兼容</th><td>导出 Microsoft Word 与国产 WPS 双端原生可编辑 OMML 公式，支持 A4、A3 双栏/三栏密封线、大度/正度 8 开、B4 六种文印室纸型</td></tr>
+          <tr><th>隐私与迁移</th><td>试卷切片与 OCR 100% 在本机离线运行，零账号体系、无官方云同步；跨电脑迁移通过完整本地备份包（.qbank / .zip）导入导出</td></tr>
+          <tr><th>支持平台边界</th><td>支持 Windows 10/11（64位，首次安装若遇 SmartScreen 提示可按说明放行）与 Apple Silicon macOS（已公证）；当前客户端为简体中文界面，暂不支持 Android、iOS/iPad、Win7、Linux/信创或网页版</td></tr>
+          <tr><th>试用与定价</th><td>免注册下载享 14 天全功能免费试用（到期仅锁定新建/编辑/导出，永久免费保留已有题库只读检索、防重台账与完整备份迁出）；个人年度版 ¥98/年（$13.99），v2.x 本地买断版 ¥228（$31.99），1 码绑 2 台设备，个人自费暂不支持开具国内增值税发票</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta-card">
+        <div>
+          <h3>高人题库 · 本地离线试卷切题与组卷工作站</h3>
+          <p>免注册下载享 14 天完整试用，直接拿手头最难转的一套理科扫描卷试几页，看看导进 WPS 的公式合不合手。</p>
+        </div>
+        <a class="cta-btn" href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=wps_omml" target="_blank" rel="noopener">前往高人题库官网试用 ↗</a>
+      </div>
+
+      <h2>常见疑问诚实解答</h2>
+      <div class="faq-item"><h3>学校办公电脑只有国产 WPS、没装付费 MathType，导出的公式真能直接改吗？</h3><p>可以。高人题库导出 .docx 时直接将公式序列化为 Microsoft Word 与 WPS 原生支持的 OMML 对象（并做了 WPS 正体渲染与化学双条件反应箭头补丁），在 WPS 里双击公式就能改数字、指数和下标，不需要安装 MathType。</p></div>
+      <div class="faq-item"><h3>化学方程式里的上下标、气体沉淀符号和反应条件能自动整理吗？</h3><p>可以。客户端内置基于 GB 3100 规范的理科清洗引擎，支持化学式与离子电荷自动上下标、双条件化学反应箭头转换，以及高频理科 OCR 错字的一键纠错。</p></div>
+      <div class="faq-item"><h3>离线识别和切题需要联网买识别额度吗？支持在手机或信创系统用吗？</h3><p>不需要联网也不按页计费，OCR 推理全程在本机离线完成。当前支持 Windows 10/11（64位）与 Apple Silicon（M 系列芯片）macOS，暂不支持 Android、iOS/iPad、Linux、统信 UOS 或银河麒麟等信创系统。</p></div>
+
+      <section class="related" aria-label="更多本地离线工具指南">
+        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
+        <ul>
+          <li><a href="scanned-exam-pdf-to-word-wps.html">高人题库：扫描版旧试卷转 Word 离线切题总览 →</a></li>
+          <li><a href="chinese-hollywood-screenplay-format-switch.html">兔狲轻写：好莱坞居中与国产剧宋体双版式瞬切实操 →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47：手机拍黑白为什么总发灰有锐化白边 →</a></li>
+          <li><a href="offline-voice-notes-webdav.html">留声闪记：不联网、不订阅的离线语音笔记怎么选 →</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <span>FOXLAOY LABS · 本地优先独立工具集</span>
+    <span>更新于 2026-12-14 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+  </footer>
+</body>
+</html>
