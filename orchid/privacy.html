@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F6F2E9">
   <title>Privacy Policy — My Orchid Archive (我的兰园)</title>
-  <meta name="description" content="Privacy Policy for My Orchid Archive (我的兰园): 100% on-device SQLite storage, Data Not Collected, GDPR, CCPA, and China PIPL compliant.">
+  <meta name="description" content="Privacy Policy for My Orchid Archive (我的兰园): local-first on-device SQLite storage, optional private iCloud sync (iCloud.com.myorchidarchive.ios), optional user-initiated anonymous diagnostics (orchid-diag.foxlaoy.com), Data Not Collected, GDPR, CCPA, and China PIPL compliant.">
   <style>
     :root {
       --bg-paper: #F6F2E9;
@@ -449,7 +449,7 @@
         <div class="kicker" data-i18n="kicker">APP STORE · GDPR · CCPA · CHINA PIPL COMPLIANT</div>
         <h1 data-i18n="h1">Privacy Policy</h1>
         <p style="margin: 0; color: var(--ink-muted); font-size: 16.5px;" data-i18n="subtitle">
-          My Orchid Archive (《我的兰园》) is built as a 100% offline, on-device botanical archive. We do not collect, transmit, sell, or store your personal data on any external server.
+          My Orchid Archive (《我的兰园》) is a local-first botanical archive: your orchid records, photos, and OCR stay on your iPhone by default. Optional private iCloud Sync uses only your own Apple Account container, and optional diagnostics are sent only after you review a plain-text preview and tap Confirm.
         </p>
         <div class="page-meta">
           <span data-i18n="meta_eff">Effective Date: December 2026</span>
@@ -470,12 +470,12 @@
         </div>
         <div class="summary-grid">
           <div class="summary-item">
-            <strong data-i18n="sum1_t">100% On-Device SQLite Storage</strong>
-            <span data-i18n="sum1_d">All orchid entries, bloom logs, photos, and care journals stay solely inside your iPhone's local sandbox.</span>
+            <strong data-i18n="sum1_t">Local-First On-Device SQLite Storage</strong>
+            <span data-i18n="sum1_d">By default, all orchid entries, bloom logs, photos, and OCR run and stay solely inside your iPhone's local sandbox.</span>
           </div>
           <div class="summary-item">
-            <strong data-i18n="sum2_t">Zero Accounts, Cloud, or Trackers</strong>
-            <span data-i18n="sum2_d">No sign-up, no remote server uploads, no third-party analytics, no advertising SDKs, and no tracking.</span>
+            <strong data-i18n="sum2_t">Optional Private iCloud &amp; User-Initiated Diagnostics</strong>
+            <span data-i18n="sum2_d">Zero developer accounts, analytics, or ad SDKs. Optional iCloud Sync stays in your private Apple container (iCloud.com.myorchidarchive.ios); optional diagnostics send allowlisted technical counts to orchid-diag.foxlaoy.com only after your preview &amp; confirmation (auto-deleted after 30 days).</span>
           </div>
           <div class="summary-item">
             <strong data-i18n="sum3_t">EXIF GPS Stripped Automatically</strong>
@@ -498,15 +498,15 @@
 
       <article class="policy-section">
         <div class="sec-num" data-i18n="s2_n">SECTION 02</div>
-        <h2 data-i18n="s2_t">No Data Collection &amp; 100% Local Storage</h2>
+        <h2 data-i18n="s2_t">Local-First Storage, Optional Private iCloud Sync &amp; Optional Diagnostics</h2>
         <p data-i18n="s2_p1">
-          My Orchid Archive operates strictly offline as a local-first application. All data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.
+          My Orchid Archive is designed as a local-first application. By default, all data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, OCR inputs, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.
         </p>
         <ul class="policy-list">
-          <li data-i18n="s2_l1">We do not require or offer user accounts, logins, or cloud registration.</li>
-          <li data-i18n="s2_l2">We do not operate any remote backend server and never upload your records, photos, or OCR inputs to the cloud.</li>
-          <li data-i18n="s2_l3">We integrate zero third-party analytics SDKs, zero crash-reporting trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).</li>
-          <li data-i18n="s2_l4">Accordingly, under Apple's App Privacy framework, My Orchid Archive qualifies as "Data Not Collected".</li>
+          <li data-i18n="s2_l1">Optional Private iCloud Sync: We do not require developer accounts or sign-ups. Only if you manually enable iCloud Sync will your records and SHA-256 deduplicated media sync exclusively through your own Apple Account's private iCloud container (iCloud.com.myorchidarchive.ios), which the developer cannot access.</li>
+          <li data-i18n="s2_l2">Optional User-Initiated Diagnostics: We never upload your orchid archive or run background telemetry. Only when you explicitly tap "Report Diagnostics" and confirm the plain-text payload preview will the app send strictly allowlisted technical counts (app version/build, device model, major OS version, launch/warning/error counts, and structured category codes) to orchid-diag.foxlaoy.com—with 0 orchid records, 0 photos, 0 prices/sellers/notes, 0 GPS, and 0 IDFA—automatically deleted after 30 days.</li>
+          <li data-i18n="s2_l3">We integrate zero third-party analytics SDKs, zero third-party crash trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).</li>
+          <li data-i18n="s2_l4">Accordingly, because private iCloud data belongs solely to your Apple Account and diagnostic uploads follow Apple's Optional Disclosure rules (explicit user-initiated preview and confirmation), My Orchid Archive qualifies as "Data Not Collected".</li>
         </ul>
       </article>
 
@@ -644,27 +644,27 @@
           nav_support: "Support",
           kicker: "APP STORE · GDPR · CCPA · CHINA PIPL COMPLIANT",
           h1: "Privacy Policy",
-          subtitle: "My Orchid Archive (《我的兰园》) is built as a 100% offline, on-device botanical archive. We do not collect, transmit, sell, or store your personal data on any external server.",
+          subtitle: "My Orchid Archive (《我的兰园》) is a local-first botanical archive: your orchid records, photos, and OCR stay on your iPhone by default. Optional private iCloud Sync uses only your own Apple Account container, and optional diagnostics are sent only after you review a plain-text preview and tap Confirm.",
           meta_eff: "Effective Date: December 2026",
           meta_dev: "Developer: Zhe Yuan",
           meta_label: "Apple App Privacy Label: Data Not Collected",
           sum_title: "At a Glance: Data Not Collected",
-          sum1_t: "100% On-Device SQLite Storage",
-          sum1_d: "All orchid entries, bloom logs, photos, and care journals stay solely inside your iPhone's local sandbox.",
-          sum2_t: "Zero Accounts, Cloud, or Trackers",
-          sum2_d: "No sign-up, no remote server uploads, no third-party analytics, no advertising SDKs, and no tracking.",
+          sum1_t: "Local-First On-Device SQLite Storage",
+          sum1_d: "By default, all orchid entries, bloom logs, photos, and OCR run and stay solely inside your iPhone's local sandbox.",
+          sum2_t: "Optional Private iCloud & User-Initiated Diagnostics",
+          sum2_d: "Zero developer accounts, analytics, or ad SDKs. Optional iCloud Sync stays in your private Apple container (iCloud.com.myorchidarchive.ios); optional diagnostics send allowlisted technical counts to orchid-diag.foxlaoy.com only after your preview & confirmation (auto-deleted after 30 days).",
           sum3_t: "EXIF GPS Stripped Automatically",
           sum3_d: "Photo GPS coordinates are removed before exporting share cards, .orchidpass files, or A4 Growth Dossier PDFs.",
           sum4_t: "Private Ledger Isolation",
           sum4_d: "Prices, sellers, order IDs, locations, and private notes are strictly excluded from shares, .orchidpass, and CSVs.",
           s1_n: "SECTION 01", s1_t: "Scope & Developer Identity",
           s1_p1: "This Privacy Policy governs the iOS application My Orchid Archive (《我的兰园》), developed and maintained by Zhe Yuan (\"Developer\", \"we\", \"our\"). It explains how the app handles information on your device and clarifies our compliance with the Apple App Store Review Guidelines, the European Union General Data Protection Regulation (GDPR), the California Consumer Privacy Act / CPRA (CCPA), and the Personal Information Protection Law of the People's Republic of China (PIPL).",
-          s2_n: "SECTION 02", s2_t: "No Data Collection & 100% Local Storage",
-          s2_p1: "My Orchid Archive operates strictly offline as a local-first application. All data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.",
-          s2_l1: "We do not require or offer user accounts, logins, or cloud registration.",
-          s2_l2: "We do not operate any remote backend server and never upload your records, photos, or OCR inputs to the cloud.",
-          s2_l3: "We integrate zero third-party analytics SDKs, zero crash-reporting trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).",
-          s2_l4: "Accordingly, under Apple's App Privacy framework, My Orchid Archive qualifies as \"Data Not Collected\".",
+          s2_n: "SECTION 02", s2_t: "Local-First Storage, Optional Private iCloud Sync & Optional Diagnostics",
+          s2_p1: "My Orchid Archive is designed as a local-first application. By default, all data you create—including orchid taxonomy entries, bloom timelines, photos, care schedules, OCR inputs, voice transcripts, and acquisition notes—is stored exclusively in a local SQLite database inside your device's encrypted iOS application sandbox.",
+          s2_l1: "Optional Private iCloud Sync: We do not require developer accounts or sign-ups. Only if you manually enable iCloud Sync will your records and SHA-256 deduplicated media sync exclusively through your own Apple Account's private iCloud container (iCloud.com.myorchidarchive.ios), which the developer cannot access.",
+          s2_l2: "Optional User-Initiated Diagnostics: We never upload your orchid archive or run background telemetry. Only when you explicitly tap \"Report Diagnostics\" and confirm the plain-text payload preview will the app send strictly allowlisted technical counts (app version/build, device model, major OS version, launch/warning/error counts, and structured category codes) to orchid-diag.foxlaoy.com—with 0 orchid records, 0 photos, 0 prices/sellers/notes, 0 GPS, and 0 IDFA—automatically deleted after 30 days.",
+          s2_l3: "We integrate zero third-party analytics SDKs, zero third-party crash trackers, zero advertising SDKs, and zero cross-app tracking identifiers (IDFA).",
+          s2_l4: "Accordingly, because private iCloud data belongs solely to your Apple Account and diagnostic uploads follow Apple's Optional Disclosure rules (explicit user-initiated preview and confirmation), My Orchid Archive qualifies as \"Data Not Collected\".",
           s3_n: "SECTION 03", s3_t: "On-Demand Device Permissions & On-Device Processing",
           s3_p1: "The app requests iOS system permissions strictly on demand when you trigger a specific feature. You may deny or revoke any permission at any time in iOS Settings. All visual recognition runs locally on your iPhone using Apple Vision and our bundled offline CoreML PaddleOCR engine.",
           th_perm: "Permission", th_purpose: "Purpose", th_handling: "Processing & Storage",
@@ -699,27 +699,27 @@
           nav_support: "技术支持",
           kicker: "符合 APPLE APP STORE · GDPR · CCPA · 中国《个人信息保护法》",
           h1: "隐私政策",
-          subtitle: "《我的兰园》（My Orchid Archive）是一款 100% 离线运行的设备本地植物档案应用。我们不收集、不上传、不出售、也不在任何外部服务器存储您的个人数据。",
+          subtitle: "《我的兰园》（My Orchid Archive）采用本地优先架构：默认情况下，您的兰花档案、照片与端侧 OCR 均仅保存在 iPhone 本地。可选的个人 iCloud 同步仅走您本人的 Apple 私有容器；可选的故障诊断仅在您预览明文摘要并点击确认后才会上报。",
           meta_eff: "生效日期：2026 年 12 月",
           meta_dev: "开发者：Zhe Yuan",
           meta_label: "App Store 隐私声明：不收集数据（Data Not Collected）",
           sum_title: "核心隐私承诺一览：不收集任何数据",
-          sum1_t: "100% 设备本地 SQLite 存储",
-          sum1_d: "全部兰花档案、开品照片、花期时间轴与养护笔记均仅保存于您 iPhone 的本地应用沙盒中。",
-          sum2_t: "零账号、零云端上传、零追踪",
-          sum2_d: "无需注册登录，不设远程后端服务器，不集成任何第三方统计分析、广告或跨应用追踪 SDK。",
+          sum1_t: "本地优先 SQLite 存储",
+          sum1_d: "默认情况下，全部兰花档案、开品照片、花期时间轴与 OCR 识别均仅运行并保存在您 iPhone 的本地沙盒中。",
+          sum2_t: "可选个人 iCloud 同步与主动诊断上报",
+          sum2_d: "零开发者账号、零统计分析、零广告 SDK。开启 iCloud 同步后仅经您本人 Apple 账号私有容器（iCloud.com.myorchidarchive.ios）同步；仅当您主动点击上报并确认明文摘要后，才向 orchid-diag.foxlaoy.com 发送纯技术计数（30 天自动删除）。",
           sum3_t: "导出自动剥离照片 EXIF GPS",
           sum3_d: "生成典藏分享卡片、.orchidpass 移交档案包或 A4 成长履历 PDF 前，自动彻底清除照片 GPS 定位元数据。",
           sum4_t: "私密购入账目严格隔离",
           sum4_d: "购入价格、卖家、订单号、购入位置与私密备注永不包含在公开预览、.orchidpass 包或 CSV 导出摘要中。",
           s1_n: "第一条", s1_t: "适用范围与开发者信息",
           s1_p1: "本隐私政策适用于由 Zhe Yuan（以下简称“开发者”或“我们”）开发与维护的 iOS 应用《我的兰园》（My Orchid Archive）。本政策旨在清晰说明本应用在您设备上的信息处理机制，并确认我们严格遵守 Apple App Store 审核指南、欧盟《通用数据保护条例》（GDPR）、美国《加州消费者隐私法》（CCPA/CPRA）及《中华人民共和国个人信息保护法》（PIPL）。",
-          s2_n: "第二条", s2_t: "零数据收集与 100% 设备本地存储",
-          s2_p1: "《我的兰园》采用彻底的本地优先离线架构。您在应用内录入或导入的所有内容——包括兰花品种信息、开品照片、花期进展、养护计划、语音转文字笔记与购入台账——均仅存储于您设备受系统加密保护的本地 SQLite 数据库中。",
-          s2_l1: "本应用不要求、也不提供账号注册或云端登录功能。",
-          s2_l2: "我们不运营任何远程业务服务器，绝不将您的任何档案、照片或 OCR 识别内容上传至云端。",
-          s2_l3: "本应用未集成任何第三方统计分析 SDK、崩溃上报追踪器、广告 SDK 或跨应用广告标识符（IDFA）。",
-          s2_l4: "因此，依据 Apple App Privacy 规范，本应用属于“不收集数据（Data Not Collected）”。",
+          s2_n: "第二条", s2_t: "本地优先存储、可选个人 iCloud 同步与主动诊断上报",
+          s2_p1: "《我的兰园》采用本地优先架构。默认情况下，您在应用内录入或导入的所有内容——包括兰花品种信息、开品照片、花期进展、养护计划、端侧 OCR 输入、语音转文字笔记与购入台账——均仅存储于您设备受系统加密保护的本地 SQLite 数据库中。",
+          s2_l1: "可选个人 iCloud 私有同步：本应用不设开发者账号或注册登录。仅当您手动开启「iCloud 同步」后，您的档案与经 SHA-256 去重的媒体文件才会通过您本人 Apple 账号的私有容器（iCloud.com.myorchidarchive.ios）在您的多台设备间同步，开发者无法访问该容器内任何数据。",
+          s2_l2: "可选用户主动触发故障诊断：我们绝不在后台上传您的兰园数据或运行遥测追踪。仅当您手动点击「一键上报故障日志」并在明文摘要预览弹窗中确认上报时，应用才会向 orchid-diag.foxlaoy.com 发送严格白名单的纯技术计数（应用版本/构建号、机型、系统主版本、启动/警告/错误次数及结构化类别计数），不含任何兰花档案、照片、价格/卖家/备注、GPS 位置或 IDFA，且服务端满 30 天自动清除。",
+          s2_l3: "本应用未集成任何第三方统计分析 SDK、第三方崩溃追踪器、广告 SDK 或跨应用广告标识符（IDFA）。",
+          s2_l4: "由于私有 iCloud 数据完全归属您的 Apple 账号，且故障诊断严格遵循 Apple Optional Disclosure 规则（仅在用户每次预览明文并明确确认后触发），本应用在 App Store 隐私框架下仍符合“不收集数据（Data Not Collected）”。",
           s3_n: "第三条", s3_t: "按需申请的系统权限与端侧本地处理",
           s3_p1: "本应用仅在您主动触发对应功能时按需向 iOS 申请相关权限。您可随时在 iOS「设置」中关闭或撤回任何授权。所有图像与文字识别均通过 Apple Vision 与应用内嵌的 CoreML PaddleOCR 模型在您的 iPhone 端侧离线完成。",
           th_perm: "系统权限", th_purpose: "使用目的", th_handling: "处理与存储方式",
@@ -754,27 +754,27 @@
           nav_support: "技術支援",
           kicker: "符合 APPLE APP STORE · GDPR · CCPA · 中國 PIPL 規範",
           h1: "隱私政策",
-          subtitle: "《我的蘭園》（My Orchid Archive）是一款 100% 離線運作的裝置本機植物檔案 App。我們不收集、不上傳、不出售，亦不在任何遠端伺服器儲存您的個人資料。",
+          subtitle: "《我的蘭園》（My Orchid Archive）採本機優先架構：預設情況下，您的蘭花檔案、照片與端側 OCR 皆僅保留於 iPhone 本機。選用的個人 iCloud 同步僅經您本人的 Apple 私有容器；選用的故障診斷僅在您檢視明文摘要並點擊確認後才會傳送。",
           meta_eff: "生效日期：2026 年 12 月",
           meta_dev: "開發者：Zhe Yuan",
           meta_label: "App Store 隱私標示：不收集資料（Data Not Collected）",
           sum_title: "核心隱私承諾一覽：不收集資料",
-          sum1_t: "100% 裝置本機 SQLite 儲存",
-          sum1_d: "所有蘭花紀錄、開品照片、花期日誌與養護筆記皆僅存於您 iPhone 的本機沙盒空間。",
-          sum2_t: "零帳號、零雲端上傳、零追蹤",
-          sum2_d: "無需註冊登入，無遠端後端伺服器，未整合任何第三方分析、廣告或跨 App 追蹤 SDK。",
+          sum1_t: "本機優先 SQLite 儲存",
+          sum1_d: "預設情況下，所有蘭花紀錄、開品照片、花期日誌與 OCR 辨識皆僅存於您 iPhone 的本機沙盒空間。",
+          sum2_t: "選用個人 iCloud 與主動診斷回報",
+          sum2_d: "零開發者帳號、零分析與廣告 SDK。選用 iCloud 同步僅透過您本人 Apple 私有容器（iCloud.com.myorchidarchive.ios）；選用診斷僅於您檢視明文摘要並確認後，向 orchid-diag.foxlaoy.com 傳送純技術計數（30 天自動刪除）。",
           sum3_t: "匯出自動移除 EXIF GPS",
           sum3_d: "匯出典藏分享卡、.orchidpass 移交檔案包或 A4 成長履歷 PDF 前，自動清除照片 GPS 定位資訊。",
           sum4_t: "私密購入欄位嚴格隔離",
           sum4_d: "購入價格、賣家、訂單編號、購買地點與私密備註絕不包含在公開預覽、.orchidpass 或 CSV 匯出中。",
           s1_n: "第一條", s1_t: "適用範圍與開發者身分",
           s1_p1: "本隱私政策適用於由 Zhe Yuan（以下稱「開發者」或「我們」）開發與維護的 iOS 應用程式《我的蘭園》（My Orchid Archive）。本政策說明本 App 於您裝置上的資料處理原則，並確保符合 Apple App Store 審查準則、歐盟《一般資料保護規則》（GDPR）、美國《加州消費者隱私法》（CCPA/CPRA）與《中華人民共和國個人資訊保護法》（PIPL）。",
-          s2_n: "第二條", s2_t: "不收集資料與 100% 本機儲存",
-          s2_p1: "《我的蘭園》採完全離線的本機優先架構。您建立的所有資料——包含蘭花分類紀錄、開花歷程、照片、養護排程、語音轉錄文字與購入筆記——均僅儲存在您裝置受系統加密保護的本機 SQLite 資料庫內。",
-          s2_l1: "我們不要求也不提供使用者帳號、登入或雲端註冊機制。",
-          s2_l2: "我們不營運任何遠端伺服器，絕不將您的檔案、照片或 OCR 辨識內容上傳至雲端。",
-          s2_l3: "本 App 未整合任何第三方數據分析 SDK、當機回報追蹤器、廣告 SDK 或廣告識別碼（IDFA）。",
-          s2_l4: "依據 Apple App Privacy 規範，《我的蘭園》屬於「不收集資料（Data Not Collected）」。",
+          s2_n: "第二條", s2_t: "本機優先儲存、選用個人 iCloud 同步與主動診斷回報",
+          s2_p1: "《我的蘭園》採本機優先架構。預設情況下，您建立的所有資料——包含蘭花分類紀錄、開花歷程、照片、養護排程、端側 OCR 輸入、語音轉錄文字與購入筆記——均僅儲存在您裝置受系統加密保護的本機 SQLite 資料庫內。",
+          s2_l1: "選用個人 iCloud 私有同步：本 App 不設開發者帳號或註冊登入。僅在您手動開啟「iCloud 同步」後，紀錄與經 SHA-256 去重之媒體才會經由您本人 Apple 帳號的私有容器（iCloud.com.myorchidarchive.ios）同步，開發者無法存取。",
+          s2_l2: "選用使用者主動故障診斷：我們絕不在背景上傳您的蘭園資料。僅當您手動點擊「一鍵上報故障日誌」並於明文摘要預覽確認後，才會將嚴格白名單的純技術計數（版本／建置號、機型、系統主版本、啟動／警告／錯誤次數與類別計數）傳送至 orchid-diag.foxlaoy.com，不含任何蘭花紀錄、照片、價格／賣家／備註、GPS 或 IDFA，滿 30 天自動刪除。",
+          s2_l3: "本 App 未整合任何第三方數據分析 SDK、第三方當機追蹤器、廣告 SDK 或廣告識別碼（IDFA）。",
+          s2_l4: "因私有 iCloud 歸屬於您個人 Apple 帳號，且診斷回報遵循 Apple Optional Disclosure 規範（每次均需使用者檢視明文並明確確認），《我的蘭園》仍符合「不收集資料（Data Not Collected）」。",
           s3_n: "第三條", s3_t: "按需請求之系統權限與端側處理",
           s3_p1: "本 App 僅於您主動操作對應功能時按需請求 iOS 系統權限，您可隨時於 iOS「設定」撤回授權。所有影像與文字辨識皆透過 Apple Vision 與內建離線 CoreML PaddleOCR 引擎於您的 iPhone 本機執行。",
           th_perm: "系統權限", th_purpose: "使用目的", th_handling: "處理與儲存方式",
@@ -809,27 +809,27 @@
           nav_support: "サポート",
           kicker: "APPLE APP STORE · GDPR · CCPA · 中国 PIPL 準拠",
           h1: "プライバシーポリシー",
-          subtitle: "『私の蘭園（My Orchid Archive）』は 100% オフライン・端末内完結型のラン栽培アーカイブアプリです。外部サーバーへの個人データの収集・送信・販売・保存は一切行いません。",
+          subtitle: "『私の蘭園（My Orchid Archive）』はローカルファースト設計のラン栽培アーカイブです。記録・写真・OCR は既定で端末内のみに保存されます。任意の iCloud 同期はお客様ご自身の Apple プライベートコンテナのみを使用し、任意の診断送信は平文プレビューを確認・承認した場合にのみ実行されます。",
           meta_eff: "発効日：2026年12月",
           meta_dev: "開発者：Zhe Yuan",
           meta_label: "App Store プライバシー表示：データは収集されません",
           sum_title: "概要：データは一切収集されません",
-          sum1_t: "100% 端末内 SQLite 保存",
-          sum1_d: "すべての栽培記録、開花写真、世話メモは iPhone 内のローカルサンドボックスにのみ保存されます。",
-          sum2_t: "アカウント・クラウド・追跡ゼロ",
-          sum2_d: "会員登録不要。外部サーバー送信、アクセス解析、広告 SDK、トラッキングは一切ありません。",
+          sum1_t: "ローカルファースト SQLite 保存",
+          sum1_d: "既定では、すべての栽培記録、開花写真、世話メモ、OCR 処理は iPhone 内のローカルサンドボックスにのみ保存されます。",
+          sum2_t: "任意の個人 iCloud 同期と手動診断送信",
+          sum2_d: "開発者アカウント・分析・広告 SDK ゼロ。任意の iCloud 同期はお客様専用の Apple コンテナ（iCloud.com.myorchidarchive.ios）のみを使用。任意の診断は平文確認後にのみ技術件数を orchid-diag.foxlaoy.com へ送信し、30 日後に自動削除されます。",
           sum3_t: "EXIF GPS 情報の自動削除",
           sum3_d: "共有カード、.orchidpass 引き継ぎファイル、A4 成長履歴 PDF の出力前に写真の位置情報を自動除去します。",
           sum4_t: "非公開購入情報の厳格な分離",
           sum4_d: "購入価格、販売元、注文番号、購入場所、非公開メモは共有プレビュー、.orchidpass、CSV 出力から完全に除外されます。",
           s1_n: "第 1 条", s1_t: "適用範囲および開発者情報",
           s1_p1: "本プライバシーポリシーは、Zhe Yuan（以下「開発者」または「当方」）が開発・提供する iOS アプリ『私の蘭園（My Orchid Archive）』に適用されます。Apple App Store Review ガイドライン、EU 一般データ保護規則（GDPR）、米国カリフォルニア州消費者プライバシー法（CCPA/CPRA）、および中華人民共和国個人情報保護法（PIPL）への準拠方針を明確にするものです。",
-          s2_n: "第 2 条", s2_t: "データ非収集および 100% ローカル保存",
-          s2_p1: "本アプリは完全にオフラインで動作するローカルファースト設計です。品種情報、開花写真、栽培スケジュール、音声入力テキスト、購入メモなどすべてのデータは、お使いの iPhone の暗号化されたサンドボックス内のローカル SQLite データベースにのみ保存されます。",
-          s2_l1: "ユーザーアカウント登録、ログイン、クラウド連携は一切不要です。",
-          s2_l2: "当方はリモートサーバーを運用しておらず、記録・写真・OCR 入力をクラウドへ送信することは一切ありません。",
-          s2_l3: "第三者のアクセス解析 SDK、クラッシュ解析トラッカー、広告 SDK、クロスアプリ追跡識別子（IDFA）は一切組み込んでいません。",
-          s2_l4: "したがって、Apple の App プライバシー基準における「データは収集されません（Data Not Collected）」に該当します。",
+          s2_n: "第 2 条", s2_t: "ローカルファースト保存・任意 iCloud 同期・任意診断送信",
+          s2_p1: "本アプリはローカルファースト設計です。既定では、品種情報、開花写真、栽培スケジュール、OCR 入力、音声入力テキスト、購入メモなどすべてのデータは、お使いの iPhone の暗号化されたサンドボックス内のローカル SQLite データベースにのみ保存されます。",
+          s2_l1: "任意の個人 iCloud プライベート同期：開発者アカウントやログインは不要です。お客様が手動で iCloud 同期を有効にした場合に限り、記録と SHA-256 重複排除済みメディアはお客様ご自身の Apple Account のプライベートコンテナ（iCloud.com.myorchidarchive.ios）経由のみで同期され、開発者は一切アクセスできません。",
+          s2_l2: "任意の手動診断ログ送信：バックグラウンド計測や栽培データのアップロードは一切行いません。お客様が手動で診断送信を選び、平文サマリーのプレビューを確認・承認した場合にのみ、許可リスト化された技術件数（アプリ版、機種、OS メジャー版、起動・警告・エラー件数、分類カウント）を orchid-diag.foxlaoy.com へ送信します（ラン記録・写真・価格・メモ・GPS・IDFA は 0 件、30 日後に自動削除）。",
+          s2_l3: "第三者のアクセス解析 SDK、第三者クラッシュトラッカー、広告 SDK、クロスアプリ追跡識別子（IDFA）は一切組み込んでいません。",
+          s2_l4: "個人 iCloud データはお客様の Apple Account に帰属し、診断送信は Apple の Optional Disclosure（都度の明示的な平文確認と同意）に準拠するため、「データは収集されません（Data Not Collected）」に該当します。",
           s3_n: "第 3 条", s3_t: "オンデマンド権限と端末内 AI 処理",
           s3_p1: "各システム権限は該当機能をご利用になる際にのみオンデマンドで要求され、iOS の「設定」からいつでも変更・取り消しが可能です。画像および文字認識はすべて Apple Vision と同梱の CoreML PaddleOCR により端末内で完結します。",
           th_perm: "権限", th_purpose: "利用目的", th_handling: "処理および保存方法",
@@ -864,27 +864,27 @@
           nav_support: "Support",
           kicker: "KONFORM MIT APP STORE · DSGVO (GDPR) · CCPA · CHINA PIPL",
           h1: "Datenschutzerklärung",
-          subtitle: "My Orchid Archive (《我的兰园》) ist ein zu 100 % lokal und offline arbeitendes botanisches Archiv. Wir erheben, übertragen, verkaufen oder speichern keinerlei personenbezogene Daten auf externen Servern.",
+          subtitle: "My Orchid Archive (《我的兰园》) ist ein Local-First-Pflanzenarchiv: Einträge, Fotos und OCR bleiben standardmäßig auf Ihrem iPhone. Optionale private iCloud-Synchronisierung nutzt ausschließlich Ihren eigenen Apple-Container; optionale Diagnoseberichte werden erst nach Klartext-Vorschau und Bestätigung gesendet.",
           meta_eff: "Stand: Dezember 2026",
           meta_dev: "Entwickler: Zhe Yuan",
           meta_label: "App Store Datenschutz-Label: Keine Datenerhebung",
           sum_title: "Auf einen Blick: Keine Datenerhebung",
-          sum1_t: "100 % lokaler SQLite-Speicher",
-          sum1_d: "Alle Orchideen-Einträge, Blühverläufe, Fotos und Pflegejournale verbleiben ausschließlich in der lokalen iOS-Sandbox Ihres iPhones.",
-          sum2_t: "Keine Konten, Cloud oder Tracker",
-          sum2_d: "Kein Login, kein Server-Upload, keine Drittanbieter-Analytik, keine Werbe-SDKs und kein Tracking.",
+          sum1_t: "Local-First SQLite-Speicher",
+          sum1_d: "Standardmäßig verbleiben alle Orchideen-Einträge, Fotos und OCR-Daten ausschließlich in der lokalen iOS-Sandbox Ihres iPhones.",
+          sum2_t: "Optionale private iCloud & manuelle Diagnose",
+          sum2_d: "Keine Entwicklerkonten, Analysen oder Werbe-SDKs. Optionale iCloud-Synchronisierung läuft nur über Ihren privaten Apple-Container (iCloud.com.myorchidarchive.ios); optionale Diagnose sendet erst nach Vorschau & Bestätigung reine Technikzähler an orchid-diag.foxlaoy.com (Löschung nach 30 Tagen).",
           sum3_t: "EXIF-GPS automatisch entfernt",
           sum3_d: "GPS-Standortdaten in Fotos werden vor dem Export von Sammelkarten, .orchidpass-Dateien oder A4-PDFs automatisch entfernt.",
           sum4_t: "Strikte Trennung privater Kaufinformationen",
           sum4_d: "Kaufpreise, Verkäufer, Bestellnummern, Orte und private Notizen sind von Vorschauen, .orchidpass-Paketen und CSV-Exporten ausgeschlossen.",
           s1_n: "ABSCHNITT 01", s1_t: "Geltungsbereich & Verantwortlicher",
           s1_p1: "Diese Datenschutzerklärung gilt für die iOS-App My Orchid Archive (《我的兰园》), entwickelt von Zhe Yuan („Entwickler“, „wir“). Sie erläutert die Datenverarbeitung auf Ihrem Gerät und dokumentiert unsere Konformität mit den Apple App Store Review Guidelines, der EU-Datenschutz-Grundverordnung (DSGVO / GDPR), dem California Consumer Privacy Act (CCPA/CPRA) sowie dem chinesischen Gesetz zum Schutz personenbezogener Daten (PIPL).",
-          s2_n: "ABSCHNITT 02", s2_t: "Keine Datenerhebung & rein lokale Speicherung",
-          s2_p1: "My Orchid Archive funktioniert strikt offline nach dem Local-First-Prinzip. Sämtliche von Ihnen erfassten Daten – Taxonomie, Blühfotos, Pflegepläne, diktierte Notizen und Kaufangaben – werden ausschließlich in einer lokalen SQLite-Datenbank innerhalb der geschützten iOS-App-Sandbox gespeichert.",
-          s2_l1: "Es gibt keine Benutzerkonten, keine Anmeldung und keine Cloud-Registrierung.",
-          s2_l2: "Wir betreiben keine externen Server und laden weder Ihre Datensätze noch Fotos oder OCR-Eingaben hoch.",
+          s2_n: "ABSCHNITT 02", s2_t: "Local-First-Speicherung, optionale iCloud-Synchronisierung & manuelle Diagnose",
+          s2_p1: "My Orchid Archive arbeitet nach dem Local-First-Prinzip. Standardmäßig werden sämtliche Daten – Taxonomie, Blühfotos, Pflegepläne, OCR-Eingaben, diktierte Notizen und Kaufangaben – ausschließlich in einer lokalen SQLite-Datenbank innerhalb der geschützten iOS-App-Sandbox gespeichert.",
+          s2_l1: "Optionale private iCloud-Synchronisierung: Es gibt keine Entwicklerkonten. Nur wenn Sie iCloud-Sync manuell aktivieren, werden Einträge und SHA-256-deduplizierte Medien ausschließlich über Ihren privaten Apple-Account-Container (iCloud.com.myorchidarchive.ios) synchronisiert, auf den der Entwickler keinen Zugriff hat.",
+          s2_l2: "Optionale manuelle Diagnoseberichte: Keine Hintergrund-Telemetrie. Nur wenn Sie manuell auf Diagnose melden tippen und die Klartext-Vorschau bestätigen, werden streng freigegebene technische Zähler (App-Version/Build, Modell, OS-Hauptversion, Start-/Warn-/Fehlerzähler, Kategorien) an orchid-diag.foxlaoy.com gesendet – 0 Orchideen-Einträge, 0 Fotos, 0 Preise/Notizen, 0 GPS, 0 IDFA – und nach 30 Tagen automatisch gelöscht.",
           s2_l3: "Die App enthält keinerlei Drittanbieter-Analyse-SDKs, Absturz-Tracker, Werbe-SDKs oder Werbekennungen (IDFA).",
-          s2_l4: "Entsprechend fällt My Orchid Archive im Apple App-Datenschutz unter „Keine Datenerhebung (Data Not Collected)“.",
+          s2_l4: "Da private iCloud-Daten allein Ihrem Apple-Account unterliegen und Diagnose-Uploads Apples Optional-Disclosure-Regeln einhalten, fällt My Orchid Archive weiterhin unter „Keine Datenerhebung (Data Not Collected)“.",
           s3_n: "ABSCHNITT 03", s3_t: "Bedarfsgesteuerte Geräteberechtigungen & lokale Verarbeitung",
           s3_p1: "iOS-Berechtigungen werden ausschließlich dann angefragt, wenn Sie die entsprechende Funktion auslösen, und können jederzeit in den iOS-Einstellungen widerrufen werden. Sämtliche Bild- und Texterkennung erfolgt lokal per Apple Vision und dem integrierten CoreML-PaddleOCR-Modell.",
           th_perm: "Berechtigung", th_purpose: "Zweck", th_handling: "Verarbeitung & Speicherung",
@@ -919,27 +919,27 @@
           nav_support: "Assistance",
           kicker: "CONFORME APP STORE · RGPD (GDPR) · CCPA · CHINA PIPL",
           h1: "Politique de confidentialité",
-          subtitle: "My Orchid Archive (《我的兰园》) est conçu comme un herbier 100 % hors ligne stocké uniquement sur votre appareil. Nous ne collectons, ne transmettons, ne vendons ni ne stockons aucune donnée personnelle sur un serveur externe.",
+          subtitle: "My Orchid Archive (《我的兰园》) est conçu selon une approche locale prioritaire : vos fiches, photos et analyses OCR restent par défaut sur votre iPhone. La synchronisation iCloud privée facultative utilise uniquement votre propre conteneur Apple ; le diagnostic facultatif n'est envoyé qu'après aperçu en clair et confirmation explicite.",
           meta_eff: "Date d'entrée en vigueur : décembre 2026",
           meta_dev: "Développeur : Zhe Yuan",
           meta_label: "Étiquette App Store : Aucune donnée collectée",
           sum_title: "En bref : Aucune donnée collectée",
-          sum1_t: "Stockage SQLite 100 % sur l'appareil",
-          sum1_d: "Toutes vos fiches d'orchidées, floraisons, photos et notes restent exclusivement dans le bac à sable local de votre iPhone.",
-          sum2_t: "Aucun compte, aucun cloud, aucun pistage",
-          sum2_d: "Aucune inscription, aucun envoi serveur, aucune analyse tierce, aucun SDK publicitaire et aucun suivi.",
+          sum1_t: "Stockage SQLite local prioritaire",
+          sum1_d: "Par défaut, toutes vos fiches d'orchidées, photos et analyses OCR restent exclusivement dans le bac à sable local de votre iPhone.",
+          sum2_t: "iCloud privé & diagnostic manuel facultatifs",
+          sum2_d: "Aucun compte développeur, aucune analyse ni SDK publicitaire. La synchro iCloud facultative utilise uniquement votre conteneur privé Apple (iCloud.com.myorchidarchive.ios) ; le diagnostic facultatif n'envoie des compteurs techniques à orchid-diag.foxlaoy.com qu'après aperçu et confirmation (supprimés sous 30 jours).",
           sum3_t: "Suppression automatique des EXIF GPS",
           sum3_d: "Les coordonnées GPS des photos sont supprimées avant l'export des cartes, fichiers .orchidpass ou dossiers PDF A4.",
           sum4_t: "Isolation stricte des données d'achat privées",
           sum4_d: "Prix, vendeur, numéro de commande, lieu d'achat et notes privées sont strictement exclus des partages, .orchidpass et exports CSV.",
           s1_n: "ARTICLE 01", s1_t: "Champ d'application et éditeur",
           s1_p1: "La présente Politique de confidentialité s'applique à l'application iOS My Orchid Archive (《我的兰园》), développée par Zhe Yuan (« Développeur », « nous »). Elle précise le traitement local des informations sur votre appareil et notre conformité avec les directives de l'App Store d'Apple, le Règlement général sur la protection des données (RGPD/GDPR), le California Consumer Privacy Act (CCPA/CPRA) et la loi chinoise sur la protection des informations personnelles (PIPL).",
-          s2_n: "ARTICLE 02", s2_t: "Aucune collecte de données et stockage 100 % local",
-          s2_p1: "My Orchid Archive fonctionne entièrement hors ligne. Toutes les données créées — taxonomie, journaux de floraison, photos, rappels d'entretien, notes dictées et historique d'acquisition — résident exclusivement dans une base SQLite locale chiffrée par iOS sur votre appareil.",
-          s2_l1: "Aucun compte utilisateur, identifiant ou inscription cloud n'est requis ni proposé.",
-          s2_l2: "Nous n'exploitons aucun serveur distant et ne téléversons jamais vos dossiers, photos ou analyses OCR.",
-          s2_l3: "Aucun SDK d'analyse tiers, aucun traqueur de plantage, aucun SDK publicitaire ni identifiant publicitaire (IDFA) n'est intégré.",
-          s2_l4: "Par conséquent, selon le cadre de confidentialité d'Apple, My Orchid Archive relève de la catégorie « Aucune donnée collectée (Data Not Collected) ».",
+          s2_n: "ARTICLE 02", s2_t: "Stockage local prioritaire, iCloud privé & diagnostic facultatifs",
+          s2_p1: "My Orchid Archive adopte une architecture locale prioritaire. Par défaut, toutes les données créées — taxonomie, journaux de floraison, photos, rappels d'entretien, entrées OCR, notes dictées et historique d'acquisition — résident exclusivement dans une base SQLite locale chiffrée par iOS sur votre appareil.",
+          s2_l1: "Synchronisation iCloud privée facultative : aucun compte développeur n'est requis. Uniquement si vous activez manuellement iCloud, vos fiches et médias dédupliqués par SHA-256 se synchronisent via le conteneur privé de votre propre compte Apple (iCloud.com.myorchidarchive.ios), inaccessible au développeur.",
+          s2_l2: "Diagnostic technique manuel facultatif : aucune télémétrie en arrière-plan. Uniquement lorsque vous touchez manuellement Envoyer un diagnostic et confirmez l'aperçu en clair, l'application transmet à orchid-diag.foxlaoy.com des compteurs techniques strictement filtrés (version/build, modèle, version majeure iOS, compteurs d'erreurs et catégories) — 0 fiche d'orchidée, 0 photo, 0 prix/note, 0 GPS, 0 IDFA — automatiquement supprimés après 30 jours.",
+          s2_l3: "Aucun SDK d'analyse tiers, aucun traqueur de plantage tiers, aucun SDK publicitaire ni identifiant publicitaire (IDFA) n'est intégré.",
+          s2_l4: "Les données iCloud privées appartenant exclusivement à votre compte Apple et l'envoi de diagnostic respectant les critères Optional Disclosure d'Apple (aperçu en clair et confirmation explicite à chaque envoi), My Orchid Archive relève de la catégorie « Aucune donnée collectée (Data Not Collected) ».",
           s3_n: "ARTICLE 03", s3_t: "Autorisations système à la demande et traitement local",
           s3_p1: "Les autorisations iOS sont demandées uniquement lorsque vous déclenchez la fonctionnalité associée et peuvent être révoquées à tout moment dans les Réglages iOS. Toute reconnaissance optique fonctionne localement via Apple Vision et notre moteur embarqué CoreML PaddleOCR.",
           th_perm: "Autorisation", th_purpose: "Finalité", th_handling: "Traitement et stockage",
