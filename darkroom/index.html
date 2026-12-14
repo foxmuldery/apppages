@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>DARKROOM · 视觉美学与色彩参考暗房</title>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #121418;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #ece8df;
+      --muted: #8c9099;
+      --accent: #d8a24a;
+      --accent-soft: rgba(216, 162, 74, 0.14);
+      --danger: #e05c54;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 24%, #181b22 0%, #090a0c 72%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .vault-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .mark {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      border: 1px solid rgba(216, 162, 74, 0.42);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 19px; font-weight: 600; letter-spacing: 0.01em; margin-bottom: 6px; }
+    .sub { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 22px; }
+    .field-wrap { position: relative; margin-bottom: 14px; }
+    .pwd-input {
+      width: 100%;
+      height: 44px;
+      background: #090a0d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 14px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .pwd-input:focus { border-color: var(--accent); }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; font-size: 12px; color: var(--muted); }
+    .remember { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .remember input { accent-color: var(--accent); }
+    .unlock-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #121316;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .unlock-btn:hover { background: #e5b05a; }
+    .unlock-btn:disabled { opacity: 0.6; cursor: wait; }
+    .status { margin-top: 13px; min-height: 18px; font-size: 12px; text-align: center; color: var(--muted); }
+    .status.err { color: var(--danger); }
+    .quick-mode {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .mode-toggle { color: var(--accent); cursor: pointer; background: none; border: none; font-size: 11.5px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="vault-card">
+    <span class="mark">DARKROOM v7.0 · AES-256 VAULT</span>
+    <h1>美术流派与电影色彩参考暗房</h1>
+    <p class="sub">涵盖 145 套世界美术史、建筑与电影美学流派档案，以及单场/多场剧照色彩卡与 AI 生图生视频提示词提炼台。</p>
+
+    <form id="unlockForm">
+      <div class="field-wrap">
+        <input id="pwdInput" class="pwd-input" type="password" placeholder="输入访问密码解锁..." autocomplete="current-password" autofocus required />
+      </div>
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" id="rememberChk" checked />
+          本设备记住解锁 (7天)
+        </label>
+        <span style="font-family:var(--font-mono); font-size:11px;">AES-256 · PBKDF2</span>
+      </div>
+      <button id="unlockBtn" class="unlock-btn" type="submit">解锁进入暗房工作台</button>
+      <div id="statusMsg" class="status"></div>
+    </form>
+
+    <div class="quick-mode">
+      <span id="targetHint">默认进入：145 套美学流派总库</span>
+      <button id="switchTargetBtn" class="mode-toggle" type="button">改为直达：剧照提取色卡台 →</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const SALT_B64 = "Awmufki0mmh7dpKXnqFjQQ==";
+      const IV_B64 = "UureNf1snmPhz4G/Wy1qtw==";
+      const MAC_B64 = "oJoBthJe5xXKV/6tTo9sFaQDC8ADqoWz8b7VnHqB1Oc=";
+      const CHUNKS = ["vault-0.txt", "vault-1.txt", "vault-2.txt", "vault-3.txt", "vault-4.txt", "vault-5.txt", "vault-6.txt"];
+      const ITERATIONS = 120000;
+      const CACHE_KEY = "darkroom_vault_key_v1";
+
+      let bootToPalette = location.hash === "#palette" || new URLSearchParams(location.search).get("view") === "palette";
+      const targetHint = document.getElementById("targetHint");
+      const switchBtn = document.getElementById("switchTargetBtn");
+
+      function syncTargetText() {
+        if (bootToPalette) {
+          targetHint.textContent = "解锁后直达：剧照色彩卡提炼台";
+          switchBtn.textContent = "改为进入：流派总库 →";
+        } else {
+          targetHint.textContent = "默认进入：145 套美学流派总库";
+          switchBtn.textContent = "改为直达：剧照提取色卡台 →";
+        }
+      }
+      syncTargetText();
+      switchBtn.addEventListener("click", function () {
+        bootToPalette = !bootToPalette;
+        location.hash = bootToPalette ? "#palette" : "";
+        syncTargetText();
+      });
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      function bytesToB64(bytes) {
+        let s = "";
+        for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        return btoa(s);
+      }
+
+      let cachedCipherBytes = null;
+      async function fetchCiphertext(setStatus) {
+        if (cachedCipherBytes) return cachedCipherBytes;
+        const parts = await Promise.all(CHUNKS.map(async (c, i) => {
+          setStatus(`正在加载加密档案分片 (${i + 1}/${CHUNKS.length})...`, false);
+          const res = await fetch(c, { cache: "force-cache" });
+          if (!res.ok) throw new Error("分片加载失败 HTTP " + res.status);
+          return (await res.text()).trim();
+        }));
+        cachedCipherBytes = b64ToBytes(parts.join(""));
+        return cachedCipherBytes;
+      }
+
+      async function derive64Bytes(password, salt) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt: salt, iterations: ITERATIONS, hash: "SHA-256" },
+          baseKey,
+          512
+        );
+        return new Uint8Array(bits);
+      }
+
+      async function unlockWithDerivedKey(dkBytes, remember) {
+        const statusEl = document.getElementById("statusMsg");
+        const btn = document.getElementById("unlockBtn");
+        const setStatus = (msg, isErr) => {
+          statusEl.textContent = msg;
+          statusEl.className = "status" + (isErr ? " err" : "");
+        };
+        btn.disabled = true;
+        try {
+          const salt = b64ToBytes(SALT_B64);
+          const iv = b64ToBytes(IV_B64);
+          const expectedMac = b64ToBytes(MAC_B64);
+          const ciphertext = await fetchCiphertext(setStatus);
+
+          setStatus("正在校验口令与解密暗房数据...", false);
+          const encKeyBytes = dkBytes.slice(0, 32);
+          const macKeyBytes = dkBytes.slice(32, 64);
+
+          const macInput = new Uint8Array(salt.length + iv.length + ciphertext.length);
+          macInput.set(salt, 0);
+          macInput.set(iv, salt.length);
+          macInput.set(ciphertext, salt.length + iv.length);
+
+          const hmacKey = await crypto.subtle.importKey("raw", macKeyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+          const valid = await crypto.subtle.verify("HMAC", hmacKey, expectedMac, macInput);
+          if (!valid) throw new Error("BAD_PASSWORD");
+
+          const aesKey = await crypto.subtle.importKey("raw", encKeyBytes, { name: "AES-CBC" }, false, ["decrypt"]);
+          const compressedBuf = await crypto.subtle.decrypt({ name: "AES-CBC", iv: iv }, aesKey, ciphertext);
+
+          setStatus("正在启动 145 套流派与剧照色卡引擎...", false);
+          const ds = new DecompressionStream("gzip");
+          let htmlText = await new Response(new Blob([compressedBuf]).stream().pipeThrough(ds)).text();
+
+          const tokenObj = JSON.stringify({ dk: bytesToB64(dkBytes), exp: Date.now() + 7 * 24 * 3600 * 1000 });
+          try {
+            sessionStorage.setItem(CACHE_KEY, tokenObj);
+            if (remember) localStorage.setItem(CACHE_KEY, tokenObj);
+          } catch (e) {}
+
+          const bootFlags = `<script>window.__DARKROOM_VAULT_ACTIVE=true;window.__OPEN_PALETTE_ON_BOOT=${bootToPalette ? "true" : "false"};<\/script>`;
+          htmlText = htmlText.replace("</head>", bootFlags + "</head>");
+          document.open();
+          document.write(htmlText);
+          document.close();
+        } catch (err) {
+          btn.disabled = false;
+          if (err && err.message === "BAD_PASSWORD") {
+            try { localStorage.removeItem(CACHE_KEY); sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+            setStatus("密码错误，请重新输入", true);
+          } else {
+            setStatus("加载异常: " + (err ? err.message : "未知错误"), true);
+          }
+        }
+      }
+
+      document.getElementById("unlockForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const pwd = document.getElementById("pwdInput").value.trim();
+        if (!pwd) return;
+        const remember = document.getElementById("rememberChk").checked;
+        document.getElementById("statusMsg").textContent = "正在验证密钥...";
+        const dk = await derive64Bytes(pwd, b64ToBytes(SALT_B64));
+        await unlockWithDerivedKey(dk, remember);
+      });
+
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY) || localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.dk && parsed.exp > Date.now()) {
+            unlockWithDerivedKey(b64ToBytes(parsed.dk), true);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
