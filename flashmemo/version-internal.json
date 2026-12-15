@@ -1,15 +1,15 @@
 {
   "version": "1.0.0",
-  "buildNumber": 4164,
+  "buildNumber": 4165,
   "channel": "internal",
-  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4164/app-release.apk",
-  "sha256": "bd4066972f6df4ee7f50f9f38739603a64df0bf577748c4dd23bd64cc0b71e9a",
-  "size": 208607072,
-  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4164/app-ota-lite.apk",
-  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4164/app-ota-lite.apk",
-  "liteSha256": "3703d4037e42c79e9d13f1088da11d004880fec054e7fa784f13eeeb0ec53a1d",
-  "liteSize": 48437932,
-  "publishedAt": "2026-12-15T20:11:57+08:00",
+  "apkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4165/app-release.apk",
+  "sha256": "e8b5f66dc51256a256317dcc715af8557c22ef49f56cc020732e55287605b9de",
+  "size": 208630236,
+  "liteApkUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4165/app-ota-lite.apk",
+  "liteDownloadUrl": "https://github.com/foxmuldery/starcardhomepage/releases/download/v1.0.0-4165/app-ota-lite.apk",
+  "liteSha256": "bb6fe2ecf26ee448dc2eba68ecdcfb1f146ff8014a842bd4c4b6049fde4cebaa",
+  "liteSize": 48461364,
+  "publishedAt": "2026-12-15T23:09:50+08:00",
   "forceUpdate": false,
-  "releaseNotes": "首页先显示最近的录音，再补齐历史记录。记录和卡片较多时，打开列表、搜索和筛选更快。桌面组件会跳过锁定和归档的笔记。"
+  "releaseNotes": "补齐日语和韩语界面翻译，覆盖首页、设计博物馆、长图分享、操作手册和多端备份。优化折叠屏和窄屏显示，保留自定义分类与笔记原文。"
 }
