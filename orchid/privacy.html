@@ -532,8 +532,8 @@
                   <span class="perm-name" data-i18n="p_cam_n">Camera</span>
                   <span class="perm-key">NSCameraUsageDescription</span>
                 </td>
-                <td data-i18n="p_cam_p">Photograph orchid specimens, nursery tags, specimen QR codes, and paper receipts.</td>
-                <td data-i18n="p_cam_h">100% on-device via Apple Vision &amp; local CoreML PaddleOCR; saved only to local app storage.</td>
+                <td data-i18n="p_cam_p">Photograph orchid specimens, nursery tags, and paper receipts.</td>
+                <td data-i18n="p_cam_h">100% on-device via Apple Vision &amp; local CoreML PaddleOCR; saved locally by default (or synced only to your private Apple iCloud container if you manually enable iCloud Sync).</td>
               </tr>
               <tr>
                 <td>
@@ -668,7 +668,7 @@
           s3_n: "SECTION 03", s3_t: "On-Demand Device Permissions & On-Device Processing",
           s3_p1: "The app requests iOS system permissions strictly on demand when you trigger a specific feature. You may deny or revoke any permission at any time in iOS Settings. All visual recognition runs locally on your iPhone using Apple Vision and our bundled offline CoreML PaddleOCR engine.",
           th_perm: "Permission", th_purpose: "Purpose", th_handling: "Processing & Storage",
-          p_cam_n: "Camera", p_cam_p: "Photograph orchid specimens, nursery tags, specimen QR codes, and paper receipts.", p_cam_h: "100% on-device via Apple Vision & local CoreML PaddleOCR; saved only to local app storage.",
+          p_cam_n: "Camera", p_cam_p: "Photograph orchid specimens, nursery tags, and paper receipts.", p_cam_h: "100% on-device via Apple Vision & local CoreML PaddleOCR; saved locally by default (or synced only to your private Apple iCloud container if you manually enable iCloud Sync).",
           p_ph_n: "Photo Library (Read)", p_ph_p: "Import product/order screenshots for offline OCR archiving and select orchid or bloom photos.", p_ph_h: "Read locally on demand; OCR runs offline on-device with zero network transmission.",
           p_pha_n: "Photo Library (Add Only)", p_pha_p: "Save exported botanical collector cards to your Photos library when you tap Save.", p_pha_h: "Write-only on explicit user action; EXIF GPS metadata is stripped prior to export.",
           p_mic_n: "Microphone & Speech Recognition", p_mic_p: "Optional voice dictation for quick care and bloom observation notes.", p_mic_h: "Activated only when you tap dictate; processed via Apple's system speech recognition framework and never sent to any developer server.",
@@ -723,7 +723,7 @@
           s3_n: "第三条", s3_t: "按需申请的系统权限与端侧本地处理",
           s3_p1: "本应用仅在您主动触发对应功能时按需向 iOS 申请相关权限。您可随时在 iOS「设置」中关闭或撤回任何授权。所有图像与文字识别均通过 Apple Vision 与应用内嵌的 CoreML PaddleOCR 模型在您的 iPhone 端侧离线完成。",
           th_perm: "系统权限", th_purpose: "使用目的", th_handling: "处理与存储方式",
-          p_cam_n: "相机", p_cam_p: "拍摄兰花实物、铭牌标签、植株二维码与纸质小票。", p_cam_h: "100% 端侧通过 Apple Vision 与本地 CoreML PaddleOCR 处理；仅保存于应用本地沙盒。",
+          p_cam_n: "相机", p_cam_p: "拍摄兰花实物、铭牌标签与纸质小票。", p_cam_h: "100% 端侧通过 Apple Vision 与本地 CoreML PaddleOCR 处理；默认仅保存于本地沙盒（若您手动开启 iCloud 同步，则仅同步至您本人的 Apple 私有容器）。",
           p_ph_n: "相册（读取）", p_ph_p: "导入商品/订单截图进行端侧 OCR 建档，以及选取兰花与开品照片。", p_ph_h: "按需本地读取；OCR 离线在设备端执行，零网络传输。",
           p_pha_n: "相册（仅添加）", p_pha_p: "在您主动点击保存时，将导出的兰花典藏卡片存入系统相册。", p_pha_h: "仅响应您的明确保存操作写入；导出前已自动剥离 EXIF GPS 元数据。",
           p_mic_n: "麦克风与语音识别", p_mic_p: "可选的口述语音录入功能，用于快速记录养护与开品观察笔记。", p_mic_h: "仅在您点击语音录入时启用；通过 Apple 系统语音识别框架处理，绝不向任何开发者服务器发送录音。",
@@ -778,7 +778,7 @@
           s3_n: "第三條", s3_t: "按需請求之系統權限與端側處理",
           s3_p1: "本 App 僅於您主動操作對應功能時按需請求 iOS 系統權限，您可隨時於 iOS「設定」撤回授權。所有影像與文字辨識皆透過 Apple Vision 與內建離線 CoreML PaddleOCR 引擎於您的 iPhone 本機執行。",
           th_perm: "系統權限", th_purpose: "使用目的", th_handling: "處理與儲存方式",
-          p_cam_n: "相機", p_cam_p: "拍攝蘭花實物、花牌標籤、植株 QR Code 與紙本單據。", p_cam_h: "100% 透過 Apple Vision 與本機 CoreML PaddleOCR 端側處理，僅儲存於本機沙盒。",
+          p_cam_n: "相機", p_cam_p: "拍攝蘭花實物、花牌標籤與紙本單據。", p_cam_h: "100% 透過 Apple Vision 與本機 CoreML PaddleOCR 端側處理；預設僅儲存於本機沙盒（若您手動開啟 iCloud 同步，則僅同步至您本人的 Apple 私有容器）。",
           p_ph_n: "照片圖庫（讀取）", p_ph_p: "匯入商品／訂單截圖進行離線 OCR 建檔，以及選取蘭花與開品照片。", p_ph_h: "按需本機讀取；OCR 離線於裝置端執行，零網路傳輸。",
           p_pha_n: "照片圖庫（僅加入）", p_pha_p: "於您點擊儲存時，將匯出的蘭花典藏卡片存入系統相簿。", p_pha_h: "僅依使用者明確操作寫入；匯出前已自動移除 EXIF GPS。",
           p_mic_n: "麥克風與語音辨識", p_mic_p: "選用之語音口述功能，用於快速記錄養護與開品觀察筆記。", p_mic_h: "僅在您點擊口述時啟用；透過 Apple 系統語音辨識框架處理，絕不傳送至任何開發者伺服器。",
@@ -833,7 +833,7 @@
           s3_n: "第 3 条", s3_t: "オンデマンド権限と端末内 AI 処理",
           s3_p1: "各システム権限は該当機能をご利用になる際にのみオンデマンドで要求され、iOS の「設定」からいつでも変更・取り消しが可能です。画像および文字認識はすべて Apple Vision と同梱の CoreML PaddleOCR により端末内で完結します。",
           th_perm: "権限", th_purpose: "利用目的", th_handling: "処理および保存方法",
-          p_cam_n: "カメラ", p_cam_p: "ランの実物、花札ラベル、株 QR コード、紙のレシートを撮影するため。", p_cam_h: "Apple Vision と端末内 CoreML PaddleOCR で 100% ローカル処理し、端末内のみに保存。",
+          p_cam_n: "カメラ", p_cam_p: "ランの実物、花札ラベル、紙のレシートを撮影するため。", p_cam_h: "Apple Vision と端末内 CoreML PaddleOCR で 100% ローカル処理し、既定では端末内のみに保存（任意で iCloud 同期を有効にした場合のみご自身の Apple プライベートコンテナへ同期）。",
           p_ph_n: "写真ライブラリ（読み取り）", p_ph_p: "注文・商品スクリーンショットのオフライン OCR 取り込みや開花写真の選択のため。", p_ph_h: "操作時のみローカルで読み取り。OCR は外部通信ゼロで端末内処理。",
           p_pha_n: "写真ライブラリ（追加のみ）", p_pha_p: "ユーザーが保存を選択した際に、出力した標本カードを写真アプリへ保存するため。", p_pha_h: "明示的な保存操作時のみ書き込み。出力前に EXIF GPS は自動削除されます。",
           p_mic_n: "マイクと音声認識", p_mic_p: "栽培メモや開花観察を音声入力で素早く記録する任意機能のため。", p_mic_h: "音声入力ボタン操作時のみ有効化。Apple システムの音声認識フレームワークで処理され、開発者サーバーへ送信されません。",
@@ -888,7 +888,7 @@
           s3_n: "ABSCHNITT 03", s3_t: "Bedarfsgesteuerte Geräteberechtigungen & lokale Verarbeitung",
           s3_p1: "iOS-Berechtigungen werden ausschließlich dann angefragt, wenn Sie die entsprechende Funktion auslösen, und können jederzeit in den iOS-Einstellungen widerrufen werden. Sämtliche Bild- und Texterkennung erfolgt lokal per Apple Vision und dem integrierten CoreML-PaddleOCR-Modell.",
           th_perm: "Berechtigung", th_purpose: "Zweck", th_handling: "Verarbeitung & Speicherung",
-          p_cam_n: "Kamera", p_cam_p: "Fotografieren von Orchideen, Pflanzenschildern, QR-Codes und Papierbelegen.", p_cam_h: "100 % lokal über Apple Vision & CoreML PaddleOCR; Speicherung nur lokal in der App.",
+          p_cam_n: "Kamera", p_cam_p: "Fotografieren von Orchideen, Pflanzenschildern und Papierbelegen.", p_cam_h: "100 % lokal über Apple Vision & CoreML PaddleOCR; standardmäßig nur lokal gespeichert (bei manuell aktiviertem iCloud-Sync ausschließlich in Ihrem privaten Apple-Container).",
           p_ph_n: "Fotomediathek (Lesen)", p_ph_p: "Import von Bestell-Screenshots für Offline-OCR sowie Auswahl von Pflanzen- und Blühfotos.", p_ph_h: "Lokaler Zugriff auf Anfrage; OCR erfolgt vollständig offline ohne Netzwerkübertragung.",
           p_pha_n: "Fotomediathek (Nur Hinzufügen)", p_pha_p: "Speichern exportierter botanischer Sammelkarten in Ihrer Fotos-Mediathek.", p_pha_h: "Schreibzugriff nur auf ausdrückliche Aktion; EXIF-GPS wird vor dem Export entfernt.",
           p_mic_n: "Mikrofon & Spracherkennung", p_mic_p: "Optionales Diktieren von Pflege- und Blühbeobachtungen.", p_mic_h: "Nur beim Tippen auf Diktieren aktiv; Verarbeitung über Apples System-Spracherkennung ohne Übermittlung an Entwicklerserver.",
@@ -943,7 +943,7 @@
           s3_n: "ARTICLE 03", s3_t: "Autorisations système à la demande et traitement local",
           s3_p1: "Les autorisations iOS sont demandées uniquement lorsque vous déclenchez la fonctionnalité associée et peuvent être révoquées à tout moment dans les Réglages iOS. Toute reconnaissance optique fonctionne localement via Apple Vision et notre moteur embarqué CoreML PaddleOCR.",
           th_perm: "Autorisation", th_purpose: "Finalité", th_handling: "Traitement et stockage",
-          p_cam_n: "Appareil photo", p_cam_p: "Photographier les orchidées, étiquettes de pépinière, codes QR et reçus papier.", p_cam_h: "100 % sur l'appareil via Apple Vision et CoreML PaddleOCR local ; stocké uniquement sur l'appareil.",
+          p_cam_n: "Appareil photo", p_cam_p: "Photographier les orchidées, étiquettes de pépinière et reçus papier.", p_cam_h: "100 % sur l'appareil via Apple Vision et CoreML PaddleOCR local ; stocké localement par défaut (ou synchronisé uniquement vers votre conteneur privé Apple si vous activez manuellement iCloud).",
           p_ph_n: "Photothèque (Lecture)", p_ph_p: "Importer des captures de commande pour l'OCR hors ligne et choisir vos photos d'orchidées.", p_ph_h: "Lecture locale à la demande ; OCR hors ligne sans aucune transmission réseau.",
           p_pha_n: "Photothèque (Ajout uniquement)", p_pha_p: "Enregistrer vos cartes de collection exportées dans Photos lorsque vous appuyez sur Enregistrer.", p_pha_h: "Écriture uniquement sur action explicite ; métadonnées EXIF GPS retirées avant export.",
           p_mic_n: "Microphone et reconnaissance vocale", p_mic_p: "Dictée vocale facultative pour saisir rapidement vos notes d'entretien et de floraison.", p_mic_h: "Activé uniquement lors de la dictée ; traité via le framework système d'Apple sans aucun envoi vers un serveur du développeur.",
