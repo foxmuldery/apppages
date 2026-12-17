@@ -1,0 +1,11 @@
+/*.json
+  X-Robots-Tag: noindex, nofollow
+
+/*/*.json
+  X-Robots-Tag: noindex, nofollow
+
+/catbreak/appcast.xml
+  X-Robots-Tag: noindex, nofollow
+
+/app-index.html
+  X-Robots-Tag: noindex, follow

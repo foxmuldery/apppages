@@ -36,6 +36,7 @@ export async function onRequestGet(context) {
             'Access-Control-Allow-Origin': '*',
             'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
             'X-Release-Source': 'fm-release-live',
+            'X-Robots-Tag': 'noindex, nofollow',
           },
         });
       }
@@ -45,5 +46,12 @@ export async function onRequestGet(context) {
   } finally {
     clearTimeout(timer);
   }
-  return context.next();
+  const fallback = await context.next();
+  const headers = new Headers(fallback.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(fallback.body, {
+    status: fallback.status,
+    statusText: fallback.statusText,
+    headers,
+  });
 }

@@ -1,6 +1,7 @@
 const STATS_KEY = "catbreak:stats";
 const DEFAULT_VERSION = "0.3.1";
 const DEFAULT_DOWNLOAD_URL = "https://apps.foxlaoy.com/catbreak/downloads/CatBreak-mac.zip";
+const BOT_UA_RE = /(googlebot|bingbot|baiduspider|yandex|duckduckbot|slurp|sogou|bytespider|gptbot|claudebot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|applebot|facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|headlesschrome|bot\b|crawler|spider)/i;
 
 export default {
   async fetch(request, env) {
@@ -22,7 +23,10 @@ export default {
         });
       }
 
-      await incrementStats(env);
+      const ua = request.headers.get("User-Agent") || "";
+      if (!BOT_UA_RE.test(ua)) {
+        await incrementStats(env);
+      }
       return redirectToDownload(env);
     }
 
@@ -82,6 +86,7 @@ function redirectToDownload(env) {
     headers: {
       Location: downloadUrl,
       "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
     },
   });
 }
@@ -92,6 +97,7 @@ function json(data) {
       "Access-Control-Allow-Origin": "*",
       "Cache-Control": "no-store",
       "Content-Type": "application/json; charset=utf-8",
+      "X-Robots-Tag": "noindex, nofollow",
     },
   });
 }

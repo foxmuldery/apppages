@@ -1,4 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /catbreak/download
+Disallow: /catbreak/stats.json
+Disallow: /catbreak/version.json
+Disallow: /catbreak/appcast.xml
+Disallow: /flashmemo/version.json
+Disallow: /flashmemo/version-internal.json
+Disallow: /flashmemo/cards-review
+Disallow: /flashmemo/lexicon-studio
+Disallow: /api/
+Disallow: /app-index.html
 
 Sitemap: https://apps.foxlaoy.com/sitemap.xml
