@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A3 双栏和 8 开扫描试卷怎么不串行切题并排回双版 Word · Foxlaoy Labs</title>
+  <meta name="description" content="A3双栏扫描PDF切题总串行，8开试卷排回Word又卡在分栏和密封线上。这里先说清投影分栏、跨栏断题和纸型约定的原理，再讲把旧卷洗成可检索本地题库、导回双版可编辑Word的实操路子，边界也一并摊开。">
+  <meta name="keywords" content="A3双栏扫描PDF试卷怎么拆题 8开试卷排版Word">
+  <link rel="canonical" href="https://apps.foxlaoy.com/guides/exam-paper-a3-double-column-split.html">
+  <style>:root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,'PingFang SC',sans-serif}a{color:var(--blue);text-underline-offset:3px}.wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule)}.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;font-weight:900}.brand i{font-style:normal;color:var(--blue)}article{padding:24px 0 42px}h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.25;margin:0 0 14px}h2{font-size:1.25rem;margin:28px 0 10px}p{margin:0 0 14px}.lead{color:var(--muted);padding-bottom:16px;border-bottom:1px dashed var(--rule)}.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:18px 20px;margin:24px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.cta-btn{padding:10px 16px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700}.faq{border-top:1px dashed #b9ae95;padding:12px 0}.foot{border-top:1px solid var(--rule);padding:18px 0 32px;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between}</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "A3 双栏和 8 开扫描试卷怎么不串行切题并排回双版 Word",
+      "description": "A3双栏扫描PDF切题总串行，8开试卷排回Word又卡在分栏和密封线上。这里先说清投影分栏、跨栏断题和纸型约定的原理，再讲把旧卷洗成可检索本地题库、导回双版可编辑Word的实操路子，边界也一并摊开。",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "zh-CN",
+      "mainEntityOfPage": "https://apps.foxlaoy.com/guides/exam-paper-a3-double-column-split.html",
+      "author": {
+        "@type": "Organization",
+        "name": "Foxlaoy Labs",
+        "url": "https://apps.foxlaoy.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "A3双栏扫描件切出来的题老是左右栏粘在同一行，是OCR识别不准吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "大概率不是识别精度的问题，是没做版面切分就直接整页识别了。识别引擎默认按视觉行读文字，双栏页面的左右两栏在同一水平线上，会被当成一句连续长句。先做二值化加竖直投影找栏间隙分开识别，串行基本能消掉。手写批注和装订黑边也会干扰投影曲线，得先滤掉。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "导出的8开试卷在学校办公机的WPS里能直接双击改公式吗？还需要装MathType吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不用装MathType。导出的.docx用的是Word和国产WPS双端原生支持的OMML公式对象，并且针对WPS做了正体符号和化学双条件反应箭头的兼容处理，双击就能改数字。需要提醒的是，Word转出来的东西在WPS里偶尔会有细微的行距差异，正式付印前建议先打一份样张看版。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "软件里自带历年真题库吗？能不能自动抓组卷网或者学科网的卷子？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不自带任何题库资源，里面只有3道自编演示样题，也不支持抓取任何第三方商业题库网站。它的定位是把你手上已经有的扫描版教辅、纸质卷照片和历年Word卷切成可检索、可改公式的个人私有题库，再按8开或A3纸型排回成卷。想要现成题源，得自己准备材料。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
+    <a href="https://apps.foxlaoy.com/guides/">Guides / 实操指南</a>
+  </header>
+  <main class="wrap">
+    <article>
+      <h1>A3 双栏和 8 开扫描试卷怎么不串行切题并排回双版 Word</h1>
+      <p class="lead">A3双栏扫描卷扔进通用转文档工具，十有八九会把左右栏读成同一行，公式变成死图，切出来的题还得手工重排。8开纸型更麻烦，各家印厂对尺寸的约定不一样，Word里分栏一动，段中分页和密封线就跟着跑位。这两个坎其实都不神秘，跟OCR准不准关系不大，主要看版面切分和纸型参数有没有做对。</p>
+      <h2>分栏串行不在识别精度，在版面切分这一步</h2>
+<p>双栏A3的核心矛盾是先切块再认证。正确顺序是先把扫描页二值化，做竖直方向的像素投影，找出中间那条栏间隙再分开识别。跳过这步直接整页送OCR，识别引擎会把两栏文字按行读成一句跨栏长句，后面怎么修都是白费劲。</p>
+<p>扫描件还有三个干扰源。一是装订侧的黑边和透页阴影，投影曲线会被带偏；二是红蓝笔手写批注和勾画，容易被当成正文；三是跨栏断题，一道大题的题干在左栏末尾、设问和配图在右栏开头，切断后需要按题号连续性缝合回去。这三件事手动也能做，就是费时间。</p>
+<p>我自己平时整理旧教辅，嫌通用工具按页计费和传密卷上云这两件事烦，干脆做了个纯本地桌面工具叫「高人题库」。它在客户端里用竖直投影自动识别A3单栏、双栏、三栏，跨栏断题做缝合，顺手滤掉红蓝手写批注和装订黑边，黑白教用版下划线里的内嵌答案也能单独提出来。识题和公式OCR全在本机跑，断网也能用，不按页收算力费。另外说明白，任何离线OCR对极模糊扫描件都有误差，软件里配了左编辑右原图的同屏核对页，靠肉眼修最后那点错。</p>
+<h2>8开纸型的坑在尺寸约定和分段控制</h2>
+<p>8开不是国标纸张，大度8开和正度8开尺寸不同，不同印厂的习惯叫法也不完全一致，动手排之前最好跟文印室确认一句实际尺寸。Word里要自定义纸张，页边距上下左右留多少、密封线放哪一侧、装订线留多宽，这些参数一旦定好就别再动，动一次全篇分栏都会重算。</p>
+<p>第二个常见问题在段中分页和选择题栏数。题干被从中间截断到下一页，学生在考场上看题看到一半翻页，这种卷子印出来就不算稳妥。选择题的选项排布也得按列数自适应，4列、2列、1列要看题目长度切换，硬塞成4列，选项里的公式就挤成两行。另外学生卷和教师卷必须物理隔离，答案区配图漏印是最容易出事的环节。</p>
+<p>导出这块，工具内置了A4单栏、A3双栏（带密封线）、A3三栏、大度8开、正度8开、JIS B4共6套纸型，选择题按4/2/1列自适应且段中不分页，一次出学生空白卷、教师解析卷和配套答题卡三份.docx。公式走的是Word和国产WPS双端原生支持的OMML格式，学校办公机上双击就能改数字，不用装MathType。不过要提醒，目前客户端只有简体中文界面，且仅支持64位Windows 10/11和Apple芯片的macOS，Linux、信创系统和Win7没有构建。旧版二进制.doc和方正书版文件也不能直导，得先另存成.docx或转成PDF。</p>
+<h2>把旧卷洗成题库，再排回成卷的完整顺序</h2>
+<p>比较省事的流程是分四步走。先把手里A3双栏或三栏的扫描PDF按页码范围导入，让它自动分栏切题；进原图核对页把上下标、化学式电荷和反应箭头修一遍；用归一化指纹做一次全库去重，再按自己习惯建三级目录树；最后按章节进度和「仅未考」筛出要用的题，选纸型导出双版卷。这条链子是通的，不用在几个软件之间倒来倒去。</p>
+<p>分届防重这块顺手提一句。系统会记录某届学生考过哪些题，下次组卷勾上「仅未考」就能避开，跨届复用不受影响。题干长度、自由标签、学科分类都能自己定，目录树还能脱敏导出成纯文本或Markdown，方便备课组之间对目录。</p>
+<p>边界也一并说清楚。这软件本身是空壳，不带任何题库资源，只有3道自编演示样题，也不支持爬取任何第三方商业题库网站，你得用自己已有的扫描教辅和历年Word卷。没有官方云同步，跨电脑搬家靠工具栏的本地备份包导出恢复。定价上现在是年度版98元、v2.x本地买断版228元两档，一码能绑两台设备，官网走Creem美元收银台结算，国内微信支付宝直连和开具学校抬头发票都还在筹备中。免注册下载就能试用14天全功能，到期后已录题库永久开放只读浏览、全文检索和备份导出，不会锁你的数据。</p>
+      <div class="cta-card">
+        <div><strong>高人题库 · 本地离线试卷切题与组卷工作站</strong><br><small>断网把扫描PDF与旧卷切成题库，一键出WPS可改双版卷</small></div>
+        <a class="cta-btn" href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&amp;utm_medium=seo_guide&amp;utm_campaign=exam-paper-a3-double-column-split" target="_blank" rel="noopener">前往官网了解 ↗</a>
+      </div>
+      <h2>常见问题</h2>
+      <div class="faq"><h3>A3双栏扫描件切出来的题老是左右栏粘在同一行，是OCR识别不准吗？</h3><p>大概率不是识别精度的问题，是没做版面切分就直接整页识别了。识别引擎默认按视觉行读文字，双栏页面的左右两栏在同一水平线上，会被当成一句连续长句。先做二值化加竖直投影找栏间隙分开识别，串行基本能消掉。手写批注和装订黑边也会干扰投影曲线，得先滤掉。</p></div>
+<div class="faq"><h3>导出的8开试卷在学校办公机的WPS里能直接双击改公式吗？还需要装MathType吗？</h3><p>不用装MathType。导出的.docx用的是Word和国产WPS双端原生支持的OMML公式对象，并且针对WPS做了正体符号和化学双条件反应箭头的兼容处理，双击就能改数字。需要提醒的是，Word转出来的东西在WPS里偶尔会有细微的行距差异，正式付印前建议先打一份样张看版。</p></div>
+<div class="faq"><h3>软件里自带历年真题库吗？能不能自动抓组卷网或者学科网的卷子？</h3><p>不自带任何题库资源，里面只有3道自编演示样题，也不支持抓取任何第三方商业题库网站。它的定位是把你手上已经有的扫描版教辅、纸质卷照片和历年Word卷切成可检索、可改公式的个人私有题库，再按8开或A3纸型排回成卷。想要现成题源，得自己准备材料。</p></div>
+    </article>
+  </main>
+  <footer class="foot wrap"><span>FOXLAOY LABS</span><span>2026-12-16</span></footer>
+</body>
+</html>
