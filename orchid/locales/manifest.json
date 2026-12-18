@@ -1,0 +1,152 @@
+{
+  "app": "My Orchid Archive",
+  "version": "1.1.0",
+  "defaultLocale": "en",
+  "totalLocales": 24,
+  "locales": [
+    {
+      "code": "zh-Hans",
+      "label": "简体中文",
+      "keys": 60,
+      "file": "zh-Hans.json"
+    },
+    {
+      "code": "zh-Hant",
+      "label": "繁體中文",
+      "keys": 60,
+      "file": "zh-Hant.json"
+    },
+    {
+      "code": "en",
+      "label": "English",
+      "keys": 60,
+      "file": "en.json"
+    },
+    {
+      "code": "ja",
+      "label": "日本語",
+      "keys": 60,
+      "file": "ja.json"
+    },
+    {
+      "code": "ko",
+      "label": "한국어",
+      "keys": 60,
+      "file": "ko.json"
+    },
+    {
+      "code": "th",
+      "label": "ไทย",
+      "keys": 60,
+      "file": "th.json"
+    },
+    {
+      "code": "cs",
+      "label": "Čeština",
+      "keys": 60,
+      "file": "cs.json"
+    },
+    {
+      "code": "da",
+      "label": "Dansk",
+      "keys": 60,
+      "file": "da.json"
+    },
+    {
+      "code": "de",
+      "label": "Deutsch",
+      "keys": 60,
+      "file": "de.json"
+    },
+    {
+      "code": "el",
+      "label": "Ελληνικά",
+      "keys": 60,
+      "file": "el.json"
+    },
+    {
+      "code": "es",
+      "label": "Español",
+      "keys": 60,
+      "file": "es.json"
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "keys": 60,
+      "file": "fr.json"
+    },
+    {
+      "code": "it",
+      "label": "Italiano",
+      "keys": 60,
+      "file": "it.json"
+    },
+    {
+      "code": "hu",
+      "label": "Magyar",
+      "keys": 60,
+      "file": "hu.json"
+    },
+    {
+      "code": "nl",
+      "label": "Nederlands",
+      "keys": 60,
+      "file": "nl.json"
+    },
+    {
+      "code": "nb",
+      "label": "Norsk Bokmål",
+      "keys": 60,
+      "file": "nb.json"
+    },
+    {
+      "code": "pl",
+      "label": "Polski",
+      "keys": 60,
+      "file": "pl.json"
+    },
+    {
+      "code": "pt-BR",
+      "label": "Português (Brasil)",
+      "keys": 60,
+      "file": "pt-BR.json"
+    },
+    {
+      "code": "pt-PT",
+      "label": "Português (Portugal)",
+      "keys": 60,
+      "file": "pt-PT.json"
+    },
+    {
+      "code": "ro",
+      "label": "Română",
+      "keys": 60,
+      "file": "ro.json"
+    },
+    {
+      "code": "ru",
+      "label": "Русский",
+      "keys": 60,
+      "file": "ru.json"
+    },
+    {
+      "code": "fi",
+      "label": "Suomi",
+      "keys": 60,
+      "file": "fi.json"
+    },
+    {
+      "code": "sv",
+      "label": "Svenska",
+      "keys": 60,
+      "file": "sv.json"
+    },
+    {
+      "code": "uk",
+      "label": "Українська",
+      "keys": 60,
+      "file": "uk.json"
+    }
+  ]
+}
