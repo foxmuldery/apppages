@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F6F2E9">
   <title>My Orchid Archive — Botanical Collection &amp; Bloom Journal</title>
-  <meta name="description" content="My Orchid Archive (我的兰园): A 100% local-first iOS botanical herbarium, offline OCR catalog, and bloom progression archive for orchid collectors.">
+  <meta name="description" content="My Orchid Archive (我的兰园): A local-first iPhone orchid archive with offline tag OCR, anti-anxiety batch watering & repotting care logs (no rigid alarms), and bloom progression comparison. Free forever up to 20 orchids.">
   <style>
     :root {
       --bg-paper: #F6F2E9;
@@ -759,6 +759,56 @@
       }
     }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "My Orchid Archive",
+    "alternateName": "我的兰园",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "iOS 17.0+",
+    "description": "Local-first iPhone orchid herbarium and anti-anxiety care ledger: offline nursery tag and order OCR, batch watering and repotting logs without rigid nag alarms, multi-year bloom comparison, privacy-stripped sharing cards, and optional private iCloud sync.",
+    "url": "https://foxmuldery.github.io/apppages/orchid/",
+    "offers": [
+      { "@type": "Offer", "name": "Free Herbarium (Up to 20 Orchids Forever)", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Annual Collector Plan", "price": "19.99", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Lifetime Buyout (One-Time Payment)", "price": "49.99", "priceCurrency": "USD" }
+    ],
+    "publisher": { "@type": "Organization", "name": "FOXLAOY LABS", "url": "https://apps.foxlaoy.com/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does My Orchid Archive use rigid fixed-day watering alarms?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Orchids easily develop root rot when watered blindly by calendar alarms. My Orchid Archive provides an anti-anxiety batch watering, fertilizing, pesticide, and repotting log so you check substrate moisture by hand first, log in batches, and review gentle 7-day follow-ups and repot cycles."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is My Orchid Archive priced, and are existing records ever locked?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every feature is permanently free with zero ads for up to 20 orchids. Beyond 20 plants, choose an annual plan ($19.99/yr or CNY 58/yr) or a one-time lifetime buyout ($49.99 or CNY 128) through Apple App Store. Existing records are never locked and remain viewable, editable, and exportable forever."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it use AI to identify orchid species or diseases from flower photos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It performs strictly on-device OCR text recognition on plastic nursery tags, order screenshots, and PDF invoices to match cultivars against the bundled taxonomy dictionary, rather than guessing species or diagnosing plant diseases from flower photos."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
@@ -821,7 +871,7 @@
           <div class="folio-kicker" data-i18n="hero_kicker">IOS 17+ · NATIVE SWIFTUI · 100% ON-DEVICE VAULT</div>
           <h1 data-i18n="hero_title">A Quiet Herbarium for Every Orchid You Cultivate.</h1>
           <p class="hero-lead" data-i18n="hero_lead">
-            My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, document every season's bloom progression, manage blind-box NOID specimens, and pass along verified specimen dossiers—without cloud accounts, subscriptions, or tracking.
+            My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, log batch watering and repotting without rigid nag alarms, compare multi-year blooms, and share privacy-stripped specimen cards — free forever up to 20 orchids, with optional private iCloud sync and zero tracking.
           </p>
 
           <div class="cta-row">
@@ -1043,6 +1093,61 @@
       </div>
     </section>
 
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index" data-i18n="care_kicker">PLATE II — CALM CARE &amp; TRANSPARENT OWNERSHIP</div>
+            <h2 data-i18n="care_title">Built for 40+ Pots, Without Watering Anxiety or Lock-In</h2>
+          </div>
+          <p class="section-desc" data-i18n="care_desc">
+            Designed around how real growers care for expanding collections: substrate feel over rigid alarms, clear pricing, and honest boundaries.
+          </p>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              </span>
+              <span class="cap-num">CARE</span>
+            </div>
+            <h3 data-i18n="care1_t">Anti-Anxiety Batch Watering &amp; Repotting</h3>
+            <p data-i18n="care1_d">No fixed-day nag alarms that risk root rot. Check substrate moisture by hand first, then batch-log watering, fertilizing, or repotting and review calm 7-day follow-ups and repot cycles.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" />
+                </svg>
+              </span>
+              <span class="cap-num">PRICING</span>
+            </div>
+            <h3 data-i18n="care2_t">Free Up to 20 Orchids · Annual or Lifetime</h3>
+            <p data-i18n="care2_d">Every feature is permanently free with zero ads up to 20 plants. Beyond 20 pots, choose $19.99/yr (CNY 58) or a $49.99 (CNY 128) one-time buyout via App Store. Existing records are never locked.</p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-head">
+              <span class="cap-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" />
+                </svg>
+              </span>
+              <span class="cap-num">SCOPE</span>
+            </div>
+            <h3 data-i18n="care3_t">iPhone (iOS 17+) · Honest Scope</h3>
+            <p data-i18n="care3_d">Built exclusively for iPhone (iOS 17+), currently in internal TestFlight ahead of App Store launch. Reads label and order text offline — deliberately does not guess flower species or diseases by AI photo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" style="border-bottom: none; padding-bottom: 32px;">
       <div class="container">
         <div class="seal-box">
@@ -1104,7 +1209,7 @@
           nav_support: "Support",
           hero_kicker: "IOS 17+ · NATIVE SWIFTUI · 100% ON-DEVICE VAULT",
           hero_title: "A Quiet Herbarium for Every Orchid You Cultivate.",
-          hero_lead: "My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, document every season's bloom progression, manage blind-box NOID specimens, and pass along verified specimen dossiers—without cloud accounts, subscriptions, or tracking.",
+          hero_lead: "My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, log batch watering and repotting without rigid nag alarms, compare multi-year blooms, and share privacy-stripped specimen cards — free forever up to 20 orchids, with optional private iCloud sync and zero tracking.",
           cta_privacy: "Read Privacy Policy",
           cta_support: "Support & FAQ",
           trust_offline: "Works 100% Offline",
@@ -1141,6 +1246,15 @@
           seal_p1: "Local-first SQLite storage; optional private iCloud sync, zero analytics, zero ad SDKs.",
           seal_p2: "EXIF GPS metadata automatically stripped before sharing cards, .orchidpass, or PDFs.",
           seal_p3: "Purchase prices, sellers, order IDs, and private notes never leave private storage.",
+          care_kicker: "PLATE II — CALM CARE & TRANSPARENT OWNERSHIP",
+          care_title: "Built for 40+ Pots, Without Watering Anxiety or Lock-In",
+          care_desc: "Designed around how real growers care for expanding collections: substrate feel over rigid alarms, clear pricing, and honest boundaries.",
+          care1_t: "Anti-Anxiety Batch Watering & Repotting",
+          care1_d: "No fixed-day nag alarms that risk root rot. Check substrate moisture by hand first, then batch-log watering, fertilizing, or repotting and review calm 7-day follow-ups and repot cycles.",
+          care2_t: "Free Up to 20 Orchids · Annual or Lifetime",
+          care2_d: "Every feature is permanently free with zero ads up to 20 plants. Beyond 20 pots, choose $19.99/yr (CNY 58) or a $49.99 (CNY 128) one-time buyout via App Store. Existing records are never locked.",
+          care3_t: "iPhone (iOS 17+) · Honest Scope",
+          care3_d: "Built exclusively for iPhone (iOS 17+), currently in internal TestFlight ahead of App Store launch. Reads label and order text offline — deliberately does not guess flower species or diseases by AI photo.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
         },
         "zh-Hans": {
@@ -1190,6 +1304,15 @@
           seal_p1: "本地优先 SQLite 存储；支持可选个人 iCloud 私有同步，零行为统计、零广告 SDK。",
           seal_p2: "导出分享卡片、.orchidpass 移交包或 PDF 前，自动彻底剥离照片 EXIF GPS。",
           seal_p3: "购入价格、卖家、订单号、位置与私密备注永不进入公开预览、移交包或 CSV 导出。",
+          care_kicker: "图版二 — 反焦虑养护与透明定价",
+          care_title: "养过 30 盆也不乱，没有催命浇水闹钟与数据锁死",
+          care_desc: "围绕真实兰友的日常节奏设计：凭手感摸植料再记养护，明码标价，坦诚边界。",
+          care1_t: "反焦虑批量浇水与换盆日志",
+          care1_d: "拒绝按固定天数硬催浇水的闹钟。浇水前凭手感摸植料干湿，浇完批量勾选记录浇水、施肥、用药与换盆日期，温和查看 7 天复查与换盆周期。",
+          care2_t: "20 株内永久免费 · 年付或一次性买断",
+          care2_d: "20 株以内全功能不限时免费且零广告；超出后可选国区 ¥58/年（美区 $19.99）或一次性永久买断 ¥128（美区 $49.99），纯 App Store 内购，旧档案永不锁死。",
+          care3_t: "专为 iPhone (iOS 17+) · 坦诚能力边界",
+          care3_d: "目前仅支持 iPhone（iOS 17+），处于 v1.1.0 内部 TestFlight 测试阶段。只做花牌与订单截图离线识字，刻意不做 AI 拍花识品种或看叶诊病。",
           footer_copy: "© 2026 Zhe Yuan · 我的兰园 (My Orchid Archive). 保留所有权利。"
         },
         "zh-Hant": {
@@ -1239,6 +1362,15 @@
           seal_p1: "本機優先 SQLite 儲存；支援可選個人 iCloud 私有同步，零分析統計、零廣告 SDK。",
           seal_p2: "匯出分享卡、.orchidpass 移交包或 PDF 前自動移除照片 EXIF GPS。",
           seal_p3: "購入價格、賣家、訂單編號、地點與私密備註絕不納入公開預覽、移交檔或 CSV。",
+          care_kicker: "圖版二 — 反焦慮養護與透明定價",
+          care_title: "養過 30 盆也不亂，沒有催命澆水鬧鐘與資料鎖死",
+          care_desc: "貼近真實蘭友的養護節奏：先摸植料乾濕再批次紀錄，價格透明、邊界清楚。",
+          care1_t: "反焦慮批次澆水與換盆日誌",
+          care1_d: "不做固定天數硬催澆水的鬧鐘。澆水前先憑手感確認植料乾濕，澆完批次勾選紀錄澆水、施肥與換盆日期，溫和回看 7 天追蹤與換盆週期。",
+          care2_t: "20 株內永久免費 · 年訂或一次買斷",
+          care2_d: "20 株以內全功能不限時免費零廣告；超出後可選年訂（NT$490 / $19.99）或永久一次買斷（NT$1,190 / $49.99），純 App Store 內購，既有檔案永不鎖死。",
+          care3_t: "專為 iPhone (iOS 17+) · 誠實邊界",
+          care3_d: "僅支援 iPhone（iOS 17+），目前處於 TestFlight 內部測試階段。專注花牌與訂單離線文字辨識，不做 AI 拍花辨品種或葉片診病。",
           footer_copy: "© 2026 Zhe Yuan · 我的蘭園 (My Orchid Archive). 保留所有權利。"
         },
         ja: {
@@ -1288,6 +1420,15 @@
           seal_p1: "ローカルファースト SQLite 保存。任意の個人 iCloud 同期対応、解析ツール・広告 SDK は一切不使用。",
           seal_p2: "共有カード、.orchidpass、PDF の出力前に写真の EXIF GPS 情報を自動除去。",
           seal_p3: "購入価格、販売元、注文番号、購入場所、非公開メモは共有ファイルや CSV に一切含まれません。",
+          care_kicker: "PLATE II — 穏やかな栽培記録と明朗な価格",
+          care_title: "30鉢以上でも焦らず管理、固定アラームも囲い込みもなし",
+          care_desc: "実際のラン栽培のリズムに合わせ、鉢の乾き具合を確かめてから一括記録できる設計です。",
+          care1_t: "焦らせない一括水やり・植え替え記録",
+          care1_d: "根腐れを招く固定日数の強制アラームは作りません。植え込み材の乾きを手で確かめてから水やり・施肥・植え替えを一括記録し、7日後の見直しや植え替え周期を静かに振り返れます。",
+          care2_t: "20株までずっと無料・年額または買い切り",
+          care2_d: "20株までは全機能が広告なしで永久無料。21株以上は年額（¥2,400 / $19.99）または買い切り（¥5,800 / $49.99）を App Store で選択でき、既存データはロックされません。",
+          care3_t: "iPhone (iOS 17+) 専用・正直な対応範囲",
+          care3_d: "iPhone（iOS 17+）専用で、現在は App Store 公開前の TestFlight テスト中です。ラベルや注文画面のオフライン文字認識に特化し、花写真からの AI 品種推定や病気診断は行いません。",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
         },
         de: {
@@ -1337,6 +1478,15 @@
           seal_p1: "Local-First SQLite-Speicher; optionaler privater iCloud-Sync, keine Analytik, keine Werbe-SDKs.",
           seal_p2: "EXIF-GPS-Metadaten werden vor dem Export von Karten, .orchidpass oder PDFs automatisch entfernt.",
           seal_p3: "Kaufpreise, Verkäufer, Bestellnummern und private Notizen verbleiben strikt privat.",
+          care_kicker: "TAFEL II — ENTSPANNTE PFLEGE & KLARE PREISE",
+          care_title: "Für 40+ Töpfe gebaut, ohne starre Gießalarme oder Lock-in",
+          care_desc: "Ausgerichtet am echten Rhythmus von Sammlern: Substratgefühl vor Kalenderzwang, klare Konditionen und ehrliche Grenzen.",
+          care1_t: "Entspanntes Sammel-Gieß- & Umtopfprotokoll",
+          care1_d: "Keine starren Tages-Alarme, die Wurzelfäule fördern. Prüfen Sie das Substrat wie gewohnt von Hand, protokollieren Sie Gießen, Düngen und Umtopfen gesammelt und sehen Sie ruhige 7-Tage-Checks.",
+          care2_t: "Bis 20 Orchideen kostenlos · Jahr oder Einmalkauf",
+          care2_d: "Alle Funktionen bleiben bis 20 Pflanzen dauerhaft kostenlos und werbefrei. Darüber hinaus wahlweise €19,99/Jahr oder €49,99 Einmalkauf im App Store – bestehende Einträge werden nie gesperrt.",
+          care3_t: "Exklusiv für iPhone (iOS 17+) · Ehrlicher Fokus",
+          care3_d: "Für iPhone (iOS 17+), aktuell im internen TestFlight vor dem App-Store-Start. Liest Etiketten- und Bestelltext offline – bewusst keine KI-Blütenbestimmung oder Krankheitsdiagnose.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Alle Rechte vorbehalten."
         },
         fr: {
@@ -1386,6 +1536,15 @@
           seal_p1: "Stockage SQLite local prioritaire ; synchro iCloud privée facultative, aucune analyse, aucun SDK publicitaire.",
           seal_p2: "Suppression automatique des coordonnées EXIF GPS avant l'export de cartes, .orchidpass ou PDF.",
           seal_p3: "Prix d'achat, vendeurs, numéros de commande et notes privées restent strictement confidentiels.",
+          care_kicker: "PLANCHE II — ENTRETIEN SEREIN & TARIFS CLAIRS",
+          care_title: "Pensé pour 40+ pots, sans alarmes rigides ni verrouillage",
+          care_desc: "Conçu selon le vrai rythme des collectionneurs : toucher du substrat avant tout, tarification transparente et limites assumées.",
+          care1_t: "Journal d'arrosage et rempotage par lot sans stress",
+          care1_d: "Aucune alarme fixe qui favorise la pourriture des racines. Vérifiez l'humidité du substrat à la main, puis notez arrosages, engrais et rempotages en lot avec suivi doux à 7 jours.",
+          care2_t: "Gratuit jusqu'à 20 orchidées · Annuel ou achat unique",
+          care2_d: "Toutes les fonctions sont gratuites à vie sans publicité jusqu'à 20 plantes. Au-delà : 19,99 €/an ou achat unique à 49,99 € via l'App Store, sans jamais bloquer vos fiches existantes.",
+          care3_t: "iPhone (iOS 17+) uniquement · Périmètre honnête",
+          care3_d: "Conçu pour iPhone (iOS 17+), actuellement en TestFlight interne avant la sortie App Store. Lit étiquettes et commandes hors ligne, sans identification IA de fleurs ni diagnostic de maladies.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Tous droits réservés."
         }
       };
