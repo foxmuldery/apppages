@@ -1,5 +1,5 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=31';
+import { I18N } from './assets/js/i18n.js?v=32';
 import { initPurchase } from './assets/js/purchase.js?v=30';
 
 const params = new URLSearchParams(window.location.search);

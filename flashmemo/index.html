@@ -256,11 +256,14 @@
 
     <!-- Prominent Cover Quick-Download Bar (immediately clickable at p = 0, fades out cleanly on scroll) -->
     <div id="cover-cta-bar" class="cover-cta-bar">
-      <a class="action-btn action-btn--accent" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener" data-i18n="heroIosBtn">
-        iOS / macOS 抢先版 ↗
+      <a class="action-btn action-btn--accent" href="https://apps.apple.com/app/id6836696490" target="_blank" rel="noopener" data-i18n="heroIosBtn">
+        iOS App Store（国区稍后）↗
       </a>
       <a class="action-btn action-btn--dark-cover" id="hero-android-btn" href="https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-release.apk" target="_blank" rel="noopener">
-        ↓ Android 正式版 (199 MB)
+        ↓ 安卓独立版直下 (199 MB)
+      </a>
+      <a class="cover-more-link" href="https://groups.google.com/g/foxlaoy-lab-testers" target="_blank" rel="noopener" data-i18n="heroPlayBetaBtn">
+        Google Play 封测加群 ↗
       </a>
       <button type="button" class="cover-more-link" data-open-modal="download-modal" data-i18n="heroAllPlatforms">
         手表端与全部下载 →
@@ -378,19 +381,31 @@
         <div class="dl-grid">
           <article class="dl-card">
             <div class="dl-head">
-              <h3 data-i18n="dlAppleTitle">iOS / 平板 / 桌面端 (TestFlight)</h3>
+              <h3 data-i18n="dlAppleTitle">iOS 版（App Store 正式版）</h3>
               <span class="dl-badge" id="dl-apple-badge">v1.0.0 (42009)</span>
             </div>
-            <p class="dl-desc" data-i18n="dlAppleDesc">App Store 审核期间，支持手机、平板、配套手表与桌面端经官方 TestFlight 抢先安装。</p>
-            <p class="dl-note" data-i18n="dlAppleNote">提示：若在聊天软件内置浏览器打不开，请复制链接在系统浏览器中打开。</p>
+            <p class="dl-desc" data-i18n="dlAppleDesc">支持 iPhone、iPad、配套 Apple Watch 与 Apple 芯片 Mac，前往官方 App Store 免费下载，Pro 买断在 App 内完成。</p>
+            <p class="dl-note" data-i18n="dlAppleNote">备注：国区稍后上架；外区 Apple ID 现已可直接下载。若聊天软件内置浏览器打不开，请复制到系统浏览器打开。</p>
             <div class="dl-actions">
-              <a class="action-btn action-btn--accent" href="https://testflight.apple.com/join/d3tFZH45" target="_blank" rel="noopener" data-i18n="dlAppleBtn">前往 TestFlight 安装 ↗</a>
+              <a class="action-btn action-btn--accent" href="https://apps.apple.com/app/id6836696490" target="_blank" rel="noopener" data-i18n="dlAppleBtn">前往 App Store 下载 ↗</a>
             </div>
           </article>
 
           <article class="dl-card">
             <div class="dl-head">
-              <h3 data-i18n="dlAndroidTitle">Android 正式版（激活码解锁 Pro）</h3>
+              <h3 data-i18n="dlPlayTitle">安卓 Google Play 版（加群进封测）</h3>
+              <span class="dl-badge" data-i18n="dlPlayBadge">14 天封闭测试</span>
+            </div>
+            <p class="dl-desc" data-i18n="dlPlayDesc">正在进行 Google Play 正式上架前的 14 天封闭测试。使用登录 Play 商店的同一 Google 账号加入测试群组，即可参与 Play 商店封测安装。</p>
+            <p class="dl-note" data-i18n="dlPlayNote">提示：Google Play 版走商店内购体系，与下方官网独立版激活码分属不同渠道。</p>
+            <div class="dl-actions">
+              <a class="action-btn action-btn--solid" href="https://groups.google.com/g/foxlaoy-lab-testers" target="_blank" rel="noopener" data-i18n="dlPlayBetaBtn">加入 Google 群组进封测 ↗</a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-card--wide">
+            <div class="dl-head">
+              <h3 data-i18n="dlAndroidTitle">安卓独立版（直接下载）</h3>
               <span class="dl-badge" id="dl-android-badge">v1.0.0+4159 · 199 MB</span>
             </div>
             <p class="dl-desc" data-i18n="dlAndroidDesc">内置 SenseVoice 离线语音模型，基础功能免费可用；在「设置 → Pro」输入 18 位激活码或离线凭证即可永久解锁完整 Pro。</p>
@@ -399,9 +414,8 @@
               <button type="button" class="copy-sha-btn" id="copy-sha-btn" data-sha="3c0a7d247eff520a2fde1814248e4e2bdd15a3b1eb741ac987313adabe1156a5" data-i18n="dlCopySha">复制校验码</button>
             </div>
             <div class="dl-actions">
-              <a class="action-btn action-btn--solid" id="dl-android-mirror" href="https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-release.apk" target="_blank" rel="noopener" data-i18n="dlMirrorBtn">↓ 下载官方 APK</a>
+              <a class="action-btn action-btn--solid" id="dl-android-mirror" href="https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-release.apk" target="_blank" rel="noopener" data-i18n="dlMirrorBtn">↓ 直接下载官方 APK</a>
               <a class="action-btn action-btn--ghost" id="dl-android-lite" href="https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-ota-lite.apk" target="_blank" rel="noopener">轻量升级包 (46.1 MB)</a>
-              <a class="action-btn action-btn--ghost" href="https://groups.google.com/g/foxlaoy-lab-testers" target="_blank" rel="noopener" data-i18n="dlPlayBetaBtn">Google Play 14 天内测加群 ↗</a>
             </div>
             <details class="apk-install-guide">
               <summary data-i18n="dlAndroidGuideSummary">华为 / 小米 / OPPO / vivo 3 步安全安装指引</summary>
@@ -426,7 +440,7 @@
               <h3 data-i18n="dlWatchTitle">手表端 · watchOS &amp; Wear OS</h3>
               <span class="dl-badge" data-i18n="dlWatchBadge">v1.2.0 独立离线录音 + 极简表盘</span>
             </div>
-            <p class="dl-desc" data-i18n="dlWatchDesc">watchOS 端随上方 TestFlight 自动安装并在设置页一键添加三槽快录表盘；通用 Wear OS 智能手表可下载下方独立离线录音主程序与圆形极简指针表盘。</p>
+            <p class="dl-desc" data-i18n="dlWatchDesc">watchOS 端随上方 App Store 正式版自动安装并在设置页一键添加三槽快录表盘；通用 Wear OS 智能手表可下载下方独立离线录音主程序与圆形极简指针表盘。</p>
             <div class="dl-actions">
               <a class="action-btn action-btn--solid" href="https://fm-release.foxlaoy.com/v1/download/v1.2.0-watch5pro-bn0032/flashmemo-wear-app-release.apk" target="_blank" rel="noopener" data-i18n="dlWatchAppMirror">↓ 手表主程序 APK (3.2 MB)</a>
               <a class="action-btn action-btn--solid" href="https://fm-release.foxlaoy.com/v1/download/v1.2.0-watch5pro-bn0032/flashmemo-wear-watchface-release.apk" target="_blank" rel="noopener" data-i18n="dlWatchFaceMirror">↓ 极简指针表盘 (1.0 MB)</a>
@@ -631,6 +645,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=31"></script>
+  <script type="module" src="app.js?v=32"></script>
 </body>
 </html>
