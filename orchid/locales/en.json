@@ -57,6 +57,6 @@
   "care2_t": "Free Up to 20 Orchids · Annual or Lifetime",
   "care2_d": "Every feature is permanently free with zero ads up to 20 plants. Beyond 20 pots, choose $19.99/yr (CNY 58) or a $49.99 (CNY 128) one-time buyout via App Store. Existing records are never locked.",
   "care3_t": "iPhone (iOS 17+) · Honest Scope",
-  "care3_d": "Built exclusively for iPhone (iOS 17+), currently in internal TestFlight ahead of App Store launch. Reads label and order text offline — deliberately does not guess flower species or diseases by AI photo.",
+  "care3_d": "Built natively for iPhone (iOS 17+) and available via the Apple App Store. Reads plant tags and order screenshots offline on-device — deliberately does not guess flower species or diagnose diseases by AI photo.",
   "footer_copy": "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
 }

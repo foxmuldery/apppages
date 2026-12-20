@@ -532,7 +532,7 @@
               </div>
               <div>
                 <dt data-i18n="m_tip_k">HELPFUL DETAILS TO INCLUDE</dt>
-                <dd data-i18n="m_tip_v">iOS version, app version, and brief steps to reproduce (no account ID needed).</dd>
+                <dd data-i18n="m_tip_v">iOS version, app version, optional ORC-* diagnostic receipt code, and brief steps to reproduce (no account ID needed).</dd>
               </div>
             </dl>
           </div>
@@ -569,7 +569,7 @@
             </summary>
             <div class="faq-body">
               <p data-i18n="q2_a">
-                When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose "My Orchid Archive" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap "Open in Other App", and select "My Orchid Archive". You can also import directly from inside the app under Settings -> Import Handover Archive (.orchidpass). The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.
+                When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose "My Orchid Archive" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap "Open in Other App", and select "My Orchid Archive". You can also import directly from inside the app under Profile -> Data & Sync -> Import Data or Grower Archive. The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.
               </p>
             </div>
           </details>
@@ -662,6 +662,16 @@
 
           <article class="attr-card">
             <div class="attr-top">
+              <h3>LXGW WenKai Lite, Zhuque Fangsong &amp; LongCang</h3>
+              <span class="license-badge">SIL OFL 1.1</span>
+            </div>
+            <p data-i18n="attr2b_d">
+              Typography: LXGW WenKai Lite, Zhuque Fangsong &amp; LongCang, licensed under the SIL Open Font License 1.1.
+            </p>
+          </article>
+
+          <article class="attr-card">
+            <div class="attr-top">
               <h3>PaddleOCR PP-OCRv5 Mobile</h3>
               <span class="license-badge">Apache-2.0</span>
             </div>
@@ -722,13 +732,13 @@
           m_lang_k: "SUPPORT LANGUAGES",
           m_lang_v: "English, 中文 (简体 / 繁體)",
           m_tip_k: "HELPFUL DETAILS TO INCLUDE",
-          m_tip_v: "iOS version, app version, and brief steps to reproduce (no account ID needed).",
+          m_tip_v: "iOS version, app version, optional ORC-* diagnostic receipt code, and brief steps to reproduce (no account ID needed).",
           f_kicker: "02 — FREQUENTLY ASKED QUESTIONS",
           f_title: "Common Questions & Workflows",
           q1_t: "How does offline OCR work for plant tags and order screenshots?",
           q1_a: "My Orchid Archive bundles Apple Vision and an offline CoreML PaddleOCR PP-OCRv5 Mobile model directly inside the app. Tap the \"+\" button to photograph a nursery plant tag or pick an e-commerce order screenshot from your Photo Library. All text recognition and cultivar matching run 100% locally on your iPhone—even in airplane mode or inside a greenhouse with no cellular signal. For best results, keep plastic tags flat under even light and avoid harsh glare.",
           q2_t: "How do I import or open a .orchidpass specimen handover file from AirDrop, WeChat, or Files?",
-          q2_a: "When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose \"My Orchid Archive\" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap \"Open in Other App\", and select \"My Orchid Archive\". You can also import directly from inside the app under Settings -> Import Handover Archive (.orchidpass). The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.",
+          q2_a: "When a fellow grower sends you a .orchidpass archive: via AirDrop or the iOS Files app, simply tap the file and choose \"My Orchid Archive\" (it opens directly via iOS document handoff). In WeChat, tap the received .orchidpass file, tap \"Open in Other App\", and select \"My Orchid Archive\". You can also import directly from inside the app under Profile -> Data & Sync -> Import Data or Grower Archive. The app verifies the SHA-256 signature automatically before importing the specimen's lineage and mother-plant bloom history.",
           q3_t: "How do I back up and restore my orchid archive via JSON?",
           q3_a: "My Orchid Archive uses local-first storage and gives you two ways to sync or switch iPhones: (1) Open Profile -> Data & Sync and turn on iCloud Auto-Sync to automatically synchronize your records and SHA-256 deduplicated photos through your own Apple Account's private iCloud container (iCloud.com.myorchidarchive.ios); or (2) open Profile -> Data & Sync -> Export Garden Data -> Full Backup (Device Transfer) to create a SHA-256 verified archive, then choose Import Data or Grower Archive on your new iPhone to auto-detect and restore your entire collection.",
           q4_t: "How do blind-box and unlabelled (NOID) orchids work?",
@@ -742,6 +752,7 @@
           a_title: "Open-Source & Botanical Data Attributions",
           attr1_d: "Botanical genus, species, and orchid taxonomy reference data derived from the World Checklist of Vascular Plants (WCVP), published by the Royal Botanic Gardens, Kew under the Creative Commons Attribution 4.0 International License (CC BY 4.0).",
           attr2_d: "Editorial Chinese serif typography bundled for collector share cards and A4 Growth Dossier PDFs, licensed under the SIL Open Font License, Version 1.1.",
+          attr2b_d: "Typography: LXGW WenKai Lite, Zhuque Fangsong & LongCang, licensed under the SIL Open Font License 1.1.",
           attr3_d: "On-device optical character recognition model converted to CoreML for offline plant tag and order screenshot parsing, licensed under the Apache License, Version 2.0.",
           attr4_d: "Subtle tactile audio feedback assets sourced under the Mixkit Sound Effects Free License.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
@@ -769,13 +780,13 @@
           m_lang_k: "支持沟通语言",
           m_lang_v: "中文（简体 / 繁體）、English",
           m_tip_k: "来信建议附带信息",
-          m_tip_v: "iOS 系统版本、应用版本号及简要复现步骤（本应用无账号，无需提供任何 ID）。",
+          m_tip_v: "iOS 系统版本、应用版本号、可选 ORC-* 诊断回执码及简要复现步骤（本应用无账号，无需提供任何 ID）。",
           f_kicker: "02 — 常见问题",
           f_title: "高频问题与操作指南",
           q1_t: "端侧离线 OCR 如何识别花牌标签与网购订单截图？",
           q1_a: "《我的兰园》在应用内集成了 Apple Vision 与本地 CoreML 版 PaddleOCR PP-OCRv5 Mobile 模型。点击首页「+」即可直接拍摄兰园花牌，或从相册选取淘宝/微信/微店等订单截图，全部文字识别与品种匹配均在您的 iPhone 端侧 100% 离线完成——即便在无信号的阳台、花房或飞行模式下也可顺畅使用。拍摄花牌时建议光线均匀、尽量放平以减少塑料牌反光。",
           q2_t: "如何打开或导入通过隔空投送（AirDrop）、微信或「文件」收到的 .orchidpass 移交档案包？",
-          q2_a: "当兰友发来 .orchidpass 单株移交档案包时：若通过隔空投送（AirDrop）或 iOS「文件」接收，直接点击该文件即可自动拉起《我的兰园》并进入预览导入页；若通过微信接收，点击该文件后选择右上角「用其他应用打开」→ 选择「我的兰园」即可；您也可以随时在应用内「设置 → 导入兰友移交档案（.orchidpass）」手动选取文件。导入前系统会自动完成 SHA-256 防篡改校验，安全载入分株信息与母本历史开品参考。",
+          q2_a: "当兰友发来 .orchidpass 单株移交档案包时：若通过隔空投送（AirDrop）或 iOS「文件」接收，直接点击该文件即可自动拉起《我的兰园》并进入预览导入页；若通过微信接收，点击该文件后选择右上角「用其他应用打开」→ 选择「我的兰园」即可；您也可以随时在应用内「我的 → 数据与同步 → 导入数据或兰友档案」手动选取文件。导入前系统会自动完成 SHA-256 防篡改校验，安全载入分株信息与母本历史开品参考。",
           q3_t: "如何通过 JSON 进行完整备份与换机恢复？",
           q3_a: "《我的兰园》采用本地优先存储，换机或存档提供两种方式：(1) 前往「我的 → 数据与同步」开启「iCloud 自动同步」，通过您本人的 Apple 私有容器（iCloud.com.myorchidarchive.ios）在同账号设备间自动拉齐档案与去重原图；(2) 前往「我的 → 数据与同步 → 导出兰园数据 → 完整备份（换机恢复用）」生成带 SHA-256 校验的备份文件，在新 iPhone 中选择「导入数据或兰友档案」即可自动识别并完整还原。",
           q4_t: "盲盒兰与无牌兰（NOID）如何建档与开盒转正？",
@@ -789,6 +800,7 @@
           a_title: "开源组件与植物学数据致谢",
           attr1_d: "兰科属种与分类学权威参考数据源自英国皇家植物园邱园（Royal Botanic Gardens, Kew）发布的《世界维管植物名录》（WCVP），遵循知识共享署名 4.0 国际许可协议（CC BY 4.0）。",
           attr2_d: "用于典藏分享卡片与 A4 成长履历 PDF 排版的思源宋体（Noto Serif SC），遵循 SIL 开放字体许可证 1.1（SIL Open Font License 1.1）。",
+          attr2b_d: "名帖与签章中文字体：LXGW WenKai Lite（霞鹜文楷轻便版）、Zhuque Fangsong（朱雀仿宋）与 LongCang（龙藏体），遵循 SIL Open Font License 1.1 开源字体许可。",
           attr3_d: "转换为 CoreML 格式供端侧离线花牌与订单截图识别使用的轻量化文字识别模型，遵循 Apache License 2.0 开源协议。",
           attr4_d: "应用内克制的物理交互音效素材，遵循 Mixkit 免版税免费音效许可协议（Mixkit Sound Effects Free License）。",
           footer_copy: "© 2026 Zhe Yuan · 我的兰园 (My Orchid Archive). 保留所有权利。"
@@ -816,13 +828,13 @@
           m_lang_k: "支援溝通語言",
           m_lang_v: "中文（繁體 / 简体）、English",
           m_tip_k: "來信建議附上",
-          m_tip_v: "iOS 版本、App 版本與簡要重現步驟（無帳號設計，無須提供 ID）。",
+          m_tip_v: "iOS 版本、App 版本、選用 ORC-* 診斷回執碼與簡要重現步驟（無帳號設計，無須提供 ID）。",
           f_kicker: "02 — 常見問題",
           f_title: "操作指南與常見疑問",
           q1_t: "離線 OCR 如何辨識花牌標籤與訂單截圖？",
           q1_a: "《我的蘭園》內建 Apple Vision 與離線 CoreML 版 PaddleOCR PP-OCRv5 Mobile 模型。點擊「+」即可拍攝花牌或從相簿匯入網購訂單截圖，所有文字辨識與品種比對皆在 iPhone 本機 100% 離線完成，即使在無網路的花房或飛航模式皆可使用。拍攝花牌時建議光線均勻並避開強反光。",
           q2_t: "如何開啟或匯入來自 AirDrop、微信或「檔案」的 .orchidpass 移交檔案包？",
-          q2_a: "透過 AirDrop 或 iOS「檔案」收到 .orchidpass 檔案時，直接點擊即可開啟《我的蘭園》並進入匯入預覽；於微信收到檔案時，點擊後選擇「用其他 App 開啟」→「我的蘭園」；亦可於 App 內「設定 → 匯入蘭友移交檔案（.orchidpass）」選取匯入。匯入前將自動驗證 SHA-256 完整性，並帶入植株譜系與母本開品參考紀錄。",
+          q2_a: "透過 AirDrop 或 iOS「檔案」收到 .orchidpass 檔案時，直接點擊即可開啟《我的蘭園》並進入匯入預覽；於微信收到檔案時，點擊後選擇「用其他 App 開啟」→「我的蘭園」；亦可於 App 內「我的 → 資料與同步 → 匯入資料或蘭友檔案」選取匯入。匯入前將自動驗證 SHA-256 完整性，並帶入植株譜系與母本開品參考紀錄。",
           q3_t: "如何透過 JSON 備份與換機還原我的蘭園？",
           q3_a: "《我的蘭園》採本機優先儲存，換機或存檔提供兩種方式：(1) 前往「我的 → 資料與同步」開啟「iCloud 自動同步」，透過您本人的 Apple 私有容器（iCloud.com.myorchidarchive.ios）在同帳號裝置間自動同步檔案與去重原圖；(2) 前往「我的 → 資料與同步 → 匯出蘭園資料 → 完整備份（換機還原用）」產生含 SHA-256 校驗碼的備份檔，在新 iPhone 選擇「匯入資料或蘭友檔案」即可自動辨識並完整還原。",
           q4_t: "盲盒蘭與無牌蘭（NOID）如何建檔與初花開盒？",
@@ -836,6 +848,7 @@
           a_title: "開源元件與植物學資料聲明",
           attr1_d: "蘭科分類學參考資料源自英國皇家植物園邱園（Royal Botanic Gardens, Kew）之《世界維管植物名錄》（WCVP），採創用 CC 姓名標示 4.0 國際授權（CC BY 4.0）。",
           attr2_d: "用於典藏分享卡與 A4 成長履歷 PDF 排版之思源宋體（Noto Serif SC），採 SIL Open Font License 1.1 授權。",
+          attr2b_d: "名帖與簽章中文字體：LXGW WenKai Lite、Zhuque Fangsong 與 LongCang，依 SIL Open Font License 1.1 開源字體授權使用。",
           attr3_d: "轉換為 CoreML 格式供離線花牌與訂單截圖辨識之輕量文字辨識模型，採 Apache License 2.0 授權。",
           attr4_d: "App 內細膩回饋音效素材，依 Mixkit Sound Effects Free License 授權使用。",
           footer_copy: "© 2026 Zhe Yuan · 我的蘭園 (My Orchid Archive). 保留所有權利。"
@@ -863,13 +876,13 @@
           m_lang_k: "対応言語",
           m_lang_v: "English、中文（简体 / 繁體）",
           m_tip_k: "ご記載いただくと助かる情報",
-          m_tip_v: "iOS バージョン、アプリバージョン、再現手順（アカウント ID は不要です）。",
+          m_tip_v: "iOS バージョン、アプリバージョン、任意の ORC-* 診断受付コード、再現手順（アカウント ID は不要です）。",
           f_kicker: "02 — よくある質問",
           f_title: "FAQ と実践ガイド",
           q1_t: "オフライン OCR（花札ラベル・注文スクショ読み取り）はどのように動作しますか？",
           q1_a: "アプリ内に Apple Vision とオフライン CoreML 版 PaddleOCR PP-OCRv5 Mobile を同梱しています。「+」ボタンから栽培ラベルを撮影するか、写真ライブラリから購入画面のスクリーンショットを選ぶだけで、機内モードや電波の届かない温室でも 100% 端末内で文字認識と品種候補の照合が完了します。",
           q2_t: "AirDrop・WeChat・「ファイル」から受け取った .orchidpass 引き継ぎファイルの開き方は？",
-          q2_a: "AirDrop や iOS「ファイル」アプリで受け取った場合は、.orchidpass ファイルをタップして「私の蘭園」を選ぶだけで読み込み画面が開きます。WeChat の場合はファイルを開き「他のアプリで開く」から「私の蘭園」を選択してください。アプリ内の「設定 → 引き継ぎファイル（.orchidpass）を読み込む」からもインポートできます。読み込み前に SHA-256 整合性検証を自動実行します。",
+          q2_a: "AirDrop や iOS「ファイル」アプリで受け取った場合は、.orchidpass ファイルをタップして「私の蘭園」を選ぶだけで読み込み画面が開きます。WeChat の場合はファイルを開き「他のアプリで開く」から「私の蘭園」を選択してください。アプリ内の「マイページ → データと同期 → データまたは栽培者アーカイブを読み込む」からもインポートできます。読み込み前に SHA-256 整合性検証を自動実行します。",
           q3_t: "JSON バックアップの作成と機種変更時の復元方法は？",
           q3_a: "『私の蘭園』はローカルファースト設計で、機種変更やバックアップに 2 通りの方法を用意しています。(1)「マイページ → データと同期」で「iCloud 自動同期」を有効にすると、お客様ご自身の Apple プライベートコンテナ（iCloud.com.myorchidarchive.ios）経由で記録と重複排除済み写真を自動同期できます。(2)「データと同期 → データを書き出す → 完全バックアップ」で SHA-256 検証済みファイルを生成し、新しい iPhone の「データまたは蘭友アーカイブを取り込む」から自動判別で復元できます。",
           q4_t: "お楽しみ株・ラベル不明株（NOID）はどのように管理できますか？",
@@ -883,6 +896,7 @@
           a_title: "オープンソース & 植物分類データ表記",
           attr1_d: "英国王立植物園キュー（Royal Botanic Gardens, Kew）による維管束植物チェックリスト（WCVP）を CC BY 4.0 ライセンスに基づき参照しています。",
           attr2_d: "標本共有カードおよび A4 成長履歴 PDF の組版に使用する明朝書体。SIL Open Font License 1.1 ライセンス。",
+          attr2b_d: "書体クレジット：LXGW WenKai Lite、Zhuque Fangsong、LongCang（SIL Open Font License 1.1 ライセンス）。",
           attr3_d: "オフラインの花札・注文スクリーンショット OCR 用に CoreML 変換した軽量文字認識モデル。Apache License 2.0 ライセンス。",
           attr4_d: "控えめな操作フィードバック音素材。Mixkit Sound Effects Free License に基づき使用しています。",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). All rights reserved."
@@ -910,13 +924,13 @@
           m_lang_k: "SUPPORTSPRACHEN",
           m_lang_v: "English, 中文 (简体 / 繁體)",
           m_tip_k: "HILFREICHE ANGABEN",
-          m_tip_v: "iOS-Version, App-Version und kurze Beschreibung zur Reproduktion (keine Konto-ID nötig).",
+          m_tip_v: "iOS-Version, App-Version, optionaler ORC-*-Diagnosecode und kurze Beschreibung zur Reproduktion (keine Konto-ID nötig).",
           f_kicker: "02 — HÄUFIGE FRAGEN",
           f_title: "FAQ & Anleitungen",
           q1_t: "Wie funktioniert die Offline-OCR für Pflanzenschilder und Bestell-Screenshots?",
           q1_a: "My Orchid Archive integriert Apple Vision sowie das lokale CoreML-Modell PaddleOCR PP-OCRv5 Mobile direkt in die App. Tippen Sie auf „+“, um ein Gärtnerei-Schild zu fotografieren oder einen Bestell-Screenshot aus Fotos zu wählen. Texterkennung und Sortenabgleich laufen zu 100 % offline auf Ihrem iPhone – selbst im Flugmodus oder Gewächshaus ohne Empfang.",
           q2_t: "Wie importiere ich eine .orchidpass-Übergabedatei aus AirDrop, WeChat oder Dateien?",
-          q2_a: "Bei Empfang per AirDrop oder über die iOS-App „Dateien“ tippen Sie einfach auf die .orchidpass-Datei und wählen „My Orchid Archive“. In WeChat öffnen Sie die Datei, wählen „In anderer App öffnen“ und dann „My Orchid Archive“. Alternativ importieren Sie direkt in der App unter Einstellungen -> Übergabe-Archiv importieren (.orchidpass). Vor dem Import prüft die App automatisch die SHA-256-Signatur.",
+          q2_a: "Bei Empfang per AirDrop oder über die iOS-App „Dateien“ tippen Sie einfach auf die .orchidpass-Datei und wählen „My Orchid Archive“. In WeChat öffnen Sie die Datei, wählen „In anderer App öffnen“ und dann „My Orchid Archive“. Alternativ importieren Sie direkt in der App unter Profil -> Daten & Synchronisierung -> Daten oder Züchterarchiv importieren. Vor dem Import prüft die App automatisch die SHA-256-Signatur.",
           q3_t: "Wie erstelle und wiederherstelle ich ein JSON-Backup meiner Sammlung?",
           q3_a: "My Orchid Archive nutzt Local-First-Speicherung und bietet zwei Wege für Sync oder Gerätewechsel: (1) Aktivieren Sie unter Profil -> Daten & Sync den automatischen iCloud-Sync über Ihren privaten Apple-Container (iCloud.com.myorchidarchive.ios); oder (2) exportieren Sie unter Profil -> Daten & Sync -> Gartendaten exportieren -> Vollständiges Backup ein SHA-256-geprüftes Archiv und wählen Sie auf dem neuen iPhone „Daten oder Archiv importieren“ zur automatischen Wiederherstellung.",
           q4_t: "Wie funktionieren Überraschungs- und namenlose (NOID) Orchideen?",
@@ -930,6 +944,7 @@
           a_title: "Open-Source- & Botanik-Quellen",
           attr1_d: "Botanische Gattungs- und Art-Referenzdaten auf Grundlage der World Checklist of Vascular Plants (WCVP) der Royal Botanic Gardens, Kew unter CC BY 4.0.",
           attr2_d: "Integrierte Serifenschrift für Sammelkarten und A4-Wachstumsdossiers (PDF), lizenziert unter SIL Open Font License 1.1.",
+          attr2b_d: "Typografie: LXGW WenKai Lite, Zhuque Fangsong & LongCang, lizenziert unter der SIL Open Font License 1.1.",
           attr3_d: "Für CoreML konvertiertes lokales OCR-Modell zur Offline-Erkennung von Etiketten und Screenshots, lizenziert unter Apache-2.0.",
           attr4_d: "Dezente akustische Rückmeldungen unter der Mixkit Sound Effects Free License.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Alle Rechte vorbehalten."
@@ -957,13 +972,13 @@
           m_lang_k: "LANGUES DE SUPPORT",
           m_lang_v: "English, 中文 (简体 / 繁體)",
           m_tip_k: "INFORMATIONS UTILES",
-          m_tip_v: "Version d'iOS, version de l'application et étapes de reproduction (aucun identifiant de compte requis).",
+          m_tip_v: "Version d'iOS, version de l'application, code de reçu de diagnostic ORC-* facultatif et étapes de reproduction (aucun identifiant de compte requis).",
           f_kicker: "02 — QUESTIONS FRÉQUENTES",
           f_title: "FAQ & Guides pratiques",
           q1_t: "Comment fonctionne l'OCR hors ligne pour les étiquettes et captures de commande ?",
           q1_a: "My Orchid Archive embarque Apple Vision et le modèle CoreML PaddleOCR PP-OCRv5 Mobile directement dans l'application. Touchez « + » pour photographier une étiquette de pépinière ou importer une capture de commande depuis Photos. La reconnaissance et l'appariement taxonomique s'exécutent à 100 % hors ligne sur votre iPhone, même en mode avion ou en serre sans réseau.",
           q2_t: "Comment importer un dossier de cession .orchidpass depuis AirDrop, WeChat ou Fichiers ?",
-          q2_a: "Via AirDrop ou l'app Fichiers d'iOS, touchez simplement le fichier .orchidpass puis choisissez « My Orchid Archive ». Dans WeChat, ouvrez le fichier reçu, touchez « Ouvrir dans une autre app » et sélectionnez « My Orchid Archive ». Vous pouvez aussi passer par Réglages -> Importer un dossier de cession (.orchidpass). La signature SHA-256 est vérifiée automatiquement avant l'import.",
+          q2_a: "Via AirDrop ou l'app Fichiers d'iOS, touchez simplement le fichier .orchidpass puis choisissez « My Orchid Archive ». Dans WeChat, ouvrez le fichier reçu, touchez « Ouvrir dans une autre app » et sélectionnez « My Orchid Archive ». Vous pouvez aussi passer par Profil -> Données et synchronisation -> Importer des données ou une archive de producteur. La signature SHA-256 est vérifiée automatiquement avant l'import.",
           q3_t: "Comment sauvegarder et restaurer ma collection en JSON ?",
           q3_a: "My Orchid Archive adopte un stockage local prioritaire et propose deux options pour synchroniser ou changer d'iPhone : (1) ouvrez Profil -> Données & synchro et activez la synchro iCloud automatique via votre conteneur privé Apple (iCloud.com.myorchidarchive.ios) ; ou (2) ouvrez Profil -> Données & synchro -> Exporter les données -> Sauvegarde complète (vérifiée par SHA-256), puis choisissez « Importer des données ou une archive » sur votre nouvel iPhone pour restaurer automatiquement toute la collection.",
           q4_t: "Comment fonctionnent les orchidées boîte mystère et sans étiquette (NOID) ?",
@@ -977,6 +992,7 @@
           a_title: "Attributions open-source & données botaniques",
           attr1_d: "Données taxonomiques issues de la World Checklist of Vascular Plants (WCVP) publiée par les Jardins botaniques royaux de Kew sous licence CC BY 4.0.",
           attr2_d: "Police éditoriale serif intégrée pour les cartes de collection et les dossiers PDF A4, sous licence SIL Open Font License 1.1.",
+          attr2b_d: "Typographie : LXGW WenKai Lite, Zhuque Fangsong & LongCang, sous licence SIL Open Font License 1.1.",
           attr3_d: "Modèle de reconnaissance optique converti en CoreML pour l'analyse hors ligne sur l'appareil, sous licence Apache-2.0.",
           attr4_d: "Effets sonores tactiles discrets utilisés sous la Mixkit Sound Effects Free License.",
           footer_copy: "© 2026 Zhe Yuan · My Orchid Archive (我的兰园). Tous droits réservés."

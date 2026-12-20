@@ -57,6 +57,6 @@
   "care2_t": "Maksuton 20 orkideaan asti · Vuosi- tai kertaostos",
   "care2_d": "Kaikki ominaisuudet ovat pysyvästi maksuttomia ja mainoksettomia 20 kasviin saakka. Yli 20 ruukulle voit valita vuositilauksen (19,99 €/vuosi) tai elinikäisen kertaoston (49,99 €) App Storessa. Olemassa olevia merkintöjä ei koskaan lukita.",
   "care3_t": "iPhone (iOS 17+) · Rehellinen rajaus",
-  "care3_d": "Rakennettu yksinomaan iPhonelle (iOS 17+), tällä hetkellä sisäisessä TestFlight-testauksessa ennen App Store -julkaisua. Lukee nimilappujen ja tilausten tekstin offline-tilassa — ei tietoisesti arvaa lajeja eikä diagnosoi kasvitauteja kukkakuvista tekoälyllä.",
+  "care3_d": "Suunniteltu natiivisti iPhonelle (iOS 17+) ja saatavilla Apple App Storesta. Lukee nimilappujen ja tilausten tekstin offline-tilassa laitteella — ei tietoisesti arvaa lajeja eikä diagnosoi kasvitauteja kukkakuvista tekoälyllä.",
   "footer_copy": "© 2026 Zhe Yuan · Orkidea-arkistoni (My Orchid Archive). Kaikki oikeudet pidätetään."
 }
