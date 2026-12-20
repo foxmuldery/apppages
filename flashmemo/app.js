@@ -1,5 +1,5 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=34';
+import { I18N } from './assets/js/i18n.js?v=35';
 import { initPurchase } from './assets/js/purchase.js?v=30';
 
 const params = new URLSearchParams(window.location.search);
@@ -54,6 +54,16 @@ const PROMO_FILMS = {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30.mp4",
     poster: "assets/promo/film-poster-en.jpg",
     editionKey: "filmEditionEn",
+  },
+  ja: {
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ja-1080p30.mp4",
+    poster: "assets/promo/film-poster-ja.jpg",
+    editionKey: "filmEditionJa",
+  },
+  ko: {
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ko-1080p30.mp4",
+    poster: "assets/promo/film-poster-ko.jpg",
+    editionKey: "filmEditionKo",
   },
 };
 let activeFmFilmSrc = "";
