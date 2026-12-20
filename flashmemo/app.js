@@ -51,7 +51,7 @@ const PROMO_FILMS = {
     editionKey: "filmEditionZh",
   },
   en: {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-en-1080p30.mp4",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30.mp4",
     poster: "assets/promo/film-poster-en.jpg",
     editionKey: "filmEditionEn",
   },
