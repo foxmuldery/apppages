@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 
   <script type="application/ld+json">
 {
@@ -148,6 +148,9 @@
         <button type="button" data-lang="ja" aria-pressed="false">日</button>
         <button type="button" data-lang="ko" aria-pressed="false">한</button>
       </div>
+      <button type="button" class="action-btn action-btn--ghost" data-open-modal="film-modal" data-i18n="navFilm">
+        Film 0:36
+      </button>
       <button type="button" class="action-btn action-btn--ghost" data-open-modal="guide-modal" data-i18n="navGuide">
         隐私与问答
       </button>
@@ -274,6 +277,9 @@
       <a class="action-btn action-btn--dark-cover" id="hero-android-btn" href="https://fm-release.foxlaoy.com/v1/download/v1.0.0-4159/app-release.apk" target="_blank" rel="noopener">
         ↓ 安卓独立版直下 (199 MB)
       </a>
+      <button type="button" class="cover-more-link cover-film-link" data-open-modal="film-modal" data-i18n="heroFilmBtn">
+        ▶ Watch film (0:36)
+      </button>
       <a class="cover-more-link" href="https://groups.google.com/g/foxlaoy-lab-testers" target="_blank" rel="noopener" data-i18n="heroPlayBetaBtn">
         Google Play 封测加群 ↗
       </a>
@@ -645,6 +651,30 @@
     </div>
   </dialog>
 
+  <!-- MODAL 0: Official Promo Film Theater (Locale-Adaptive R2 Stream) -->
+  <dialog id="film-modal" class="studio-dialog studio-dialog--film" aria-labelledby="film-modal-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="film-modal-title" class="dialog-title" data-i18n="filmModalTitle">Official Film · FLASH MEMO</h2>
+        <button type="button" class="dialog-close" data-close-modal data-i18n="modalClose">关闭</button>
+      </div>
+      <div class="dialog-body dialog-body--film">
+        <div class="film-stage-box">
+          <video id="fm-promo-video" class="film-video" playsinline controls preload="none" poster="assets/promo/film-poster-en.jpg">
+            <source id="fm-promo-source" src="https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-en-1080p30.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="film-foot-bar">
+          <span class="film-meta-text" data-i18n="filmMeta">36 sec · Sound on · Original score</span>
+          <span class="film-edition-tag">
+            <span class="film-edition-dot" aria-hidden="true"></span>
+            <span id="fm-film-edition">English · 1080p</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <div id="wechat-apk-overlay" class="wechat-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="wechat-overlay-title">
     <div class="wechat-overlay__arrow" aria-hidden="true">↗</div>
     <div class="wechat-overlay__card">
@@ -657,6 +687,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=33"></script>
+  <script type="module" src="app.js?v=34"></script>
 </body>
 </html>

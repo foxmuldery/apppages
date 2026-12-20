@@ -807,6 +807,55 @@ a {
 }
 
 .studio-dialog--compact { width: min(38rem, 92vw); }
+.studio-dialog--film { width: min(64rem, 94vw); }
+.dialog-body--film { padding: clamp(0.85rem, 2vw, 1.35rem); }
+.film-stage-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0b0c0e;
+  border: 1px solid rgba(243, 239, 230, 0.14);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.film-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0b0c0e;
+}
+.film-foot-bar {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: rgba(213, 207, 195, 0.78);
+}
+.film-edition-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-light);
+}
+.film-edition-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-vermilion);
+}
+.cover-film-link {
+  background: rgba(24, 26, 30, 0.82);
+  color: var(--ink-light);
+  border: 1px solid rgba(243, 239, 230, 0.28);
+}
+.cover-film-link:hover {
+  background: rgba(24, 26, 30, 0.96);
+}
 .studio-dialog::backdrop { background: rgba(12, 14, 17, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dialog-inner { display: flex; flex-direction: column; max-height: 86dvh; }
 

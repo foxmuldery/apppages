@@ -1,5 +1,5 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=33';
+import { I18N } from './assets/js/i18n.js?v=34';
 import { initPurchase } from './assets/js/purchase.js?v=30';
 
 const params = new URLSearchParams(window.location.search);
@@ -34,6 +34,55 @@ const dlShaCode = document.getElementById("dl-sha-code");
 const copyShaBtn = document.getElementById("copy-sha-btn");
 const dlAndroidMirror = document.getElementById("dl-android-mirror");
 const dlAndroidLite = document.getElementById("dl-android-lite");
+const filmModal = document.getElementById("film-modal");
+const fmPromoVideo = document.getElementById("fm-promo-video");
+const fmPromoSource = document.getElementById("fm-promo-source");
+const fmFilmEdition = document.getElementById("fm-film-edition");
+
+const PROMO_FILMS = {
+  "zh-CN": {
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60.mp4",
+    poster: "assets/promo/film-poster-zh.jpg",
+    editionKey: "filmEditionZh",
+  },
+  "zh-TW": {
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60.mp4",
+    poster: "assets/promo/film-poster-zh.jpg",
+    editionKey: "filmEditionZh",
+  },
+  en: {
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-en-1080p30.mp4",
+    poster: "assets/promo/film-poster-en.jpg",
+    editionKey: "filmEditionEn",
+  },
+};
+let activeFmFilmSrc = "";
+
+function syncPromoFilm(lang) {
+  if (!fmPromoVideo || !fmPromoSource) return;
+  const spec = PROMO_FILMS[lang] || PROMO_FILMS.en;
+  const dict = I18N[lang] || I18N.en;
+  if (fmFilmEdition && dict) {
+    fmFilmEdition.textContent = dict[spec.editionKey] || "";
+  }
+  fmPromoVideo.setAttribute("poster", spec.poster);
+  if (activeFmFilmSrc === spec.src) return;
+  const wasPlaying = !fmPromoVideo.paused && !fmPromoVideo.ended;
+  const resumeAt = fmPromoVideo.currentTime || 0;
+  activeFmFilmSrc = spec.src;
+  fmPromoSource.setAttribute("src", spec.src);
+  fmPromoVideo.load();
+  if (wasPlaying) {
+    fmPromoVideo.addEventListener("loadedmetadata", () => {
+      try {
+        if (resumeAt > 0 && resumeAt < fmPromoVideo.duration) {
+          fmPromoVideo.currentTime = resumeAt;
+        }
+      } catch (_) {}
+      fmPromoVideo.play().catch(() => {});
+    }, { once: true });
+  }
+}
 
 const TOTAL_SCENES = 7;
 const scenes = {};
@@ -168,6 +217,7 @@ function applyLanguage(lang) {
   }
 
   renderDynamicReleaseCopy();
+  syncPromoFilm(lang);
 
   // Keep every picture / device screen / keycap in the same language as the copy.
   if (engine3d && typeof engine3d.setLanguage === "function") {
@@ -315,6 +365,7 @@ async function syncLatestReleaseFromManifest() {
         }
         if (updated) {
           renderDynamicReleaseCopy();
+  syncPromoFilm(lang);
           return;
         }
       }
@@ -338,6 +389,7 @@ async function syncLatestReleaseFromManifest() {
       if (v.liteMirrorUrl) releaseState.liteMirrorUrl = v.liteMirrorUrl;
       if (v.liteSizeLabel) releaseState.liteSizeLabel = v.liteSizeLabel;
       renderDynamicReleaseCopy();
+  syncPromoFilm(lang);
       return;
     } catch {}
   }
@@ -718,9 +770,20 @@ document.querySelectorAll("[data-open-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const id = btn.getAttribute("data-open-modal");
     const dialog = document.getElementById(id);
-    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+    if (dialog && typeof dialog.showModal === "function") {
+      dialog.showModal();
+      if (id === "film-modal" && fmPromoVideo) {
+        fmPromoVideo.play().catch(() => {});
+      }
+    }
   });
 });
+
+if (filmModal && fmPromoVideo) {
+  filmModal.addEventListener("close", () => {
+    fmPromoVideo.pause();
+  });
+}
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
