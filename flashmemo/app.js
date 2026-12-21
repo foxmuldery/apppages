@@ -41,28 +41,28 @@ const fmFilmEdition = document.getElementById("fm-film-edition");
 
 const PROMO_FILMS = {
   "zh-CN": {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60.mp4",
-    poster: "assets/promo/film-poster-zh.jpg",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60-cover01.mp4",
+    poster: "assets/promo/film-poster-zh.jpg?v=2",
     editionKey: "filmEditionZh",
   },
   "zh-TW": {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60.mp4",
-    poster: "assets/promo/film-poster-zh.jpg",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60-cover01.mp4",
+    poster: "assets/promo/film-poster-zh.jpg?v=2",
     editionKey: "filmEditionZh",
   },
   en: {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30.mp4",
-    poster: "assets/promo/film-poster-en.jpg",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30-cover01.mp4",
+    poster: "assets/promo/film-poster-en.jpg?v=2",
     editionKey: "filmEditionEn",
   },
   ja: {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ja-1080p30.mp4",
-    poster: "assets/promo/film-poster-ja.jpg",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ja-1080p30-cover01.mp4",
+    poster: "assets/promo/film-poster-ja.jpg?v=2",
     editionKey: "filmEditionJa",
   },
   ko: {
-    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ko-1080p30.mp4",
-    poster: "assets/promo/film-poster-ko.jpg",
+    src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ko-1080p30-cover01.mp4",
+    poster: "assets/promo/film-poster-ko.jpg?v=2",
     editionKey: "filmEditionKo",
   },
 };
