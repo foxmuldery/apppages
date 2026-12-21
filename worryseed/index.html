@@ -3,11 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
     <meta
       name="description"
-      content="WorrySeed，烦恼种子。把尚未想明白的事轻轻埋下，让时间替它生根，让你在某个季节重新听见自己。"
+      content="WorrySeed — bury unfinished worries quietly in the soil, let time give them roots, and hear yourself again in a later season."
     />
-    <title>WorrySeed — 烦恼种子</title>
+    <title>WorrySeed — For What Is Still Becoming</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WorrySeed — For What Is Still Becoming" />
+    <meta property="og:description" content="Bury unfinished worries quietly in the soil, let time give them roots, and hear yourself again in a later season." />
+    <meta property="og:url" content="https://apps.foxlaoy.com/worryseed/" />
+    <script>
+      window.FOXLAOY_PAGE_META = {
+        zh: {
+          title: "WorrySeed — 烦恼种子",
+          description: "WorrySeed，烦恼种子。把尚未想明白的事轻轻埋下，让时间替它生根，让你在某个季节重新听见自己。"
+        },
+        en: {
+          title: "WorrySeed — For What Is Still Becoming",
+          description: "WorrySeed — bury unfinished worries quietly in the soil, let time give them roots, and hear yourself again in a later season."
+        }
+      };
+    </script>
     <style>
       :root {
         --forest-950: #101b18;
@@ -204,7 +221,7 @@
         line-height: 0.98;
       }
 
-      .hero-copy h1 span {
+      .hero-copy h1 > span > span {
         color: var(--gold);
       }
 
@@ -549,7 +566,7 @@
         font-weight: 400;
       }
 
-      .growth-step span:last-child {
+      .growth-step > span:last-child {
         display: block;
         font-family: var(--serif);
         font-size: 14px;
@@ -701,7 +718,7 @@
       }
 
       .device-screen-card strong,
-      .device-screen-card span {
+      .device-screen-card figcaption > span {
         display: block;
         font-family: var(--serif);
       }
@@ -712,7 +729,7 @@
         font-weight: 400;
       }
 
-      .device-screen-card span {
+      .device-screen-card figcaption > span {
         margin-top: 4px;
         color: var(--muted);
         font-size: 14px;
@@ -985,7 +1002,7 @@
           font-size: 18px;
         }
 
-        .growth-step span:last-child {
+        .growth-step > span:last-child {
           display: none;
         }
 
@@ -1193,6 +1210,41 @@
         color: var(--forest-800);
       }
 
+      html[data-lang="en"] [data-l="zh"],
+      html[data-lang="zh"] [data-l="en"] {
+        display: none !important;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid rgba(246, 241, 222, 0.28);
+        border-radius: 999px;
+        background: rgba(16, 27, 24, 0.52);
+        font: 600 11px/1 system-ui, -apple-system, sans-serif;
+        color: rgba(246, 241, 222, 0.72);
+        cursor: pointer;
+      }
+
+      .lang-switch span {
+        padding: 5px 8px;
+        border-radius: 999px;
+        transition: background 150ms ease, color 150ms ease;
+      }
+
+      .lang-switch span.is-active {
+        background: var(--gold);
+        color: var(--forest-950);
+      }
+
     </style>
   
     <script type="application/ld+json">
@@ -1220,15 +1272,18 @@
     <div class="page-shell">
       <header class="topbar">
         <div class="container topbar-inner">
-          <a class="brand" href="#top" aria-label="WorrySeed 首页">
+          <a class="brand" href="#top" data-zh-aria="WorrySeed 首页" data-en-aria="WorrySeed Home" aria-label="WorrySeed 首页">
             <span class="brand-mark" aria-hidden="true"></span>
             <span>WorrySeed</span>
           </a>
-          <nav class="nav-links" aria-label="主导航">
-            <a href="#growth">它如何生长</a>
-            <a href="#hardware">把它交给时间</a>
-            <a class="nav-cta" href="/worryseed/app/">种下一粒</a>
-          </nav>
+          <div class="topbar-right">
+            <nav class="nav-links" data-zh-aria="主导航" data-en-aria="Main navigation" aria-label="主导航">
+              <a href="#growth"><span data-l="zh">它如何生长</span><span data-l="en">How it grows</span></a>
+              <a href="#hardware"><span data-l="zh">把它交给时间</span><span data-l="en">Leave it to time</span></a>
+              <a class="nav-cta" href="/worryseed/app/"><span data-l="zh">种下一粒</span><span data-l="en">Plant a seed</span></a>
+            </nav>
+            <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+          </div>
         </div>
       </header>
 
@@ -1236,38 +1291,46 @@
         <section class="hero">
           <div class="container hero-inner">
             <div class="hero-copy">
-              <h1>埋下烦恼，<span>开花结果</span></h1>
+              <h1>
+                <span data-l="zh">埋下烦恼，<span>开花结果</span></span>
+                <span data-l="en">Bury a worry, <span>let it bloom</span></span>
+              </h1>
               <p class="hero-lead">
-                WorrySeed 是一款独立的 App，也是一小块留给自己的土地。现在，它先借住在 AI Passport 这台小小的机器里，把那些尚未想明白的事轻轻埋下，让时间替它生根。
+                <span data-l="zh">WorrySeed 是一款独立的 App，也是一小块留给自己的土地。现在，它先借住在 AI Passport 这台小小的机器里，把那些尚未想明白的事轻轻埋下，让时间替它生根。</span>
+                <span data-l="en">WorrySeed is a standalone app—a quiet patch of soil kept just for yourself. Right now, it also lives inside a small handheld companion, AI Passport, where unfinished thoughts can be buried and given time to take root.</span>
               </p>
               <div class="hero-actions">
-                <a class="button button-primary" href="/worryseed/app/">记录第一颗种子</a>
-                <a class="button button-ghost" href="#hardware">把它交给时间</a>
+                <a class="button button-primary" href="/worryseed/app/"><span data-l="zh">记录第一颗种子</span><span data-l="en">Plant your first seed</span></a>
+                <a class="button button-ghost" href="#hardware"><span data-l="zh">把它交给时间</span><span data-l="en">Leave it to time</span></a>
               </div>
-              <div class="hero-note">给那些尚未有答案的事</div>
+              <div class="hero-note"><span data-l="zh">给那些尚未有答案的事</span><span data-l="en">For questions that do not have answers yet</span></div>
             </div>
 
-            <figure class="atlas-frame cover-frame" aria-label="烦恼种子像素风封面">
+            <figure class="atlas-frame cover-frame" data-zh-aria="烦恼种子像素风封面" data-en-aria="WorrySeed pixel-art cover" aria-label="烦恼种子像素风封面">
               <img
                 class="cover-screen"
                 src="assets/publisher/cover.png"
-                alt="像素风烦恼种子封面：山谷湖泊前，一颗种子在土壤中发芽"
+                alt="WorrySeed cover: a seed sprouting in soil by a quiet mountain lake"
               />
               <figcaption class="atlas-caption">
-                <span>一粒种子，五个季节</span>
-                <span>给时间一点时间</span>
+                <span><span data-l="zh">一粒种子，五个季节</span><span data-l="en">One seed, five seasons</span></span>
+                <span><span data-l="zh">给时间一点时间</span><span data-l="en">Give time a little time</span></span>
               </figcaption>
             </figure>
           </div>
-          <a class="scroll-cue" href="#manifesto">向下，去看它生长</a>
+          <a class="scroll-cue" href="#manifesto"><span data-l="zh">向下，去看它生长</span><span data-l="en">Scroll to watch it grow</span></a>
         </section>
 
         <section class="manifesto" id="manifesto">
           <div class="container manifesto-inner">
-            <p class="eyebrow">写给尚未完成的事</p>
-            <h2>有些答案，<em>要经过季节才会抵达。</em></h2>
+            <p class="eyebrow"><span data-l="zh">写给尚未完成的事</span><span data-l="en">FOR WHAT IS STILL UNFINISHED</span></p>
+            <h2>
+              <span data-l="zh">有些答案，<em>要经过季节才会抵达。</em></span>
+              <span data-l="en">Some answers <em>only arrive after a season.</em></span>
+            </h2>
             <p class="manifesto-bottom">
-              我们总想尽快把烦恼说清、想通、解决。可有些事并不听从催促。它们先沉入心里，像种子沉入土壤，在看不见的地方慢慢长出根。<strong>你不必在今天成为一个已经想明白的人。</strong>
+              <span data-l="zh">我们总想尽快把烦恼说清、想通、解决。可有些事并不听从催促。它们先沉入心里，像种子沉入土壤，在看不见的地方慢慢长出根。<strong>你不必在今天成为一个已经想明白的人。</strong></span>
+              <span data-l="en">We always try to explain, settle, and solve a worry right away. Some things refuse to be hurried. They sink quietly like seeds into soil, growing roots out of sight. <strong>You don't have to have it all figured out today.</strong></span>
             </p>
           </div>
         </section>
@@ -1276,33 +1339,48 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <p class="eyebrow">一粒种子的时间</p>
-                <h2>不是每一种生长，都发生在地面上。</h2>
+                <p class="eyebrow"><span data-l="zh">一粒种子的时间</span><span data-l="en">THE TIME OF A SEED</span></p>
+                <h2><span data-l="zh">不是每一种生长，都发生在地面上。</span><span data-l="en">Not all growth happens above the ground.</span></h2>
               </div>
-              <p>点一点，听它说说每一个季节。</p>
+              <p><span data-l="zh">点一点，听它说说每一个季节。</span><span data-l="en">Tap a stage to see how each season unfolds.</span></p>
             </div>
 
             <div class="growth-layout">
-              <div class="growth-nav" role="tablist" aria-label="烦恼种子成长阶段">
+              <div class="growth-nav" role="tablist" data-zh-aria="烦恼种子成长阶段" data-en-aria="WorrySeed growth stages" aria-label="烦恼种子成长阶段">
                 <button class="growth-step is-active" type="button" role="tab" aria-selected="true" data-stage="seed">
                   <span class="growth-index" aria-hidden="true"></span>
-                  <span><strong>种下</strong><span>把今天的心事交给土壤。</span></span>
+                  <span>
+                    <strong><span data-l="zh">种下</span><span data-l="en">Plant</span></strong>
+                    <span><span data-l="zh">把今天的心事交给土壤。</span><span data-l="en">Hand today's worry over to the soil.</span></span>
+                  </span>
                 </button>
                 <button class="growth-step" type="button" role="tab" aria-selected="false" data-stage="root">
                   <span class="growth-index" aria-hidden="true"></span>
-                  <span><strong>生根</strong><span>看不见的地方，也在发生。</span></span>
+                  <span>
+                    <strong><span data-l="zh">生根</span><span data-l="en">Root</span></strong>
+                    <span><span data-l="zh">看不见的地方，也在发生。</span><span data-l="en">Quiet work happens out of sight.</span></span>
+                  </span>
                 </button>
                 <button class="growth-step" type="button" role="tab" aria-selected="false" data-stage="sprout">
                   <span class="growth-index" aria-hidden="true"></span>
-                  <span><strong>发芽</strong><span>一丝新的理解，露出地面。</span></span>
+                  <span>
+                    <strong><span data-l="zh">发芽</span><span data-l="en">Sprout</span></strong>
+                    <span><span data-l="zh">一丝新的理解，露出地面。</span><span data-l="en">A small thread of clarity breaks the surface.</span></span>
+                  </span>
                 </button>
                 <button class="growth-step" type="button" role="tab" aria-selected="false" data-stage="tree">
                   <span class="growth-index" aria-hidden="true"></span>
-                  <span><strong>成树</strong><span>走过的路，成为向上的枝干。</span></span>
+                  <span>
+                    <strong><span data-l="zh">成树</span><span data-l="en">Tree</span></strong>
+                    <span><span data-l="zh">走过的路，成为向上的枝干。</span><span data-l="en">The miles behind you turn into branches.</span></span>
+                  </span>
                 </button>
                 <button class="growth-step" type="button" role="tab" aria-selected="false" data-stage="fruit">
                   <span class="growth-index" aria-hidden="true"></span>
-                  <span><strong>结果</strong><span>把一枚果实，带回生活。</span></span>
+                  <span>
+                    <strong><span data-l="zh">结果</span><span data-l="en">Fruit</span></strong>
+                    <span><span data-l="zh">把一枚果实，带回生活。</span><span data-l="en">Carry one small fruit back into daily life.</span></span>
+                  </span>
                 </button>
               </div>
 
@@ -1320,41 +1398,45 @@
           <div class="container">
             <div class="device-intro">
               <div>
-                <p class="eyebrow">它目前借住的身体</p>
-                <h2>一台小小的设备，<br /><em>替你守住一段时间。</em></h2>
+                <p class="eyebrow"><span data-l="zh">它目前借住的身体</span><span data-l="en">ITS FIRST HANDHELD HOME</span></p>
+                <h2>
+                  <span data-l="zh">一台小小的设备，<br /><em>替你守住一段时间。</em></span>
+                  <span data-l="en">One small device,<br /><em>holding a stretch of time for you.</em></span>
+                </h2>
               </div>
               <p>
-                WorrySeed 是独立的 App。AI Passport 是它目前的第一具硬件身体。下面不是一张概念图，而是它已经开始发生的四个时刻。
+                <span data-l="zh">WorrySeed 是独立的 App。AI Passport 是它目前的第一具硬件身体。下面不是一张概念图，而是它已经开始发生的四个时刻。</span>
+                <span data-l="en">WorrySeed works on its own, and AI Passport is its first physical companion. These aren't concept mockups—they are four real moments from the screen.</span>
               </p>
             </div>
 
             <div class="device-screens">
               <figure class="device-screen-card">
-                <img src="assets/publisher/app-01-empty-garden.png" alt="WorrySeed 空花园界面" />
+                <img src="assets/publisher/app-01-empty-garden.png" alt="WorrySeed empty garden screen" />
                 <figcaption>
-                  <strong>先有一块土地</strong>
-                  <span>这里还没有烦恼。</span>
+                  <strong><span data-l="zh">先有一块土地</span><span data-l="en">Start with quiet soil</span></strong>
+                  <span><span data-l="zh">这里还没有烦恼。</span><span data-l="en">Nothing planted yet.</span></span>
                 </figcaption>
               </figure>
               <figure class="device-screen-card">
-                <img src="assets/publisher/app-02-category.png" alt="WorrySeed 选择烦恼类别界面" />
+                <img src="assets/publisher/app-02-category.png" alt="WorrySeed category selection screen" />
                 <figcaption>
-                  <strong>为它找到土壤</strong>
-                  <span>工作、关系、家庭，或只是其他。</span>
+                  <strong><span data-l="zh">为它找到土壤</span><span data-l="en">Pick the right patch</span></strong>
+                  <span><span data-l="zh">工作、关系、家庭，或只是其他。</span><span data-l="en">Work, relationships, family, or simply other.</span></span>
                 </figcaption>
               </figure>
               <figure class="device-screen-card">
-                <img src="assets/publisher/app-03-recording.png" alt="WorrySeed 倾诉录音界面" />
+                <img src="assets/publisher/app-03-recording.png" alt="WorrySeed voice recording screen" />
                 <figcaption>
-                  <strong>把心里的话交给它</strong>
-                  <span>不必完整，只要是真实的。</span>
+                  <strong><span data-l="zh">把心里的话交给它</span><span data-l="en">Say what's weighing on you</span></strong>
+                  <span><span data-l="zh">不必完整，只要是真实的。</span><span data-l="en">Doesn't need to be tidy—just honest.</span></span>
                 </figcaption>
               </figure>
               <figure class="device-screen-card">
-                <img src="assets/publisher/app-04-seed-planted.png" alt="WorrySeed 播种完成界面" />
+                <img src="assets/publisher/app-04-seed-planted.png" alt="WorrySeed seed planted confirmation screen" />
                 <figcaption>
-                  <strong>然后，埋下它</strong>
-                  <span>剩下的交给时间。</span>
+                  <strong><span data-l="zh">然后，埋下它</span><span data-l="en">Then bury it</span></strong>
+                  <span><span data-l="zh">剩下的交给时间。</span><span data-l="en">Leave the rest to time.</span></span>
                 </figcaption>
               </figure>
             </div>
@@ -1364,11 +1446,12 @@
         <section class="hardware-section" id="ritual">
           <div class="container hardware-grid">
             <div class="hardware-copy">
-              <p class="eyebrow">一件可以握在手里的小仪式</p>
-              <p class="hardware-context">WorrySeed 是独立的 App。AI Passport，是它目前借住的身体。</p>
-              <h2>让声音，有一个可以安放的地方。</h2>
+              <p class="eyebrow"><span data-l="zh">一件可以握在手里的小仪式</span><span data-l="en">A SMALL RITUAL IN YOUR PALM</span></p>
+              <p class="hardware-context"><span data-l="zh">WorrySeed 是独立的 App。AI Passport，是它目前借住的身体。</span><span data-l="en">WorrySeed is a standalone app. AI Passport is the first handheld body it lives in.</span></p>
+              <h2><span data-l="zh">让声音，有一个可以安放的地方。</span><span data-l="en">Give your voice a quiet place to rest.</span></h2>
               <p>
-                它不急着把情绪变成结论，只替你守住一段时间。你可以在最想说话的时候按下它，也可以在很久以后，再听见当时的自己。
+                <span data-l="zh">它不急着把情绪变成结论，只替你守住一段时间。你可以在最想说话的时候按下它，也可以在很久以后，再听见当时的自己。</span>
+                <span data-l="en">It doesn't rush to turn a feeling into advice. Press a button when you need to speak, and hear your own voice again months later.</span>
               </p>
             </div>
 
@@ -1376,22 +1459,22 @@
               <article class="hardware-item">
                 <span class="hardware-item-index" aria-hidden="true">✦</span>
                 <div>
-                  <h3>说给它听</h3>
-                  <p>按下确认，把不必完整的一段话留给它。最长六十秒，足够把此刻放进去。</p>
+                  <h3><span data-l="zh">说给它听</span><span data-l="en">Speak it aloud</span></h3>
+                  <p><span data-l="zh">按下确认，把不必完整的一段话留给它。最长六十秒，足够把此刻放进去。</span><span data-l="en">Press to record an unpolished thought—up to sixty seconds, just enough to hold this moment.</span></p>
                 </div>
               </article>
               <article class="hardware-item">
                 <span class="hardware-item-index" aria-hidden="true">✦</span>
                 <div>
-                  <h3>把它埋下</h3>
-                  <p>三颗按键，像一场很轻的仪式：种下、等待、回望。</p>
+                  <h3><span data-l="zh">把它埋下</span><span data-l="en">Bury the seed</span></h3>
+                  <p><span data-l="zh">三颗按键，像一场很轻的仪式：种下、等待、回望。</span><span data-l="en">Three simple buttons for a light ritual: plant, wait, look back.</span></p>
                 </div>
               </article>
               <article class="hardware-item">
                 <span class="hardware-item-index" aria-hidden="true">✦</span>
                 <div>
-                  <h3>在以后听见</h3>
-                  <p>某一天重新听见自己的声音，也许烦恼还在，也许你已经站到了它的另一边。</p>
+                  <h3><span data-l="zh">在以后听见</span><span data-l="en">Hear it later</span></h3>
+                  <p><span data-l="zh">某一天重新听见自己的声音，也许烦恼还在，也许你已经站到了它的另一边。</span><span data-l="en">Play it back on a future afternoon—maybe the worry is still there, or maybe you've already walked past it.</span></p>
                 </div>
               </article>
             </div>
@@ -1401,27 +1484,30 @@
         <section class="privacy-section">
           <div class="container privacy-grid">
             <div class="privacy-copy">
-              <p class="eyebrow">关于等待</p>
-              <h2>它不替你回答。<br />它只陪你等一等。</h2>
-              <p>有时候，答案不是被找到的，而是在你继续生活之后，慢慢长出来的。</p>
+              <p class="eyebrow"><span data-l="zh">关于等待</span><span data-l="en">ON WAITING</span></p>
+              <h2>
+                <span data-l="zh">它不替你回答。<br />它只陪你等一等。</span>
+                <span data-l="en">It doesn't answer for you.<br />It waits with you.</span>
+              </h2>
+              <p><span data-l="zh">有时候，答案不是被找到的，而是在你继续生活之后，慢慢长出来的。</span><span data-l="en">Sometimes an answer isn't found—it grows quietly while you keep living.</span></p>
             </div>
 
             <div class="principles">
               <article class="principle">
-                <h3>只在你手里</h3>
-                <p>有些话只需要被你听见。它不要求账号，也不把秘密交给远方。</p>
+                <h3><span data-l="zh">只在你手里</span><span data-l="en">Yours alone</span></h3>
+                <p><span data-l="zh">有些话只需要被你听见。它不要求账号，也不把秘密交给远方。</span><span data-l="en">Some words only need one listener. No accounts, and nothing sent to remote servers.</span></p>
               </article>
               <article class="principle">
-                <h3>未完成也算生长</h3>
-                <p>暂时没有答案，不意味着什么也没有发生。</p>
+                <h3><span data-l="zh">未完成也算生长</span><span data-l="en">Unfinished still counts</span></h3>
+                <p><span data-l="zh">暂时没有答案，不意味着什么也没有发生。</span><span data-l="en">Not having an answer yet doesn't mean nothing is moving underneath.</span></p>
               </article>
               <article class="principle">
-                <h3>回望不是重来</h3>
-                <p>每一次重新听见，都会让过去多一层光。</p>
+                <h3><span data-l="zh">回望不是重来</span><span data-l="en">Looking back sheds light</span></h3>
+                <p><span data-l="zh">每一次重新听见，都会让过去多一层光。</span><span data-l="en">Listening again brings new perspective to the season you walked through.</span></p>
               </article>
               <article class="principle">
-                <h3>把果实带回生活</h3>
-                <p>最后留下的，不是一个分数，而是一点可以继续走下去的力气。</p>
+                <h3><span data-l="zh">把果实带回生活</span><span data-l="en">Carry the fruit forward</span></h3>
+                <p><span data-l="zh">最后留下的，不是一个分数，而是一点可以继续走下去的力气。</span><span data-l="en">What remains at the end is a bit of steady ground for the next mile.</span></p>
               </article>
             </div>
           </div>
@@ -1429,24 +1515,27 @@
 
         <section class="closing" id="begin">
           <div class="container">
-            <h2>给一颗烦恼，<br />一场季节。</h2>
-            <p>埋下烦恼，开花结果。给它一点时间，也给自己一点空间。</p>
-            <a class="button button-primary" href="/worryseed/app/">把它种下</a>
+            <h2>
+              <span data-l="zh">给一颗烦恼，<br />一场季节。</span>
+              <span data-l="en">Give one worry<br />a whole season.</span>
+            </h2>
+            <p><span data-l="zh">埋下烦恼，开花结果。给它一点时间，也给自己一点空间。</span><span data-l="en">Bury the worry, let it bloom. Give it time, and give yourself room.</span></p>
+            <a class="button button-primary" href="/worryseed/app/"><span data-l="zh">把它种下</span><span data-l="en">Plant it now</span></a>
           </div>
         </section>
       </main>
 
-            <section class="fox-cross-promo" aria-label="同系列离线记录工具推荐">
+      <section class="fox-cross-promo" data-zh-aria="同系列离线记录工具推荐" data-en-aria="More offline note tools from Foxlaoy Labs" aria-label="同系列离线记录工具推荐">
         <div class="container">
           <div class="fox-cross-card">
             <div>
-              <p class="fox-cross-kicker">FROM FOXLAOY LABS · 同作者离线工具</p>
-              <h3 class="fox-cross-title">散步或睡前闪过的念头，想直接用声音留下来？</h3>
-              <p class="fox-cross-desc">试试同样零账号、纯本地离线的「留声闪记」：1 秒开录，本机离线转成文字，数据只留在自己手里。</p>
+              <p class="fox-cross-kicker"><span data-l="zh">FROM FOXLAOY LABS · 同作者离线工具</span><span data-l="en">FROM FOXLAOY LABS · OFFLINE TOOLS</span></p>
+              <h3 class="fox-cross-title"><span data-l="zh">散步或睡前闪过的念头，想直接用声音留下来？</span><span data-l="en">Want to catch a passing thought by voice on a walk or before sleep?</span></h3>
+              <p class="fox-cross-desc"><span data-l="zh">试试同样零账号、纯本地离线的「留声闪记」：1 秒开录，本机离线转成文字，数据只留在自己手里。</span><span data-l="en">Try FLASH MEMO—zero accounts, 1-second capture, and 5-language offline transcription on your own device.</span></p>
             </div>
             <div class="fox-cross-actions">
-              <a class="fox-cross-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer">了解留声闪记 ↗</a>
-              <a class="fox-cross-btn fox-cross-btn--ghost" href="https://apps.foxlaoy.com/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer">更多小工具</a>
+              <a class="fox-cross-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer"><span data-l="zh">了解留声闪记 ↗</span><span data-l="en">Explore FLASH MEMO ↗</span></a>
+              <a class="fox-cross-btn fox-cross-btn--ghost" href="https://apps.foxlaoy.com/?utm_source=worryseed&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer"><span data-l="zh">更多小工具</span><span data-l="en">More Small Tools</span></a>
             </div>
           </div>
         </div>
@@ -1454,33 +1543,58 @@
 
       <footer class="footer">
         <div class="container footer-inner">
-          <span>WorrySeed — 烦恼种子</span>
+          <span><span data-l="zh">WorrySeed — 烦恼种子</span><span data-l="en">WorrySeed — Foxlaoy Labs</span></span>
           <span>for what is still becoming</span>
         </div>
       </footer>
     </div>
 
+    <script src="/assets/js/site-i18n.js"></script>
     <script>
       const stageContent = {
-        seed: {
-          title: "先把它轻轻放下。",
-          description: "不必解释，也不必马上想明白。让这颗种子先拥有自己的夜晚。"
+        zh: {
+          seed: {
+            title: "先把它轻轻放下。",
+            description: "不必解释，也不必马上想明白。让这颗种子先拥有自己的夜晚。"
+          },
+          root: {
+            title: "地下并不等于停滞。",
+            description: "沉默的日子也在发生。时间、回听和一次次尝试，会让根系继续向下。"
+          },
+          sprout: {
+            title: "答案先以一丝光出现。",
+            description: "也许只是想清楚了一点，也许只是今天终于做了一个小动作。"
+          },
+          tree: {
+            title: "你走过的路，会留下年轮。",
+            description: "每一次记录都不是修改过去，而是在同一颗种子上增加一圈年轮。"
+          },
+          fruit: {
+            title: "它没有消失，只换了形状。",
+            description: "果实不是分数，而是一点以后遇到类似问题时，仍然可以带走的光。"
+          }
         },
-        root: {
-          title: "地下并不等于停滞。",
-          description: "沉默的日子也在发生。时间、回听和一次次尝试，会让根系继续向下。"
-        },
-        sprout: {
-          title: "答案先以一丝光出现。",
-          description: "也许只是想清楚了一点，也许只是今天终于做了一个小动作。"
-        },
-        tree: {
-          title: "你走过的路，会留下年轮。",
-          description: "每一次记录都不是修改过去，而是在同一颗种子上增加一圈年轮。"
-        },
-        fruit: {
-          title: "它没有消失，只换了形状。",
-          description: "果实不是分数，而是一点以后遇到类似问题时，仍然可以带走的光。"
+        en: {
+          seed: {
+            title: "Set it down gently first.",
+            description: "No need to explain it or solve it tonight. Let this seed have its own quiet night."
+          },
+          root: {
+            title: "Underground doesn't mean standing still.",
+            description: "Quiet days still do their work. Time, listening back, and small tries deepen the roots."
+          },
+          sprout: {
+            title: "Clarity shows up as a sliver of light.",
+            description: "Maybe one piece makes a little more sense, or you finally took one small step today."
+          },
+          tree: {
+            title: "Every mile adds a growth ring.",
+            description: "Each check-in adds a ring to the same seed instead of rewriting the past."
+          },
+          fruit: {
+            title: "It didn't vanish—it changed shape.",
+            description: "The fruit is something quiet you can carry with you next time a similar storm rolls in."
+          }
         }
       };
 
@@ -1488,23 +1602,28 @@
       const stageTitle = document.querySelector("#stageTitle");
       const stageDescription = document.querySelector("#stageDescription");
       const stagePanel = document.querySelector("#growthStage");
+      let activeStageKey = "seed";
 
-      function activateStage(button) {
-        const stage = button.dataset.stage;
-        const content = stageContent[stage];
+      function renderStage(stageKey) {
+        activeStageKey = stageKey;
+        const lang = document.documentElement.dataset.lang === "zh" ? "zh" : "en";
+        const content = stageContent[lang][stageKey];
         stageButtons.forEach((item) => {
-          const active = item === button;
+          const active = item.dataset.stage === stageKey;
           item.classList.toggle("is-active", active);
           item.setAttribute("aria-selected", String(active));
         });
         stageTitle.textContent = content.title;
         stageDescription.textContent = content.description;
-        stagePanel.dataset.stage = stage;
+        stagePanel.dataset.stage = stageKey;
       }
 
       stageButtons.forEach((button) => {
-        button.addEventListener("click", () => activateStage(button));
+        button.addEventListener("click", () => renderStage(button.dataset.stage));
       });
+
+      window.addEventListener("foxlaoy:langchange", () => renderStage(activeStageKey));
+      renderStage(activeStageKey);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("reduced-motion");

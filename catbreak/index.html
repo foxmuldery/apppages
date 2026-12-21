@@ -3,8 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CatBreak 是一个 macOS 菜单栏休息提醒 App。工作太久时，猫猫会跳出来提醒你起身、喝水、看看远处。">
-    <title>CatBreak - 猫猫喊你休息</title>
+    <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+    <meta name="description" content="CatBreak is a macOS menu bar break reminder. When you've been sitting too long, a cat steps onto your screen to remind you to stand up, drink water, and rest your eyes.">
+    <title>CatBreak — A Cat Calls Your Break</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CatBreak — A Cat Calls Your Break">
+    <meta property="og:description" content="A lightweight macOS menu bar break reminder with ten duty cats. Purely local and private.">
+    <meta property="og:url" content="https://apps.foxlaoy.com/catbreak/">
+    <script>
+    window.FOXLAOY_PAGE_META={
+      zh:{title:'CatBreak - 猫猫喊你休息',description:'CatBreak 是一个 macOS 菜单栏休息提醒 App。工作太久时，猫猫会跳出来提醒你起身、喝水、看看远处。'},
+      en:{title:'CatBreak — A Cat Calls Your Break',description:"CatBreak is a macOS menu bar break reminder. When you've been sitting too long, a cat steps onto your screen to remind you to stand up, drink water, and rest your eyes."}
+    };
+    </script>
     <style>
         :root {
             --bg: #fcfbf9;
@@ -16,24 +27,30 @@
             --accent: #b86f45;
         }
         * { box-sizing: border-box; }
+        html[data-lang="en"] [data-l="zh"], html[data-lang="zh"] [data-l="en"] { display: none !important; }
         html { scroll-behavior: smooth; overflow-x: hidden; }
         body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Times New Roman", "Noto Serif SC", serif; overflow-x: hidden; }
         a { color: inherit; text-decoration: none; }
         nav { position: fixed; inset: 0 0 auto; z-index: 10; background: rgba(252,251,249,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
         .nav-inner { max-width: 1120px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
         .brand { font-size: 18px; letter-spacing: .04em; }
+        .nav-right { display: flex; align-items: center; gap: 18px; }
         .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+        .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font: 600 12px/1 system-ui, -apple-system, sans-serif; color: var(--muted); cursor: pointer; }
+        .lang-switch span { padding: 5px 8px; border-radius: 999px; transition: background .15s ease, color .15s ease; }
+        .lang-switch span.is-active { background: var(--ink); color: #fff; }
         .container { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
         .hero { min-height: min(760px, calc(100vh - 72px)); padding: 128px 0 54px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); gap: clamp(28px, 5vw, 54px); align-items: center; }
         .hero > div { min-width: 0; }
         .eyebrow { color: var(--accent); font-size: 14px; letter-spacing: .16em; }
         h1 { font-size: clamp(48px, 6vw, 76px); line-height: 1.08; margin: 18px 0 22px; letter-spacing: 0; font-weight: 500; max-width: 8em; text-wrap: balance; }
+        html[data-lang="en"] h1 { max-width: 11em; font-size: clamp(42px, 5.4vw, 68px); }
         .lead { font-size: 20px; line-height: 1.9; color: var(--muted); max-width: 680px; }
         .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
         .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-size: 15px; box-shadow: 0 12px 30px rgba(31,41,51,.04); }
         .button.primary { background: var(--ink); color: white; }
         .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; color: var(--muted); font-size: 14px; }
-        .meta span { border: 1px solid var(--line); background: rgba(255,255,255,.56); padding: 8px 12px; border-radius: 999px; }
+        .meta > span { border: 1px solid var(--line); background: rgba(255,255,255,.56); padding: 8px 12px; border-radius: 999px; }
         .screen { position: relative; border: 1px solid var(--line); background: #161412; min-height: 560px; border-radius: 8px; overflow: hidden; box-shadow: 0 34px 70px rgba(31,41,51,.14); }
         .menu { height: 34px; background: #eee9e2; color: #4b463f; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
         .overlay { position: absolute; inset: 34px 0 0; display: grid; place-items: center; text-align: center; padding: 34px; background: rgba(12,10,8,.48); color: white; }
@@ -83,7 +100,7 @@
             .lead { font-size: 18px; }
             .screen { min-height: 520px; }
         }
-    
+
         .fox-shelf { max-width: 960px; margin: 48px auto 0; padding: 0 24px; }
         .fox-shelf-box { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
         .fox-shelf-title { font-size: 13px; letter-spacing: .06em; color: var(--accent); margin: 0 0 12px; font-family: system-ui, "PingFang SC", sans-serif; }
@@ -91,7 +108,7 @@
         .fox-shelf-item { display: block; padding: 12px 14px; border-radius: 10px; background: var(--soft); border: 1px solid transparent; transition: border-color .18s ease; }
         .fox-shelf-item:hover { border-color: var(--accent); }
         .fox-shelf-item strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--ink); }
-        .fox-shelf-item span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.45; font-family: system-ui, "PingFang SC", sans-serif; }
+        .fox-shelf-item > span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.45; font-family: system-ui, "PingFang SC", sans-serif; }
         @media (max-width: 720px) { .fox-shelf-grid { grid-template-columns: 1fr; } }
 
     </style>
@@ -100,15 +117,16 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "CatBreak - 猫猫喊你休息",
+  "name": "CatBreak",
+  "alternateName": "CatBreak - 猫猫喊你休息",
   "url": "https://apps.foxlaoy.com/catbreak/",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS",
-  "description": "macOS 菜单栏休息提醒 App，纯本地隐私，工作太久时猫猫会提醒你起身、喝水、看看远处。",
+  "description": "A local, private macOS menu bar break reminder. When you've been sitting too long, a cat reminds you to stand up, drink water, and rest your eyes.",
   "offers": {
     "@type": "Offer",
     "price": "0",
-    "priceCurrency": "CNY"
+    "priceCurrency": "USD"
   },
   "author": {
     "@type": "Organization",
@@ -121,13 +139,16 @@
 <body>
     <nav>
         <div class="nav-inner">
-            <a class="brand" href="/">老y的自制工具集</a>
-            <div class="nav-links">
-                <a href="#features">功能</a>
-                <a href="#workflow">流程</a>
-                <a href="#cats">猫猫</a>
-                <a href="privacy.html">隐私</a>
-                <a href="https://github.com/foxmuldery/catbreak">GitHub</a>
+            <a class="brand" href="/"><span data-l="zh">老y的自制工具集</span><span data-l="en">Foxlaoy Labs</span></a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="#features"><span data-l="zh">功能</span><span data-l="en">Features</span></a>
+                    <a href="#workflow"><span data-l="zh">流程</span><span data-l="en">How it works</span></a>
+                    <a href="#cats"><span data-l="zh">猫猫</span><span data-l="en">Cats</span></a>
+                    <a href="privacy.html"><span data-l="zh">隐私</span><span data-l="en">Privacy</span></a>
+                    <a href="https://github.com/foxmuldery/catbreak">GitHub</a>
+                </div>
+                <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
             </div>
         </div>
     </nav>
@@ -135,27 +156,27 @@
         <section class="container hero">
             <div>
                 <div class="eyebrow">CatBreak for macOS</div>
-                <h1>猫猫喊你休息</h1>
-                <p class="lead">CatBreak 会蹲在菜单栏里。工作太久时，猫猫就来到屏幕前，喵一声提醒你起身、喝水、看看远处。</p>
+                <h1><span data-l="zh">猫猫喊你休息</span><span data-l="en">A cat calls your break</span></h1>
+                <p class="lead"><span data-l="zh">CatBreak 会蹲在菜单栏里。工作太久时，猫猫就来到屏幕前，喵一声提醒你起身、喝水、看看远处。</span><span data-l="en">CatBreak sits quietly in your menu bar. Once you've been at your desk too long, a cat steps onto your screen to remind you to stand up, drink water, and look away.</span></p>
                 <div class="hero-actions">
-                    <a class="button primary" href="/catbreak/download">下载 CatBreak</a>
-                    <a class="button" href="#cats">看看值班猫</a>
+                    <a class="button primary" href="/catbreak/download"><span data-l="zh">下载 CatBreak</span><span data-l="en">Download CatBreak</span></a>
+                    <a class="button" href="#cats"><span data-l="zh">看看值班猫</span><span data-l="en">Meet the cats</span></a>
                 </div>
                 <div class="meta">
-                    <span>默认工作 60 分钟</span>
-                    <span>默认休息 10 分钟</span>
-                    <span>自动检查更新</span>
+                    <span><span data-l="zh">默认工作 60 分钟</span><span data-l="en">60 min focus default</span></span>
+                    <span><span data-l="zh">默认休息 10 分钟</span><span data-l="en">10 min break default</span></span>
+                    <span><span data-l="zh">自动检查更新</span><span data-l="en">Auto updates</span></span>
                     <span>Intel / Apple Silicon</span>
                 </div>
             </div>
-            <div class="screen" aria-label="CatBreak 休息提醒画面示意">
-                <div class="menu"><span>CatBreak 工作中 09:35</span><span>⌘</span></div>
+            <div class="screen" data-zh-aria="CatBreak 休息提醒画面示意" data-en-aria="CatBreak break reminder screen preview" aria-label="CatBreak 休息提醒画面示意">
+                <div class="menu"><span><span data-l="zh">CatBreak 工作中 09:35</span><span data-l="en">CatBreak · Working 09:35</span></span><span>⌘</span></div>
                 <div class="overlay">
                     <div>
-                        <h2>泰格来巡逻了</h2>
+                        <h2><span data-l="zh">泰格来巡逻了</span><span data-l="en">Tiger is on patrol</span></h2>
                         <div class="countdown">09:35</div>
-                        <p>喵，先让眼睛休息一下。</p>
-                        <div class="cat-stage"><img src="assets/taige-sturdy.png" alt="泰格"></div>
+                        <p><span data-l="zh">喵，先让眼睛休息一下。</span><span data-l="en">Meow. Give your eyes a minute off the screen.</span></p>
+                        <div class="cat-stage"><img src="assets/taige-sturdy.png" alt="Tiger"></div>
                     </div>
                 </div>
             </div>
@@ -163,106 +184,124 @@
         <section id="features">
             <div class="container">
                 <div class="section-title">
-                    <h2>小工具，猫爪很准</h2>
+                    <h2><span data-l="zh">小工具，猫爪很准</span><span data-l="en">Small app, steady paws</span></h2>
                     <div class="ornament"><span>❧</span></div>
-                    <p>它不是待办，也不是复杂番茄钟。它只负责在你坐太久时，派猫猫来轻轻打断一下。</p>
+                    <p><span data-l="zh">它不是待办，也不是复杂番茄钟。它只负责在你坐太久时，派猫猫来轻轻打断一下。</span><span data-l="en">No task lists, no elaborate Pomodoro dashboard. Just a cat showing up on time when you've been glued to your chair.</span></p>
                 </div>
                 <div class="grid">
-                    <article class="card"><div class="icon">⌛</div><h3>到点喵你</h3><p>默认工作 60 分钟后出现，休息 10 分钟后自动回到下一轮。</p></article>
-                    <article class="card"><div class="icon">▣</div><h3>大猫露脸</h3><p>休息时每个屏幕都会出现大大的猫咪和倒计时，提醒你真的该离开座位了。</p></article>
-                    <article class="card"><div class="icon">↯</div><h3>随手召唤</h3><p>想主动休息时，可以从菜单栏把猫猫叫出来，提前给自己一个小空档。</p></article>
-                    <article class="card"><div class="icon">⌫</div><h3>留好出口</h3><p>临时有事时可以中断休息，也可以按 Esc 或 Command + . 立刻回到电脑前。</p></article>
-                    <article class="card"><div class="icon">猫</div><h3>十只值班猫</h3><p>内置泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花。今天想让谁来喊你，就在菜单里切换。</p></article>
-                    <article class="card"><div class="icon">⌘</div><h3>安静蹲栏</h3><p>没有 Dock 图标和主窗口，状态栏显示剩余时间，也会在有新版时提醒你更新。</p></article>
+                    <article class="card"><div class="icon">⌛</div><h3><span data-l="zh">到点喵你</span><span data-l="en">Right on cue</span></h3><p><span data-l="zh">默认工作 60 分钟后出现，休息 10 分钟后自动回到下一轮。</span><span data-l="en">Steps in after 60 minutes of work by default, then quietly starts the next round after a 10-minute rest.</span></p></article>
+                    <article class="card"><div class="icon">▣</div><h3><span data-l="zh">大猫露脸</span><span data-l="en">Across every display</span></h3><p><span data-l="zh">休息时每个屏幕都会出现大大的猫咪和倒计时，提醒你真的该离开座位了。</span><span data-l="en">Shows a full-size cat and countdown on every connected monitor so it's hard to pretend you didn't see it.</span></p></article>
+                    <article class="card"><div class="icon">↯</div><h3><span data-l="zh">随手召唤</span><span data-l="en">Summon anytime</span></h3><p><span data-l="zh">想主动休息时，可以从菜单栏把猫猫叫出来，提前给自己一个小空档。</span><span data-l="en">Need a breather early? Call your duty cat straight from the menu bar whenever you want.</span></p></article>
+                    <article class="card"><div class="icon">⌫</div><h3><span data-l="zh">留好出口</span><span data-l="en">Easy escape hatch</span></h3><p><span data-l="zh">临时有事时可以中断休息，也可以按 Esc 或 Command + . 立刻回到电脑前。</span><span data-l="en">Caught in something urgent? Dismiss the break immediately with Esc or Command + . whenever needed.</span></p></article>
+                    <article class="card"><div class="icon"><span data-l="zh">猫</span><span data-l="en">🐾</span></div><h3><span data-l="zh">十只值班猫</span><span data-l="en">Ten duty cats</span></h3><p><span data-l="zh">内置泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花。今天想让谁来喊你，就在菜单里切换。</span><span data-l="en">Tiger, Lili, Big Orange, Rose, Bingbing, Kiki, Niuniu, Tuotuo, Handsome, and Huahua—pick who is on shift right from the menu bar.</span></p></article>
+                    <article class="card"><div class="icon">⌘</div><h3><span data-l="zh">安静蹲栏</span><span data-l="en">Quiet in the menu bar</span></h3><p><span data-l="zh">没有 Dock 图标和主窗口，状态栏显示剩余时间，也会在有新版时提醒你更新。</span><span data-l="en">No Dock icon or cluttered main window. Shows remaining time in the menu bar and checks for updates automatically.</span></p></article>
                 </div>
             </div>
         </section>
         <section id="workflow">
             <div class="container">
-                <div class="section-title"><h2>四步被猫带走</h2><div class="ornament"><span>❧</span></div><p>不管你的工作流，但会认真管一下你的久坐。</p></div>
+                <div class="section-title"><h2><span data-l="zh">四步被猫带走</span><span data-l="en">Four steps away from the desk</span></h2><div class="ornament"><span>❧</span></div><p><span data-l="zh">不管你的工作流，但会认真管一下你的久坐。</span><span data-l="en">Stays out of your workflow, except when it's time to stretch.</span></p></div>
                 <div class="steps">
-                    <div class="step"><div class="step-number">01</div><h3>开始干活</h3><p>启动后 CatBreak 蹲进菜单栏，开始悄悄数时间。</p></div>
-                    <div class="step"><div class="step-number">02</div><h3>猫猫出现</h3><p>到点后猫咪来到屏幕前，休息倒计时也一起出现。</p></div>
-                    <div class="step"><div class="step-number">03</div><h3>听猫的话</h3><p>起身、喝水、活动肩颈，把眼睛从屏幕上抱下来一会儿。</p></div>
-                    <div class="step"><div class="step-number">04</div><h3>猫猫退场</h3><p>休息结束后猫猫回去，下一轮工作计时重新开始。</p></div>
+                    <div class="step"><div class="step-number">01</div><h3><span data-l="zh">开始干活</span><span data-l="en">Start working</span></h3><p><span data-l="zh">启动后 CatBreak 蹲进菜单栏，开始悄悄数时间。</span><span data-l="en">Launch CatBreak and it settles into the menu bar, counting down quietly.</span></p></div>
+                    <div class="step"><div class="step-number">02</div><h3><span data-l="zh">猫猫出现</span><span data-l="en">Cat arrives</span></h3><p><span data-l="zh">到点后猫咪来到屏幕前，休息倒计时也一起出现。</span><span data-l="en">When the timer hits zero, your cat takes over the screen with a gentle countdown.</span></p></div>
+                    <div class="step"><div class="step-number">03</div><h3><span data-l="zh">听猫的话</span><span data-l="en">Obey the cat</span></h3><p><span data-l="zh">起身、喝水、活动肩颈，把眼睛从屏幕上抱下来一会儿。</span><span data-l="en">Stand up, grab water, loosen your shoulders, and give your eyes a real break.</span></p></div>
+                    <div class="step"><div class="step-number">04</div><h3><span data-l="zh">猫猫退场</span><span data-l="en">Back to work</span></h3><p><span data-l="zh">休息结束后猫猫回去，下一轮工作计时重新开始。</span><span data-l="en">Once the countdown finishes, the cat steps aside and the next session begins.</span></p></div>
                 </div>
             </div>
         </section>
         <section id="cats">
             <div class="container">
-                <div class="note"><h2>一个 CatBreak，十只值班猫</h2><p>泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花都住在同一个 App 里，今天谁上班，菜单里说了算。</p></div>
+                <div class="note"><h2><span data-l="zh">一个 CatBreak，十只值班猫</span><span data-l="en">One CatBreak, ten cats on shift</span></h2><p><span data-l="zh">泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花都住在同一个 App 里，今天谁上班，菜单里说了算。</span><span data-l="en">All ten cats live inside the same app—switch whoever is on duty today straight from the menu bar.</span></p></div>
                 <div class="cat-list" style="margin-top:18px">
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/taige-sturdy.png" alt="泰格"></div><h3>泰格</h3><p>默认出场，稳稳把你带去休息。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/lili.png" alt="丽丽"></div><h3>丽丽</h3><p>温柔出爪，轻轻提醒你眨眨眼。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/daju.png" alt="大橘"></div><h3>大橘</h3><p>份量很足，提醒也很有存在感。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/rose.png" alt="Rose"></div><h3>Rose</h3><p>优雅值班，把休息说得很自然。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/bingbing.png" alt="冰冰"></div><h3>冰冰</h3><p>灰蓝色东短气质，安静但很有压迫感。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/kiki.png" alt="基基"></div><h3>基基</h3><p>大耳朵、小胡子，认真问你还要不要继续坐着。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/niuniu.png" alt="牛牛"></div><h3>牛牛</h3><p>黑白小东短，呆呆看着你：还不休息吗？</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/tuotuo.png" alt="托托"></div><h3>托托</h3><p>奶橘色东短，回头一看就把你喊走。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img src="assets/yingjun.png" alt="英俊"></div><h3>英俊</h3><p>奶白小圆脸，认真看着你：该躺下的是你。</p></div>
-                    <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/huahua.png" alt="花花"></div><h3>花花</h3><p>三花小东短，认真盯着你：该去休息啦。</p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/taige-sturdy.png" alt="Tiger"></div><h3><span data-l="zh">泰格</span><span data-l="en">Tiger</span></h3><p><span data-l="zh">默认出场，稳稳把你带去休息。</span><span data-l="en">Default shift leader. Calmly insists you take a break.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/lili.png" alt="Lili"></div><h3><span data-l="zh">丽丽</span><span data-l="en">Lili</span></h3><p><span data-l="zh">温柔出爪，轻轻提醒你眨眨眼。</span><span data-l="en">A gentle tap to remind you to blink and relax.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/daju.png" alt="Big Orange"></div><h3><span data-l="zh">大橘</span><span data-l="en">Big Orange</span></h3><p><span data-l="zh">份量很足，提醒也很有存在感。</span><span data-l="en">Substantial presence. Impossible to ignore.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/rose.png" alt="Rose"></div><h3>Rose</h3><p><span data-l="zh">优雅值班，把休息说得很自然。</span><span data-l="en">Poised and unhurried—makes resting feel obvious.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/bingbing.png" alt="Bingbing"></div><h3><span data-l="zh">冰冰</span><span data-l="en">Bingbing</span></h3><p><span data-l="zh">灰蓝色东短气质，安静但很有压迫感。</span><span data-l="en">Blue-gray Oriental Shorthair. Quiet, unmistakable stare.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/kiki.png" alt="Kiki"></div><h3><span data-l="zh">基基</span><span data-l="en">Kiki</span></h3><p><span data-l="zh">大耳朵、小胡子，认真问你还要不要继续坐着。</span><span data-l="en">Big ears, neat whiskers, seriously asking if you plan to keep sitting.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/niuniu.png" alt="Niuniu"></div><h3><span data-l="zh">牛牛</span><span data-l="en">Niuniu</span></h3><p><span data-l="zh">黑白小东短，呆呆看着你：还不休息吗？</span><span data-l="en">Black-and-white Oriental Shorthair with a blank stare: still not resting?</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/tuotuo.png" alt="Tuotuo"></div><h3><span data-l="zh">托托</span><span data-l="en">Tuotuo</span></h3><p><span data-l="zh">奶橘色东短，回头一看就把你喊走。</span><span data-l="en">Cream-ginger Oriental Shorthair. One look back and you're off the chair.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img src="assets/yingjun.png" alt="Handsome"></div><h3><span data-l="zh">英俊</span><span data-l="en">Handsome</span></h3><p><span data-l="zh">奶白小圆脸，认真看着你：该躺下的是你。</span><span data-l="en">Round cream face reminding you that you're the one who needs a nap.</span></p></div>
+                    <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/huahua.png" alt="Huahua"></div><h3><span data-l="zh">花花</span><span data-l="en">Huahua</span></h3><p><span data-l="zh">三花小东短，认真盯着你：该去休息啦。</span><span data-l="en">Calico Oriental Shorthair keeping watch until you step away.</span></p></div>
                 </div>
                 <div class="support-card" id="custom-cat">
                     <div>
-                        <h3>你家猫也想来值班？</h3>
-                        <p>可以通过爱发电支持「我家猫也要入驻」定制，把你的猫猫做成 CatBreak 风格，让它亲自来霸占屏幕。</p>
+                        <h3><span data-l="zh">你家猫也想来值班？</span><span data-l="en">Want your own cat on shift?</span></h3>
+                        <p><span data-l="zh">可以通过爱发电支持「我家猫也要入驻」定制，把你的猫猫做成 CatBreak 风格，让它亲自来霸占屏幕。</span><span data-l="en">Support a custom cat portrait on Afdian and have your own cat illustrated in CatBreak style to take over your screen.</span></p>
                     </div>
-                    <a class="button support" href="https://ifdian.net/a/foxlaoy" target="_blank" rel="noopener">我家猫也要入驻</a>
+                    <a class="button support" href="https://ifdian.net/a/foxlaoy" target="_blank" rel="noopener"><span data-l="zh">我家猫也要入驻</span><span data-l="en">Add my cat</span></a>
                 </div>
             </div>
         </section>
     </main>
-        <section class="fox-shelf" aria-label="同作者其他离线桌面与效率工具">
+    <section class="fox-shelf" data-zh-aria="同作者其他离线桌面与效率工具" data-en-aria="More local-first tools from Foxlaoy Labs" aria-label="同作者其他离线桌面与效率工具">
         <div class="fox-shelf-box">
-            <p class="fox-shelf-title">同作者 · 老y的其他纯本地离线工具（Foxlaoy Labs）</p>
+            <p class="fox-shelf-title"><span data-l="zh">同作者 · 老y的其他纯本地离线工具（Foxlaoy Labs）</span><span data-l="en">MORE FROM FOXLAOY LABS · LOCAL-FIRST TOOLS</span></p>
             <div class="fox-shelf-grid">
                 <a class="fox-shelf-item" href="https://writer.bianjuziyuan.com/?utm_source=catbreak&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer" target="_blank" rel="noopener">
-                    <strong>兔狲轻写 ↗</strong>
-                    <span>永久免费 macOS/iOS 原生离线剧本编辑器，标准 .md 明文，中美双版式瞬切。</span>
+                    <strong><span data-l="zh">兔狲轻写 ↗</span><span data-l="en">TusunWriter ↗</span></strong>
+                    <span><span data-l="zh">永久免费 macOS/iOS 原生离线剧本编辑器，标准 .md 明文，中美双版式瞬切。</span><span data-l="en">Free native macOS/iOS offline screenplay editor in plain .md with instant dual-format switching.</span></span>
                 </a>
                 <a class="fox-shelf-item" href="https://gaoren.foxlaoy.com/?utm_source=catbreak&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer" target="_blank" rel="noopener">
-                    <strong>高人题库 ↗</strong>
-                    <span>Win / M系Mac 纯离线扫卷切题与组卷工具，一键出 WPS 可改公式 Word 卷。</span>
+                    <strong><span data-l="zh">高人题库 ↗</span><span data-l="en">Gaoren Tiku ↗</span></strong>
+                    <span><span data-l="zh">Win / M系Mac 纯离线扫卷切题与组卷工具，一键出 WPS 可改公式 Word 卷。</span><span data-l="en">Offline desktop exam cropping and question bank tool for Windows &amp; Apple Silicon Mac.</span></span>
                 </a>
                 <a class="fox-shelf-item" href="https://apps.foxlaoy.com/flashmemo/?utm_source=catbreak&amp;utm_medium=cross_promo&amp;utm_campaign=giftshop_footer">
-                    <strong>留声闪记 ↗</strong>
-                    <span>零账号 1 秒离线语音速记，端侧 5 语转文字，支持自配 WebDAV / iCloud。</span>
+                    <strong><span data-l="zh">留声闪记 ↗</span><span data-l="en">FLASH MEMO ↗</span></strong>
+                    <span><span data-l="zh">零账号 1 秒离线语音速记，端侧 5 语转文字，支持自配 WebDAV / iCloud。</span><span data-l="en">1-second offline voice notes with 5-language on-device transcription and WebDAV/iCloud sync.</span></span>
                 </a>
             </div>
         </div>
     </section>
     <footer>
-        <div>CatBreak © 2026 · 开发者：老y · <a href="privacy.html">隐私条款</a></div>
+        <div>CatBreak © 2026 · <span data-l="zh">开发者：老y</span><span data-l="en">Built by Lao Yuan</span> · <a href="privacy.html"><span data-l="zh">隐私条款</span><span data-l="en">Privacy</span></a></div>
         <div class="download-stats" data-download-stats aria-live="polite"></div>
     </footer>
+    <script src="/assets/js/site-i18n.js"></script>
     <script>
         (async () => {
             const el = document.querySelector("[data-download-stats]");
             if (!el) return;
+            let cached = null;
+
+            function renderStats() {
+                if (!cached) return;
+                const lang = document.documentElement.dataset.lang === "zh" ? "zh" : "en";
+                const format = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US");
+                const { total, version, versionDownloads } = cached;
+                if (Number.isFinite(total) && total >= 0) {
+                    el.textContent =
+                        lang === "zh"
+                            ? `累计下载 ${format.format(total)} 次`
+                            : `${format.format(total)} total downloads`;
+                    if (version && Number.isFinite(versionDownloads) && versionDownloads >= 0) {
+                        el.textContent +=
+                            lang === "zh"
+                                ? ` · ${version} 下载 ${format.format(versionDownloads)} 次`
+                                : ` · ${version}: ${format.format(versionDownloads)}`;
+                    }
+                    el.classList.add("is-visible");
+                }
+            }
+
+            window.addEventListener("foxlaoy:langchange", renderStats);
 
             try {
                 const response = await fetch("/catbreak/stats.json", { cache: "no-store" });
                 if (!response.ok) return;
 
                 const stats = await response.json();
-                const total = Number(stats.totalDownloads ?? stats.total_downloads ?? stats.downloads ?? stats.total);
-                const versionDownloads = Number(
-                    stats.versionDownloads ??
-                    stats.version_downloads ??
-                    stats.currentVersionDownloads ??
-                    stats.current_version_downloads
-                );
-                const version = stats.version || stats.currentVersion;
-                const format = new Intl.NumberFormat("zh-CN");
-
-                if (Number.isFinite(total) && total >= 0) {
-                    el.textContent = `累计下载 ${format.format(total)} 次`;
-                    if (version && Number.isFinite(versionDownloads) && versionDownloads >= 0) {
-                        el.textContent += ` · ${version} 下载 ${format.format(versionDownloads)} 次`;
-                    }
-                    el.classList.add("is-visible");
-                }
+                cached = {
+                    total: Number(stats.totalDownloads ?? stats.total_downloads ?? stats.downloads ?? stats.total),
+                    versionDownloads: Number(
+                        stats.versionDownloads ??
+                        stats.version_downloads ??
+                        stats.currentVersionDownloads ??
+                        stats.current_version_downloads
+                    ),
+                    version: stats.version || stats.currentVersion,
+                };
+                renderStats();
             } catch {
                 // Stats are optional; keep the footer quiet if the endpoint is unavailable.
             }

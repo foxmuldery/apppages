@@ -3,26 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换 · Foxlaoy Labs</title>
-  <meta name="description" content="写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。">
-  <meta name="keywords" content="国产剧宋体剧本格式,好莱坞居中剧本格式,免费离线剧本编辑器,Markdown写剧本,自动重排场次号,兔狲轻写">
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <title>One Script, Two Formats: Hollywood Centered &amp; Chinese Drama Layouts · Foxlaoy Labs</title>
+  <meta name="description" content="Write once in plain-text Markdown and switch cleanly between Hollywood centered and Chinese Songti Word screenplay formats without reformatting or watermarks.">
+  <meta name="keywords" content="国产剧宋体剧本格式,好莱坞居中剧本格式,免费离线剧本编辑器,Markdown写剧本,自动重排场次号,兔狲轻写,TusunWriter,screenplay format">
   <link rel="canonical" href="https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换">
-  <meta property="og:description" content="写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。">
+  <meta property="og:title" content="One Script, Two Formats: Switching Between Hollywood Centered and Chinese Drama Word Layouts">
+  <meta property="og:description" content="Write once in plain-text Markdown and switch cleanly between Hollywood centered and Chinese Songti Word screenplay formats without reformatting or watermarks.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html">
+  <script>
+  window.FOXLAOY_PAGE_META={
+    zh:{title:'同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换 · Foxlaoy Labs',description:'写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。'},
+    en:{title:'One Script, Two Formats: Hollywood Centered & Chinese Drama Layouts · Foxlaoy Labs',description:'Write once in plain-text Markdown and switch cleanly between Hollywood centered and Chinese Songti Word screenplay formats without reformatting or watermarks.'}
+  };
+  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
+html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
 .mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
 .brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
 .brand i{font-style:normal;color:var(--blue)}
+.mast-right{display:flex;align-items:center;gap:14px}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
+.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
+.lang-switch span.is-active{background:var(--blue);color:#fff}
 .crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--blue)}
@@ -53,7 +65,7 @@ li{margin:0 0 8px}
 .related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
 .related li a:hover{border-color:var(--blue);color:var(--blue)}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
 </style>
   <script type="application/ld+json">
 {
@@ -65,7 +77,7 @@ li{margin:0 0 8px}
       "description": "写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。",
       "datePublished": "2026-12-14",
       "dateModified": "2026-12-14",
-      "inLanguage": "zh-CN",
+      "inLanguage": ["zh-CN", "en"],
       "mainEntityOfPage": "https://apps.foxlaoy.com/guides/chinese-hollywood-screenplay-format-switch.html",
       "author": {
         "@type": "Organization",
@@ -114,17 +126,20 @@ li{margin:0 0 8px}
 <body>
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
-    <nav class="nav-links" aria-label="站点导航">
-      <a href="https://apps.foxlaoy.com/">全部工具</a>
-      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
-      <a href="https://apps.foxlaoy.com/about.html">关于</a>
-    </nav>
+    <div class="mast-right">
+      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
+        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
+        <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Guides</span></a>
+        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      </nav>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+    </div>
   </header>
   <main class="wrap">
-    <nav class="crumb" aria-label="面包屑">
-      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>兔狲轻写 · 中西双版式瞬切</span>
+    <nav class="crumb" data-zh-aria="面包屑" data-en-aria="Breadcrumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/"><span data-l="zh">首页</span><span data-l="en">Home</span></a> / <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Field Guides</span></a> / <span><span data-l="zh">兔狲轻写 · 中西双版式瞬切</span><span data-l="en">TusunWriter · Dual Screenplay Layout</span></span>
     </nav>
-    <article>
+    <article data-l="zh">
       <p class="kicker">TusunWriter · 中西双版式无损切换指南</p>
       <h1>同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换</h1>
       <p class="lead">国内编剧写戏有一个绕不开的现实麻烦：投节展创投或跟海外团队沟通时，对方习惯好莱坞标准居中对话格式；一进国内制片审稿和演员围读环节，又得交一份严格左对齐、带每场「人物：…」清单和「△」动作三角号的国产剧宋体 Word（.docx）。</p>
@@ -181,10 +196,69 @@ li{margin:0 0 8px}
         </ul>
       </section>
     </article>
+
+    <article data-l="en">
+      <p class="kicker">TusunWriter · Dual Screenplay Layout Guide</p>
+      <h1>One Script, Two Formats: Switching Between Hollywood Centered and Chinese Drama Word Layouts Without Reformatting</h1>
+      <p class="lead">Screenwriters working between international labs and Chinese productions run into the same friction every time: festival pitches and overseas collaborators expect standard centered Hollywood pages, while local producers and table reads ask for a left-aligned Chinese Songti Word (.docx) draft with per-scene character lists and △ action markers.</p>
+
+      <h2>Three traps of maintaining two Word files by hand</h2>
+      <ul>
+        <li><strong>Double work on every rewrite</strong>: The moment you save separate "pitch" and "production" copies, every dialogue tweak or scene reorder has to be mirrored twice—making version drift almost inevitable.</li>
+        <li><strong>Manual scene renumbering drains focus</strong>: Inserting or moving one scene past scene 50 means renumbering everything downstream and double-checking each scene's cast header by hand.</li>
+        <li><strong>Fragile spacing across machines</strong>: Centered dialogue faked with spaces and tabs shifts the second a producer opens it on another computer, while cloud script tools raise confidentiality and subscription lock-in worries.</li>
+      </ul>
+
+      <h2>The clean fix: separate plain-text meaning from visual layout</h2>
+      <p>Instead of repainting styles in Word, keep your manuscript as plain text with lightweight semantic markers (similar in spirit to Markdown or Fountain). While writing, you only mark whether a line is a scene heading, action, character, parenthetical, or dialogue—and let the renderer and exporter generate the layout.</p>
+      <p>Whatever device or submission format comes next, your script stays a plain-text file any text editor can open.</p>
+
+      <h2>How TusunWriter handles 6-symbol drafting and instant dual layouts</h2>
+      <p>Tired of wrestling Word formatting while writing my own scripts, I built TusunWriter in native Swift for macOS and iOS/iPadOS—completely free and 100% offline:</p>
+      <ul>
+        <li><strong>Six plain-text prefixes for the whole script</strong>: Your source is standard <code>.md</code> text using <code>!</code> (scene), <code>+</code> (action), <code>@</code> (character), <code>#</code> (dialogue), <code>¥</code> (parenthetical), and <code>//</code> (private writer notes, automatically stripped on export). Switch to clean Notes Mode when working on outlines or bios.</li>
+        <li><strong>Instant ⌘⇧L layout switch without editing source text</strong>: Toggle between Hollywood centered layout and Chinese drama Songti layout (auto-compiled per-scene character list, left-margin △ action markers, and hanging dialogue indents) without changing a single character of your source. Export watermark-free PDF and Word (.docx) using system fonts.</li>
+        <li><strong>Auto scene renumbering + 8-slot offline voice drafting</strong>: Scene numbers appear along both margins—edit any number to cascade downstream automatically. When stepping away from the keyboard, use the 8-slot on-device voice bar (Scene, Action, plus Characters A–F) to dictate completely offline in airplane mode—pure transcription and slot routing, no AI ghostwriting.</li>
+      </ul>
+
+      <h2>Facts and boundaries at a glance</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>Price &amp; exports</th><td>$0 / ¥0 permanently free. Zero ads, zero in-app purchases, no scene/word caps. PDF, Word (.docx), and Markdown exports are 100% watermark-free.</td></tr>
+          <tr><th>Platforms</th><td>macOS 13.0+ (notarized universal build, ~4.6 MB for Apple Silicon &amp; Intel) and iPhone / iPad (iOS/iPadOS 16.0+ on the App Store).</td></tr>
+          <tr><th>Privacy &amp; handoff</th><td>100% local and offline, no accounts, no proprietary cloud. Move <code>.md</code> scripts across Apple devices via your own iCloud Drive folder in Files or AirDrop.</td></tr>
+          <tr><th>Current boundaries</th><td>No Windows, Linux, or web editor; Android is still in preparation. Opening/importing supports <code>.md</code> and plain text (no direct <code>.docx</code> or <code>.fdx</code> import yet). No cloud co-editing, no AI ghostwriting, and no page-to-minute runtime guessing.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta-card">
+        <div>
+          <h3>TusunWriter — Native Offline Screenplay Editor</h3>
+          <p>Free forever, no watermarks, no login. Ships with a quick-start template and full sample script.</p>
+        </div>
+        <a class="cta-btn" href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=dual_layout" target="_blank" rel="noopener">Visit TusunWriter Website ↗</a>
+      </div>
+
+      <h2>Honest FAQ</h2>
+      <div class="faq-item"><h3>Does switching between Hollywood and Chinese drama layouts alter my source text?</h3><p>Not a single character changes. Underneath it is always the same plain <code>.md</code> file; ⌘⇧L only switches the renderer and export template, producing WYSIWYG watermark-free PDF and Word (.docx) files.</p></div>
+      <div class="faq-item"><h3>Is TusunWriter really free forever? Can it import Word or .fdx files?</h3><p>Yes—$0 permanently with no ads, paywalls, or export watermarks. Export supports <code>.docx</code>, PDF, and <code>.md</code>; opening and importing currently target <code>.md</code> and plain text, not proprietary <code>.docx</code> or <code>.fdx</code> parsing.</p></div>
+      <div class="faq-item"><h3>Is there a Windows or Android version, or AI continuation?</h3><p>macOS 13.0+ and iOS/iPadOS 16.0+ are supported today; Android is still being adapted, and there is no Windows or web app (though <code>.md</code> files open in any text editor on any OS). There is no generative AI ghostwriting and no page-count runtime estimator.</p></div>
+
+      <section class="related" aria-label="More local-first field guides">
+        <h3>FOXLAOY LABS · MORE FIELD GUIDES</h3>
+        <ul>
+          <li><a href="offline-screenplay-editor-markdown.html">TusunWriter: Plain-Text Markdown Offline Screenplay Editor Overview →</a></li>
+          <li><a href="wps-omml-formula-not-garbled.html">Gaoren Tiku: Why Scanned Math &amp; Science Formulas Break in WPS →</a></li>
+          <li><a href="offline-voice-notes-webdav.html">FLASH MEMO: Choosing an Offline, No-Subscription Voice Notes App →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47: Why Phone Black-and-White Photos Look Flat and Oversharpened →</a></li>
+        </ul>
+      </section>
+    </article>
   </main>
   <footer class="foot wrap">
-    <span>FOXLAOY LABS · 本地优先独立工具集</span>
-    <span>更新于 2026-12-14 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+    <span><span data-l="zh">FOXLAOY LABS · 本地优先独立工具集</span><span data-l="en">FOXLAOY LABS · Local-First Indie Tools</span></span>
+    <span><span data-l="zh">更新于 2026-12-14 · </span><span data-l="en">Updated 2026-12-14 · </span><a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a></span>
   </footer>
+  <script src="/assets/js/site-i18n.js" defer></script>
 </body>
 </html>

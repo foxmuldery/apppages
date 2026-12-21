@@ -3,26 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>扫描版旧试卷转 Word 公式乱码怎么办：教师纯本地离线切题与 WPS 可编辑组卷方案 · Foxlaoy Labs</title>
-  <meta name="description" content="手里攒了几十套纯图片扫描 PDF 旧试卷和教辅，用普通转换器双栏串行、公式贴进 WPS 变乱码或死图？整理初高中理科教师纯本地离线切题建库与原生 OMML 公式双版出卷方案。">
-  <meta name="keywords" content="扫描试卷转Word,PDF试卷公式乱码,WPS可编辑公式OMML,教师个人题库软件,离线OCR切题,高人题库">
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <title>Converting Scanned Exam PDFs to Editable Word Docs Offline · Foxlaoy Labs</title>
+  <meta name="description" content="How teachers convert image-only scanned exam PDFs into a private offline question bank and export editable Word/WPS papers with native OMML equations.">
+  <meta name="keywords" content="扫描试卷转Word,PDF试卷公式乱码,WPS可编辑公式OMML,教师个人题库软件,离线OCR切题,高人题库,Gaoren Tiku,exam workbench">
   <link rel="canonical" href="https://apps.foxlaoy.com/guides/scanned-exam-pdf-to-word-wps.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="扫描版旧试卷转 Word 公式乱码怎么办：教师纯本地离线切题与 WPS 可编辑组卷方案">
-  <meta property="og:description" content="手里攒了几十套纯图片扫描 PDF 旧试卷和教辅，用普通转换器双栏串行、公式贴进 WPS 变乱码或死图？整理初高中理科教师纯本地离线切题建库与原生 OMML 公式双版出卷方案。">
+  <meta property="og:title" content="Converting Scanned Exam PDFs to Editable Word Docs Offline">
+  <meta property="og:description" content="How teachers convert image-only scanned exam PDFs into a private offline question bank and export editable Word/WPS papers with native OMML equations.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/scanned-exam-pdf-to-word-wps.html">
+  <script>
+  window.FOXLAOY_PAGE_META={
+    zh:{title:'扫描版旧试卷转 Word 公式乱码怎么办：教师纯本地离线切题与 WPS 可编辑组卷方案 · Foxlaoy Labs',description:'手里攒了几十套纯图片扫描 PDF 旧试卷和教辅，用普通转换器双栏串行、公式贴进 WPS 变乱码或死图？整理初高中理科教师纯本地离线切题建库与原生 OMML 公式双版出卷方案。'},
+    en:{title:'Converting Scanned Exam PDFs to Editable Word Docs Offline · Foxlaoy Labs',description:'How teachers convert image-only scanned exam PDFs into a private offline question bank and export editable Word/WPS papers with native OMML equations.'}
+  };
+  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
+html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
 .mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
 .brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
 .brand i{font-style:normal;color:var(--blue)}
+.mast-right{display:flex;align-items:center;gap:14px}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
+.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
+.lang-switch span.is-active{background:var(--blue);color:#fff}
 .crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--blue)}
@@ -53,7 +65,7 @@ li{margin:0 0 8px}
 .related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
 .related li a:hover{border-color:var(--blue);color:var(--blue)}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
 </style>
   <script type="application/ld+json">
 {
@@ -65,11 +77,11 @@ li{margin:0 0 8px}
       "description": "手里攒了几十套纯图片扫描 PDF 旧试卷和教辅，用普通转换器双栏串行、公式贴进 WPS 变乱码或死图？整理初高中理科教师纯本地离线切题建库与原生 OMML 公式双版出卷方案。",
       "datePublished": "2026-12-13",
       "dateModified": "2026-12-13",
-      "inLanguage": "zh-CN",
+      "inLanguage": ["zh-CN", "en"],
       "mainEntityOfPage": "https://apps.foxlaoy.com/guides/scanned-exam-pdf-to-word-wps.html",
       "author": {
         "@type": "Organization",
-        "name": "Foxlaoy Labs（老袁）",
+        "name": "Foxlaoy Labs",
         "url": "https://apps.foxlaoy.com/"
       },
       "publisher": {
@@ -114,35 +126,39 @@ li{margin:0 0 8px}
 <body>
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
-    <nav class="nav-links" aria-label="站点导航">
-      <a href="https://apps.foxlaoy.com/">全部工具</a>
-      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
-      <a href="https://apps.foxlaoy.com/about.html">关于</a>
-    </nav>
+    <div class="mast-right">
+      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
+        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
+        <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Guides</span></a>
+        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      </nav>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+    </div>
   </header>
   <main class="wrap">
-    <nav class="crumb" aria-label="面包屑">
-      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>高人题库 · 本地离线试卷切题与组卷工作站</span>
+    <nav class="crumb" data-zh-aria="面包屑" data-en-aria="Breadcrumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/"><span data-l="zh">首页</span><span data-l="en">Home</span></a> / <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Field Guides</span></a> / <span><span data-l="zh">高人题库 · 本地离线试卷切题与组卷工作站</span><span data-l="en">Gaoren Tiku · Offline Exam Workbench</span></span>
     </nav>
-    <article>
+    <article data-l="zh">
       <p class="kicker">Exam Workbench · 离线扫卷排卷指南</p>
       <h1>扫描版旧试卷转 Word 公式乱码怎么办：教师纯本地离线切题与 WPS 可编辑组卷方案</h1>
       <p class="lead">期中期末组卷最消耗时间的事，往往不是挑题，而是把硬盘里攒下来的纯图片扫描版 PDF 教辅、带红蓝批注的旧卷子变成能直接排版打印的 Word。通用转文档工具面对 A3 双栏三栏经常横向串行，转出来的数理化公式要么是不能改数字的死图片，要么是一堆贴进学校 WPS 就乱码的 LaTeX 源码。</p>
       <h2>为什么通用 PDF 转 Word 在理科试卷上频繁翻车</h2>
-<p>1. 栏位识别串行：国内中小学常用的 A3 双栏、三栏与 8 开卷子，通用 OCR 很容易把左栏题干和右栏选项拼在同一行里。</p>
-<p>2. 公式在 WPS 里没法改：不少在线转换器或大模型输出的是图片公式或纯 LaTeX 文本，学校办公机主力环境大多是国产 WPS 且未必装了付费 MathType，临考前想改一个系数只能整道题重打。</p>
-<p>3. 密卷安全与按页收费：自命题模拟卷和校内测试卷不适合上传第三方云端服务器，而按页扣费的在线 OCR 处理几十套教辅开销极高。</p><h2>纯本地离线切题 + 原生 OMML 双版出卷工作流</h2>
-<p>「高人题库」把版面分析、文字与公式识别全部打包进桌面端本地进程运行（断网也能跑，不按页收算力费），专门针对国内初高中试卷做竖直投影分栏、跨栏断题缝合、红蓝手写批注滤除，并内置原图左右对照精修台。</p>
-<p>导出 Word（.docx）时直接序列化为 Microsoft Word 与国产 WPS 双端原生可双击修改的 OMML 公式，支持 A4、A3 双栏/三栏密封线、大度/正度 8 开与 B4 六种文印室纸型，一键输出「学生空白卷（物理隔离答案防泄题）+ 教师解析卷 + 配套答题卡」，并支持按届次记录已考台账自动防重。</p>
+      <p>1. 栏位识别串行：国内中小学常用的 A3 双栏、三栏与 8 开卷子，通用 OCR 很容易把左栏题干和右栏选项拼在同一行里。</p>
+      <p>2. 公式在 WPS 里没法改：不少在线转换器或大模型输出的是图片公式或纯 LaTeX 文本，学校办公机主力环境大多是国产 WPS 且未必装了付费 MathType，临考前想改一个系数只能整道题重打。</p>
+      <p>3. 密卷安全与按页收费：自命题模拟卷和校内测试卷不适合上传第三方云端服务器，而按页扣费的在线 OCR 处理几十套教辅开销极高。</p>
+      <h2>纯本地离线切题 + 原生 OMML 双版出卷工作流</h2>
+      <p>「高人题库」把版面分析、文字与公式识别全部打包进桌面端本地进程运行（断网也能跑，不按页收算力费），专门针对国内初高中试卷做竖直投影分栏、跨栏断题缝合、红蓝手写批注滤除，并内置原图左右对照精修台。</p>
+      <p>导出 Word（.docx）时直接序列化为 Microsoft Word 与国产 WPS 双端原生可双击修改的 OMML 公式，支持 A4、A3 双栏/三栏密封线、大度/正度 8 开与 B4 六种文印室纸型，一键输出「学生空白卷（物理隔离答案防泄题）+ 教师解析卷 + 配套答题卡」，并支持按届次记录已考台账自动防重。</p>
       <h2>核心事实与适用边界一览</h2>
       <table class="fact-table">
         <tbody>
           <tr><th>核心定位</th><td>高人题库，面向初高中教师与教辅编辑的纯本地离线试卷拆解与题库组卷工作站（纯空壳生产力软件，不内置任何第三方题库资源，也不支持爬取第三方题库网站）</td></tr>
-<tr><th>离线 OCR 与公式</th><td>内置本机 ONNX 理科 OCR，不按页计费；导出原生 OMML 公式，在 Word 与国产 WPS 中无需 MathType 即可双击改数字与化学反应条件</td></tr>
-<tr><th>防重与双版输出</th><td>分届防重已考台账、题干指纹查重、6 大文印室纸型一键导出学生空白卷 + 教师解析卷 + 答题卡 .docx</td></tr>
-<tr><th>隐私与迁移</th><td>试卷与 OCR 100% 本机离线处理，零账号、无官方云同步；跨电脑同步与容灾通过完整本地备份包（.qbank / .zip）迁移</td></tr>
-<tr><th>当前支持平台</th><td>Windows 10/11（64位）与 Apple Silicon macOS（当前客户端界面为简体中文）；暂不支持 Android、iOS/iPad、Linux/信创、Win7 或网页版</td></tr>
-<tr><th>试用与定价</th><td>免注册下载即享 14 天全功能免费试用（到期永久保留只读检索、防重台账查看与全量备份迁出）；个人年度版 ¥98/年（$13.99），v2.x 本地买断版 ¥228（$31.99），1 码绑 2 台设备，暂不支持开具国内增值税发票</td></tr>
+          <tr><th>离线 OCR 与公式</th><td>内置本机 ONNX 理科 OCR，不按页计费；导出原生 OMML 公式，在 Word 与国产 WPS 中无需 MathType 即可双击改数字与化学反应条件</td></tr>
+          <tr><th>防重与双版输出</th><td>分届防重已考台账、题干指纹查重、6 大文印室纸型一键导出学生空白卷 + 教师解析卷 + 答题卡 .docx</td></tr>
+          <tr><th>隐私与迁移</th><td>试卷与 OCR 100% 本机离线处理，零账号、无官方云同步；跨电脑同步与容灾通过完整本地备份包（.qbank / .zip）迁移</td></tr>
+          <tr><th>当前支持平台</th><td>Windows 10/11（64位）与 Apple Silicon macOS（当前客户端界面为简体中文）；暂不支持 Android、iOS/iPad、Linux/信创、Win7 或网页版</td></tr>
+          <tr><th>试用与定价</th><td>免注册下载即享 14 天全功能免费试用（到期永久保留只读检索、防重台账查看与全量备份迁出）；个人年度版 ¥98/年（$13.99），v2.x 本地买断版 ¥228（$31.99），1 码绑 2 台设备，暂不支持开具国内增值税发票</td></tr>
         </tbody>
       </table>
       <div class="cta-card">
@@ -154,22 +170,67 @@ li{margin:0 0 8px}
       </div>
       <h2>常见疑问诚实解答</h2>
       <div class="faq-item"><h3>软件里自带中高考真题库吗？能爬学科网或菁优网吗？</h3><p>不自带任何题库资源，也不支持爬取任何第三方商业题库网站。它是一款纯本地工具，帮你把手里已有的扫描 PDF 教辅、纸质卷照片和历年 Word 卷切成可检索、可改公式的个人私有题库。</p></div>
-<div class="faq-item"><h3>导出的数学和化学公式在学校 WPS 里能直接改吗？</h3><p>可以直接双击修改，不需要装 MathType。导出的 .docx 采用 Word 与 WPS 双端原生支持的 OMML 公式格式，并针对 WPS 做了正体符号与化学双条件反应箭头兼容处理。</p></div>
-<div class="faq-item"><h3>试用到期如果不买，录进去的题库会被锁死吗？</h3><p>绝不绑架数据。14 天到期未激活仅暂停新建/编辑和导出新卷，你已录入的本地题库永久免费开放只读浏览、全文检索、已考台账查看以及完整本地备份包（含题目与高清原图）导出迁出。</p></div>
+      <div class="faq-item"><h3>导出的数学和化学公式在学校 WPS 里能直接改吗？</h3><p>可以直接双击修改，不需要装 MathType。导出的 .docx 采用 Word 与 WPS 双端原生支持的 OMML 公式格式，并针对 WPS 做了正体符号与化学双条件反应箭头兼容处理。</p></div>
+      <div class="faq-item"><h3>试用到期如果不买，录进去的题库会被锁死吗？</h3><p>绝不绑架数据。14 天到期未激活仅暂停新建/编辑和导出新卷，你已录入的本地题库永久免费开放只读浏览、全文检索、已考台账查看以及完整本地备份包（含题目与高清原图）导出迁出。</p></div>
       <section class="related" aria-label="更多本地离线工具指南">
         <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
         <ul>
           <li><a href="offline-voice-notes-webdav.html">留声闪记：离线语音笔记（FLASH MEMO）：不联网、不订阅的离线语音笔记怎么选 →</a></li>
-<li><a href="bw-film-camera-no-oversharpening.html">Ag47：黑白胶片相机（Ag47 Film）：手机拍黑白为什么总发灰有锐化白边 →</a></li>
-<li><a href="offline-orchid-collection-archive.html">我的兰园：私人兰花典藏档案（My Orchid Archive）：养了 20 盆以上兰花怎么建档案 →</a></li>
-<li><a href="offline-screenplay-editor-markdown.html">兔狲轻写 — 原生离线剧本编辑器（TusunWriter）：不传云端、免手改场号的免费离线剧本编辑器 →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47：黑白胶片相机（Ag47 Film）：手机拍黑白为什么总发灰有锐化白边 →</a></li>
+          <li><a href="offline-orchid-collection-archive.html">我的兰园：私人兰花典藏档案（My Orchid Archive）：养了 20 盆以上兰花怎么建档案 →</a></li>
+          <li><a href="offline-screenplay-editor-markdown.html">兔狲轻写 — 原生离线剧本编辑器（TusunWriter）：不传云端、免手改场号的免费离线剧本编辑器 →</a></li>
+        </ul>
+      </section>
+    </article>
+
+    <article data-l="en">
+      <p class="kicker">Exam Workbench · Offline Exam Scanning Guide</p>
+      <h1>Converting Scanned Exam PDFs to Editable Word Docs Offline Without Garbled Formulas</h1>
+      <p class="lead">During exam season, the slowest bottleneck is rarely picking questions—it is turning image-only scanned PDFs and red-marked archival papers into clean, printable Word documents. General PDF converters scramble multi-column pages, flatten equations into uneditable images, or paste raw LaTeX that breaks inside school WPS Office setups.</p>
+      <h2>Why generic PDF-to-Word converters break on science exams</h2>
+      <p>1. Cross-column text scrambling: two- and three-column A3 / 8K exam sheets routinely confuse general OCR, merging a question stem in the left column with answer choices on the right.</p>
+      <p>2. Uneditable equations in WPS: online converters and chatbots often emit bitmap formulas or raw LaTeX. Most school PCs run WPS Office without paid MathType installed, so changing a single coefficient before printing means retyping the whole item.</p>
+      <p>3. Confidentiality and per-page billing: internal mock exams do not belong on third-party servers, and per-page cloud OCR adds up fast across dozens of workbooks.</p>
+      <h2>Local offline cropping + native OMML dual-edition output</h2>
+      <p>Gaoren Tiku packages layout analysis, text OCR, and math/chemistry recognition into a local desktop engine that runs completely offline with zero per-page fees. It splits columns via vertical projection, stitches questions that wrap across columns, filters out red/blue handwritten markings, and offers a side-by-side original-scan proofreading desk.</p>
+      <p>When exporting to Word (<code>.docx</code>), equations are serialized directly as native OMML editable by double-clicking in both Microsoft Word and WPS Office. Six print-shop layouts (A4, A3 2/3-column with binding margins, 8K, B4) output a student blank exam (answers physically stripped), a teacher key, and an answer sheet in one pass—plus per-cohort usage logs to prevent accidentally reusing a question.</p>
+      <h2>Facts and boundaries at a glance</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>Scope</th><td>Gaoren Tiku — offline desktop exam cropping and assembly workbench for teachers and workbook editors. Ships empty by design: no third-party question banks bundled and no web scraping.</td></tr>
+          <tr><th>Offline OCR &amp; math</th><td>Local ONNX science OCR with zero per-page fees; exports native OMML editable in Word and WPS without MathType.</td></tr>
+          <tr><th>Dedup &amp; dual output</th><td>Per-cohort exam history log, fingerprint duplicate detection, and 6 print-shop paper sizes exporting student paper + teacher key + answer sheet <code>.docx</code>.</td></tr>
+          <tr><th>Privacy &amp; migration</th><td>100% local offline processing, zero accounts, no hosted cloud. Move between computers with full local backup archives (<code>.qbank</code> / <code>.zip</code>).</td></tr>
+          <tr><th>Platforms</th><td>Windows 10/11 (64-bit) and Apple Silicon macOS (Simplified Chinese UI). No Android, iOS/iPad, Linux, Win7, or web version.</td></tr>
+          <tr><th>Trial &amp; pricing</th><td>14-day full-feature free trial without signup (after expiry, read-only browsing, search, exam logs, and full backup exports remain free forever). Personal annual $13.99 (¥98/yr) or v2.x one-time license $31.99 (¥228), valid on 2 devices.</td></tr>
+        </tbody>
+      </table>
+      <div class="cta-card">
+        <div>
+          <h3>Gaoren Tiku — Local Offline Exam Workbench</h3>
+          <p>Windows 10/11 (64-bit) and Apple Silicon macOS. 14-day full trial without registration; your local bank always stays readable and exportable.</p>
+        </div>
+        <a class="cta-btn" href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=exam_word" target="_blank" rel="noopener">Visit Gaoren Tiku Website ↗</a>
+      </div>
+      <h2>Honest FAQ</h2>
+      <div class="faq-item"><h3>Does it include built-in exam banks or scrape commercial question sites?</h3><p>No. It ships completely empty and does not scrape third-party websites. It turns the scanned PDFs, paper photos, and Word exams you already own into a searchable, editable personal question bank.</p></div>
+      <div class="faq-item"><h3>Can exported math and chemistry formulas be edited directly in WPS?</h3><p>Yes—double-click to edit with no MathType required. Exported <code>.docx</code> files use native OMML supported by both Word and WPS, including upright symbol and dual-condition chemistry arrow patches for WPS.</p></div>
+      <div class="faq-item"><h3>Will my question bank get locked if I don't buy after the 14-day trial?</h3><p>Never. After 14 days without activation, only creating/editing items and exporting new exams pause; read-only browsing, full-text search, usage history, and full local backup export (including original high-res scans) remain permanently free.</p></div>
+      <section class="related" aria-label="More local-first field guides">
+        <h3>FOXLAOY LABS · MORE FIELD GUIDES</h3>
+        <ul>
+          <li><a href="offline-voice-notes-webdav.html">FLASH MEMO: Choosing an Offline, No-Subscription Voice Notes App →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47: Why Phone Black-and-White Photos Look Flat and Oversharpened →</a></li>
+          <li><a href="offline-orchid-collection-archive.html">My Orchid Archive: Cataloging 20+ Orchids Offline →</a></li>
+          <li><a href="offline-screenplay-editor-markdown.html">TusunWriter: Plain-Text Markdown Offline Screenplay Editor →</a></li>
         </ul>
       </section>
     </article>
   </main>
   <footer class="foot wrap">
-    <span>FOXLAOY LABS · 老袁的本地优先独立工具集</span>
-    <span>更新于 2026-12-13 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+    <span><span data-l="zh">FOXLAOY LABS · 老袁的本地优先独立工具集</span><span data-l="en">FOXLAOY LABS · Local-First Indie Tools by Lao Yuan</span></span>
+    <span><span data-l="zh">更新于 2026-12-13 · </span><span data-l="en">Updated 2026-12-13 · </span><a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a></span>
   </footer>
+  <script src="/assets/js/site-i18n.js" defer></script>
 </body>
 </html>

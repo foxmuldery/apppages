@@ -3,26 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操 · Foxlaoy Labs</title>
-  <meta name="description" content="扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。">
-  <meta name="keywords" content="扫描试卷公式导入WPS乱码,原生OMML公式,WPS可编辑公式,MathType替代,理科扫描PDF转Word,高人题库">
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <title>Why Scanned Math &amp; Science Formulas Break in WPS—and Native OMML Fixes · Foxlaoy Labs</title>
+  <meta name="description" content="Why scanned math, physics, and chemistry formulas turn into static images or garbled LaTeX in WPS Office, and how native OMML serialization keeps them editable without MathType.">
+  <meta name="keywords" content="扫描试卷公式导入WPS乱码,原生OMML公式,WPS可编辑公式,MathType替代,理科扫描PDF转Word,高人题库,OMML WPS">
   <link rel="canonical" href="https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操">
-  <meta property="og:description" content="扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。">
+  <meta property="og:title" content="Why Scanned Math &amp; Science Formulas Break in WPS—and How Native OMML Fixes It Offline">
+  <meta property="og:description" content="Why scanned math, physics, and chemistry formulas turn into static images or garbled LaTeX in WPS Office, and how native OMML serialization keeps them editable without MathType.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html">
+  <script>
+  window.FOXLAOY_PAGE_META={
+    zh:{title:'扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操 · Foxlaoy Labs',description:'扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。'},
+    en:{title:'Why Scanned Math & Science Formulas Break in WPS—and Native OMML Fixes · Foxlaoy Labs',description:'Why scanned math, physics, and chemistry formulas turn into static images or garbled LaTeX in WPS Office, and how native OMML serialization keeps them editable without MathType.'}
+  };
+  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
+html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
 .mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
 .brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
 .brand i{font-style:normal;color:var(--blue)}
+.mast-right{display:flex;align-items:center;gap:14px}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
+.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
+.lang-switch span.is-active{background:var(--blue);color:#fff}
 .crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--blue)}
@@ -53,7 +65,7 @@ li{margin:0 0 8px}
 .related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
 .related li a:hover{border-color:var(--blue);color:var(--blue)}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}}
+@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
 </style>
   <script type="application/ld+json">
 {
@@ -65,7 +77,7 @@ li{margin:0 0 8px}
       "description": "扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。",
       "datePublished": "2026-12-14",
       "dateModified": "2026-12-14",
-      "inLanguage": "zh-CN",
+      "inLanguage": ["zh-CN", "en"],
       "mainEntityOfPage": "https://apps.foxlaoy.com/guides/wps-omml-formula-not-garbled.html",
       "author": {
         "@type": "Organization",
@@ -114,17 +126,20 @@ li{margin:0 0 8px}
 <body>
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
-    <nav class="nav-links" aria-label="站点导航">
-      <a href="https://apps.foxlaoy.com/">全部工具</a>
-      <a href="https://apps.foxlaoy.com/guides/">实战指南</a>
-      <a href="https://apps.foxlaoy.com/about.html">关于</a>
-    </nav>
+    <div class="mast-right">
+      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
+        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
+        <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Guides</span></a>
+        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      </nav>
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+    </div>
   </header>
   <main class="wrap">
-    <nav class="crumb" aria-label="面包屑">
-      <a href="https://apps.foxlaoy.com/">首页</a> / <a href="https://apps.foxlaoy.com/guides/">实战指南</a> / <span>高人题库 · 理科公式与 WPS 兼容</span>
+    <nav class="crumb" data-zh-aria="面包屑" data-en-aria="Breadcrumb" aria-label="面包屑">
+      <a href="https://apps.foxlaoy.com/"><span data-l="zh">首页</span><span data-l="en">Home</span></a> / <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Field Guides</span></a> / <span><span data-l="zh">高人题库 · 理科公式与 WPS 兼容</span><span data-l="en">Gaoren Tiku · Native OMML &amp; WPS</span></span>
     </nav>
-    <article>
+    <article data-l="zh">
       <p class="kicker">Exam Workbench · WPS 原生 OMML 公式实操</p>
       <h1>扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操</h1>
       <p class="lead">初高中数理化老师整理旧卷子时，最常遇到的拦路虎并不是“文字识别不出来”，而是转换出来的公式贴进学校办公机的 WPS 后直接崩掉——要么变成一团糊掉的静态截图改不了系数，要么吐出一串美元符号包着的 LaTeX 代码，或者化学反应箭头上下条件错位。</p>
@@ -188,10 +203,74 @@ li{margin:0 0 8px}
         </ul>
       </section>
     </article>
+
+    <article data-l="en">
+      <p class="kicker">Exam Workbench · Native OMML in WPS</p>
+      <h1>Why Scanned Math &amp; Science Formulas Break in WPS—and How Native OMML Fixes It Offline</h1>
+      <p class="lead">When math, physics, and chemistry teachers digitize old exam papers, the hardest snag is rarely plain-text OCR—it is equations breaking the moment they land in WPS Office: fuzzy bitmap cutouts you cannot tweak, raw dollar-signed LaTeX strings, or broken reaction arrows with stacked conditions.</p>
+
+      <h2>Why formulas break or refuse double-click editing in WPS</h2>
+      <p>Most formula corruption comes down to emitting the wrong underlying object type:</p>
+      <ul>
+        <li><strong>Static images or legacy OLE objects</strong>: Many online PDF-to-Word tools crop formulas into fuzzy bitmaps or emit legacy objects that require paid MathType. School PCs running stock WPS throw an error when you double-click them.</li>
+        <li><strong>Plain-text LaTeX strings</strong>: General AI vision models read equations accurately, but output raw strings like <code>\frac{1}{2}mv^2</code> that Word and WPS won't render automatically without extra plugins.</li>
+        <li><strong>Missing upright-unit and chemistry-arrow patches</strong>: Even standard OMML (Office Math Markup Language) often forces physical units (<code>m/s</code>, <code>mol</code>) and chemical symbols into italics inside WPS, or splits dual-condition reaction arrows apart.</li>
+      </ul>
+
+      <h2>Quick fixes if you only pull one or two questions occasionally</h2>
+      <ul>
+        <li>Prefer tools that emit <strong>native OMML</strong> (Word's built-in equation format) instead of bitmap cutouts.</li>
+        <li>If WPS italicizes physical units inside an OMML formula, select those letters and toggle "Normal Text" in the equation toolbar.</li>
+        <li>For red/blue hand-annotated papers, strip background color or convert to high-contrast grayscale before running formula OCR so pen marks aren't misread as exponents.</li>
+      </ul>
+
+      <h2>An offline local workflow for dozens of scanned exam packs</h2>
+      <p>When a teacher friend was buried in dozens of multi-column scanned PDFs and workbooks that couldn't be uploaded to per-page cloud servers, I built Gaoren Tiku—a local-first desktop tool for Windows 10/11 (64-bit) and Apple Silicon Macs that bundles RapidOCR and Pix2Text offline:</p>
+      <ul>
+        <li><strong>Automatic column splitting &amp; handwriting removal</strong>: Splits A3 2/3-column and 8K scans cleanly, stitches questions wrapping across columns, and filters out red/blue pen marks and dark binding edges.</li>
+        <li><strong>Word &amp; WPS native OMML serialization</strong>: Applies GB 3100 science formatting—chemical subscripts/charges, upright units, and dual-condition reaction arrows—so exported <code>.docx</code> equations open and edit directly on double-click in WPS without MathType.</li>
+        <li><strong>Side-by-side scan proofreading &amp; dual-edition output</strong>: Compare equations beside the original cropped scan while editing, then export a blank student exam (answers physically isolated), teacher key, and answer sheet together.</li>
+      </ul>
+
+      <h2>Facts and boundaries at a glance</h2>
+      <table class="fact-table">
+        <tbody>
+          <tr><th>Scope</th><td>Offline desktop exam cropping and assembly tool. Ships completely empty—no bundled question bank and no third-party site scraping.</td></tr>
+          <tr><th>Equation &amp; print compatibility</th><td>Native editable OMML in Microsoft Word and WPS Office; supports A4, A3 2/3-column with binding lines, 8K, and B4 print-shop paper sizes.</td></tr>
+          <tr><th>Privacy &amp; backup</th><td>100% local offline processing, zero accounts, no hosted cloud. Migrate across machines using full local backup packages (<code>.qbank</code> / <code>.zip</code>).</td></tr>
+          <tr><th>Platforms</th><td>Windows 10/11 (64-bit) and notarized Apple Silicon macOS (Simplified Chinese UI). No Android, iOS/iPad, Win7, Linux, or web build.</td></tr>
+          <tr><th>Trial &amp; pricing</th><td>14-day full trial without signup (read-only search, usage logs, and full backup export stay free forever afterward). Personal annual $13.99 (¥98/yr) or v2.x one-time license $31.99 (¥228) for 2 devices.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta-card">
+        <div>
+          <h3>Gaoren Tiku — Local Offline Exam Workbench</h3>
+          <p>Download for a 14-day full trial without registration and test a few pages of your toughest scanned science paper directly in WPS.</p>
+        </div>
+        <a class="cta-btn" href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=wps_omml" target="_blank" rel="noopener">Try Gaoren Tiku ↗</a>
+      </div>
+
+      <h2>Honest FAQ</h2>
+      <div class="faq-item"><h3>Can formulas really be edited in WPS on school PCs without MathType?</h3><p>Yes. Exported <code>.docx</code> files serialize equations directly as native OMML with WPS upright-unit and dual-condition chemistry arrow patches—double-click to edit numbers, exponents, and subscripts directly.</p></div>
+      <div class="faq-item"><h3>Are chemical subscripts, ion charges, and reaction conditions cleaned automatically?</h3><p>Yes. A built-in GB 3100 science cleaner handles chemical formulas, ion charges, dual-condition arrows, and common science OCR typos.</p></div>
+      <div class="faq-item"><h3>Do offline OCR and cropping require internet credits? Are mobile or Linux supported?</h3><p>No internet or per-page credits needed—OCR runs 100% locally. Currently supports Windows 10/11 (64-bit) and Apple Silicon macOS only.</p></div>
+
+      <section class="related" aria-label="More local-first field guides">
+        <h3>FOXLAOY LABS · MORE FIELD GUIDES</h3>
+        <ul>
+          <li><a href="scanned-exam-pdf-to-word-wps.html">Gaoren Tiku: Converting Scanned Exam PDFs to Editable Word Docs Offline →</a></li>
+          <li><a href="chinese-hollywood-screenplay-format-switch.html">TusunWriter: Switching Between Hollywood Centered &amp; Chinese Drama Layouts →</a></li>
+          <li><a href="bw-film-camera-no-oversharpening.html">Ag47: Why Phone Black-and-White Photos Look Flat and Oversharpened →</a></li>
+          <li><a href="offline-voice-notes-webdav.html">FLASH MEMO: Choosing an Offline, No-Subscription Voice Notes App →</a></li>
+        </ul>
+      </section>
+    </article>
   </main>
   <footer class="foot wrap">
-    <span>FOXLAOY LABS · 本地优先独立工具集</span>
-    <span>更新于 2026-12-14 · <a href="https://apps.foxlaoy.com/">返回首页</a></span>
+    <span><span data-l="zh">FOXLAOY LABS · 本地优先独立工具集</span><span data-l="en">FOXLAOY LABS · Local-First Indie Tools</span></span>
+    <span><span data-l="zh">更新于 2026-12-14 · </span><span data-l="en">Updated 2026-12-14 · </span><a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a></span>
   </footer>
+  <script src="/assets/js/site-i18n.js" defer></script>
 </body>
 </html>
