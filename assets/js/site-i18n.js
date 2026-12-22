@@ -1,10 +1,20 @@
 (function () {
   var STORAGE_KEY = 'foxlaoy_apps_lang';
+  var SUPPORTED = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko'];
 
   function normalize(value) {
     var v = String(value || '').toLowerCase().replace(/_/g, '-').trim();
     if (!v) return null;
-    if (v.indexOf('zh') === 0 || v.indexOf('yue') === 0) return 'zh';
+    if (v.indexOf('ja') === 0) return 'ja';
+    if (v.indexOf('ko') === 0) return 'ko';
+    if (
+      v.indexOf('yue') === 0 ||
+      v.indexOf('hant') !== -1 ||
+      /^zh-(tw|hk|mo)\b/.test(v)
+    ) {
+      return 'zh-TW';
+    }
+    if (v.indexOf('zh') === 0) return 'zh-CN';
     if (v.indexOf('en') === 0) return 'en';
     return null;
   }
@@ -27,76 +37,93 @@
           ? navigator.languages
           : [navigator.language];
       for (var i = 0; i < langs.length; i++) {
-        var tag = String(langs[i] || '').toLowerCase().replace(/_/g, '-').trim();
-        if (!tag) continue;
-        if (tag.indexOf('zh') === 0 || tag.indexOf('yue') === 0) return 'zh';
-        return 'en';
+        var hit = normalize(langs[i]);
+        if (hit) return hit;
       }
     } catch (_) {}
 
     return 'en';
   }
 
-  function syncAttributes(lang) {
-    var nodes = document.querySelectorAll(
-      '[data-zh-aria],[data-en-aria],[data-zh-placeholder],[data-en-placeholder],[data-zh-alt],[data-en-alt],[data-zh-title],[data-en-title]'
+  function getDict(lang) {
+    var store = window.FOXLAOY_I18N;
+    if (!store) return null;
+    return store[lang] || store.en || store['zh-CN'] || null;
+  }
+
+  function applyTree(root, lang) {
+    if (!root) return;
+    var activeLang = normalize(lang) || getLang();
+    var dict = getDict(activeLang);
+    if (!dict) return;
+
+    var nodes = root.querySelectorAll(
+      '[data-i18n],[data-i18n-html],[data-i18n-placeholder],[data-i18n-aria],[data-i18n-alt],[data-i18n-title]'
     );
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      var aria = el.getAttribute(lang === 'en' ? 'data-en-aria' : 'data-zh-aria');
-      if (aria !== null) el.setAttribute('aria-label', aria);
-      var ph = el.getAttribute(
-        lang === 'en' ? 'data-en-placeholder' : 'data-zh-placeholder'
-      );
-      if (ph !== null) el.setAttribute('placeholder', ph);
-      var alt = el.getAttribute(lang === 'en' ? 'data-en-alt' : 'data-zh-alt');
-      if (alt !== null) el.setAttribute('alt', alt);
-      var ttl = el.getAttribute(lang === 'en' ? 'data-en-title' : 'data-zh-title');
-      if (ttl !== null) el.setAttribute('title', ttl);
+      var k;
+      if ((k = el.getAttribute('data-i18n')) && dict[k] !== undefined) {
+        el.textContent = dict[k];
+      }
+      if ((k = el.getAttribute('data-i18n-html')) && dict[k] !== undefined) {
+        el.innerHTML = dict[k];
+      }
+      if ((k = el.getAttribute('data-i18n-placeholder')) && dict[k] !== undefined) {
+        el.setAttribute('placeholder', dict[k]);
+      }
+      if ((k = el.getAttribute('data-i18n-aria')) && dict[k] !== undefined) {
+        el.setAttribute('aria-label', dict[k]);
+      }
+      if ((k = el.getAttribute('data-i18n-alt')) && dict[k] !== undefined) {
+        el.setAttribute('alt', dict[k]);
+      }
+      if ((k = el.getAttribute('data-i18n-title')) && dict[k] !== undefined) {
+        el.setAttribute('title', dict[k]);
+      }
     }
   }
 
   function syncMeta(lang) {
-    var meta = window.FOXLAOY_PAGE_META;
-    if (!meta || !meta[lang]) return;
-    var entry = meta[lang];
-    if (entry.title) document.title = entry.title;
-    if (entry.description) {
+    var metaStore = window.FOXLAOY_PAGE_META;
+    var dict = getDict(lang);
+    var entry = (metaStore && metaStore[lang]) || null;
+    var title = (entry && entry.title) || (dict && dict._title);
+    var description = (entry && entry.description) || (dict && dict._description);
+    var ogTitle = (entry && (entry.ogTitle || entry.title)) || (dict && (dict._ogTitle || dict._title));
+
+    if (title) document.title = title;
+    if (description) {
       var desc = document.querySelector('meta[name="description"]');
-      if (desc) desc.setAttribute('content', entry.description);
+      if (desc) desc.setAttribute('content', description);
       var ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) ogDesc.setAttribute('content', entry.description);
+      if (ogDesc) ogDesc.setAttribute('content', description);
     }
-    if (entry.ogTitle || entry.title) {
-      var ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle) ogTitle.setAttribute('content', entry.ogTitle || entry.title);
+    if (ogTitle) {
+      var ogT = document.querySelector('meta[property="og:title"]');
+      if (ogT) ogT.setAttribute('content', ogTitle);
     }
   }
 
-  function syncToggles(lang) {
-    var btns = document.querySelectorAll('[data-lang-toggle]');
-    for (var i = 0; i < btns.length; i++) {
-      var btn = btns[i];
-      var zhPart = btn.querySelector('[data-lang-opt="zh"]');
-      var enPart = btn.querySelector('[data-lang-opt="en"]');
-      if (zhPart && enPart) {
-        zhPart.classList.toggle('is-active', lang === 'zh');
-        enPart.classList.toggle('is-active', lang === 'en');
-      } else {
-        btn.textContent = lang === 'en' ? '中文' : 'EN';
-      }
-      btn.setAttribute(
-        'aria-label',
-        lang === 'en' ? '切换到中文' : 'Switch to English'
-      );
-      btn.setAttribute('title', lang === 'en' ? '切换到中文' : 'Switch to English');
+  function syncSwitches(lang) {
+    var opts = document.querySelectorAll('[data-lang-opt]');
+    for (var i = 0; i < opts.length; i++) {
+      var opt = opts[i];
+      var code = normalize(opt.getAttribute('data-lang-opt'));
+      var active = code === lang;
+      opt.classList.toggle('is-active', active);
+      opt.setAttribute('aria-pressed', String(active));
     }
+  }
+
+  function getLang() {
+    return normalize(document.documentElement.dataset.lang) || detectLang();
   }
 
   function applyLang(lang, opts) {
-    var next = lang === 'zh' ? 'zh' : 'en';
+    var next = normalize(lang) || 'en';
     document.documentElement.dataset.lang = next;
-    document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang = next;
 
     if (opts && opts.persist) {
       try {
@@ -112,8 +139,9 @@
     }
 
     syncMeta(next);
-    syncAttributes(next);
-    syncToggles(next);
+    applyTree(document, next);
+    syncSwitches(next);
+    document.documentElement.removeAttribute('data-i18n-pending');
 
     try {
       window.dispatchEvent(
@@ -124,33 +152,31 @@
   }
 
   function init() {
-    var current = normalize(document.documentElement.dataset.lang) || detectLang();
-    applyLang(current, { persist: false });
+    applyLang(getLang(), { persist: false });
 
     document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('[data-lang-toggle]') : null;
-      if (!btn) return;
-      var target = e.target.closest && e.target.closest('[data-lang-opt]');
-      var desired = target ? target.getAttribute('data-lang-opt') : null;
-      var now = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
-      var next = desired && (desired === 'zh' || desired === 'en') ? desired : now === 'zh' ? 'en' : 'zh';
-      applyLang(next, { persist: true });
+      var opt = e.target && e.target.closest ? e.target.closest('[data-lang-opt]') : null;
+      if (!opt) return;
+      var desired = normalize(opt.getAttribute('data-lang-opt'));
+      if (desired) applyLang(desired, { persist: true });
     });
   }
 
   window.FoxlaoyI18n = {
+    supported: SUPPORTED,
+    normalize: normalize,
     detect: detectLang,
-    get: function () {
-      return document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+    get: getLang,
+    t: function (key, fallback) {
+      var dict = getDict(getLang());
+      if (dict && dict[key] !== undefined) return dict[key];
+      return fallback !== undefined ? fallback : key;
     },
     set: function (lang, opts) {
       return applyLang(lang, opts || { persist: true });
     },
-    toggle: function () {
-      return applyLang(this.get() === 'zh' ? 'en' : 'zh', { persist: true });
-    },
-    sync: function () {
-      syncAttributes(this.get());
+    applyTree: function (root) {
+      applyTree(root || document, getLang());
     },
   };
 

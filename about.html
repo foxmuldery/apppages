@@ -1,43 +1,41 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
-<title>关于 · Foxlaoy Labs</title>
-<meta name="description" content="老袁的自制工坊。为拍照、写戏和日常，做一些自己也在用的小工具。">
+<script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
+<title>About · Foxlaoy Labs</title>
+<meta name="description" content="Lao Yuan's independent workshop. Small, local-first tools built for photography, screenwriting, and everyday work.">
 <link rel="canonical" href="https://apps.foxlaoy.com/about">
 <meta property="og:type" content="website">
 <meta property="og:title" content="About · Foxlaoy Labs">
 <meta property="og:description" content="Lao Yuan's independent workshop. Small, local-first tools built for photography, screenwriting, and everyday work.">
 <meta property="og:url" content="https://apps.foxlaoy.com/about">
-<script>
-window.FOXLAOY_PAGE_META={
-  zh:{title:'关于 · Foxlaoy Labs',description:'老袁的自制工坊。为拍照、写戏和日常，做一些自己也在用的小工具。'},
-  en:{title:'About · Foxlaoy Labs',description:"Lao Yuan's independent workshop. Small, local-first tools built for photography, screenwriting, and everyday work."}
-};
-</script>
 <style>
 :root{--paper:#eee5d1;--ivory:#fbf6ea;--ink:#24251f;--blue:#1c4298;--rule:#968b73;--muted:#514b3d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.065' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
-html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif;background:var(--grain),radial-gradient(ellipse at 20% 0,#f8efdc 0,#eee5d1 75%)}
+html[data-i18n-pending] body{opacity:0}
+body{margin:0;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif;background:var(--grain),radial-gradient(ellipse at 20% 0,#f8efdc 0,#eee5d1 75%);transition:opacity .08s ease}
+html[data-lang="zh-TW"] body{font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html[data-lang="ja"] body{font-family:system-ui,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+html[data-lang="ko"] body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 a{color:inherit;text-underline-offset:4px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .skip{position:absolute;top:8px;left:12px;padding:6px 12px;background:var(--ivory);transform:translateY(-160%);z-index:1}
 .skip:focus{transform:none}
 .wrap{max-width:1280px;width:calc(100% - 104px);margin:auto}
 .mast,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mast{min-height:69px;border-bottom:1px solid var(--rule)}
+.mast{min-height:69px;border-bottom:1px solid var(--rule);flex-wrap:wrap;padding-block:6px}
 .brand{text-decoration:none;color:var(--ink);font-size:1.25rem;letter-spacing:-.065em;font-weight:900;white-space:nowrap}
 .brand i{font-style:normal;color:var(--blue)}
-.mast-right{display:flex;align-items:center;gap:clamp(8px,2vw,20px)}
-nav{display:flex;gap:clamp(8px,2vw,24px)}
-nav a{display:grid;place-items:center;min-height:44px;padding-inline:4px;font-size:.85rem;text-decoration:none}
+.mast-right{display:flex;align-items:center;gap:clamp(8px,2vw,18px);flex-wrap:wrap}
+nav{display:flex;gap:clamp(8px,2vw,20px)}
+nav a{display:grid;place-items:center;min-height:40px;padding-inline:4px;font-size:.85rem;text-decoration:none}
 nav a:hover,nav a[aria-current]{color:var(--blue);text-decoration:underline}
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.75);font:700 .68rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
-.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
-.lang-switch span.is-active{background:var(--blue);color:#fff}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78)}
+.lang-switch button{border:0;background:transparent;padding:5px 6px;border-radius:2px;font:700 .66rem/1 var(--mono);letter-spacing:.03em;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button.is-active{background:var(--blue);color:#fff}
 .desk{max-width:960px;padding-block:clamp(32px,7vw,88px) 36px}
 .eyebrow,.serial,.meta{font:700 .72rem/1.4 var(--mono);letter-spacing:.10em;color:var(--blue)}
 .eyebrow{margin:0 0 10px}
@@ -47,6 +45,7 @@ nav a:hover,nav a[aria-current]{color:var(--blue);text-decoration:underline}
 .serial{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed #8b8069}
 .letter h1{max-width:11em;font-size:clamp(2.3rem,6.4vw,4.8rem);line-height:1.08;letter-spacing:-.07em;margin:20px 0 16px;text-wrap:balance}
 html[data-lang="en"] .letter h1{max-width:13em;letter-spacing:-.035em;line-height:1.04}
+html[data-lang="ja"] .letter h1,html[data-lang="ko"] .letter h1{max-width:13em;letter-spacing:-.03em;line-height:1.16;font-size:clamp(2rem,5.4vw,4.1rem)}
 .letter p{max-width:42em;margin:0 0 10px;color:var(--muted)}
 .letter .lead{color:var(--ink);font-weight:700}
 .cta{display:inline-flex;align-items:center;gap:18px;min-height:44px;padding:0 14px;margin-top:10px;border:1px solid #183578;border-radius:3px;background:var(--blue);color:white;text-decoration:none;box-shadow:2px 3px 0 #1c429846}
@@ -54,8 +53,8 @@ html[data-lang="en"] .letter h1{max-width:13em;letter-spacing:-.035em;line-heigh
 .pockets{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:22px;align-items:start}
 .pocket{padding:17px clamp(15px,3vw,24px)}
 .pocket h2{margin:5px 0 7px;font-size:1.18rem;line-height:1.35}
-.pocket dl{margin:0}.pocket dl div{display:grid;grid-template-columns:3.6em minmax(0,1fr);align-items:baseline;gap:7px;border-top:1px dashed #9d9077;padding:8px 0}
-html[data-lang="en"] .pocket dl div{grid-template-columns:5.2em minmax(0,1fr)}
+.pocket dl{margin:0}.pocket dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:baseline;gap:7px;border-top:1px dashed #9d9077;padding:8px 0}
+html[data-lang="en"] .pocket dl div,html[data-lang="ja"] .pocket dl div{grid-template-columns:5.6em minmax(0,1fr)}
 .pocket dt,.pocket time{font-size:.8rem;color:var(--muted)}
 .pocket dd{margin:0;overflow-wrap:anywhere}
 .pocket dd a{display:inline-block;min-height:44px;line-height:1.45;padding:11px 0;color:var(--blue)}
@@ -69,60 +68,63 @@ details[open] summary::after{content:"−"}
 .foot{min-height:74px;border-top:1px solid var(--rule);font-size:.79rem;flex-wrap:wrap;padding-block:12px}
 .foot a{display:flex;align-items:center;min-height:44px}
 @media(max-width:920px){.wrap{width:calc(100% - 52px)}}
-@media(max-width:640px){.wrap{width:calc(100% - 30px)}.mast{min-height:56px}.desk{padding-bottom:25px}.pockets{grid-template-columns:1fr;gap:14px}.foot{gap:2px 12px}}
+@media(max-width:640px){.wrap{width:calc(100% - 30px)}.mast{min-height:56px}.desk{padding-bottom:25px}.pockets{grid-template-columns:1fr;gap:14px}.foot{gap:2px 12px}.lang-switch button{padding:5px 5px;font-size:.63rem}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main"><span data-l="zh">跳到正文</span><span data-l="en">Skip to content</span></a>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="mast wrap">
   <a class="brand" href="/">FOXLAOY <i>LABS</i></a>
   <div class="mast-right">
-    <nav data-zh-aria="主导航" data-en-aria="Main navigation" aria-label="主导航">
-      <a href="/"><span data-l="zh">小工具</span><span data-l="en">Small Tools</span></a>
-      <a href="/about" aria-current="page"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+    <nav data-i18n-aria="navAria" aria-label="Main navigation">
+      <a href="/" data-i18n="navTools">Small Tools</a>
+      <a href="/about" aria-current="page" data-i18n="navAbout">About</a>
     </nav>
-    <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+    <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+      <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+      <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+      <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+    </div>
   </div>
 </header>
 <main class="wrap desk" id="main">
-  <p class="eyebrow"><span data-l="zh">FOXLAOY LABS / 工坊小记</span><span data-l="en">FOXLAOY LABS / WORKSHOP NOTE</span></p>
+  <p class="eyebrow" data-i18n="eyebrow">FOXLAOY LABS / WORKSHOP NOTE</p>
   <article class="card letter">
-    <div class="serial"><span>FROM THE WORKBENCH</span><span><span data-l="zh">工坊来信 · 01</span><span data-l="en">LETTER · 01</span></span></div>
-    <h1 data-l="zh">先做来自己用，<wbr>再分享给同好。</h1>
-    <h1 data-l="en">Built for myself first,<wbr> shared with others.</h1>
-    <p class="lead" data-l="zh">我是老袁，做影视，也爱拍照。</p>
-    <p class="lead" data-l="en">I'm Lao Yuan. I work in film and love photography.</p>
-    <p data-l="zh">布灯时懒得来回算功率，写戏时想把场次摊在桌上，路上冒出来的灵感又怕转头就忘。这些小麻烦碰多了，就动手做了几个小工具。</p>
-    <p data-l="en">Calculating strobe power back and forth on set, spreading scenes across a table while writing, catching stray ideas on a walk before they slip away—after running into these small snags enough times, I built a few tools to handle them.</p>
-    <p data-l="zh">自己先用顺手，再放到这里。哪儿不好用，直接告诉我。</p>
-    <p data-l="en">I live with them myself until they feel right, then leave them here. If anything gets in your way, just write to me.</p>
-    <a class="cta" href="/"><span data-l="zh">回到小工具</span><span data-l="en">Back to Small Tools</span> <span aria-hidden="true">↗</span></a>
+    <div class="serial"><span>FROM THE WORKBENCH</span><span data-i18n="letterNo">LETTER · 01</span></div>
+    <h1 data-i18n-html="h1Html">Built for myself first,<wbr> shared with others.</h1>
+    <p class="lead" data-i18n="lead">I'm Lao Yuan. I work in film and love photography.</p>
+    <p data-i18n="p1">Calculating strobe power back and forth on set, spreading scenes across a table while writing, catching stray ideas on a walk before they slip away—after running into these small snags enough times, I built a few tools to handle them.</p>
+    <p data-i18n="p2">I live with them myself until they feel right, then leave them here. If anything gets in your way, just write to me.</p>
+    <a class="cta" href="/"><span data-i18n="cta">Back to Small Tools</span> <span aria-hidden="true">↗</span></a>
   </article>
   <div class="pockets">
     <section class="card pocket" aria-labelledby="contact-title">
       <div class="meta">01 / CONTACT</div>
-      <h2 id="contact-title"><span data-l="zh">找老袁</span><span data-l="en">Get in Touch</span></h2>
+      <h2 id="contact-title" data-i18n="contactTitle">Get in Touch</h2>
       <dl>
-        <div><dt><span data-l="zh">邮箱</span><span data-l="en">Email</span></dt><dd><a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a></dd></div>
-        <div><dt><span data-l="zh">频道</span><span data-l="en">Channel</span></dt><dd><a href="https://t.me/foxlaoytool">Telegram · @foxlaoytool</a></dd></div>
+        <div><dt data-i18n="emailLabel">Email</dt><dd><a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a></dd></div>
+        <div><dt data-i18n="channelLabel">Channel</dt><dd><a href="https://t.me/foxlaoytool">Telegram · @foxlaoytool</a></dd></div>
       </dl>
     </section>
-    <section class="card pocket" data-zh-aria="工坊记录" data-en-aria="Workshop log" aria-label="工坊记录">
+    <section class="card pocket" data-i18n-aria="archiveAria" aria-label="Workshop log">
       <div class="meta">02 / ARCHIVE</div>
       <details>
-        <summary><h2><span data-l="zh">早期更新记录</span><span data-l="en">Early Notes</span></h2></summary>
+        <summary><h2 data-i18n="archiveTitle">Early Notes</h2></summary>
         <div class="history">
-          <p><time datetime="2024-01-11">2024-01-11</time> · <span data-l="zh">优化网站与工具页面排版。</span><span data-l="en">Refined site layout and tool pages.</span></p>
-          <p><time datetime="2024-01-10">2024-01-10</time> · <span data-l="zh">工具集上线。</span><span data-l="en">Tool collection went live.</span></p>
+          <p><time datetime="2024-01-11">2024-01-11</time> · <span data-i18n="log1">Refined site layout and tool pages.</span></p>
+          <p><time datetime="2024-01-10">2024-01-10</time> · <span data-i18n="log2">Tool collection went live.</span></p>
         </div>
       </details>
     </section>
   </div>
 </main>
 <footer class="foot wrap">
-  <span><span data-l="zh">FOXLAOY LABS · 业余出品，但认真打磨。</span><span data-l="en">FOXLAOY LABS · Side projects, built with care.</span></span>
-  <a href="https://t.me/foxlaoytool"><span data-l="zh">更新频道 ↗</span><span data-l="en">Updates ↗</span></a>
+  <span data-i18n="footBrand">FOXLAOY LABS · Side projects, built with care.</span>
+  <a href="https://t.me/foxlaoytool" data-i18n="footUpdates">Updates ↗</a>
 </footer>
-<script src="/assets/js/site-i18n.js" defer></script>
+<script src="/assets/js/i18n-about.js"></script>
+<script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>

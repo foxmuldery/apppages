@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
   <title>Field Guides for Offline Tools · Foxlaoy Labs</title>
   <meta name="description" content="Practical troubleshooting guides and honest boundaries for five local-first indie tools from Foxlaoy Labs: Gaoren Tiku, Ag47, My Orchid Archive, FLASH MEMO, and TusunWriter.">
   <link rel="canonical" href="https://apps.foxlaoy.com/guides/">
@@ -11,60 +11,33 @@
   <meta property="og:title" content="Field Guides for Offline Tools · Foxlaoy Labs">
   <meta property="og:description" content="Practical troubleshooting guides and honest boundaries for five local-first indie tools from Foxlaoy Labs.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/">
-  <script>
-  window.FOXLAOY_PAGE_META={
-    zh:{title:'本地离线工具实战指南 · Foxlaoy Labs',description:'Foxlaoy Labs（老袁）五款本地优先独立工具的痛点排查与实操指南：高人题库、Ag47：黑白胶片相机、我的兰园、留声闪记与兔狲轻写。'},
-    en:{title:'Field Guides for Offline Tools · Foxlaoy Labs',description:'Practical troubleshooting guides and honest boundaries for five local-first indie tools from Foxlaoy Labs: Gaoren Tiku, Ag47, My Orchid Archive, FLASH MEMO, and TusunWriter.'}
-  };
-  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+html[data-i18n-pending] body{opacity:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif;transition:opacity .08s ease}
+html[data-lang="zh-TW"] body{font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html[data-lang="ja"] body{font-family:system-ui,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+html[data-lang="ko"] body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
-.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
-.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap;padding-block:6px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900;white-space:nowrap}
 .brand i{font-style:normal;color:var(--blue)}
-.mast-right{display:flex;align-items:center;gap:14px}
+.mast-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
-.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
-.lang-switch span.is-active{background:var(--blue);color:#fff}
-.crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
-.crumb a{color:var(--muted);text-decoration:none}
-.crumb a:hover{color:var(--blue)}
-article{padding:6px 0 42px}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78)}
+.lang-switch button{border:0;background:transparent;padding:5px 6px;border-radius:2px;font:700 .66rem/1 var(--mono);letter-spacing:.03em;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button.is-active{background:var(--blue);color:#fff}
 .kicker{font:650 .74rem var(--mono);color:var(--blue);letter-spacing:.14em;margin:0 0 8px}
 h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 14px;font-weight:850}
 .lead{font-size:1.03rem;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--rule)}
-h2{font-size:1.28rem;margin:30px 0 10px;letter-spacing:-.02em;font-weight:800}
-p{margin:0 0 14px}
-ul{margin:0 0 16px;padding-left:20px}
-li{margin:0 0 8px}
-.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:22px 0;box-shadow:3px 4px 0 rgba(36,37,31,.08)}
-.fact-box h3{margin:0 0 10px;font-size:1.02rem;font-weight:800}
-.fact-table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--ivory);border:1px solid #8a7f68;font-size:.92rem}
-.fact-table th,.fact-table td{padding:10px 12px;border-bottom:1px solid #d8ceb8;text-align:left;vertical-align:top}
-.fact-table th{font-weight:750;background:#ede4cf;width:28%}
-.cta-card{background:var(--ivory);border:1px solid var(--blue);border-radius:6px;padding:20px 22px;margin:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.cta-card h3{margin:0 0 6px;font-size:1.08rem}
-.cta-card p{margin:0;font-size:.9rem;color:var(--muted)}
-.cta-btn{display:inline-block;padding:10px 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
-.cta-btn:hover{opacity:.9}
-.faq-item{padding:14px 0;border-top:1px dashed #b9ae95}
-.faq-item h3{margin:0 0 6px;font-size:1rem;font-weight:780}
-.faq-item p{margin:0;color:var(--muted);font-size:.94rem}
-.related{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
-.related h3{font:650 .76rem var(--mono);color:var(--muted);letter-spacing:.1em;margin:0 0 10px}
-.related ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
-.related li a:hover{border-color:var(--blue);color:var(--blue)}
+.fact-box{background:var(--ivory);border:1px solid #8a7f68;border-radius:6px;padding:18px 20px;margin:0;box-shadow:3px 4px 0 rgba(36,37,31,.08);list-style:none}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
+@media (max-width:640px){.mast-right{gap:8px}.nav-links{gap:10px}.lang-switch button{padding:5px 5px;font-size:.63rem}}
 </style>
   <script type="application/ld+json">
 {
@@ -80,87 +53,94 @@ li{margin:0 0 8px}
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
     <div class="mast-right">
-      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
-        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
-        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      <nav class="nav-links" data-i18n-aria="navAria" aria-label="Site navigation">
+        <a href="https://apps.foxlaoy.com/" data-i18n="navAll">All Tools</a>
+        <a href="https://apps.foxlaoy.com/about.html" data-i18n="navAbout">About</a>
       </nav>
-      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+        <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+        <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+        <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+        <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+      </div>
     </div>
   </header>
   <main class="wrap" style="padding:26px 0 46px">
-    <p class="kicker"><span data-l="zh">FIELD GUIDES · 实操与避坑指南</span><span data-l="en">FIELD GUIDES · WORKFLOWS &amp; NOTES</span></p>
-    <h1><span data-l="zh">本地离线工具实战指南</span><span data-l="en">Field Guides for Offline Tools</span></h1>
-    <p class="lead"><span data-l="zh">按真实工作流整理的具体痛点、通用避坑方法，以及 Foxlaoy Labs 五款本地优先独立软件的准确事实边界。</span><span data-l="en">Real workflow snags, practical ways around them, and the exact scope and boundaries of five local-first indie tools from Foxlaoy Labs.</span></p>
+    <p class="kicker" data-i18n="kicker">FIELD GUIDES · WORKFLOWS &amp; NOTES</p>
+    <h1 data-i18n="h1">Field Guides for Offline Tools</h1>
+    <p class="lead" data-i18n="lead">Real workflow snags, practical ways around them, and the exact scope and boundaries of five local-first indie tools from Foxlaoy Labs.</p>
     <ul style="padding:0;display:grid;gap:16px">
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">TusunWriter · 中西双版式瞬切指南 · NEW</span><span data-l="en">TusunWriter · Dual Screenplay Layout · NEW</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="chinese-hollywood-screenplay-format-switch.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">同一份剧本既要投创投好莱坞格式又要交国产剧宋体 Word，怎么免重排一键切换</span><span data-l="en">One Script, Two Formats: Switching Between Hollywood Centered and Chinese Drama Word Layouts Without Reformatting</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">写影视剧或短剧剧本时，投创投要用好莱坞居中格式，交国内制片又要改成国产剧宋体左对齐带△动作号。介绍用纯文本 Markdown 一次写稿、零改原文瞬切双版式并免费导出无水印 Word/PDF 的方法。</span><span data-l="en">Pitch decks expect Hollywood centered format while local production teams ask for left-aligned Chinese Songti Word files with △ action markers. Here is how to write once in plain-text Markdown, toggle layouts without touching your source, and export watermark-free Word and PDF files.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g1Kicker">TusunWriter · Dual Screenplay Layout · NEW</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="chinese-hollywood-screenplay-format-switch.html" style="text-decoration:none;color:var(--ink)" data-i18n="g1Title">One Script, Two Formats: Switching Between Hollywood Centered and Chinese Drama Word Layouts Without Reformatting</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g1Desc">Pitch decks expect Hollywood centered format while local production teams ask for left-aligned Chinese Songti Word files with △ action markers.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="chinese-hollywood-screenplay-format-switch.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=dual_layout" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="chinese-hollywood-screenplay-format-switch.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=dual_layout" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">Exam Workbench · WPS 原生 OMML 公式实操 · NEW</span><span data-l="en">Exam Workbench · Native OMML Equations in WPS · NEW</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="wps-omml-formula-not-garbled.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">扫描试卷里的数理化公式贴进 WPS 变乱码怎么办：原生 OMML 与离线切题实操</span><span data-l="en">Why Scanned Math &amp; Science Formulas Break in WPS—and How Native OMML Fixes It Offline</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">扫描版旧试卷和教辅里的数学、物理、化学公式转进国产 WPS 总是变成死图片、斜体错位或 LaTeX 乱码？拆解 OMML 原生公式兼容原理，以及教师纯本地离线切题与双版出卷实操方案。</span><span data-l="en">Scanned math, physics, and chemistry formulas often turn into static images, mis-italicized units, or raw LaTeX when pasted into WPS. This guide breaks down native OMML compatibility and an offline workflow for cropping scanned papers into dual-edition exams.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g2Kicker">Exam Workbench · Native OMML Equations in WPS · NEW</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="wps-omml-formula-not-garbled.html" style="text-decoration:none;color:var(--ink)" data-i18n="g2Title">Why Scanned Math &amp; Science Formulas Break in WPS—and How Native OMML Fixes It Offline</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g2Desc">Scanned math, physics, and chemistry formulas often turn into static images, mis-italicized units, or raw LaTeX when pasted into WPS.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="wps-omml-formula-not-garbled.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=wps_omml" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="wps-omml-formula-not-garbled.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=wps_omml" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">FLASH MEMO · 离线语音笔记指南</span><span data-l="en">FLASH MEMO · Offline Voice Notes</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-voice-notes-webdav.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">不联网、不订阅的离线语音笔记怎么选：本机 5 语转文字与 WebDAV 同步实操</span><span data-l="en">Choosing an Offline, No-Subscription Voice Notes App: On-Device 5-Language Transcription &amp; WebDAV Sync</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">不想把语音灵感上传云端或按年交订阅费？整理纯本地离线语音转文字工具的挑选标准，以及留声闪记（FLASH MEMO）的本机 5 语识别、WebDAV/iCloud 同步与 .zip 完整导出说明。</span><span data-l="en">Don't want your voice notes uploaded to third-party servers or locked behind an annual subscription? Four practical checks for local-first voice tools, plus how FLASH MEMO handles 5-language offline transcription, WebDAV/iCloud sync, and full .zip exports.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g3Kicker">FLASH MEMO · Offline Voice Notes</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-voice-notes-webdav.html" style="text-decoration:none;color:var(--ink)" data-i18n="g3Title">Choosing an Offline, No-Subscription Voice Notes App: On-Device 5-Language Transcription &amp; WebDAV Sync</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g3Desc">Four practical checks for local-first voice tools, plus how FLASH MEMO handles 5-language offline transcription, WebDAV/iCloud sync, and full .zip exports.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="offline-voice-notes-webdav.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://apps.foxlaoy.com/flashmemo/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=offline_voice" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="offline-voice-notes-webdav.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://apps.foxlaoy.com/flashmemo/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=offline_voice" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">Ag47 Film · 银盐黑白摄影指南</span><span data-l="en">Ag47 · Silver Monochrome Photography</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="bw-film-camera-no-oversharpening.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">手机拍黑白为什么总发灰有锐化白边：绕开计算摄影涂抹的离线黑白相机思路</span><span data-l="en">Why Phone Black-and-White Photos Look Flat and Oversharpened: Bypassing Computational Halos</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">为什么手机自带黑白滤镜拍出来像水泥灰？拆解多帧 HDR 过度锐化与局部色调映射的原理，以及离线买断制黑白银盐相机 Ag47（Ag47 Film）的 81 波段连续光谱与本地暗房方案。</span><span data-l="en">Why do built-in phone monochrome filters often look muddy with bright edge halos? A look at multi-frame HDR tone mapping and how Ag47's 81-wavelength spectral engine and local darkroom approach monochrome differently.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g4Kicker">Ag47 · Silver Monochrome Photography</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="bw-film-camera-no-oversharpening.html" style="text-decoration:none;color:var(--ink)" data-i18n="g4Title">Why Phone Black-and-White Photos Look Flat and Oversharpened: Bypassing Computational Halos</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g4Desc">Why built-in phone monochrome filters look muddy with edge halos, and how Ag47's 81-wavelength spectral engine and local darkroom work.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="bw-film-camera-no-oversharpening.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="bw-film-camera-no-oversharpening.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">My Orchid Archive · 私人兰花典藏指南</span><span data-l="en">My Orchid Archive · Orchid Collection Cataloging</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-orchid-collection-archive.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">养了 20 盆以上兰花怎么建档案：摆脱手机 Excel 与晒花隐私泄露的离线方案</span><span data-l="en">Cataloging 20+ Orchids Offline: Moving Past Phone Spreadsheets and GPS-Leaking Bloom Photos</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">手里几十上百盆国兰、蝴蝶兰、卡特兰或兜兰，相册照片和订单对不上号、晒花又怕暴露入手价和阳台 GPS 定位？整理进阶兰友一株一档离线兰谱与脱敏晒花方案。</span><span data-l="en">Managing dozens or hundreds of orchids quickly breaks camera rolls and spreadsheets—and sharing photos can accidentally reveal purchase prices or balcony GPS coordinates. Here is an offline per-plant archive and privacy-safe sharing approach.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g5Kicker">My Orchid Archive · Orchid Collection Cataloging</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-orchid-collection-archive.html" style="text-decoration:none;color:var(--ink)" data-i18n="g5Title">Cataloging 20+ Orchids Offline: Moving Past Phone Spreadsheets and GPS-Leaking Bloom Photos</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g5Desc">An offline per-plant orchid archive and privacy-safe bloom card sharing approach for iPhone.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="offline-orchid-collection-archive.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://foxmuldery.github.io/apppages/orchid/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=orchid_archive" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="offline-orchid-collection-archive.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://foxmuldery.github.io/apppages/orchid/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=orchid_archive" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">TusunWriter · 离线剧本写作指南</span><span data-l="en">TusunWriter · Offline Screenplay Writing</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-screenplay-editor-markdown.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">不传云端、免手改场号的免费离线剧本编辑器：纯文本 Markdown 双版式写戏方案</span><span data-l="en">A Free Offline Screenplay Editor Without Cloud Lock-In: Plain-Text Markdown &amp; Auto Scene Numbering</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">写影视剧或短剧剧本，不想被云端锁稿或昂贵海外订阅绑架，又烦国产剧宋体与好莱坞居中版式来回重排？介绍永久免费纯原生离线剧本编辑器「兔狲轻写」的 .md 语法与离线语音写戏工作流。</span><span data-l="en">Keep unreleased scripts off cloud servers and out of proprietary formats. An overview of TusunWriter's 6-symbol Markdown syntax, automatic scene renumbering, and on-device voice dictation.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g6Kicker">TusunWriter · Offline Screenplay Writing</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="offline-screenplay-editor-markdown.html" style="text-decoration:none;color:var(--ink)" data-i18n="g6Title">A Free Offline Screenplay Editor Without Cloud Lock-In: Plain-Text Markdown &amp; Auto Scene Numbering</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g6Desc">Overview of TusunWriter's 6-symbol Markdown syntax, automatic scene renumbering, and on-device offline voice dictation.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="offline-screenplay-editor-markdown.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=screenplay_editor" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="offline-screenplay-editor-markdown.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=screenplay_editor" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
-      <li class="fact-box" style="list-style:none;margin:0">
-        <p class="kicker"><span data-l="zh">Exam Workbench · 离线扫卷排卷指南</span><span data-l="en">Exam Workbench · Offline Exam Scanning &amp; Assembly</span></p>
-        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="scanned-exam-pdf-to-word-wps.html" style="text-decoration:none;color:var(--ink)"><span data-l="zh">扫描版旧试卷转 Word 公式乱码怎么办：教师纯本地离线切题与 WPS 可编辑组卷方案</span><span data-l="en">Converting Scanned Exam PDFs to Editable Word Docs Offline Without Garbled Formulas</span></a></h2>
-        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px"><span data-l="zh">手里攒了几十套纯图片扫描 PDF 旧试卷和教辅，用普通转换器双栏串行、公式贴进 WPS 变乱码或死图？整理初高中理科教师纯本地离线切题建库与原生 OMML 公式双版出卷方案。</span><span data-l="en">Generic converters scramble two-column exam papers and flatten equations into uneditable images. Here is a local-first workflow for cropping scanned PDFs into a private question bank and exporting clean Word/WPS exams.</span></p>
+      <li class="fact-box">
+        <p class="kicker" data-i18n="g7Kicker">Exam Workbench · Offline Exam Scanning &amp; Assembly</p>
+        <h2 style="margin:0 0 8px;font-size:1.12rem"><a href="scanned-exam-pdf-to-word-wps.html" style="text-decoration:none;color:var(--ink)" data-i18n="g7Title">Converting Scanned Exam PDFs to Editable Word Docs Offline Without Garbled Formulas</a></h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 12px" data-i18n="g7Desc">A local-first workflow for cropping scanned exam PDFs into a private question bank and exporting clean Word/WPS exams.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;border-top:1px dashed #b9ae95;padding-top:10px">
-          <a href="scanned-exam-pdf-to-word-wps.html" style="font-weight:700"><span data-l="zh">阅读完整指南 →</span><span data-l="en">Read guide →</span></a>
-          <a href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=exam_word" target="_blank" rel="noopener" style="color:var(--muted)"><span data-l="zh">直达官网 ↗</span><span data-l="en">Visit site ↗</span></a>
+          <a href="scanned-exam-pdf-to-word-wps.html" style="font-weight:700" data-i18n="readGuide">Read guide →</a>
+          <a href="https://gaoren.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=exam_word" target="_blank" rel="noopener" style="color:var(--muted)" data-i18n="visitSite">Visit site ↗</a>
         </div>
       </li>
     </ul>
   </main>
   <footer class="foot wrap">
-    <span><span data-l="zh">FOXLAOY LABS · 老袁的工具集</span><span data-l="en">FOXLAOY LABS · Independent Tools by Lao Yuan</span></span>
-    <a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页 ↗</span><span data-l="en">Back to Home ↗</span></a>
+    <span data-i18n="footBrand">FOXLAOY LABS · Independent Tools by Lao Yuan</span>
+    <a href="https://apps.foxlaoy.com/" data-i18n="footHome">Back to Home ↗</a>
   </footer>
-  <script src="/assets/js/site-i18n.js" defer></script>
+  <script src="/assets/js/i18n-guides/index.js"></script>
+  <script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>

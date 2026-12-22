@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
   <title>Why Phone Black-and-White Photos Look Flat and Oversharpened · Foxlaoy Labs</title>
   <meta name="description" content="Why built-in phone monochrome filters look muddy with oversharpened halos—and how Ag47's 81-wavelength spectral engine and local mechanical darkroom avoid computational smearing.">
   <meta name="keywords" content="黑白胶片相机App,手机拍黑白发灰,去过度锐化相机,银盐黑白摄影,一次性买断相机App,Ag47,Ag47 Film,monochrome camera app,no oversharpening">
@@ -12,29 +12,27 @@
   <meta property="og:title" content="Why Phone Black-and-White Photos Look Flat and Oversharpened">
   <meta property="og:description" content="Why built-in phone monochrome filters look muddy with oversharpened halos—and how Ag47's 81-wavelength spectral engine and local mechanical darkroom avoid computational smearing.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/bw-film-camera-no-oversharpening.html">
-  <script>
-  window.FOXLAOY_PAGE_META={
-    zh:{title:'手机拍黑白为什么总发灰有锐化白边：绕开计算摄影涂抹的离线黑白相机思路 · Foxlaoy Labs',description:'为什么手机自带黑白滤镜拍出来像水泥灰？拆解多帧 HDR 过度锐化与局部色调映射的原理，以及离线买断制黑白银盐相机 Ag47（Ag47 Film）的 81 波段连续光谱与本地暗房方案。'},
-    en:{title:'Why Phone Black-and-White Photos Look Flat and Oversharpened · Foxlaoy Labs',description:"Why built-in phone monochrome filters look muddy with oversharpened halos—and how Ag47's 81-wavelength spectral engine and local mechanical darkroom avoid computational smearing."}
-  };
-  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+html[data-i18n-pending] body{opacity:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif;transition:opacity .08s ease}
+html[data-lang="zh-TW"] body{font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html[data-lang="ja"] body{font-family:system-ui,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+html[data-lang="ko"] body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
-.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
-.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap;padding-block:6px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900;white-space:nowrap}
 .brand i{font-style:normal;color:var(--blue)}
-.mast-right{display:flex;align-items:center;gap:14px}
+.mast-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
-.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
-.lang-switch span.is-active{background:var(--blue);color:#fff}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78)}
+.lang-switch button{border:0;background:transparent;padding:5px 6px;border-radius:2px;font:700 .66rem/1 var(--mono);letter-spacing:.03em;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button.is-active{background:var(--blue);color:#fff}
 .crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--blue)}
@@ -65,8 +63,8 @@ li{margin:0 0 8px}
 .related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
 .related li a:hover{border-color:var(--blue);color:var(--blue)}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
-</style>
+@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}.lang-switch button{padding:5px 5px;font-size:.63rem}}
+  </style>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -77,7 +75,7 @@ li{margin:0 0 8px}
       "description": "为什么手机自带黑白滤镜拍出来像水泥灰？拆解多帧 HDR 过度锐化与局部色调映射的原理，以及离线买断制黑白银盐相机 Ag47（Ag47 Film）的 81 波段连续光谱与本地暗房方案。",
       "datePublished": "2026-12-13",
       "dateModified": "2026-12-13",
-      "inLanguage": ["zh-CN", "en"],
+      "inLanguage": ["zh-CN", "zh-TW", "en", "ja", "ko"],
       "mainEntityOfPage": "https://apps.foxlaoy.com/guides/bw-film-camera-no-oversharpening.html",
       "author": {
         "@type": "Organization",
@@ -127,62 +125,25 @@ li{margin:0 0 8px}
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
     <div class="mast-right">
-      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
-        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
-        <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Guides</span></a>
-        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      <nav class="nav-links" data-i18n-aria="navAria" aria-label="Site navigation">
+        <a href="https://apps.foxlaoy.com/" data-i18n="navAll">All Tools</a>
+        <a href="https://apps.foxlaoy.com/guides/" data-i18n="navGuides">Guides</a>
+        <a href="https://apps.foxlaoy.com/about.html" data-i18n="navAbout">About</a>
       </nav>
-      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+        <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+        <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+        <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+        <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+      </div>
     </div>
   </header>
   <main class="wrap">
-    <nav class="crumb" data-zh-aria="面包屑" data-en-aria="Breadcrumb" aria-label="面包屑">
-      <a href="https://apps.foxlaoy.com/"><span data-l="zh">首页</span><span data-l="en">Home</span></a> / <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Field Guides</span></a> / <span><span data-l="zh">Ag47：黑白胶片相机（Ag47 Film）</span><span data-l="en">Ag47 Monochrome Camera</span></span>
+    <nav class="crumb" data-i18n-aria="crumbAria" aria-label="Breadcrumb">
+      <a href="https://apps.foxlaoy.com/" data-i18n="crumbHome">Home</a> / <a href="https://apps.foxlaoy.com/guides/" data-i18n="crumbGuides">Field Guides</a> / <span data-i18n="crumbCur">Ag47 Monochrome Camera</span>
     </nav>
-    <article data-l="zh">
-      <p class="kicker">Ag47 Film · 银盐黑白摄影指南</p>
-      <h1>手机拍黑白为什么总发灰有锐化白边：绕开计算摄影涂抹的离线黑白相机思路</h1>
-      <p class="lead">很多人觉得手机拍不好黑白照片，其实是把“黑白”和“彩色直接去饱和度”混成了一件事。现代手机默认的多帧 HDR 合成习惯强行提亮暗部、压平高光，再在边缘描一圈锐化白边，彩色照片有色彩盖着还不明显，一旦去色，整张画面的光影阶调就会塌成一片水泥灰。</p>
-      <h2>先给两个用手机自带相机也能立刻改善的习惯</h2>
-      <p>就算暂时不换任何第三方 App，平时拍黑白也可以先做两件事：第一，遇到明暗反差大的街角或逆光，先把曝光补偿往下拉 0.5 到 0.7 档，保住高光细节而不是让系统把暗部提亮成灰泥；第二，如果机型支持原生 RAW/DNG，优先留一份未经多帧锐化涂抹的底片，后期转黑白时阶调会干净很多。</p>
-      <p>不过每次拍完都要导进修图软件拉曲线，时间长了很容易失去出门扫街按快门的兴致。如果希望按快门时就能看到干净的黑白反差，并且保留无损重冲的余地，更适合用专门绕开系统锐化管线的纯黑白相机。</p>
-      <h2>物理光谱黑白引擎与简单去色滤镜的区别</h2>
-      <p>传统银盐黑白胶片之所以立体，很大一部分来自不同波长色光在乳剂上的感光灵敏度差异，加上镜头前置黄、橙、红、绿滤镜对天空和肤色灰度的精准切分。普通彩色滤镜只是在 JPEG 成品上套一层 LUT，没法把已经被多帧 HDR 压扁的高光救回来。</p>
-      <p>基于这个原因，Ag47：黑白胶片相机（Ag47 Film）在 iOS（Metal）与 Android（OpenGL ES 3.0）双端共用一套逐字节一致的 81 波段（380–780nm）连续光谱物理引擎，直接建模 H&amp;D 感光曲线、分形银盐颗粒与光学高光溢光，同时在手机本地静默保留线性底片，拍完可以随时进暗房无损换卷重冲。</p>
-      <h2>核心事实与适用边界一览</h2>
-      <table class="fact-table">
-        <tbody>
-          <tr><th>核心定位</th><td>Ag47：黑白胶片相机（Ag47 Film），纯物理光谱建模的离线黑白静态相机与机械暗房，零 AI 生成涂抹、不拍视频</td></tr>
-          <tr><th>胶卷与滤镜</th><td>8 款银盐乳剂（含晴天叶绿素雪白反差的 720nm 近红外黑白卷 INFRA 400）× 7 片前置光学滤镜，共 56 种组合</td></tr>
-          <tr><th>暗房与装裱</th><td>中性灰机械暗房（4 种显影化学模式、3 档相纸调色、局部加减光）、7 款博物馆级无水印装裱与 36 格接触印相表</td></tr>
-          <tr><th>离线配方迁移</th><td>内置 Ag47-R1 纯离线二维码配方卡，零云端依赖，扫码即可复刻同款胶卷与暗房影调</td></tr>
-          <tr><th>当前支持平台</th><td>Android 8.0+ 官网直装正式版已上线（Google Play 与国内手机商店筹备中）；iOS 17.0+ 首发版已过审待放行；官网提供前 3 款免费卷的网页试拨体验</td></tr>
-          <tr><th>定价与水印</th><td>满幅导出永久 100% 零品牌水印；免费版永久开放 3 款主力卷 + 4 片滤镜 + 全耗材无限预览 + 5 次高阶试印；Ag47+ 一次性永久买断（国区早鸟 ¥48 / 原价 ¥68，海外早鸟 $9.99 / 原价 $14.99），零订阅</td></tr>
-        </tbody>
-      </table>
-      <div class="cta-card">
-        <div>
-          <h3>Ag47：黑白胶片相机（Ag47 Film）</h3>
-          <p>Android 8.0+ 官网直装正式版已上线（14.6 MB 官方签名 APK）；iOS 17+ 首发版已过审待放行；满幅导出永久零水印，一次性买断零订阅。</p>
-        </div>
-        <a class="cta-btn" href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener">前往 Ag47 官网体验 ↗</a>
-      </div>
-      <h2>常见疑问诚实解答</h2>
-      <div class="faq-item"><h3>免费版导出的照片会强制加水印吗？</h3><p>不会。无论免费版还是买断版 Ag47+，满幅原片导出永久 100% 零强制品牌水印。免费版不限时开放 3 款主力胶卷、4 片滤镜、基础画廊白卡装裱，以及全部 8 卷×7 镜的实时预览和 5 次高阶耗材免费试印额度。</p></div>
-      <div class="faq-item"><h3>拍完黑白后悔了，能保留彩色原片或导入相册旧照冲印吗？</h3><p>都可以。每次快门本机暗房会自动留一份线性底片随时无损重冲；在设置里打开「保留彩色原片」后，还会独立兜底保存伴生 DNG 或彩色原片到系统相册。暗房也支持直接导入手机相册既有照片冲印。</p></div>
-      <div class="faq-item"><h3>INFRA 400（720nm 红外卷）能在黑夜里当夜视仪拍吗？</h3><p>不能。手机镜头带有物理红外截止滤光片，INFRA 400 是基于可见光传感器与 81 波段光谱响应算法还原传统 720nm 红外黑白胶卷的「伍德效应」，适合在晴天充足日光下拍摄绿植与天空，并非夜视仪或热成像。</p></div>
-      <section class="related" aria-label="更多本地离线工具指南">
-        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
-        <ul>
-          <li><a href="offline-voice-notes-webdav.html">留声闪记：离线语音笔记（FLASH MEMO）：不联网、不订阅的离线语音笔记怎么选 →</a></li>
-          <li><a href="offline-orchid-collection-archive.html">我的兰园：私人兰花典藏档案（My Orchid Archive）：养了 20 盆以上兰花怎么建档案 →</a></li>
-          <li><a href="offline-screenplay-editor-markdown.html">兔狲轻写 — 原生离线剧本编辑器（TusunWriter）：不传云端、免手改场号的免费离线剧本编辑器 →</a></li>
-          <li><a href="scanned-exam-pdf-to-word-wps.html">高人题库 · 本地离线试卷切题与组卷工作站：扫描版旧试卷转 Word 公式乱码怎么办 →</a></li>
-        </ul>
-      </section>
-    </article>
-
-    <article data-l="en">
+    <article data-i18n-html="articleHtml">
       <p class="kicker">Ag47 · Silver Monochrome Field Guide</p>
       <h1>Why Phone Black-and-White Photos Look Flat and Oversharpened: Bypassing Computational Halos</h1>
       <p class="lead">Many photographers feel phones can't shoot convincing black-and-white, mostly because default monochrome filters just desaturate a heavily processed color frame. Multi-frame HDR aggressively lifts shadows, flattens highlights, and traces high-contrast edges with white sharpening halos. Color hides some of that; strip color away and the image collapses into muddy concrete gray.</p>
@@ -226,9 +187,11 @@ li{margin:0 0 8px}
     </article>
   </main>
   <footer class="foot wrap">
-    <span><span data-l="zh">FOXLAOY LABS · 老袁的本地优先独立工具集</span><span data-l="en">FOXLAOY LABS · Local-First Indie Tools by Lao Yuan</span></span>
-    <span><span data-l="zh">更新于 2026-12-13 · </span><span data-l="en">Updated 2026-12-13 · </span><a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a></span>
+    <span data-i18n="footBrand">FOXLAOY LABS · Local-First Indie Tools by Lao Yuan</span>
+    <span><span data-i18n="footUpdated">Updated 2026-12-13 · </span><a href="https://apps.foxlaoy.com/" data-i18n="footHome">Back to Home</a></span>
   </footer>
-  <script src="/assets/js/site-i18n.js" defer></script>
+  <script src="/assets/js/i18n-guides/common.js"></script>
+  <script src="/assets/js/i18n-guides/bw-film-camera-no-oversharpening.js"></script>
+  <script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>

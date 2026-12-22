@@ -1,17 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+    <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
     <meta name="description" content="CatBreak Privacy Policy: no accounts, no personal data collection, and no uploading of your work activity.">
     <title>CatBreak — Privacy Policy</title>
-    <script>
-    window.FOXLAOY_PAGE_META={
-      zh:{title:'CatBreak - 隐私条款',description:'CatBreak 隐私条款：CatBreak 不需要账号，不收集个人信息，也不会上传你的使用记录。'},
-      en:{title:'CatBreak — Privacy Policy',description:'CatBreak Privacy Policy: no accounts, no personal data collection, and no uploading of your work activity.'}
-    };
-    </script>
     <style>
         :root {
             --bg: #fcfbf9;
@@ -22,17 +16,21 @@
             --accent: #b86f45;
         }
         * { box-sizing: border-box; }
-        html[data-lang="en"] [data-l="zh"], html[data-lang="zh"] [data-l="en"] { display: none !important; }
-        body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Times New Roman", "Noto Serif SC", serif; }
+        html[data-i18n-pending] body { opacity: 0; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Times New Roman", "Noto Serif SC", serif; transition: opacity .08s ease; }
+        html[data-lang="zh-TW"] body { font-family: Georgia, "Noto Serif TC", "Songti TC", serif; }
+        html[data-lang="ja"] body { font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+        html[data-lang="ko"] body { font-family: Georgia, "AppleMyungjo", "Batang", "Noto Serif KR", serif; }
         a { color: inherit; text-decoration: none; }
         nav { position: fixed; inset: 0 0 auto; z-index: 10; background: rgba(252,251,249,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
-        .nav-inner { max-width: 900px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+        .nav-inner { max-width: 900px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
         .brand { font-size: 18px; letter-spacing: .04em; }
-        .nav-right { display: flex; align-items: center; gap: 18px; }
-        .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
-        .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font: 600 12px/1 system-ui, -apple-system, sans-serif; color: var(--muted); cursor: pointer; }
-        .lang-switch span { padding: 5px 8px; border-radius: 999px; transition: background .15s ease, color .15s ease; }
-        .lang-switch span.is-active { background: var(--ink); color: #fff; }
+        .nav-right { display: flex; align-items: center; gap: 14px; }
+        .nav-links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+        .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+        .lang-switch button { border: 0; background: transparent; padding: 5px 7px; border-radius: 999px; font: 600 11px/1 system-ui, -apple-system, sans-serif; color: var(--muted); cursor: pointer; transition: background .15s ease, color .15s ease; }
+        .lang-switch button:hover { color: var(--ink); }
+        .lang-switch button.is-active { background: var(--ink); color: #fff; }
         main { width: min(900px, calc(100% - 48px)); margin: 0 auto; padding: 128px 0 72px; }
         .eyebrow { color: var(--accent); font-size: 14px; letter-spacing: .16em; }
         h1 { font-size: clamp(42px, 7vw, 72px); line-height: 1.08; margin: 18px 0 24px; font-weight: 500; }
@@ -46,6 +44,7 @@
             .nav-links { display: none; }
             main { padding-top: 106px; }
             section { padding: 24px; }
+            .lang-switch button { padding: 4px 6px; font-size: 10px; }
         }
     </style>
 </head>
@@ -55,27 +54,27 @@
             <a class="brand" href="./">CatBreak</a>
             <div class="nav-right">
                 <div class="nav-links">
-                    <a href="./"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a>
+                    <a href="./" data-i18n="navHome">Back to Home</a>
                     <a href="https://github.com/foxmuldery/catbreak">GitHub</a>
                 </div>
-                <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+                <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+                    <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+                    <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+                    <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+                    <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+                    <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+                </div>
             </div>
         </div>
     </nav>
     <main>
         <div class="eyebrow">Privacy</div>
-        <h1><span data-l="zh">隐私条款</span><span data-l="en">Privacy Policy</span></h1>
-        <p class="lead"><span data-l="zh">CatBreak 是一只只负责提醒你休息的猫。它不需要账号，不追踪你，也不会把你的工作状态上传到任何地方。</span><span data-l="en">CatBreak is just a cat that reminds you to take breaks. It needs no account, does not track you, and never uploads your work activity anywhere.</span></p>
+        <h1 data-i18n="h1">Privacy Policy</h1>
+        <p class="lead" data-i18n="lead">CatBreak is just a cat that reminds you to take breaks. It needs no account, does not track you, and never uploads your work activity anywhere.</p>
 
         <section>
-            <h2><span data-l="zh">我们不收集什么</span><span data-l="en">What we do not collect</span></h2>
-            <ul data-l="zh">
-                <li>不收集你的姓名、邮箱、通讯录、位置等个人信息。</li>
-                <li>不读取你的文件、浏览记录、剪贴板内容或正在使用的 App。</li>
-                <li>不记录你每天工作了多久、休息了几次，也不上传这些数据。</li>
-                <li>不包含第三方统计、广告追踪或用户行为分析。</li>
-            </ul>
-            <ul data-l="en">
+            <h2 data-i18n="s1Title">What we do not collect</h2>
+            <ul data-i18n-html="s1ListHtml">
                 <li>No personal details such as your name, email, contacts, or location.</li>
                 <li>No reading of your files, browsing history, clipboard, or active apps.</li>
                 <li>No logging or uploading of how long you worked or how many breaks you took.</li>
@@ -84,30 +83,27 @@
         </section>
 
         <section>
-            <h2><span data-l="zh">本机保存的内容</span><span data-l="en">Stored locally on your Mac</span></h2>
-            <p data-l="zh">CatBreak 会在你的 Mac 本机保存必要设置，例如工作时长、休息时长、是否暂停、当前值班猫等。这些设置只用于让 App 正常工作，不会主动离开你的电脑。</p>
-            <p data-l="en">CatBreak stores basic preferences locally on your Mac—work duration, break length, pause state, and your selected duty cat. These settings never leave your computer.</p>
+            <h2 data-i18n="s2Title">Stored locally on your Mac</h2>
+            <p data-i18n="s2Body">CatBreak stores basic preferences locally on your Mac—work duration, break length, pause state, and your selected duty cat. These settings never leave your computer.</p>
         </section>
 
         <section>
-            <h2><span data-l="zh">网站和下载</span><span data-l="en">Website &amp; downloads</span></h2>
-            <p data-l="zh">当你访问官网或下载 App 时，网站托管服务可能会产生基础访问日志，例如访问时间、页面地址和浏览器请求信息。这类日志由托管服务用于保障网站稳定运行，CatBreak 不会用它来识别或追踪你。</p>
-            <p data-l="en">When you visit the website or download the app, the static hosting provider may record standard access logs (timestamp, requested URL, browser headers) to keep the service running. CatBreak never uses those logs to identify or track you.</p>
+            <h2 data-i18n="s3Title">Website &amp; downloads</h2>
+            <p data-i18n="s3Body">When you visit the website or download the app, the static hosting provider may record standard access logs (timestamp, requested URL, browser headers) to keep the service running. CatBreak never uses those logs to identify or track you.</p>
         </section>
 
         <section>
-            <h2><span data-l="zh">权限说明</span><span data-l="en">Permissions</span></h2>
-            <p data-l="zh">CatBreak 可能需要显示窗口、出现在屏幕上，才能在休息时间提醒你离开电脑。它不会借此查看你的屏幕内容，也不会录屏或截屏。</p>
-            <p data-l="en">CatBreak displays an overlay window on your screens when it is time to rest. It never inspects, records, or captures your screen contents.</p>
+            <h2 data-i18n="s4Title">Permissions</h2>
+            <p data-i18n="s4Body">CatBreak displays an overlay window on your screens when it is time to rest. It never inspects, records, or captures your screen contents.</p>
         </section>
 
         <section>
-            <h2><span data-l="zh">条款更新</span><span data-l="en">Updates to this policy</span></h2>
-            <p data-l="zh">如果未来 CatBreak 增加同步、统计或其他需要联网的功能，这份隐私条款会在功能上线前更新，并尽量用人话说明清楚。</p>
-            <p data-l="en">If CatBreak ever adds sync or other networked features in the future, this policy will be updated in plain language before those changes ship.</p>
+            <h2 data-i18n="s5Title">Updates to this policy</h2>
+            <p data-i18n="s5Body">If CatBreak ever adds sync or other networked features in the future, this policy will be updated in plain language before those changes ship.</p>
         </section>
     </main>
-    <footer>CatBreak © 2026 · <span data-l="zh">开发者：老y</span><span data-l="en">Built by Lao Yuan</span> · <a href="./"><span data-l="zh">返回 CatBreak 首页</span><span data-l="en">Back to CatBreak</span></a></footer>
-    <script src="/assets/js/site-i18n.js" defer></script>
+    <footer>CatBreak © 2026 · <span data-i18n="footAuthor">Built by Lao Yuan</span> · <a href="./" data-i18n="footBack">Back to CatBreak</a></footer>
+    <script src="/assets/js/i18n-catbreak-privacy.js"></script>
+    <script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>

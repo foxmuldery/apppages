@@ -1,43 +1,45 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f7f4ec">
-  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
   <title>WorrySeed</title>
-  <script>
-  window.FOXLAOY_PAGE_META={
-    zh:{title:'烦恼种子'},
-    en:{title:'WorrySeed'}
-  };
-  </script>
   <link rel="stylesheet" href="styles.css">
   <style>
-    html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
-    .topbar-right{display:flex;align-items:center;gap:10px}
-    .lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(27,42,36,.18);border-radius:999px;background:rgba(255,255,255,.72);font:600 11px/1 system-ui,-apple-system,sans-serif;color:#526158;cursor:pointer}
-    .lang-switch span{padding:4px 7px;border-radius:999px;transition:background .15s ease,color .15s ease}
-    .lang-switch span.is-active{background:#243b2d;color:#f6f1de}
+    html[data-i18n-pending] body{opacity:0}
+    body{transition:opacity .08s ease}
+    .topbar{flex-wrap:wrap;gap:10px}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .lang-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid rgba(27,42,36,.18);border-radius:999px;background:rgba(255,255,255,.78)}
+    .lang-switch button{border:0;background:transparent;padding:4px 6px;border-radius:999px;font:600 10px/1 system-ui,-apple-system,sans-serif;color:#526158;cursor:pointer;transition:background .15s ease,color .15s ease}
+    .lang-switch button.is-active{background:#243b2d;color:#f6f1de}
   </style>
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
       <div>
-        <h1><span data-l="zh">烦恼种子</span><span data-l="en">WorrySeed</span></h1>
-        <p><span data-l="zh">把烦恼种下，让自己慢慢长大</span><span data-l="en">Bury a worry, and let time work on it</span></p>
+        <h1 data-i18n="appName">WorrySeed</h1>
+        <p data-i18n="appTagline">Bury a worry, and let time work on it</p>
       </div>
       <div class="topbar-right">
-        <a class="about-link" href="/worryseed/"><span data-l="zh">关于</span><span data-l="en">About</span></a>
-        <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+        <a class="about-link" href="/worryseed/" data-i18n="navAbout">About</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+          <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+          <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+          <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+          <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+        </div>
       </div>
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h2 id="hero-title"><span data-l="zh">说出此刻的烦恼</span><span data-l="en">Speak what's on your mind</span></h2>
-        <p><span data-l="zh">让情绪落地，也让改变开始生长。</span><span data-l="en">Set it down in the soil and let change take root.</span></p>
+        <h2 id="hero-title" data-i18n="heroTitle">Speak what's on your mind</h2>
+        <p data-i18n="heroSub">Set it down in the soil and let change take root.</p>
       </div>
       <div class="plant-stage" aria-hidden="true">
         <svg viewBox="0 0 320 250" role="img">
@@ -49,24 +51,24 @@
           <path class="soil" d="M87 214 C104 190 129 184 160 190 C188 180 220 192 235 214Z"/>
         </svg>
       </div>
-      <button id="recordButton" class="record-button" type="button"><span class="mic" aria-hidden="true"></span><span id="recordLabel">按住录音</span></button>
-      <p id="recordHint" class="record-hint"><span data-l="zh">最长 60 秒，松开后可编辑文字</span><span data-l="en">Up to 60 seconds; release to edit your note</span></p>
+      <button id="recordButton" class="record-button" type="button"><span class="mic" aria-hidden="true"></span><span id="recordLabel">Hold to record</span></button>
+      <p id="recordHint" class="record-hint" data-i18n="recordHint">Up to 60 seconds; release to edit your note</p>
     </section>
 
-    <nav class="status-nav" data-zh-aria="种子状态" data-en-aria="Seed status" aria-label="种子状态">
-      <button class="status-tab active" data-filter="all"><span class="seed-icon">◒</span><span data-l="zh">我的种子</span><span data-l="en">All Seeds</span></button>
-      <button class="status-tab" data-filter="growing"><span class="sprout-icon">⌁</span><span data-l="zh">正在生长</span><span data-l="en">Growing</span></button>
-      <button class="status-tab" data-filter="review"><span class="sprout-icon">⌁</span><span data-l="zh">需要回访</span><span data-l="en">Check In</span></button>
-      <button class="status-tab" data-filter="fruited"><span class="tree-icon">♧</span><span data-l="zh">已经结果</span><span data-l="en">Fruited</span></button>
+    <nav class="status-nav" data-i18n-aria="statusAria" aria-label="Seed status">
+      <button class="status-tab active" data-filter="all"><span class="seed-icon">◒</span><span data-i18n="tabAll">All Seeds</span></button>
+      <button class="status-tab" data-filter="growing"><span class="sprout-icon">⌁</span><span data-i18n="tabGrowing">Growing</span></button>
+      <button class="status-tab" data-filter="review"><span class="sprout-icon">⌁</span><span data-i18n="tabReview">Check In</span></button>
+      <button class="status-tab" data-filter="fruited"><span class="tree-icon">♧</span><span data-i18n="tabFruited">Fruited</span></button>
     </nav>
 
     <section class="seed-section" aria-labelledby="seed-list-title">
-      <div class="section-heading"><h2 id="seed-list-title">我的种子</h2><button id="newTextSeed" class="text-button"><span data-l="zh">文字记录</span><span data-l="en">Write Note</span></button></div>
+      <div class="section-heading"><h2 id="seed-list-title">All Seeds</h2><button id="newTextSeed" class="text-button" data-i18n="writeBtn">Write Note</button></div>
       <div id="seedList" class="seed-list"></div>
       <div id="emptyState" class="empty-state" hidden>
         <div class="empty-seed">◒</div>
-        <h3><span data-l="zh">还没有种子</span><span data-l="en">No seeds yet</span></h3>
-        <p><span data-l="zh">说出一件正在困扰你的事，先让它被看见。</span><span data-l="en">Name one thing weighing on you—just let it be heard first.</span></p>
+        <h3 data-i18n="emptyTitle">No seeds yet</h3>
+        <p data-i18n="emptySub">Name one thing weighing on you—just let it be heard first.</p>
       </div>
     </section>
   </main>
@@ -75,41 +77,41 @@
     <form id="seedForm" method="dialog">
       <div class="sheet-head">
         <div>
-          <p class="step-label"><span data-l="zh">种下一颗种子</span><span data-l="en">Plant a seed</span></p>
-          <h2><span data-l="zh">整理这份烦恼</span><span data-l="en">Put words to it</span></h2>
+          <p class="step-label" data-i18n="edKicker">Plant a seed</p>
+          <h2 data-i18n="edTitle">Put words to it</h2>
         </div>
-        <button id="closeEditor" class="close-button" type="button" data-zh-aria="关闭" data-en-aria="Close" aria-label="关闭">×</button>
+        <button id="closeEditor" class="close-button" type="button" data-i18n-aria="closeAria" aria-label="Close">×</button>
       </div>
-      <label><span data-l="zh">给它一个名字</span><span data-l="en">Give it a name</span><input id="seedTitle" maxlength="60" placeholder="例如：关于工作的不确定" data-zh-placeholder="例如：关于工作的不确定" data-en-placeholder="e.g., Uncertainty about work"></label>
-      <label><span data-l="zh">此刻发生了什么</span><span data-l="en">What's happening right now</span><textarea id="seedContent" maxlength="1000" rows="5" placeholder="录音转写或补充你的想法" data-zh-placeholder="录音转写或补充你的想法" data-en-placeholder="Write down what's on your mind"></textarea></label>
+      <label><span data-i18n="lblName">Give it a name</span><input id="seedTitle" maxlength="60" data-i18n-placeholder="phName" placeholder="e.g., Uncertainty about work"></label>
+      <label><span data-i18n="lblBody">What's happening right now</span><textarea id="seedContent" maxlength="1000" rows="5" data-i18n-placeholder="phBody" placeholder="Write down what's on your mind"></textarea></label>
       <div id="audioPreview" class="audio-preview" hidden><audio id="recordedAudio" controls></audio><span id="audioDuration"></span></div>
       <fieldset>
-        <legend><span data-l="zh">烦恼程度</span><span data-l="en">Weight</span></legend>
+        <legend data-i18n="lblWeight">Weight</legend>
         <div class="choice-row">
-          <label><input type="radio" name="intensity" value="1"><span data-l="zh">轻微</span><span data-l="en">Light</span></label>
-          <label><input type="radio" name="intensity" value="2" checked><span data-l="zh">持续</span><span data-l="en">Lingering</span></label>
-          <label><input type="radio" name="intensity" value="3"><span data-l="zh">强烈</span><span data-l="en">Heavy</span></label>
+          <label><input type="radio" name="intensity" value="1"><span data-i18n="w1">Light</span></label>
+          <label><input type="radio" name="intensity" value="2" checked><span data-i18n="w2">Lingering</span></label>
+          <label><input type="radio" name="intensity" value="3"><span data-i18n="w3">Heavy</span></label>
         </div>
       </fieldset>
-      <label><span data-l="zh">标签</span><span data-l="en">Tag</span><select id="seedTag"></select></label>
-      <label><span data-l="zh">下次回访</span><span data-l="en">Check back in</span><select id="reviewDays"></select></label>
-      <button class="primary-button" value="default"><span data-l="zh">种下这颗种子</span><span data-l="en">Plant this seed</span></button>
+      <label><span data-i18n="lblTag">Tag</span><select id="seedTag"></select></label>
+      <label><span data-i18n="lblReview">Check back in</span><select id="reviewDays"></select></label>
+      <button class="primary-button" value="default" data-i18n="btnPlant">Plant this seed</button>
     </form>
   </dialog>
 
   <dialog id="detailDialog" class="sheet">
-    <div class="sheet-head"><div><p id="detailStage" class="step-label"></p><h2 id="detailTitle"></h2></div><button class="close-button" data-zh-aria="关闭" data-en-aria="Close" aria-label="关闭" data-close-detail>×</button></div>
+    <div class="sheet-head"><div><p id="detailStage" class="step-label"></p><h2 id="detailTitle"></h2></div><button class="close-button" data-i18n-aria="closeAria" aria-label="Close" data-close-detail>×</button></div>
     <p id="detailContent" class="detail-content"></p><div id="growthTimeline" class="timeline"></div>
     <form id="progressForm">
-      <label><span data-l="zh">这段时间有什么变化</span><span data-l="en">What has shifted since then</span><textarea id="progressText" rows="4" maxlength="1000" placeholder="记录行动、变化、总结，无法解决也可以继续生长" data-zh-placeholder="记录行动、变化、总结，无法解决也可以继续生长" data-en-placeholder="Note any steps, shifts, or thoughts—even unfinished things can keep growing"></textarea></label>
+      <label><span data-i18n="lblProgress">What has shifted since then</span><textarea id="progressText" rows="4" maxlength="1000" data-i18n-placeholder="phProgress" placeholder="Note any steps, shifts, or thoughts—even unfinished things can keep growing"></textarea></label>
       <div class="detail-actions">
-        <button type="submit" class="secondary-button"><span data-l="zh">继续生长</span><span data-l="en">Keep growing</span></button>
-        <button type="button" id="resolveButton" class="primary-button"><span data-l="zh">已经解决，结出果实</span><span data-l="en">Resolved — bear fruit</span></button>
+        <button type="submit" class="secondary-button" data-i18n="btnKeep">Keep growing</button>
+        <button type="button" id="resolveButton" class="primary-button" data-i18n="btnResolve">Resolved — bear fruit</button>
       </div>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/js/site-i18n.js"></script>
   <script src="app.js"></script>
+  <script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>

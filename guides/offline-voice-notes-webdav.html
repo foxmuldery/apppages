@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();return !v?null:(v.indexOf('zh')===0||v.indexOf('yue')===0)?'zh':v.indexOf('en')===0?'en':null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var t=String(a[i]||'').toLowerCase().replace(/_/g,'-').trim();if(!t)continue;l=(t.indexOf('zh')===0||t.indexOf('yue')===0)?'zh':'en';break}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en'}catch(e){}})()</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('foxlaoy_apps_lang');function n(v){v=String(v||'').toLowerCase().replace(/_/g,'-').trim();if(!v)return null;if(v.indexOf('ja')===0)return 'ja';if(v.indexOf('ko')===0)return 'ko';if(v.indexOf('yue')===0||v.indexOf('hant')!==-1||/^zh-(tw|hk|mo)\b/.test(v))return 'zh-TW';if(v.indexOf('zh')===0)return 'zh-CN';if(v.indexOf('en')===0)return 'en';return null}var l=n(p)||n(s);if(!l){var a=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];for(var i=0;i<a.length;i++){var h=n(a[i]);if(h){l=h;break}}if(!l)l='en'}document.documentElement.dataset.lang=l;document.documentElement.lang=l;if(l!=='en'){document.documentElement.setAttribute('data-i18n-pending','1');setTimeout(function(){document.documentElement.removeAttribute('data-i18n-pending')},400)}}catch(e){}})()</script>
   <title>Choosing an Offline, No-Subscription Voice Notes App · Foxlaoy Labs</title>
   <meta name="description" content="Four checks for choosing a local-first offline voice notes app, plus how FLASH MEMO handles 5-language on-device transcription, WebDAV/iCloud sync, and free .zip full exports.">
   <meta name="keywords" content="离线语音笔记,本地语音转文字,WebDAV语音笔记,Obsidian语音备忘录,免订阅语音笔记,留声闪记,FLASH MEMO,offline voice notes">
@@ -12,29 +12,27 @@
   <meta property="og:title" content="Choosing an Offline, No-Subscription Voice Notes App: On-Device Transcription &amp; WebDAV Sync">
   <meta property="og:description" content="Four checks for choosing a local-first offline voice notes app, plus how FLASH MEMO handles 5-language on-device transcription, WebDAV/iCloud sync, and free .zip full exports.">
   <meta property="og:url" content="https://apps.foxlaoy.com/guides/offline-voice-notes-webdav.html">
-  <script>
-  window.FOXLAOY_PAGE_META={
-    zh:{title:'不联网、不订阅的离线语音笔记怎么选：本机 5 语转文字与 WebDAV 同步实操 · Foxlaoy Labs',description:'不想把语音灵感上传云端或按年交订阅费？整理纯本地离线语音转文字工具的挑选标准，以及留声闪记（FLASH MEMO）的本机 5 语识别、WebDAV/iCloud 同步与 .zip 完整导出说明。'},
-    en:{title:'Choosing an Offline, No-Subscription Voice Notes App · Foxlaoy Labs',description:'Four checks for choosing a local-first offline voice notes app, plus how FLASH MEMO handles 5-language on-device transcription, WebDAV/iCloud sync, and free .zip full exports.'}
-  };
-  </script>
   <style>
 :root{--paper:#f4eddd;--ivory:#fbf6ea;--ink:#24251f;--muted:#504c40;--blue:#1c4298;--rule:#968b73;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+html[data-i18n-pending] body{opacity:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Noto Sans SC",sans-serif;transition:opacity .08s ease}
+html[data-lang="zh-TW"] body{font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html[data-lang="ja"] body{font-family:system-ui,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+html[data-lang="ko"] body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:860px;width:calc(100% - 36px);margin:0 auto}
-.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px}
-.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap;padding-block:6px}
+.brand{text-decoration:none;color:var(--ink);font-size:1.15rem;letter-spacing:-.05em;font-weight:900;white-space:nowrap}
 .brand i{font-style:normal;color:var(--blue)}
-.mast-right{display:flex;align-items:center;gap:14px}
+.mast-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .nav-links{display:flex;gap:14px;font:600 .76rem var(--mono);letter-spacing:.08em}
 .nav-links a{text-decoration:none;color:var(--ink)}
 .nav-links a:hover{color:var(--blue)}
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78);font:700 .66rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--muted)}
-.lang-switch span{padding:5px 7px;border-radius:2px;transition:background .15s ease,color .15s ease}
-.lang-switch span.is-active{background:var(--blue);color:#fff}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:3px;background:rgba(255,248,233,.78)}
+.lang-switch button{border:0;background:transparent;padding:5px 6px;border-radius:2px;font:700 .66rem/1 var(--mono);letter-spacing:.03em;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button.is-active{background:var(--blue);color:#fff}
 .crumb{margin:22px 0 10px;font:500 .78rem var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--blue)}
@@ -65,8 +63,8 @@ li{margin:0 0 8px}
 .related li a{display:block;padding:10px 12px;background:var(--ivory);border:1px solid #b9ae95;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:650}
 .related li a:hover{border-color:var(--blue);color:var(--blue)}
 .foot{border-top:1px solid var(--rule);padding:20px 0 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
-@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}}
-</style>
+@media (max-width:640px){.related ul{grid-template-columns:1fr}.mast-right{gap:8px}.nav-links{gap:10px}.lang-switch button{padding:5px 5px;font-size:.63rem}}
+  </style>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -77,7 +75,7 @@ li{margin:0 0 8px}
       "description": "不想把语音灵感上传云端或按年交订阅费？整理纯本地离线语音转文字工具的挑选标准，以及留声闪记（FLASH MEMO）的本机 5 语识别、WebDAV/iCloud 同步与 .zip 完整导出说明。",
       "datePublished": "2026-12-13",
       "dateModified": "2026-12-13",
-      "inLanguage": ["zh-CN", "en"],
+      "inLanguage": ["zh-CN", "zh-TW", "en", "ja", "ko"],
       "mainEntityOfPage": "https://apps.foxlaoy.com/guides/offline-voice-notes-webdav.html",
       "author": {
         "@type": "Organization",
@@ -127,64 +125,25 @@ li{margin:0 0 8px}
   <header class="mast wrap">
     <a class="brand" href="https://apps.foxlaoy.com/">FOXLAOY <i>LABS</i></a>
     <div class="mast-right">
-      <nav class="nav-links" data-zh-aria="站点导航" data-en-aria="Site navigation" aria-label="站点导航">
-        <a href="https://apps.foxlaoy.com/"><span data-l="zh">全部工具</span><span data-l="en">All Tools</span></a>
-        <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Guides</span></a>
-        <a href="https://apps.foxlaoy.com/about.html"><span data-l="zh">关于</span><span data-l="en">About</span></a>
+      <nav class="nav-links" data-i18n-aria="navAria" aria-label="Site navigation">
+        <a href="https://apps.foxlaoy.com/" data-i18n="navAll">All Tools</a>
+        <a href="https://apps.foxlaoy.com/guides/" data-i18n="navGuides">Guides</a>
+        <a href="https://apps.foxlaoy.com/about.html" data-i18n="navAbout">About</a>
       </nav>
-      <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English"><span data-lang-opt="zh">中</span><span data-lang-opt="en">EN</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+        <button type="button" data-lang-opt="zh-CN" aria-pressed="false">简</button>
+        <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+        <button type="button" data-lang-opt="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+        <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+      </div>
     </div>
   </header>
   <main class="wrap">
-    <nav class="crumb" data-zh-aria="面包屑" data-en-aria="Breadcrumb" aria-label="面包屑">
-      <a href="https://apps.foxlaoy.com/"><span data-l="zh">首页</span><span data-l="en">Home</span></a> / <a href="https://apps.foxlaoy.com/guides/"><span data-l="zh">实战指南</span><span data-l="en">Field Guides</span></a> / <span><span data-l="zh">留声闪记：离线语音笔记（FLASH MEMO）</span><span data-l="en">FLASH MEMO Offline Voice Notes</span></span>
+    <nav class="crumb" data-i18n-aria="crumbAria" aria-label="Breadcrumb">
+      <a href="https://apps.foxlaoy.com/" data-i18n="crumbHome">Home</a> / <a href="https://apps.foxlaoy.com/guides/" data-i18n="crumbGuides">Field Guides</a> / <span data-i18n="crumbCur">FLASH MEMO Offline Voice Notes</span>
     </nav>
-    <article data-l="zh">
-      <p class="kicker">FLASH MEMO · 离线语音笔记指南</p>
-      <h1>不联网、不订阅的离线语音笔记怎么选：本机 5 语转文字与 WebDAV 同步实操</h1>
-      <p class="lead">散步、通勤或坐高铁没信号时冒出一段灵感，很多语音笔记一断网就转圈，或者逼着按年交订阅费把录音锁在别人的云盘里。其实现在的手机算力完全够在本地跑完离线转写，把数据和同步权留回自己手里。</p>
-      <h2>为什么越来越多人放弃纯云端订阅语音笔记</h2>
-      <p>很多语音笔记软件的核心逻辑是把音频传上官方服务器、调用云端模型转写，再按月或按年收取订阅费。这种模式有三个很具体的麻烦：第一，地库、飞机或信号差的地方没法立刻出字；第二，私人随想、未公开剧本或工作访谈必须经过第三方服务器；第三，一旦停订或服务关停，把上千条原声和文本一起带走非常费劲。</p>
-      <p>如果你只是想在灵感闪过的 1 秒内把话录下来、转成文字，并能方便整理进 Obsidian、Logseq 或自己的 NAS，更稳的路线是选 Local-First（本地优先）架构的工具：录音与识别都在本机沙盒完成，不设账号墙，同步交给自己掌控的 iCloud Drive 或标准 WebDAV。</p>
-      <h2>挑选离线语音笔记时，建议核对这 4 个硬标准</h2>
-      <p>1. 飞行模式下能否直接转写：把手机调成飞行模式录一段话，如果还能直接出字，才是真正的端侧离线模型，而不是缓存后再联网上传。</p>
-      <p>2. 原声是否独立保留防丢：离线模型在嘈杂环境或重口音下难免偶有同音字偏差，必须保留完整原声并支持按波形位置点选回听，方便快速改字。</p>
-      <p>3. 导出是否免付费锁死：无论买不买进阶版，能否随时把文字、原始音频和图片打包导出，是判断一款笔记软件有没有数据绑架的关键。</p>
-      <p>4. 同步渠道是否开放标准协议：比起绑定某家私有云盘，支持自配标准 WebDAV（坚果云、群晖/绿联 NAS 等）或系统自带 iCloud Drive，长期迁移成本低得多。</p>
-      <h2>核心事实与适用边界一览</h2>
-      <table class="fact-table">
-        <tbody>
-          <tr><th>核心定位</th><td>留声闪记：离线语音笔记（FLASH MEMO），专注个人 1 秒随身闪念速记，不做多人会议分角色纪要或通话录音</td></tr>
-          <tr><th>离线转写语言</th><td>端侧纯离线支持普通话、粤语、英语、日语、韩语 5 种语言，飞行模式可用</td></tr>
-          <tr><th>编辑与防丢</th><td>首句防吞字保护、点按波形精准跳播原声、「大爆炸」免弹键盘拆词打标签、300DPI 分享卡片</td></tr>
-          <tr><th>隐私与同步</th><td>零账号、无官方托管云盘；基础本地 .zip（含文字/原声/图片）全量导出永久免费；Pro 支持自配 iCloud Drive 或标准 WebDAV，并支持自带 API Key（BYOK）做文本整理</td></tr>
-          <tr><th>当前支持平台</th><td>Android 7.0+ 官网直装 APK 已上线（国内手机商店与 Google Play 筹备中，纯血鸿蒙 NEXT 暂不支持）；iOS / iPadOS / Apple Watch 已过审待放行且开放 TestFlight 公测；无 Windows/Linux/Web 版</td></tr>
-          <tr><th>定价方式</th><td>基础版免注册永久免费；Pro 采用 v1.x 一次性永久买断，无自动续费订阅（iOS 与 Android 购买体系独立不互通）</td></tr>
-        </tbody>
-      </table>
-      <div class="cta-card">
-        <div>
-          <h3>留声闪记：离线语音笔记（FLASH MEMO）</h3>
-          <p>Android 官网直装 APK 已上线；iOS / iPadOS / Apple Watch 公测可用（正式版已过审待放行）；基础离线录音转写与本地 .zip 导出永久免费。</p>
-        </div>
-        <a class="cta-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=offline_voice" target="_blank" rel="noopener">前往留声闪记官网 ↗</a>
-      </div>
-      <h2>常见疑问诚实解答</h2>
-      <div class="faq-item"><h3>不买 Pro 的话，免费版能一直用吗？数据会导不出来吗？</h3><p>免注册下载即可永久免费使用基础版，包含日常闪念端侧离线录音与 5 语转写、声波回听、大爆炸拆词、基础分享卡，以及包含全部文字、原声录音和图片附件的本地 .zip 全量备份导出，绝不卡扣数据。</p></div>
-      <div class="faq-item"><h3>留声闪记支持同步到 Obsidian 或自己的 NAS 吗？</h3><p>支持。Pro 版可自行配置标准 WebDAV（如群晖、绿联 NAS 或坚果云）或个人 iCloud Drive 增量同步，软件本身不设官方云盘，同步位置完全由你自己掌控。</p></div>
-      <div class="faq-item"><h3>为什么在安卓手机应用商店里搜不到？</h3><p>受个人开发者软著与商店渠道审核周期影响，国内各手机商店和 Google Play 目前暂未上架。Android 7.0+ 64 位用户目前统一在官网直接下载官方签名 APK 安装，支持应用内检查更新。</p></div>
-      <section class="related" aria-label="更多本地离线工具指南">
-        <h3>FOXLAOY LABS · 更多本地离线工具指南</h3>
-        <ul>
-          <li><a href="bw-film-camera-no-oversharpening.html">Ag47：黑白胶片相机（Ag47 Film）：手机拍黑白为什么总发灰有锐化白边 →</a></li>
-          <li><a href="offline-orchid-collection-archive.html">我的兰园：私人兰花典藏档案（My Orchid Archive）：养了 20 盆以上兰花怎么建档案 →</a></li>
-          <li><a href="offline-screenplay-editor-markdown.html">兔狲轻写 — 原生离线剧本编辑器（TusunWriter）：不传云端、免手改场号的免费离线剧本编辑器 →</a></li>
-          <li><a href="scanned-exam-pdf-to-word-wps.html">高人题库 · 本地离线试卷切题与组卷工作站：扫描版旧试卷转 Word 公式乱码怎么办 →</a></li>
-        </ul>
-      </section>
-    </article>
-
-    <article data-l="en">
+    <article data-i18n-html="articleHtml">
       <p class="kicker">FLASH MEMO · Offline Voice Notes Guide</p>
       <h1>Choosing an Offline, No-Subscription Voice Notes App: On-Device 5-Language Transcription &amp; WebDAV Sync</h1>
       <p class="lead">An idea hits on a walk, on a train, or in an underground garage—and cloud voice-note apps either spin waiting for signal or lock your audio behind an annual subscription. Modern phones have plenty of compute to transcribe locally, keeping both your voice and your sync destination under your control.</p>
@@ -230,9 +189,11 @@ li{margin:0 0 8px}
     </article>
   </main>
   <footer class="foot wrap">
-    <span><span data-l="zh">FOXLAOY LABS · 老袁的本地优先独立工具集</span><span data-l="en">FOXLAOY LABS · Local-First Indie Tools by Lao Yuan</span></span>
-    <span><span data-l="zh">更新于 2026-12-13 · </span><span data-l="en">Updated 2026-12-13 · </span><a href="https://apps.foxlaoy.com/"><span data-l="zh">返回首页</span><span data-l="en">Back to Home</span></a></span>
+    <span data-i18n="footBrand">FOXLAOY LABS · Local-First Indie Tools by Lao Yuan</span>
+    <span><span data-i18n="footUpdated">Updated 2026-12-13 · </span><a href="https://apps.foxlaoy.com/" data-i18n="footHome">Back to Home</a></span>
   </footer>
-  <script src="/assets/js/site-i18n.js" defer></script>
+  <script src="/assets/js/i18n-guides/common.js"></script>
+  <script src="/assets/js/i18n-guides/offline-voice-notes-webdav.js"></script>
+  <script src="/assets/js/site-i18n.js"></script>
 </body>
 </html>
