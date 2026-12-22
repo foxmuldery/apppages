@@ -20,13 +20,13 @@ window.FOXLAOY_GUIDE_INIT({
         <tr><th>存储与语法</th><td>标准 .md 纯文本本地存储，6 符号轻量语法，VS Code / Obsidian / 记事本均可无损读写</td></tr>
         <tr><th>版式与导出</th><td>好莱坞居中 ⇄ 国产剧宋体无损瞬切；自动顺延场次号；一键导出无水印 PDF / Word (.docx) / Markdown（导入面向 .md/纯文本，暂不支持直接导入 .docx/.fdx）</td></tr>
         <tr><th>离线语音写戏</th><td>调用系统端侧纯离线语音引擎（移除云端回退，飞行模式可用），8 槽位按场景/动作/预设角色自动归位</td></tr>
-        <tr><th>当前支持平台</th><td>macOS 13.0+ 官网直下（Apple Silicon 与 Intel 通用，约 4.6 MB）；iOS / iPadOS 16+ 已过审待放行（TestFlight 公测可用）；Android 筹备中暂未上线；无 Windows/Linux/Web 版</td></tr>
+        <tr><th>当前支持平台</th><td>macOS 13.0+ 官网直下（Apple Silicon 与 Intel 通用）；iOS / iPadOS 16+ 已正式上架 App Store；Windows 10/11 (x64) 与 Android 8.0+ 官网正式版均已上线；无 Linux/Web 版</td></tr>
         <tr><th>定价与隐私</th><td>¥0 / $0 全功能永久免费，零广告、零内购、零账号、零云端上传；跨苹果设备通过个人 iCloud 云盘目录或 AirDrop 传 .md 接力</td></tr>
       </tbody></table>
-      <div class="cta-card"><div><h3>兔狲轻写 — 原生离线剧本编辑器（TusunWriter）</h3><p>macOS 13.0+ 官方公证版（仅 4.6 MB）已免费上线；iOS / iPadOS 16+ 正式版已过审即将放行（TestFlight 公测可用）；全功能 ¥0 永久免费、导出零水印。</p></div><a class="cta-btn" href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=screenplay_editor" target="_blank" rel="noopener">前往兔狲轻写官网免费下载 ↗</a></div>
+      <div class="cta-card"><div><h3>兔狲轻写 — 原生离线剧本编辑器（TusunWriter）</h3><p>macOS 13.0+ 官方公证版、Windows 安装版、Android 官网版与 iOS / iPadOS 16+ App Store 正式版均已上线；全功能 ¥0 永久免费、导出零水印。</p></div><a class="cta-btn" href="https://writer.bianjuziyuan.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=screenplay_editor" target="_blank" rel="noopener">前往兔狲轻写官网免费下载 ↗</a></div>
       <h2>常见疑问诚实解答</h2>
       <div class="faq-item"><h3>真的永久免费吗？以后会不会导出加水印或限制场次数？</h3><p>全功能永久免费，0 元下载，没有广告、内购、试用天数或字数场次限制，导出的 PDF 和 Word（.docx）也 100% 无水印。</p></div>
-      <div class="faq-item"><h3>支持 Windows 或安卓吗？能多人云端实时协同吗？</h3><p>目前正式支持 macOS 13.0+ 和 iPhone / iPad（iOS 16+）；Android 正在做上架前适配暂未上线；Windows 暂不支持（但 .md 底稿在 Windows 上可用任何文本编辑器直接打开）。软件不设账号和云端服务器，不支持多人在线实时协同。</p></div>
+      <div class="faq-item"><h3>支持 Windows 或安卓吗？能多人云端实时协同吗？</h3><p>目前正式支持 macOS 13.0+、Windows 10/11 (x64)、iPhone / iPad（App Store 正式版，iOS 16+）与 Android 8.0+ 官网正式版。软件不设账号和云端服务器，不支持多人在线实时协同。</p></div>
       <div class="faq-item"><h3>能直接导入 Word (.docx) 或 Final Draft (.fdx) 剧本吗？</h3><p>导出支持无水印 .docx、PDF 和 Markdown；日常打开与导入目前仅面向 .md 和纯文本，暂不支持直接解析导入 .docx 或 .fdx 专有格式。</p></div>
       <section class="related" aria-label="更多本地离线工具指南"><h3>FOXLAOY LABS · 更多本地离线工具指南</h3><ul>
         <li><a href="offline-voice-notes-webdav.html">留声闪记：离线语音笔记（FLASH MEMO）：不联网、不订阅的离线语音笔记怎么选 →</a></li>

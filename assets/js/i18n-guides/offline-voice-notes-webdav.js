@@ -22,10 +22,10 @@ window.FOXLAOY_GUIDE_INIT({
         <tr><th>离线转写语言</th><td>端侧纯离线支持普通话、粤语、英语、日语、韩语 5 种语言，飞行模式可用</td></tr>
         <tr><th>编辑与防丢</th><td>首句防吞字保护、点按波形精准跳播原声、「大爆炸」免弹键盘拆词打标签、300DPI 分享卡片</td></tr>
         <tr><th>隐私与同步</th><td>零账号、无官方托管云盘；基础本地 .zip（含文字/原声/图片）全量导出永久免费；Pro 支持自配 iCloud Drive 或标准 WebDAV，并支持自带 API Key（BYOK）做文本整理</td></tr>
-        <tr><th>当前支持平台</th><td>Android 7.0+ 官网直装 APK 已上线（国内手机商店与 Google Play 筹备中，纯血鸿蒙 NEXT 暂不支持）；iOS / iPadOS / Apple Watch 已过审待放行且开放 TestFlight 公测；无 Windows/Linux/Web 版</td></tr>
+        <tr><th>当前支持平台</th><td>Android 7.0+ 官网直装 APK 已上线（Google Play 封闭测试中，纯血鸿蒙 NEXT 暂不支持）；iOS / iPadOS / Apple Watch 已正式上架 App Store；无 Windows/Linux/Web 版</td></tr>
         <tr><th>定价方式</th><td>基础版免注册永久免费；Pro 采用 v1.x 一次性永久买断，无自动续费订阅（iOS 与 Android 购买体系独立不互通）</td></tr>
       </tbody></table>
-      <div class="cta-card"><div><h3>留声闪记：离线语音笔记（FLASH MEMO）</h3><p>Android 官网直装 APK 已上线；iOS / iPadOS / Apple Watch 公测可用（正式版已过审待放行）；基础离线录音转写与本地 .zip 导出永久免费。</p></div><a class="cta-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=offline_voice" target="_blank" rel="noopener">前往留声闪记官网 ↗</a></div>
+      <div class="cta-card"><div><h3>留声闪记：离线语音笔记（FLASH MEMO）</h3><p>Android 官网直装 APK 与 iOS / iPadOS / Apple Watch App Store 正式版均已上线；基础离线录音转写与本地 .zip 导出永久免费。</p></div><a class="cta-btn" href="https://apps.foxlaoy.com/flashmemo/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=offline_voice" target="_blank" rel="noopener">前往留声闪记官网 ↗</a></div>
       <h2>常见疑问诚实解答</h2>
       <div class="faq-item"><h3>不买 Pro 的话，免费版能一直用吗？数据会导不出来吗？</h3><p>免注册下载即可永久免费使用基础版，包含日常闪念端侧离线录音与 5 语转写、声波回听、大爆炸拆词、基础分享卡，以及包含全部文字、原声录音和图片附件的本地 .zip 全量备份导出，绝不卡扣数据。</p></div>
       <div class="faq-item"><h3>留声闪记支持同步到 Obsidian 或自己的 NAS 吗？</h3><p>支持。Pro 版可自行配置标准 WebDAV（如群晖、绿联 NAS 或坚果云）或个人 iCloud Drive 增量同步，软件本身不设官方云盘，同步位置完全由你自己掌控。</p></div>

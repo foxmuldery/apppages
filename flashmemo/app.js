@@ -1,5 +1,5 @@
 import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
-import { I18N } from './assets/js/i18n.js?v=35';
+import { I18N } from './assets/js/i18n.js?v=36';
 import { initPurchase } from './assets/js/purchase.js?v=30';
 
 const params = new URLSearchParams(window.location.search);
@@ -132,9 +132,9 @@ const CHAPTER_TARGETS = {
 
 // Live release metadata (auto-hydrated from fm-release.foxlaoy.com/v1/public + /flashmemo/version.json)
 const releaseState = {
-  iosVersion: "1.0.0",
-  iosBuild: 42009,
-  iosDisplayLabel: "iOS v1.0.0 (42009)",
+  iosVersion: "1.0.1",
+  iosBuild: null,
+  iosDisplayLabel: "iOS v1.0.1",
   androidVersion: "1.0.0",
   androidBuild: 4159,
   androidSizeLabel: "199 MB",
@@ -179,7 +179,9 @@ function renderDynamicReleaseCopy() {
     coverEyebrow.textContent = `FLASH MEMO · ${releaseState.iosDisplayLabel} · Android v${releaseState.androidVersion} (${releaseState.androidBuild})`;
   }
   if (dlAppleBadge) {
-    dlAppleBadge.textContent = `v${releaseState.iosVersion} (${releaseState.iosBuild})`;
+    dlAppleBadge.textContent = releaseState.iosBuild
+      ? `v${releaseState.iosVersion} (${releaseState.iosBuild})`
+      : `v${releaseState.iosVersion}`;
   }
   if (heroAndroidBtn) {
     heroAndroidBtn.textContent = dict.heroAndroidBtn.replace("{size}", releaseState.androidSizeLabel);
@@ -349,17 +351,6 @@ async function syncLatestReleaseFromManifest() {
       const data = await resp.json();
       if (data && data.ok === true) {
         let updated = false;
-        if (
-          data.ios &&
-          data.ios.externalState === "IN_BETA_TESTING" &&
-          typeof data.ios.displayLabel === "string" &&
-          data.ios.displayLabel.startsWith("iOS v")
-        ) {
-          releaseState.iosDisplayLabel = data.ios.displayLabel;
-          if (typeof data.ios.version === "string") releaseState.iosVersion = data.ios.version;
-          if (typeof data.ios.buildNumber === "number") releaseState.iosBuild = data.ios.buildNumber;
-          updated = true;
-        }
         if (data.android && data.android.channel === "beta") {
           const v = validateReleaseManifest(data.android);
           if (v) {
@@ -375,7 +366,6 @@ async function syncLatestReleaseFromManifest() {
         }
         if (updated) {
           renderDynamicReleaseCopy();
-  syncPromoFilm(lang);
           return;
         }
       }
