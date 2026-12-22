@@ -492,7 +492,7 @@
             <div class="field-row">
               <label class="field-group">
                 <span data-i18n="buyOrder">订单号</span>
-                <input id="purchase-order" type="text" placeholder="ord_…" required pattern="ord_[A-Za-z0-9_\-]{6,76}" maxlength="80" autocapitalize="off" spellcheck="false" />
+                <input id="purchase-order" type="text" placeholder="ord_…" required pattern="(ord|ch)_[A-Za-z0-9_\-]{4,80}" maxlength="80" autocapitalize="off" spellcheck="false" />
               </label>
               <label class="field-group">
                 <span data-i18n="buyEmail">下单邮箱</span>
@@ -687,6 +687,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=38"></script>
+  <script type="module" src="app.js?v=39"></script>
 </body>
 </html>
