@@ -128,6 +128,16 @@
   .priv strong { display: block; font-size: 10.8px; }
   .priv span { font-size: 10.2px; color: var(--card-muted); }
   .actions { display: flex; gap: 8px; }
+  .store-link-wrap { width: 100%; text-align: center; margin-top: 2px; }
+  .store-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 12.5px; color: var(--card-muted); text-decoration: none;
+    padding: 6px 12px; border-radius: 999px;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+  .store-link:hover, .store-link:focus-visible {
+    color: var(--card-fg); background: rgba(128,128,128,0.12); text-decoration: underline;
+  }
   .cta {
     flex: 1; border: none; border-radius: 14px; padding: 13px 16px;
     background: var(--cta-bg); color: var(--cta-fg); font-weight: 700; font-size: 13.5px; cursor: pointer;
@@ -138,7 +148,7 @@
   }
   @media print {
     body { background: #FFF !important; color: #111 !important; }
-    .toolbar, .actions { display: none !important; }
+    .toolbar, .actions, .store-link-wrap { display: none !important; }
     .card-3d { min-height: auto; transform: none !important; }
     .face { position: relative; box-shadow: none; border: 1px solid #CCC; margin-bottom: 20px; }
     .face-back { transform: none !important; page-break-before: always; }
@@ -200,11 +210,26 @@
     <button class="cta" id="btnImport" type="button">+ Add to My Archive</button>
     <button class="sec-btn" type="button" onclick="window.print()">PDF</button>
   </div>
+  <div class="store-link-wrap">
+    <a class="store-link" id="lnkAppStore" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer">Get My Orchid Archive on the App Store ↗</a>
+  </div>
 </div>
 
 <script>
 (() => {
   "use strict";
+  const APP_STORE_URL = "https://apps.apple.com/app/id6840291621";
+  const STORE_LINK_LABEL = {
+    "zh-Hans": "前往 App Store 获取《我的兰园》 ↗",
+    "zh-Hant": "前往 App Store 取得《我的蘭園》 ↗",
+    "ja": "App Store で『私の蘭園』を入手 ↗",
+    "ko": "App Store에서 내 난원 받기 ↗",
+    "fr": "Télécharger My Orchid Archive sur l'App Store ↗",
+    "de": "My Orchid Archive im App Store laden ↗",
+    "es": "Descargar My Orchid Archive en App Store ↗",
+    "pt": "Baixar My Orchid Archive na App Store ↗",
+    "it": "Scarica My Orchid Archive su App Store ↗"
+  };
   const RTL_LANGS = new Set(["ar", "he"]);
   const I18N = {
     "zh-Hans":{name:"简体中文",pass:"标本通行卡",flip:"栽培档案 ↻",back:"栽培档案 · Growing Profile",media:"植料配比",climate:"微气候",repot:"最近换盆",lineage:"谱系溯源",mo:"个月前",cta:"+ 收入我的兰园",ctaOk:"✓ 已唤起我的兰园导入",p1:"零云端离线胶囊 · 0 字节发往服务器",p2:"买入价、卖家渠道、养护位置与照片 GPS 已在发送端物理剥离"},
@@ -347,6 +372,10 @@
     document.getElementById("lblPriv1").textContent = t.p1;
     document.getElementById("lblPriv2").textContent = t.p2;
     document.getElementById("btnImport").textContent = t.cta;
+    const storeLink = document.getElementById("lnkAppStore");
+    if (storeLink) {
+      storeLink.textContent = STORE_LINK_LABEL[lang] || "Get My Orchid Archive on the App Store ↗";
+    }
 
     const swWrap = document.getElementById("elSwatches");
     swWrap.innerHTML = "";
@@ -427,11 +456,38 @@
   });
   langSel.addEventListener("change", (e) => renderUI(e.target.value));
 
+  let fallbackTimer = 0;
   document.getElementById("btnImport").addEventListener("click", () => {
     const t = I18N[langSel.value] || I18N.en;
-    document.getElementById("btnImport").textContent = t.ctaOk;
+    const btn = document.getElementById("btnImport");
+    btn.textContent = t.ctaOk;
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+    let didLeavePage = false;
+    const cleanup = () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("blur", onLeave);
+    };
+    const onLeave = () => {
+      didLeavePage = true;
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+      cleanup();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") onLeave();
+    };
+    document.addEventListener("visibilitychange", onVisibility, { passive: true });
+    window.addEventListener("pagehide", onLeave, { passive: true });
+    window.addEventListener("blur", onLeave, { passive: true });
     const frag = location.hash || "#v2.";
     window.location.href = "myorchidarchive://import?capsule=" + encodeURIComponent(frag);
+    fallbackTimer = window.setTimeout(() => {
+      fallbackTimer = 0;
+      cleanup();
+      if (!didLeavePage && document.visibilityState === "visible") {
+        window.location.href = APP_STORE_URL;
+      }
+    }, 1400);
   });
 
   (async () => {
