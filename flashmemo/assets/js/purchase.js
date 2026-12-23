@@ -70,7 +70,7 @@ export function initPurchase(getCopy) {
   const checkout = document.getElementById("purchase-checkout");
   const details = document.getElementById("purchase-redeem");
   const form = document.getElementById("purchase-redeem-form");
-  const fieldRow = form?.querySelector(".field-row");
+  const fieldRow = form ? form.querySelector(".field-row") : null;
   const order = document.getElementById("purchase-order");
   const email = document.getElementById("purchase-email");
   const lookup = document.getElementById("purchase-lookup");
@@ -112,7 +112,7 @@ export function initPurchase(getCopy) {
       window.clearTimeout(hideCodeTimer);
       hideCodeTimer = null;
     }
-    currentRequest?.abort();
+    if (currentRequest) currentRequest.abort();
     currentRequest = undefined;
     signedRedirectQuery = "";
     signedRedirectRef = "";
@@ -149,8 +149,8 @@ export function initPurchase(getCopy) {
       const data = await response.json().catch(() => null);
       if (currentRequest !== request) return;
 
-      if (isSignedReveal && response.status === 200 && data?.ok === true &&
-          data.order?.app_id === "liusheng" && typeof data.order.code === "string" && data.order.code.trim()) {
+      if (isSignedReveal && response.status === 200 && data && data.ok === true &&
+          data.order && data.order.app_id === "liusheng" && typeof data.order.code === "string" && data.order.code.trim()) {
         signedRedirectQuery = "";
         signedRedirectRef = "";
         code.textContent = data.order.code;
@@ -162,14 +162,14 @@ export function initPurchase(getCopy) {
         return;
       }
 
-      if (isSignedReveal && response.status === 202 && data?.pending) {
+      if (isSignedReveal && response.status === 202 && data && data.pending) {
         status.textContent = data.message || getCopy().buyPending;
         lookup.textContent = getRevealCopy().btnRetry;
         return;
       }
 
       if (!isSignedReveal && response.status === 202) {
-        status.textContent = data?.message || getRevealCopy().emailSent;
+        status.textContent = (data && data.message) || getRevealCopy().emailSent;
         return;
       }
 
@@ -178,17 +178,17 @@ export function initPurchase(getCopy) {
         if (signedRedirectRef && order) order.value = signedRedirectRef;
         signedRedirectRef = "";
         syncRevealUi();
-        status.textContent = data?.error || getRevealCopy().expired;
+        status.textContent = (data && data.error) || getRevealCopy().expired;
         return;
       }
 
       if ([400, 403, 404, 410].includes(response.status)) {
-        status.textContent = data?.error || getCopy()[response.status === 410 ? "buyRefunded" : "buyNotFound"];
+        status.textContent = (data && data.error) || getCopy()[response.status === 410 ? "buyRefunded" : "buyNotFound"];
         return;
       }
 
       throw new Error("Redemption failed");
-    } catch {
+    } catch (_) {
       if (currentRequest === request) showStatus("buyError");
     } finally {
       window.clearTimeout(timeout);
@@ -218,7 +218,7 @@ export function initPurchase(getCopy) {
     try {
       await navigator.clipboard.writeText(code.textContent);
       showStatus("buyCopied");
-    } catch {
+    } catch (_) {
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = window.getSelection();

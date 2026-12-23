@@ -1,5 +1,17 @@
 import { I18N } from './assets/js/i18n.js?v=36';
-import { initPurchase } from './assets/js/purchase.js?v=31';
+import { initPurchase } from './assets/js/purchase.js?v=32';
+
+window.__FM_BOOTED = true;
+
+function scheduleIdle(cb, timeoutMs = 1500) {
+  try {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(cb, { timeout: timeoutMs });
+      return;
+    }
+  } catch (_) {}
+  window.setTimeout(cb, Math.min(timeoutMs, 1000));
+}
 
 const params = new URLSearchParams(window.location.search);
 const isScreenshot = params.get("screenshot") === "1";
@@ -289,7 +301,7 @@ function parseTrustedUrl(rawUrl, allowedHosts) {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
   let parsed;
-  try { parsed = new URL(trimmed); } catch { return null; }
+  try { parsed = new URL(trimmed); } catch (_) { return null; }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
   const host = parsed.hostname.toLowerCase();
   if (!allowedHosts.has(host) || !parsed.pathname || parsed.pathname === "/") return null;
@@ -400,7 +412,7 @@ async function syncLatestReleaseFromManifest() {
         }
       }
     }
-  } catch {}
+  } catch (_) {}
 
   // 2. Secondary fallback: version.json next to this page (works at flashmemo.foxlaoy.com/ and apps.foxlaoy.com/flashmemo/)
   const endpoints = ["version.json", "https://flashmemo.foxlaoy.com/version.json", "https://apps.foxlaoy.com/flashmemo/version.json"];
@@ -419,9 +431,8 @@ async function syncLatestReleaseFromManifest() {
       if (v.liteMirrorUrl) releaseState.liteMirrorUrl = v.liteMirrorUrl;
       if (v.liteSizeLabel) releaseState.liteSizeLabel = v.liteSizeLabel;
       renderDynamicReleaseCopy();
-  syncPromoFilm(lang);
       return;
-    } catch {}
+    } catch (_) {}
   }
 }
 
@@ -443,11 +454,23 @@ let engine3d = null;
 let engine3dReady = false;
 let engine3dReadyAt = 0;
 let engine3dPromise = null;
+let fallbackHeroImg = null;
+
+function mount2DFallbackHero() {
+  if (fallbackHeroImg || !canvas3d) return;
+  const img = document.createElement("img");
+  img.className = "stage-3d-fallback";
+  img.src = isMobileDevice ? "assets/ui-loc-m/hero-light.webp?v=18" : "assets/ui-loc/hero-light.webp?v=18";
+  img.alt = "留声闪记 FLASH MEMO";
+  img.decoding = "async";
+  canvas3d.parentNode.insertBefore(img, canvas3d);
+  fallbackHeroImg = img;
+}
 
 function load3DEngine(initialChapter = 1) {
   if (engine3dPromise) return engine3dPromise;
   if (!canvas3d) return Promise.resolve(null);
-  engine3dPromise = import('./assets/js/flashmemo-3d.js?v=29')
+  engine3dPromise = import('./assets/js/flashmemo-3d.js?v=30')
     .then(({ createFlashMemo3D }) => {
       engine3d = createFlashMemo3D({
         canvas: canvas3d,
@@ -467,6 +490,7 @@ function load3DEngine(initialChapter = 1) {
     })
     .catch((err) => {
       console.warn("3D stage initialization skipped:", err);
+      mount2DFallbackHero();
       return null;
     });
   return engine3dPromise;
@@ -531,8 +555,7 @@ function warmChapterWindow(chapter) {
   // On initial cover (chapter 1), defer warming chapter 2 until idle so Beat 0 gets 100% bandwidth
   if (chapter === 1) {
     if (!chapter2Warmed) {
-      const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1400));
-      scheduleIdle(warmChapter2Now, { timeout: 2200 });
+      scheduleIdle(warmChapter2Now, 2200);
     }
     return;
   }
@@ -742,6 +765,10 @@ function render(p, dtSec = 0.016) {
     const fadeIn = isScreenshot ? 1 : (engine3dReady ? clamp01((performance.now() - engine3dReadyAt) / 260) : 0);
     engine3d.setChapterState(activeChapter, k3d, op3d * fadeIn, px, py, forceReduced || isScreenshot);
     engine3d.renderFrame(dtSec);
+  } else if (fallbackHeroImg) {
+    const fbOp = activeChapter === 1 ? op3d : 0;
+    fallbackHeroImg.style.opacity = fbOp.toFixed(3);
+    fallbackHeroImg.style.visibility = fbOp <= 0.01 ? "hidden" : "visible";
   }
 
   for (let i = 2; i <= TOTAL_SCENES; i++) {
@@ -770,10 +797,15 @@ function scrollToP(p) {
   if (dotJumpTimer) clearTimeout(dotJumpTimer);
   dotJumpTimer = setTimeout(() => { isDotJumping = false; }, 1200);
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  window.scrollTo({
-    top: Math.round(clamp01(p) * maxScroll),
-    behavior: forceReduced ? "auto" : "smooth",
-  });
+  const top = Math.round(clamp01(p) * maxScroll);
+  try {
+    window.scrollTo({
+      top,
+      behavior: forceReduced ? "auto" : "smooth",
+    });
+  } catch (_) {
+    window.scrollTo(0, top);
+  }
 }
 
 let scrollIdleTimer = null;
@@ -865,15 +897,41 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) ensureLoopRunning();
 });
 
+function openStudioDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.showModal === "function") {
+    try {
+      dialog.showModal();
+      return;
+    } catch (_) {}
+  }
+  dialog.setAttribute("open", "");
+  dialog.classList.add("is-fallback-open");
+}
+
+function closeStudioDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === "function" && !dialog.classList.contains("is-fallback-open")) {
+    try {
+      dialog.close();
+      return;
+    } catch (_) {}
+  }
+  dialog.removeAttribute("open");
+  dialog.classList.remove("is-fallback-open");
+  if (dialog === filmModal && fmPromoVideo) fmPromoVideo.pause();
+  ensureLoopRunning();
+}
+
 document.querySelectorAll("[data-open-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const id = btn.getAttribute("data-open-modal");
     const dialog = document.getElementById(id);
-    if (dialog && typeof dialog.showModal === "function") {
+    if (dialog) {
       if (id === "film-modal") {
         syncPromoFilm(currentLang, true);
       }
-      dialog.showModal();
+      openStudioDialog(dialog);
       if (id === "film-modal" && fmPromoVideo) {
         fmPromoVideo.play().catch(() => {});
       }
@@ -891,13 +949,13 @@ document.querySelectorAll("dialog.studio-dialog").forEach((dialog) => {
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const dialog = btn.closest("dialog");
-    if (dialog) dialog.close();
+    if (dialog) closeStudioDialog(dialog);
   });
 });
 
 document.querySelectorAll("dialog.studio-dialog").forEach((dialog) => {
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
+    if (e.target === dialog) closeStudioDialog(dialog);
   });
 });
 
@@ -909,7 +967,7 @@ if (copyShaBtn) {
     try {
       await navigator.clipboard.writeText(sha);
       copyShaBtn.textContent = dict.dlCopiedSha;
-    } catch {
+    } catch (_) {
       copyShaBtn.textContent = sha.slice(0, 16) + "…";
     }
     setTimeout(() => {
@@ -951,7 +1009,7 @@ if (wechatCopyBtn) {
     try {
       await navigator.clipboard.writeText(window.location.href);
       wechatCopyBtn.textContent = dict.wechatCopiedBtn;
-    } catch {
+    } catch (_) {
       wechatCopyBtn.textContent = window.location.href;
     }
     setTimeout(() => {
@@ -1007,7 +1065,7 @@ if (fbForm) {
       formStatus.textContent = dict.fbSent;
       fbForm.reset();
       if (msgCount) msgCount.textContent = "0 / 1500";
-    } catch {
+    } catch (_) {
       const subject = encodeURIComponent(`[FLASH MEMO Feedback][${payload.type}][${payload.platform}]`);
       const body = encodeURIComponent(`${payload.message}\n\nContact: ${payload.contact || "Anonymous"}`);
       const fallbackText =
@@ -1098,34 +1156,40 @@ async function init() {
   }
 
   // Kick off 3D engine load in parallel right away, but never block cover paint on Three.js or webfonts
-  const startChapter = getActiveChapter(currentP);
-  if (startChapter > 1) {
-    hydrateImg(bgs[startChapter]);
-  }
-  render(currentP, 0);
-  await waitForBeat0Images();
-  loader.classList.add("is-ready");
-  openDownloadFromLocation();
-  ensureLoopRunning();
-
-  // Load 3D stage immediately after cover is visible
-  load3DEngine(startChapter).then((eng) => {
-    if (eng) {
-      eng.readyPromise.then(() => {
-        render(currentP, 0);
-        warmChapterWindow(startChapter);
-      });
-    } else {
-      warmChapterWindow(startChapter);
+  try {
+    const startChapter = getActiveChapter(currentP);
+    if (startChapter > 1) {
+      hydrateImg(bgs[startChapter]);
     }
-  });
+    render(currentP, 0);
+    await waitForBeat0Images();
+    window.__FM_READY = true;
+    loader.classList.add("is-ready");
+    openDownloadFromLocation();
+    ensureLoopRunning();
 
-  // Non-critical background work: release metadata sync + lightweight async monospace font
-  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 500));
-  scheduleIdle(() => {
-    syncLatestReleaseFromManifest();
-    loadFontsAsync(currentLang);
-  }, { timeout: 1500 });
+    // Load 3D stage immediately after cover is visible
+    load3DEngine(startChapter).then((eng) => {
+      if (eng) {
+        eng.readyPromise.then(() => {
+          render(currentP, 0);
+          warmChapterWindow(startChapter);
+        });
+      } else {
+        warmChapterWindow(startChapter);
+      }
+    });
+
+    // Non-critical background work: release metadata sync + lightweight async monospace font
+    scheduleIdle(() => {
+      syncLatestReleaseFromManifest();
+      loadFontsAsync(currentLang);
+    }, 1500);
+  } catch (err) {
+    console.error("Init fallback:", err);
+    window.__FM_READY = true;
+    if (loader) loader.classList.add("is-ready");
+  }
 }
 
 init();

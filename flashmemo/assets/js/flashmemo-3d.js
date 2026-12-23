@@ -1,6 +1,21 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { SCREEN_SPECS } from './screen-specs.js?v=18';
-import { paintScreen, ensureScreenFonts, getScreenText, fontFamily } from './screen-painter.js?v=18';
+import { paintScreen, ensureScreenFonts, getScreenText, fontFamily } from './screen-painter.js?v=19';
+
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  const cr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + cr, y);
+  ctx.lineTo(x + w - cr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + cr);
+  ctx.lineTo(x + w, y + h - cr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - cr, y + h);
+  ctx.lineTo(x + cr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - cr);
+  ctx.lineTo(x, y + cr);
+  ctx.quadraticCurveTo(x, y, x + cr, y);
+  ctx.closePath();
+}
 
 function createRoundedRectShape(w, h, r) {
   const s = new THREE.Shape();
@@ -228,8 +243,7 @@ function paintPrivacySpec(c, paperImg, S, lang, scale = 2) {
   rows.forEach((r, idx) => {
     const y = 148 + idx * 212;
     ctx.fillStyle = '#202329';
-    ctx.beginPath();
-    ctx.roundRect(48, y, 134, 44, 8);
+    drawRoundRectPath(ctx, 48, y, 134, 44, 8);
     ctx.fill();
     ctx.fillStyle = '#f5f0e4';
     ctx.font = '600 22px "IBM Plex Mono", monospace';
@@ -417,8 +431,7 @@ function createSculptedKeycapTopTexture(label, isOrange, aspect, maxAniso, lang,
 
   ctx.strokeStyle = isOrange ? 'rgba(255,240,225,0.16)' : 'rgba(28,32,38,0.12)';
   ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(22, 22, vw - 44, vh - 44, 68);
+  drawRoundRectPath(ctx, 22, 22, vw - 44, vh - 44, 68);
   ctx.stroke();
 
   if (isOrange) {
@@ -1184,7 +1197,7 @@ export function createFlashMemo3D({ canvas, onReady, onDragStateChange, lang: in
       const ady = Math.abs(e.clientY - startY);
       if (adx > 8 && adx > ady * 1.1) {
         dragLockedHorizontal = true;
-        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         canvas.classList.add('is-dragging');
       } else if (ady > 10 && ady > adx) {
         isDragging = false;
