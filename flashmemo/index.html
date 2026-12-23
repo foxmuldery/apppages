@@ -27,10 +27,14 @@
   <meta name="twitter:image" content="https://apps.foxlaoy.com/flashmemo/assets/icon-512.png" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="preload" as="image" href="assets/layers-1280/bg1-1280.webp" media="(max-width: 860px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/layers-1920/bg1-1920.webp" media="(min-width: 861px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/layers-1280/s1-mid-1280.webp" media="(max-width: 860px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/layers-1920/s1-mid-1920.webp" media="(min-width: 861px)" fetchpriority="high" />
+  <link rel="modulepreload" href="app.js?v=40" />
+  <link rel="modulepreload" href="assets/js/i18n.js?v=36" />
+  <link rel="modulepreload" href="assets/js/purchase.js?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 
   <script type="application/ld+json">
 {
@@ -168,9 +172,9 @@
       <!-- SCENE 1: Opening Cover -->
       <section class="scene" id="scene-1" data-scene="1" aria-label="留声闪记概念封面">
         <img class="layer layer--scene" id="s1-scene"
-          src="assets/layers-1920/bg1-1920.webp"
-          srcset="assets/layers-1920/bg1-1920.webp 1920w, assets/layers/bg1-3840.webp 3840w"
-          sizes="100vw" loading="eager" decoding="async" fetchpriority="high"
+          src="assets/layers-1280/bg1-1280.webp"
+          srcset="assets/layers-1280/bg1-1280.webp 1280w, assets/layers-1920/bg1-1920.webp 1920w, assets/layers/bg1-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" loading="eager" decoding="async" fetchpriority="high"
           alt="晨光斜照的暖白建筑灰泥墙面与浅橡木桌面" />
         <div class="cover-title-plane" id="cover-title-plane">
           <p class="cover-eyebrow" id="cover-eyebrow">FLASH MEMO · iOS v1.0.1 · Android v1.0.0 (4159)</p>
@@ -179,91 +183,91 @@
           <p class="cover-pillars" data-i18n="coverPillars">纯离线转写 · 零账号本地优先 · 手机 / 手表 / 平板 / 桌面端</p>
         </div>
         <img class="layer layer--mid" id="s1-mid"
-          src="assets/layers-1920/s1-mid-1920.webp"
-          srcset="assets/layers-1920/s1-mid-1920.webp 1920w, assets/layers/s1-mid-3840.webp 3840w"
-          sizes="100vw" loading="eager" decoding="async" fetchpriority="high"
+          src="assets/layers-1280/s1-mid-1280.webp"
+          srcset="assets/layers-1280/s1-mid-1280.webp 1280w, assets/layers-1920/s1-mid-1920.webp 1920w, assets/layers/s1-mid-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" loading="eager" decoding="async" fetchpriority="high"
           alt="前景彩色书脊纸质卡片叠" />
       </section>
 
       <!-- SCENE 2: 01 / CORE CAPTURE -->
       <section class="scene" id="scene-2" data-scene="2" aria-label="核心秒录与离线转写">
         <img class="layer layer--scene" id="s2-scene"
-          src="assets/layers-1920/bg2-1920.webp"
-          srcset="assets/layers-1920/bg2-1920.webp 1920w, assets/layers/bg2-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg2-1280.webp"
+          data-srcset="assets/layers-1280/bg2-1280.webp 1280w, assets/layers-1920/bg2-1920.webp 1920w, assets/layers/bg2-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="深炭灰建筑墙面与暗胡桃木桌面光影" />
       </section>
 
       <!-- SCENE 3: 02 / BIG BANG -->
       <section class="scene" id="scene-3" data-scene="3" aria-label="大爆炸拆字与重组">
         <img class="layer layer--scene" id="s3-scene"
-          src="assets/layers-1920/bg3-1920.webp"
-          srcset="assets/layers-1920/bg3-1920.webp 1920w, assets/layers/bg3-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg3-1280.webp"
+          data-srcset="assets/layers-1280/bg3-1280.webp 1280w, assets/layers-1920/bg3-1920.webp 1920w, assets/layers/bg3-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="石墨灰建筑混凝土墙面与几何窗光" />
       </section>
 
       <!-- SCENE 4: 03 / FILM WORKSHOP -->
       <section class="scene" id="scene-4" data-scene="4" aria-label="300DPI 胶片卡片工坊">
         <img class="layer layer--scene" id="s4-scene"
-          src="assets/layers-1920/bg4-1920.webp"
-          srcset="assets/layers-1920/bg4-1920.webp 1920w, assets/layers/bg4-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg4-1280.webp"
+          data-srcset="assets/layers-1280/bg4-1280.webp 1280w, assets/layers-1920/bg4-1920.webp 1920w, assets/layers/bg4-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="暖调暗房灰泥墙与木质工作台暖光" />
       </section>
 
       <!-- SCENE 5: 04 / WATCH & ECOSYSTEM -->
       <section class="scene" id="scene-5" data-scene="5" aria-label="双形态手表与全生态接力">
         <img class="layer layer--scene" id="s5-scene"
-          src="assets/layers-1920/bg5-1920.webp"
-          srcset="assets/layers-1920/bg5-1920.webp 1920w, assets/layers/bg5-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg5-1280.webp"
+          data-srcset="assets/layers-1280/bg5-1280.webp 1280w, assets/layers-1920/bg5-1920.webp 1920w, assets/layers/bg5-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="明亮北向自然光下的浅石灰岩墙面与石台" />
       </section>
 
       <!-- SCENE 6: 05 / PRIVACY · LOCAL-FIRST -->
       <section class="scene" id="scene-6" data-scene="6" aria-label="本地优先三层隐私架构">
         <img class="layer layer--scene" id="s6-scene"
-          src="assets/layers-1920/bg6-1920.webp"
-          srcset="assets/layers-1920/bg6-1920.webp 1920w, assets/layers/bg6-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg6-1280.webp"
+          data-srcset="assets/layers-1280/bg6-1280.webp 1280w, assets/layers-1920/bg6-1920.webp 1920w, assets/layers/bg6-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="深曜石板岩墙面与静谧画廊柔光" />
       </section>
 
       <!-- SCENE 7: 06 / DOWNLOAD & COMMUNITY FINALE -->
       <section class="scene" id="scene-7" data-scene="7" aria-label="全平台下载与社区反馈">
         <img class="layer layer--scene" id="s7-scene"
-          src="assets/layers-1920/bg7-1920.webp"
-          srcset="assets/layers-1920/bg7-1920.webp 1920w, assets/layers/bg7-3840.webp 3840w"
-          sizes="100vw" loading="lazy" decoding="async"
+          data-src="assets/layers-1280/bg7-1280.webp"
+          data-srcset="assets/layers-1280/bg7-1280.webp 1280w, assets/layers-1920/bg7-1920.webp 1920w, assets/layers/bg7-3840.webp 3840w"
+          sizes="(max-width: 860px) 420px, 100vw" decoding="async"
           alt="黄昏斜阳洒落在胡桃木书桌与暖棕墙面的光影" />
       </section>
 
       <!-- Physical one-way architectural transition wipes -->
       <img class="wipe-layer" id="wipe-1"
-        src="assets/layers-1920/wipe-1-1920.webp"
-        srcset="assets/layers-1920/wipe-1-1920.webp 1920w, assets/layers/wipe-1-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-1-1280.webp"
+        data-srcset="assets/layers-1280/wipe-1-1280.webp 1280w, assets/layers-1920/wipe-1-1920.webp 1920w, assets/layers/wipe-1-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
       <img class="wipe-layer" id="wipe-2"
-        src="assets/layers-1920/wipe-2-1920.webp"
-        srcset="assets/layers-1920/wipe-2-1920.webp 1920w, assets/layers/wipe-2-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-2-1280.webp"
+        data-srcset="assets/layers-1280/wipe-2-1280.webp 1280w, assets/layers-1920/wipe-2-1920.webp 1920w, assets/layers/wipe-2-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
       <img class="wipe-layer" id="wipe-3"
-        src="assets/layers-1920/wipe-3-1920.webp"
-        srcset="assets/layers-1920/wipe-3-1920.webp 1920w, assets/layers/wipe-3-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-3-1280.webp"
+        data-srcset="assets/layers-1280/wipe-3-1280.webp 1280w, assets/layers-1920/wipe-3-1920.webp 1920w, assets/layers/wipe-3-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
       <img class="wipe-layer" id="wipe-4"
-        src="assets/layers-1920/wipe-4-1920.webp"
-        srcset="assets/layers-1920/wipe-4-1920.webp 1920w, assets/layers/wipe-4-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-4-1280.webp"
+        data-srcset="assets/layers-1280/wipe-4-1280.webp 1280w, assets/layers-1920/wipe-4-1920.webp 1920w, assets/layers/wipe-4-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
       <img class="wipe-layer" id="wipe-5"
-        src="assets/layers-1920/wipe-5-1920.webp"
-        srcset="assets/layers-1920/wipe-5-1920.webp 1920w, assets/layers/wipe-5-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-5-1280.webp"
+        data-srcset="assets/layers-1280/wipe-5-1280.webp 1280w, assets/layers-1920/wipe-5-1920.webp 1920w, assets/layers/wipe-5-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
       <img class="wipe-layer" id="wipe-6"
-        src="assets/layers-1920/wipe-6-1920.webp"
-        srcset="assets/layers-1920/wipe-6-1920.webp 1920w, assets/layers/wipe-6-3840.webp 3840w"
-        sizes="100vw" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+        data-src="assets/layers-1280/wipe-6-1280.webp"
+        data-srcset="assets/layers-1280/wipe-6-1280.webp 1280w, assets/layers-1920/wipe-6-1920.webp 1920w, assets/layers/wipe-6-3840.webp 3840w"
+        sizes="(max-width: 860px) 420px, 100vw" decoding="async" alt="" aria-hidden="true" />
     </div>
 
     <!-- Interactive 360° Three.js 3D Stage -->
@@ -660,8 +664,8 @@
       </div>
       <div class="dialog-body dialog-body--film">
         <div class="film-stage-box">
-          <video id="fm-promo-video" class="film-video" playsinline controls preload="none" poster="assets/promo/film-poster-en.jpg?v=2">
-            <source id="fm-promo-source" src="https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30-cover01.mp4" type="video/mp4" />
+          <video id="fm-promo-video" class="film-video" playsinline controls preload="none">
+            <source id="fm-promo-source" type="video/mp4" />
           </video>
         </div>
         <div class="film-foot-bar">
@@ -687,6 +691,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=39"></script>
+  <script type="module" src="app.js?v=40"></script>
 </body>
 </html>

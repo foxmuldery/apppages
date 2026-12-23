@@ -1,4 +1,3 @@
-import { createFlashMemo3D } from './assets/js/flashmemo-3d.js?v=28';
 import { I18N } from './assets/js/i18n.js?v=36';
 import { initPurchase } from './assets/js/purchase.js?v=31';
 
@@ -10,6 +9,7 @@ const forceReduced =
   params.get("reducedMotion") === "1" ||
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+const isMobileDevice = window.innerWidth <= 860 || isCoarsePointer;
 
 const loader = document.getElementById("stage-loader");
 const coverLangBar = document.getElementById("cover-lang-bar");
@@ -42,40 +42,44 @@ const fmFilmEdition = document.getElementById("fm-film-edition");
 const PROMO_FILMS = {
   "zh-CN": {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60-cover01.mp4",
-    poster: "assets/promo/film-poster-zh.jpg?v=2",
+    poster: "assets/promo/film-poster-zh.webp?v=3",
     editionKey: "filmEditionZh",
   },
   "zh-TW": {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10-zh-4k60-cover01.mp4",
-    poster: "assets/promo/film-poster-zh.jpg?v=2",
+    poster: "assets/promo/film-poster-zh.webp?v=3",
     editionKey: "filmEditionZh",
   },
   en: {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-en-1080p30-cover01.mp4",
-    poster: "assets/promo/film-poster-en.jpg?v=2",
+    poster: "assets/promo/film-poster-en.webp?v=3",
     editionKey: "filmEditionEn",
   },
   ja: {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ja-1080p30-cover01.mp4",
-    poster: "assets/promo/film-poster-ja.jpg?v=2",
+    poster: "assets/promo/film-poster-ja.webp?v=3",
     editionKey: "filmEditionJa",
   },
   ko: {
     src: "https://media.foxlaoy.com/flashmemo/promo/flashmemo-r10.1-ko-1080p30-cover01.mp4",
-    poster: "assets/promo/film-poster-ko.jpg?v=2",
+    poster: "assets/promo/film-poster-ko.webp?v=3",
     editionKey: "filmEditionKo",
   },
 };
 let activeFmFilmSrc = "";
 
-function syncPromoFilm(lang) {
+function syncPromoFilm(lang, forceLoad = false) {
   if (!fmPromoVideo || !fmPromoSource) return;
   const spec = PROMO_FILMS[lang] || PROMO_FILMS.en;
   const dict = I18N[lang] || I18N.en;
   if (fmFilmEdition && dict) {
     fmFilmEdition.textContent = dict[spec.editionKey] || "";
   }
-  fmPromoVideo.setAttribute("poster", spec.poster);
+  // Defer downloading poster + video source until the film theater modal is actually opened
+  if (!forceLoad && (!filmModal || !filmModal.open)) return;
+  if (fmPromoVideo.getAttribute("poster") !== spec.poster) {
+    fmPromoVideo.setAttribute("poster", spec.poster);
+  }
   if (activeFmFilmSrc === spec.src) return;
   const wasPlaying = !fmPromoVideo.paused && !fmPromoVideo.ended;
   const resumeAt = fmPromoVideo.currentTime || 0;
@@ -92,6 +96,31 @@ function syncPromoFilm(lang) {
       fmPromoVideo.play().catch(() => {});
     }, { once: true });
   }
+}
+
+// Non-blocking, per-language font loader (mobile uses native CJK + lazy IBM Plex Mono only)
+const loadedFontUrls = new Set();
+function loadFontsAsync(lang) {
+  if (isScreenshot) return;
+  const families = ["family=IBM+Plex+Mono:wght@400;500;600"];
+  if (!isMobileDevice) {
+    const langFont = {
+      "zh-CN": "family=Noto+Sans+SC:wght@400;500;600;700",
+      "zh-TW": "family=Noto+Sans+TC:wght@400;500;600;700",
+      ja: "family=Noto+Sans+JP:wght@400;500;600;700",
+      ko: "family=Noto+Sans+KR:wght@400;500;600;700",
+    }[lang];
+    if (langFont) families.push(langFont);
+  }
+  const href = `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
+  if (loadedFontUrls.has(href)) return;
+  loadedFontUrls.add(href);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  link.media = "print";
+  link.onload = () => { link.media = "all"; };
+  document.head.appendChild(link);
 }
 
 const TOTAL_SCENES = 7;
@@ -230,6 +259,7 @@ function applyLanguage(lang) {
 
   renderDynamicReleaseCopy();
   syncPromoFilm(lang);
+  if (!isMobileDevice) loadFontsAsync(lang);
 
   // Keep every picture / device screen / keycap in the same language as the copy.
   if (engine3d && typeof engine3d.setLanguage === "function") {
@@ -410,18 +440,36 @@ const layout = {
 };
 
 let engine3d = null;
-try {
-  if (canvas3d) {
-    engine3d = createFlashMemo3D({
-      canvas: canvas3d,
-      lang: currentLang,
-      onDragStateChange: (isDragged) => {
-        if (btnReset3d) btnReset3d.classList.toggle("is-hidden", !isDragged);
-      },
+let engine3dReady = false;
+let engine3dReadyAt = 0;
+let engine3dPromise = null;
+
+function load3DEngine(initialChapter = 1) {
+  if (engine3dPromise) return engine3dPromise;
+  if (!canvas3d) return Promise.resolve(null);
+  engine3dPromise = import('./assets/js/flashmemo-3d.js?v=29')
+    .then(({ createFlashMemo3D }) => {
+      engine3d = createFlashMemo3D({
+        canvas: canvas3d,
+        lang: currentLang,
+        initialChapter,
+        onReady: () => {
+          engine3dReady = true;
+          engine3dReadyAt = performance.now();
+        },
+        onDragStateChange: (isDragged) => {
+          if (btnReset3d) btnReset3d.classList.toggle("is-hidden", !isDragged);
+        },
+      });
+      engine3d.resize(layout.vpW, layout.vpH);
+      if (isCoverDark) engine3d.setCoverTheme(true);
+      return engine3d;
+    })
+    .catch((err) => {
+      console.warn("3D stage initialization skipped:", err);
+      return null;
     });
-  }
-} catch (err) {
-  console.warn("3D stage initialization skipped:", err);
+  return engine3dPromise;
 }
 
 function measureLayout() {
@@ -453,24 +501,52 @@ function lerp(a, b, t) { return a + (b - a) * t; }
 function invLerp(a, b, v) { return clamp01((v - a) / (b - a)); }
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
+function hydrateImg(img) {
+  if (!img) return;
+  if (img.dataset && img.dataset.srcset && !img.srcset) {
+    img.srcset = img.dataset.srcset;
+  }
+  if (img.dataset && img.dataset.src && !img.getAttribute("src")) {
+    img.src = img.dataset.src;
+  }
+  if (img.loading === "lazy") img.loading = "eager";
+  if (typeof img.decode === "function") img.decode().catch(() => {});
+}
+
+let chapter2Warmed = false;
+function warmChapter2Now() {
+  if (chapter2Warmed) return;
+  chapter2Warmed = true;
+  hydrateImg(bgs[2]);
+  hydrateImg(wipes[1]);
+  if (engine3d && typeof engine3d.warmChapter === "function") {
+    engine3d.warmChapter(2);
+  }
+}
+
 function warmChapterWindow(chapter) {
   if (chapter === lastWarmedChapter) return;
   lastWarmedChapter = chapter;
+
+  // On initial cover (chapter 1), defer warming chapter 2 until idle so Beat 0 gets 100% bandwidth
+  if (chapter === 1) {
+    if (!chapter2Warmed) {
+      const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1400));
+      scheduleIdle(warmChapter2Now, { timeout: 2200 });
+    }
+    return;
+  }
+
   [chapter, chapter + 1, chapter - 1]
     .filter((n) => n >= 1 && n <= TOTAL_SCENES)
     .forEach((idx) => {
-      const img = bgs[idx];
-      if (img) {
-        if (img.loading === "lazy") img.loading = "eager";
-        if (typeof img.decode === "function") img.decode().catch(() => {});
+      hydrateImg(bgs[idx]);
+      if (engine3d && typeof engine3d.warmChapter === "function") {
+        engine3d.warmChapter(idx);
       }
     });
   [chapter - 1, chapter].forEach((wIdx) => {
-    const w = wipes[wIdx];
-    if (w) {
-      if (w.loading === "lazy") w.loading = "eager";
-      if (typeof w.decode === "function") w.decode().catch(() => {});
-    }
+    hydrateImg(wipes[wIdx]);
   });
 }
 
@@ -577,7 +653,10 @@ function render(p, dtSec = 0.016) {
     dot.setAttribute("aria-current", isCur ? "step" : "false");
   });
 
-  if (!isScreenshot) warmChapterWindow(activeChapter);
+  if (!isScreenshot) {
+    if (p > 0.015 && !chapter2Warmed) warmChapter2Now();
+    warmChapterWindow(activeChapter);
+  }
 
   hideWipes();
 
@@ -660,7 +739,8 @@ function render(p, dtSec = 0.016) {
   }
 
   if (engine3d) {
-    engine3d.setChapterState(activeChapter, k3d, op3d, px, py, forceReduced || isScreenshot);
+    const fadeIn = isScreenshot ? 1 : (engine3dReady ? clamp01((performance.now() - engine3dReadyAt) / 260) : 0);
+    engine3d.setChapterState(activeChapter, k3d, op3d * fadeIn, px, py, forceReduced || isScreenshot);
     engine3d.renderFrame(dtSec);
   }
 
@@ -751,26 +831,48 @@ chapterDots.forEach((dot) => {
   });
 });
 
-if (btnThemeToggle && engine3d) {
+if (btnThemeToggle) {
   btnThemeToggle.addEventListener("click", () => {
     isCoverDark = !isCoverDark;
-    engine3d.setCoverTheme(isCoverDark);
+    if (engine3d) engine3d.setCoverTheme(isCoverDark);
     btnThemeToggle.setAttribute("aria-pressed", String(isCoverDark));
     const dict = I18N[currentLang] || I18N["zh-CN"];
     btnThemeToggle.textContent = isCoverDark ? dict.hudLightShell : dict.hudDarkShell;
   });
 }
 
-if (btnReset3d && engine3d) {
-  btnReset3d.addEventListener("click", () => engine3d.resetRotation());
+if (btnReset3d) {
+  btnReset3d.addEventListener("click", () => {
+    if (engine3d) engine3d.resetRotation();
+  });
 }
 
-// Modals
+// Modals (also pause WebGL render loop while a dialog or video theater is open)
+let rafId = 0;
+function hasOpenDialog() {
+  return Boolean(document.querySelector("dialog[open]"));
+}
+function shouldPauseLoop() {
+  return document.hidden || hasOpenDialog();
+}
+function ensureLoopRunning() {
+  if (isScreenshot || rafId || shouldPauseLoop()) return;
+  lastFrameTs = performance.now();
+  rafId = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) ensureLoopRunning();
+});
+
 document.querySelectorAll("[data-open-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const id = btn.getAttribute("data-open-modal");
     const dialog = document.getElementById(id);
     if (dialog && typeof dialog.showModal === "function") {
+      if (id === "film-modal") {
+        syncPromoFilm(currentLang, true);
+      }
       dialog.showModal();
       if (id === "film-modal" && fmPromoVideo) {
         fmPromoVideo.play().catch(() => {});
@@ -779,11 +881,12 @@ document.querySelectorAll("[data-open-modal]").forEach((btn) => {
   });
 });
 
-if (filmModal && fmPromoVideo) {
-  filmModal.addEventListener("close", () => {
-    fmPromoVideo.pause();
+document.querySelectorAll("dialog.studio-dialog").forEach((dialog) => {
+  dialog.addEventListener("close", () => {
+    if (dialog === filmModal && fmPromoVideo) fmPromoVideo.pause();
+    ensureLoopRunning();
   });
-}
+});
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -920,56 +1023,56 @@ if (fbForm) {
 
 function waitForBeat0Images() {
   const imgs = [bgs[1], s1Mid].filter(Boolean);
-  return Promise.all([
-    ...imgs.map(
+  return Promise.all(
+    imgs.map(
       (img) =>
         new Promise((resolve) => {
           if (img.complete && img.naturalWidth > 0) return resolve();
           img.addEventListener("load", resolve, { once: true });
           img.addEventListener("error", resolve, { once: true });
-          setTimeout(resolve, 4500);
+          setTimeout(resolve, 1200);
         })
-    ),
-    engine3d ? Promise.race([engine3d.readyPromise, new Promise((r) => setTimeout(r, 4500))]) : Promise.resolve(),
-  ]);
+    )
+  );
 }
 
 function tick(now) {
-  if (!isScreenshot) {
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
-    lastFrameTs = now;
-    if (forceReduced) {
-      currentP = targetP;
-    } else {
-      // Crisp, natural 1:1 finger/trackpad feel with subtle micro-smoothing (zero runaway drift after stopping!)
-      const dampRate = isCoarsePointer ? 12.0 : 9.0;
-      const alpha = 1 - Math.exp(-dampRate * dt);
-      currentP += (targetP - currentP) * alpha;
-      if (Math.abs(targetP - currentP) < 0.00015) currentP = targetP;
-    }
-    const pAlpha = 1 - Math.exp(-5.5 * dt);
-    smoothPX += (pointerX - smoothPX) * pAlpha;
-    smoothPY += (pointerY - smoothPY) * pAlpha;
-    render(currentP, dt);
-    requestAnimationFrame(tick);
+  rafId = 0;
+  if (isScreenshot || shouldPauseLoop()) return;
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+  lastFrameTs = now;
+  if (forceReduced) {
+    currentP = targetP;
+  } else {
+    // Crisp, natural 1:1 finger/trackpad feel with subtle micro-smoothing (zero runaway drift after stopping!)
+    const dampRate = isCoarsePointer ? 12.0 : 9.0;
+    const alpha = 1 - Math.exp(-dampRate * dt);
+    currentP += (targetP - currentP) * alpha;
+    if (Math.abs(targetP - currentP) < 0.00015) currentP = targetP;
   }
+  const pAlpha = 1 - Math.exp(-5.5 * dt);
+  smoothPX += (pointerX - smoothPX) * pAlpha;
+  smoothPY += (pointerY - smoothPY) * pAlpha;
+  render(currentP, dt);
+  rafId = requestAnimationFrame(tick);
 }
 
 async function init() {
   applyLanguage(currentLang);
   if (!isScreenshot) initPurchase(() => I18N[currentLang]);
   measureLayout();
-  syncLatestReleaseFromManifest();
 
   if (isScreenshot) {
     document.documentElement.classList.add("is-screenshot");
     loader.classList.add("is-hidden-instant");
     currentP = targetP;
+    const startChapter = getActiveChapter(currentP);
     render(currentP, 0);
     const visibleImgs = Array.from(document.querySelectorAll(".scene.is-active img, .wipe-layer")).filter(
       (img) => window.getComputedStyle(img).visibility !== "hidden"
     );
-    visibleImgs.forEach((img) => { if (img.loading === "lazy") img.loading = "eager"; });
+    visibleImgs.forEach((img) => hydrateImg(img));
+    const eng = await load3DEngine(startChapter);
     await Promise.all([
       ...visibleImgs.map(
         (img) =>
@@ -980,7 +1083,7 @@ async function init() {
             setTimeout(resolve, 4500);
           })
       ),
-      engine3d ? Promise.race([engine3d.readyPromise, new Promise((r) => setTimeout(r, 4500))]) : Promise.resolve(),
+      eng ? Promise.race([eng.waitForChapter(startChapter), new Promise((r) => setTimeout(r, 4500))]) : Promise.resolve(),
       document.fonts.ready,
     ]);
     measureLayout();
@@ -994,13 +1097,35 @@ async function init() {
     return;
   }
 
+  // Kick off 3D engine load in parallel right away, but never block cover paint on Three.js or webfonts
+  const startChapter = getActiveChapter(currentP);
+  if (startChapter > 1) {
+    hydrateImg(bgs[startChapter]);
+  }
   render(currentP, 0);
-  await Promise.all([waitForBeat0Images(), document.fonts.ready]);
+  await waitForBeat0Images();
   loader.classList.add("is-ready");
-  warmChapterWindow(1);
-  lastFrameTs = performance.now();
-  requestAnimationFrame(tick);
   openDownloadFromLocation();
+  ensureLoopRunning();
+
+  // Load 3D stage immediately after cover is visible
+  load3DEngine(startChapter).then((eng) => {
+    if (eng) {
+      eng.readyPromise.then(() => {
+        render(currentP, 0);
+        warmChapterWindow(startChapter);
+      });
+    } else {
+      warmChapterWindow(startChapter);
+    }
+  });
+
+  // Non-critical background work: release metadata sync + lightweight async monospace font
+  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 500));
+  scheduleIdle(() => {
+    syncLatestReleaseFromManifest();
+    loadFontsAsync(currentLang);
+  }, { timeout: 1500 });
 }
 
 init();

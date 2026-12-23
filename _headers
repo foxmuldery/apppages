@@ -1,0 +1,32 @@
+/flashmemo/assets/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/layers/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/layers-1920/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/layers-1280/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/ui-loc/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/ui-loc-m/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/skeuo/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/promo/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/flashmemo/assets/js/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/flashmemo/styles.css
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/flashmemo/app.js
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
