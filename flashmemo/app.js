@@ -460,7 +460,7 @@ function mount2DFallbackHero() {
   if (fallbackHeroImg || !canvas3d) return;
   const img = document.createElement("img");
   img.className = "stage-3d-fallback";
-  img.src = isMobileDevice ? "assets/ui-loc-m/hero-light.webp?v=18" : "assets/ui-loc/hero-light.webp?v=18";
+  img.src = "assets/ui-hd/hero-light-clean.webp";
   img.alt = "留声闪记 FLASH MEMO";
   img.decoding = "async";
   canvas3d.parentNode.insertBefore(img, canvas3d);

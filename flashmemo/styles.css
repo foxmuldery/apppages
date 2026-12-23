@@ -420,6 +420,10 @@ a {
   visibility: visible;
 }
 
+#scene-1 {
+  background: #e8e3da;
+}
+
 .layer {
   position: absolute;
   top: 0;
