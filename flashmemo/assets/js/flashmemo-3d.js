@@ -1170,6 +1170,7 @@ export function createFlashMemo3D({ canvas, onReady, onDragStateChange, lang: in
   let currentChapter = initialChapter;
   let currentOpacity = 1;
   let currentIsPortrait = false;
+  let currentVpH = window.innerHeight;
   let timeSec = 0;
   let lastDt = 0.016;
 
@@ -1250,6 +1251,7 @@ export function createFlashMemo3D({ canvas, onReady, onDragStateChange, lang: in
     const height = Math.max(1, h);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    currentVpH = height;
     currentIsPortrait = height > width * 1.05 || width <= 860;
     camera.fov = currentIsPortrait ? 38 : 32;
     camera.position.z = currentIsPortrait ? 9.8 : 8.7;
@@ -1284,8 +1286,9 @@ export function createFlashMemo3D({ canvas, onReady, onDragStateChange, lang: in
 
     if (currentIsPortrait) {
       if (chapter === 1) {
-        stageRoot.position.set(0, -1.04, 0);
-        stageRoot.scale.setScalar(0.76);
+        const isShortMobile = currentVpH <= 740;
+        stageRoot.position.set(0, isShortMobile ? -1.16 : -1.12, 0);
+        stageRoot.scale.setScalar(isShortMobile ? 0.74 : 0.78);
       } else if (chapter === 4) {
         stageRoot.position.set(0, 0.80, 0);
         stageRoot.scale.setScalar(0.68);

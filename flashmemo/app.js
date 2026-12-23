@@ -470,7 +470,7 @@ function mount2DFallbackHero() {
 function load3DEngine(initialChapter = 1) {
   if (engine3dPromise) return engine3dPromise;
   if (!canvas3d) return Promise.resolve(null);
-  engine3dPromise = import('./assets/js/flashmemo-3d.js?v=30')
+  engine3dPromise = import('./assets/js/flashmemo-3d.js?v=31')
     .then(({ createFlashMemo3D }) => {
       engine3d = createFlashMemo3D({
         canvas: canvas3d,
