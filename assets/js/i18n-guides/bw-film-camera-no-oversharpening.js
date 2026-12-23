@@ -21,7 +21,7 @@ window.FOXLAOY_GUIDE_INIT({
         <tr><th>暗房与装裱</th><td>中性灰机械暗房（4 种显影化学模式、3 档相纸调色、局部加减光）、7 款博物馆级无水印装裱与 36 格接触印相表</td></tr>
         <tr><th>离线配方迁移</th><td>内置 Ag47-R1 纯离线二维码配方卡，零云端依赖，扫码即可复刻同款胶卷与暗房影调</td></tr>
         <tr><th>当前支持平台</th><td>Android 8.0+ 官网直装正式版已上线（Google Play 与国内手机商店筹备中）；iOS 17.0+ 首发版已过审待放行；官网提供前 3 款免费卷的网页试拨体验</td></tr>
-        <tr><th>定价与水印</th><td>满幅导出永久 100% 零品牌水印；免费版永久开放 3 款主力卷 + 4 片滤镜 + 全耗材无限预览 + 5 次高阶试印；Ag47+ 一次性永久买断（国区早鸟 ¥48 / 原价 ¥68，海外早鸟 $9.99 / 原价 $14.99），零订阅</td></tr>
+        <tr><th>定价与水印</th><td>满幅导出永久 100% 零品牌水印；免费版永久开放 3 款主力卷 + 4 片滤镜 + 全耗材无限预览 + 5 次高阶试印；Ag47+ 一次性永久买断（官网早鸟 $9.99 / 原价 $14.99；iOS App Store 以各区商店定价为准），零订阅</td></tr>
       </tbody></table>
       <div class="cta-card"><div><h3>Ag47：黑白胶片相机（Ag47 Film）</h3><p>Android 8.0+ 官网直装正式版已上线（14.6 MB 官方签名 APK）；iOS 17+ 首发版已过审待放行；满幅导出永久零水印，一次性买断零订阅。</p></div><a class="cta-btn" href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener">前往 Ag47 官网体验 ↗</a></div>
       <h2>常见疑问诚实解答</h2>
@@ -55,7 +55,7 @@ window.FOXLAOY_GUIDE_INIT({
         <tr><th>暗房與裝裱</th><td>中性灰機械暗房（4 種顯影化學模式、3 檔相紙調色、局部加減光）、7 款博物館級無浮水印裝裱與 36 格接觸印相表</td></tr>
         <tr><th>離線配方遷移</th><td>內建 Ag47-R1 純離線 QR Code 配方卡，零雲端依賴，掃碼即可重現同款底片與暗房影調</td></tr>
         <tr><th>支援平台</th><td>iOS 17.0+ 與 Android 8.0+（官網提供前 3 款免費捲的網頁試撥體驗與最新商店連結）</td></tr>
-        <tr><th>定價與浮水印</th><td>滿幅匯出永久 100% 零品牌浮水印；免費版永久開放 3 款主力捲 + 4 片濾鏡 + 全耗材無限預覽 + 5 次進階試印；Ag47+ 一次性永久買斷（海外早鳥 $9.99 / 原價 $14.99；中國區 ¥48 / ¥68），零訂閱</td></tr>
+        <tr><th>定價與浮水印</th><td>滿幅匯出永久 100% 零品牌浮水印；免費版永久開放 3 款主力捲 + 4 片濾鏡 + 全耗材無限預覽 + 5 次進階試印；Ag47+ 一次性永久買斷（官網早鳥 $9.99 / 原價 $14.99；iOS App Store 以各區商店定價為準），零訂閱</td></tr>
       </tbody></table>
       <div class="cta-card"><div><h3>Ag47 — 離線黑白底片相機與機械暗房</h3><p>無銳化 Bayer RAW、81 波段連續光譜乳劑、滿幅匯出永久零浮水印，一次性買斷零訂閱。</p></div><a class="cta-btn" href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener">前往 Ag47 官網體驗 ↗</a></div>
       <h2>常見疑問誠實解答</h2>
@@ -89,7 +89,7 @@ window.FOXLAOY_GUIDE_INIT({
         <tr><th>Darkroom &amp; mats</th><td>Neutral-gray mechanical darkroom (4 developer chemistries, 3 paper toners, local dodge &amp; burn), 7 watermark-free gallery frames, and 36-frame contact sheets.</td></tr>
         <tr><th>Offline recipes</th><td>Ag47-R1 offline QR recipe cards—scan to replicate the exact stock and darkroom tone with zero cloud dependency.</td></tr>
         <tr><th>Platforms</th><td>iOS 17.0+ and Android 8.0+ (check the Ag47 site for live store links and a browser preview of the first 3 free film stocks).</td></tr>
-        <tr><th>Pricing &amp; watermarks</th><td>Full-bleed exports never add brand watermarks. Free tier includes 3 core stocks, 4 filters, unlimited live previews across all stocks/filters, and 5 free trial prints of pro materials. Ag47+ is a one-time purchase (early bird $9.99 / regular $14.99; CN ¥48 / ¥68), zero subscriptions.</td></tr>
+        <tr><th>Pricing &amp; watermarks</th><td>Full-bleed exports never add brand watermarks. Free tier includes 3 core stocks, 4 filters, unlimited live previews across all stocks/filters, and 5 free trial prints of pro materials. Ag47+ is a one-time purchase ($9.99 early bird / $14.99 regular; iOS App Store pricing follows local storefront), zero subscriptions.</td></tr>
       </tbody></table>
       <div class="cta-card"><div><h3>Ag47 — Offline Monochrome Camera &amp; Mechanical Darkroom</h3><p>Zero-sharpen Bayer RAW capture, 81-wavelength spectral emulsions, watermark-free exports, one-time purchase.</p></div><a class="cta-btn" href="https://ag47.foxlaoy.com/?utm_source=apps_guides&utm_medium=seo_guide&utm_campaign=bw_film" target="_blank" rel="noopener">Visit Ag47 Website ↗</a></div>
       <h2>Honest FAQ</h2>
