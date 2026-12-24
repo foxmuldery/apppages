@@ -6,6 +6,12 @@
 <meta name="apple-itunes-app" content="app-id=6840291621">
 <meta name="color-scheme" content="dark light">
 <title>My Orchid Archive · Global Specimen Pass</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="My Orchid Archive · Specimen Pass">
+<meta property="og:description" content="Zero-cloud offline orchid specimen pass. Purchase price, seller, and photo EXIF GPS stripped on sender device.">
+<meta property="og:image" content="https://foxmuldery.github.io/apppages/orchid/og-card-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --stage-bg: #040A07;
@@ -222,13 +228,28 @@
   const STORE_LINK_LABEL = {
     "zh-Hans": "前往 App Store 获取《我的兰园》 ↗",
     "zh-Hant": "前往 App Store 取得《我的蘭園》 ↗",
+    "en": "Get My Orchid Archive on the App Store ↗",
     "ja": "App Store で『私の蘭園』を入手 ↗",
     "ko": "App Store에서 내 난원 받기 ↗",
     "fr": "Télécharger My Orchid Archive sur l'App Store ↗",
     "de": "My Orchid Archive im App Store laden ↗",
     "es": "Descargar My Orchid Archive en App Store ↗",
     "pt": "Baixar My Orchid Archive na App Store ↗",
-    "it": "Scarica My Orchid Archive su App Store ↗"
+    "it": "Scarica My Orchid Archive su App Store ↗",
+    "nl": "Download My Orchid Archive in de App Store ↗",
+    "ru": "Скачать My Orchid Archive в App Store ↗",
+    "ar": "احصل على My Orchid Archive من App Store ↖",
+    "he": "הורד את My Orchid Archive מ-App Store ↖",
+    "th": "ดาวน์โหลด My Orchid Archive บน App Store ↗",
+    "vi": "Tải My Orchid Archive trên App Store ↗",
+    "id": "Unduh My Orchid Archive di App Store ↗",
+    "ms": "Muat turun My Orchid Archive di App Store ↗",
+    "tr": "My Orchid Archive'ı App Store'dan edinin ↗",
+    "pl": "Pobierz My Orchid Archive w App Store ↗",
+    "sv": "Hämta My Orchid Archive i App Store ↗",
+    "da": "Hent My Orchid Archive i App Store ↗",
+    "fi": "Hanki My Orchid Archive App Storesta ↗",
+    "el": "Λήψη του My Orchid Archive στο App Store ↗"
   };
   const RTL_LANGS = new Set(["ar", "he"]);
   const I18N = {
@@ -284,27 +305,60 @@
     return out;
   }
 
-  async function inflateDeterministic(deflated) {
+  const MAX_HASH_CHARS = 16384;
+  const MAX_INFLATED_BYTES = 65536;
+  async function inflateWithLimit(deflated, maxBytes = MAX_INFLATED_BYTES) {
     for (const fmt of ["deflate-raw", "deflate"]) {
+      let reader = null;
+      let writer = null;
       try {
         const ds = new DecompressionStream(fmt);
-        const writer = ds.writable.getWriter();
-        writer.write(deflated);
-        writer.close();
-        return await new Response(ds.readable).arrayBuffer();
-      } catch (_) {}
+        writer = ds.writable.getWriter();
+        reader = ds.readable.getReader();
+        const writeTask = writer.write(deflated)
+          .then(() => writer.close())
+          .catch(() => {});
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel("payload_exceeds_limit").catch(() => {});
+            await writer.abort("payload_exceeds_limit").catch(() => {});
+            throw new Error("Capsule inflated payload exceeds limit");
+          }
+          chunks.push(value);
+        }
+        await writeTask;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) {
+          out.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        return out.buffer;
+      } catch (err) {
+        if (reader) await reader.cancel().catch(() => {});
+        if (writer) await writer.abort().catch(() => {});
+        if (err && err.message === "Capsule inflated payload exceeds limit") {
+          throw err;
+        }
+      }
     }
     throw new Error("Unable to inflate capsule payload");
   }
-
+  let hasValidCapsule = false;
   async function decodeV2Fragment(hash) {
     const raw = hash.replace(/^#/, "");
-    if (!raw.startsWith("v2.")) return;
+    if (!raw.startsWith("v2.") || raw.length > MAX_HASH_CHARS) return;
     const bytes = b64UrlToBytes(raw.slice(3));
     if (bytes.length < 18) return;
     const flags = bytes[0];
     if (((flags >> 5) & 0x07) !== 2) return;
-    state.theme = (flags >> 3) & 0x03;
+    const rawTheme = (flags >> 3) & 0x03;
+    state.theme = rawTheme <= 2 ? rawTheme : 1;
     const hasTH = (flags & 0x01) === 1;
     state.blooms = bytes[1];
     state.swatches = [];
@@ -314,14 +368,19 @@
     }
     const cursor = 17 + (hasTH ? 28 : 0);
     if (bytes.length <= cursor || !("DecompressionStream" in window)) return;
-    const buf = await inflateDeterministic(bytes.slice(cursor));
-    if (buf.byteLength > 65536) return;
+    const buf = await inflateWithLimit(bytes.slice(cursor), MAX_INFLATED_BYTES);
     const p = new TextDecoder().decode(buf).split("\x1f");
     if (p.length >= 12) {
+      const clip = (s, max) => String(s || "").slice(0, max);
       [state.code, state.sci, state.title, state.wcvp, state.metrics,
        state.media, state.climate, state.repot, state.prop, state.parent,
-       state.locale, state.sig] = p;
-      state.repot = parseInt(state.repot, 10) || 0;
+       state.locale, state.sig] = [
+        clip(p[0], 48), clip(p[1], 140), clip(p[2], 120), clip(p[3], 24),
+        clip(p[4], 48), clip(p[5], 160), clip(p[6], 80), p[7],
+        clip(p[8], 40), clip(p[9], 48), clip(p[10], 16), clip(p[11], 64)
+      ];
+      state.repot = Math.max(0, Math.min(999, parseInt(state.repot, 10) || 0));
+      hasValidCapsule = true;
     }
   }
 
@@ -457,37 +516,55 @@
   langSel.addEventListener("change", (e) => renderUI(e.target.value));
 
   let fallbackTimer = 0;
+  let activeCleanup = null;
+  function resetImportButton() {
+    const t = I18N[langSel.value] || I18N.en;
+    const btn = document.getElementById("btnImport");
+    if (btn) btn.textContent = t.cta;
+  }
+  window.addEventListener("pageshow", () => {
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    resetImportButton();
+  });
   document.getElementById("btnImport").addEventListener("click", () => {
     const t = I18N[langSel.value] || I18N.en;
     const btn = document.getElementById("btnImport");
-    btn.textContent = t.ctaOk;
+    if (!hasValidCapsule || !location.hash.startsWith("#v2.")) {
+      window.location.href = APP_STORE_URL;
+      return;
+    }
     if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    btn.textContent = t.ctaOk;
     let didLeavePage = false;
-    const cleanup = () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", onLeave);
-      window.removeEventListener("blur", onLeave);
-    };
+    const startedAt = Date.now();
     const onLeave = () => {
       didLeavePage = true;
       if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
-      cleanup();
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
     };
     const onVisibility = () => {
       if (document.visibilityState !== "visible") onLeave();
     };
+    activeCleanup = () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("blur", onLeave);
+    };
     document.addEventListener("visibilitychange", onVisibility, { passive: true });
     window.addEventListener("pagehide", onLeave, { passive: true });
     window.addEventListener("blur", onLeave, { passive: true });
-    const frag = location.hash || "#v2.";
-    window.location.href = "myorchidarchive://import?capsule=" + encodeURIComponent(frag);
+    window.location.href = "myorchidarchive://import?capsule=" + encodeURIComponent(location.hash);
     fallbackTimer = window.setTimeout(() => {
       fallbackTimer = 0;
-      cleanup();
-      if (!didLeavePage && document.visibilityState === "visible") {
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+      const elapsed = Date.now() - startedAt;
+      if (!didLeavePage && document.visibilityState === "visible" && elapsed < 3000) {
+        resetImportButton();
         window.location.href = APP_STORE_URL;
       }
-    }, 1400);
+    }, 2200);
   });
 
   (async () => {
