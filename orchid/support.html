@@ -1010,8 +1010,10 @@
       function normalizeLang(raw) {
         if (!raw) return null;
         var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
-        if (s === "zh-hans" || s === "zh-cn" || s === "zh-sg" || s === "zh") return "zh-Hans";
-        if (s === "zh-hant" || s === "zh-tw" || s === "zh-hk" || s === "zh-mo") return "zh-Hant";
+        if (s === "zh-hant" || s.indexOf("zh-hant-") === 0) return "zh-Hant";
+        if (s === "zh-hans" || s.indexOf("zh-hans-") === 0) return "zh-Hans";
+        if (s === "zh-tw" || s.indexOf("zh-tw-") === 0 || s === "zh-hk" || s.indexOf("zh-hk-") === 0 || s === "zh-mo" || s.indexOf("zh-mo-") === 0) return "zh-Hant";
+        if (s === "zh" || s.indexOf("zh-") === 0) return "zh-Hans";
         if (s.indexOf("ja") === 0) return "ja";
         if (s.indexOf("de") === 0) return "de";
         if (s.indexOf("fr") === 0) return "fr";

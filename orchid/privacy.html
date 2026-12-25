@@ -836,7 +836,7 @@
           s2_l2: "任意の手動診断ログ送信：バックグラウンド計測や栽培データのアップロードは一切行いません。お客様が手動で診断送信を選び、平文サマリーのプレビューを確認・承認した場合にのみ、許可リスト化された技術件数（アプリ版、機種、OS メジャー版、起動・警告・エラー件数、分類カウント）を orchid-diag.foxlaoy.com へ送信します（ラン記録・写真・価格・メモ・GPS・IDFA は 0 件、30 日後に自動削除）。",
           s2_l3: "第三者のアクセス解析 SDK、第三者クラッシュトラッカー、広告 SDK、クロスアプリ追跡識別子（IDFA）は一切組み込んでいません。",
           s2_l4: "個人 iCloud データはお客様の Apple Account に帰属し、診断送信は Apple の Optional Disclosure（都度の明示的な平文確認と同意）に準拠するため、「データは収集されません（Data Not Collected）」に該当します。",
-          s3_n: "第 3 条", s3_t: "オンデマンド権限と端末内 AI 処理",
+          s3_n: "第 3 条", s3_t: "オンデマンド権限と端末内処理",
           s3_p1: "各システム権限は該当機能をご利用になる際にのみオンデマンドで要求され、iOS の「設定」からいつでも変更・取り消しが可能です。画像および文字認識はすべて Apple Vision と同梱の CoreML PaddleOCR により端末内で完結します。",
           th_perm: "権限", th_purpose: "利用目的", th_handling: "処理および保存方法",
           p_cam_n: "カメラ", p_cam_p: "ランの実物、花札ラベル、紙のレシートを撮影するため。", p_cam_h: "Apple Vision と端末内 CoreML PaddleOCR で 100% ローカル処理し、既定では端末内のみに保存（任意で iCloud 同期を有効にした場合のみご自身の Apple プライベートコンテナへ同期）。",
@@ -977,8 +977,10 @@
       function normalizeLang(raw) {
         if (!raw) return null;
         var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
-        if (s === "zh-hans" || s === "zh-cn" || s === "zh-sg" || s === "zh") return "zh-Hans";
-        if (s === "zh-hant" || s === "zh-tw" || s === "zh-hk" || s === "zh-mo") return "zh-Hant";
+        if (s === "zh-hant" || s.indexOf("zh-hant-") === 0) return "zh-Hant";
+        if (s === "zh-hans" || s.indexOf("zh-hans-") === 0) return "zh-Hans";
+        if (s === "zh-tw" || s.indexOf("zh-tw-") === 0 || s === "zh-hk" || s.indexOf("zh-hk-") === 0 || s === "zh-mo" || s.indexOf("zh-mo-") === 0) return "zh-Hant";
+        if (s === "zh" || s.indexOf("zh-") === 0) return "zh-Hans";
         if (s.indexOf("ja") === 0) return "ja";
         if (s.indexOf("de") === 0) return "de";
         if (s.indexOf("fr") === 0) return "fr";
