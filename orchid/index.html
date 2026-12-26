@@ -320,8 +320,15 @@
     .cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
+      gap: 10px 12px;
+      margin-bottom: 24px;
+    }
+
+    .region-note {
+      margin: -12px 0 22px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-label);
     }
 
     .btn {
@@ -930,7 +937,13 @@
           </p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" href="./privacy.html">
+            <a class="btn btn-primary" id="cta-download-btn" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer">
+              <svg width="14" height="17" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true" style="flex-shrink: 0; margin-top: -1px;">
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+              </svg>
+              <span data-i18n="cta_download">Download on the App Store</span>
+            </a>
+            <a class="btn btn-secondary" href="./privacy.html">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
                 <path d="m9 12 2 2 4-4" />
@@ -945,6 +958,7 @@
               <span data-i18n="cta_support">Support &amp; FAQ</span>
             </a>
           </div>
+          <p class="region-note" id="store-region-note" data-i18n="store_region_note" style="display: none;"></p>
 
           <div class="trust-note">
             <span class="trust-item">
@@ -1265,8 +1279,10 @@
           "hero_kicker": "IOS 17+ · 原生 SWIFTUI · 100% 本地离线建档",
           "hero_title": "为每一株悉心养护的兰花，立一卷安静的植物标本志。",
           "hero_lead": "《我的兰园》是一款专为 iPhone 打造的本地优先兰花收藏与开品档案应用。端侧离线识别花牌与订单截图，逐日记录花期绽放变化，专治盲盒与无牌兰（NOID），并以隐私剥离的 .orchidpass 与成长履历 PDF 与兰友分享——无需注册账号，可选个人 iCloud 私有同步，零追踪。",
+          "cta_download": "在 App Store 下载",
           "cta_privacy": "查阅隐私政策",
           "cta_support": "技术支持与常见问题",
+          "store_region_note": "海外及港澳台 App Store 已正式上架，中国大陆区正等待 ICP 备案下号解锁。",
           "trust_offline": "100% 离线可用",
           "trust_not_collected": "App Store 隐私声明：不收集数据",
           "plate_badge": "本地标本图版",
@@ -1327,8 +1343,10 @@
           "hero_kicker": "IOS 17+ · 原生 SWIFTUI · 100% 本機離線建檔",
           "hero_title": "為每一株悉心栽培的蘭花，立一卷沉靜的植物標本誌。",
           "hero_lead": "《我的蘭園》是一款專為 iPhone 打造的本機優先蘭花收藏與開品檔案 App。端側離線辨識花牌與訂單截圖，逐日記錄花期綻放變化，妥善管理盲盒與無牌蘭（NOID），並以隱私剝離的 .orchidpass 與成長履歷 PDF 與蘭友分享——無需帳號，可選個人 iCloud 私有同步，零追蹤。",
+          "cta_download": "在 App Store 下載",
           "cta_privacy": "閱讀隱私政策",
           "cta_support": "技術支援與常見問題",
+          "store_region_note": "",
           "trust_offline": "100% 離線運作",
           "trust_not_collected": "App Store 隱私標示：不收集資料",
           "plate_badge": "本機標本圖版",
@@ -1389,8 +1407,10 @@
           "hero_kicker": "IOS 17+ · NATIVE SWIFTUI · 100% ON-DEVICE VAULT",
           "hero_title": "A Quiet Herbarium for Every Orchid You Cultivate.",
           "hero_lead": "My Orchid Archive is a local-first botanical ledger for iPhone. Catalog plant tags offline, log batch watering and repotting without rigid nag alarms, compare multi-year blooms, and share privacy-stripped specimen cards — free forever up to 20 orchids, with optional private iCloud sync and zero tracking.",
+          "cta_download": "Download on the App Store",
           "cta_privacy": "Read Privacy Policy",
           "cta_support": "Support & FAQ",
+          "store_region_note": "",
           "trust_offline": "Works 100% Offline",
           "trust_not_collected": "Apple App Privacy: Data Not Collected",
           "plate_badge": "LOCAL SPECIMEN PLATE",
@@ -1451,8 +1471,10 @@
           "hero_kicker": "IOS 17+ · ネイティブ SWIFTUI · 100% 端末内保存",
           "hero_title": "大切に育てる一鉢一鉢のための、静かな植物標本台帳。",
           "hero_lead": "『私の蘭園（My Orchid Archive）』は、iPhone 向けのローカルファースト型ラン栽培・開花アーカイブです。オフラインでのラベル OCR 登録、開花経過の連日記録、ラベル不明株（NOID）の管理、プライバシー保護済みの .orchidpass 引き継ぎファイル作成まで——開発者アカウント不要・任意の個人 iCloud 同期対応・トラッキングゼロで完結します。",
+          "cta_download": "App Store からダウンロード",
           "cta_privacy": "プライバシーポリシーを読む",
           "cta_support": "サポートと FAQ",
+          "store_region_note": "",
           "trust_offline": "100% オフライン動作",
           "trust_not_collected": "App Store プライバシー：データ収集なし",
           "plate_badge": "端末内標本プレート",
@@ -1513,8 +1535,10 @@
           "hero_kicker": "IOS 17+ · 네이티브 SWIFTUI · 100% 기기 내 로컬 저장",
           "hero_title": "정성껏 기르는 모든 난초를 위한 고요한 식물 표본지.",
           "hero_lead": "나의 난원은 iPhone을 위한 로컬 우선 난초 아카이브 및 개화 대장입니다. 오프라인에서 농장 이름표와 주문 내역을 스캔하고, 강제 알림 없이 물주기와 분갈이를 일괄 기록하며, 해마다 이어지는 개화를 비교하고 개인정보가 제거된 카드로 공유하세요. 20개체까지 영구 무료이며 선택적 개인 iCloud 동기화와 제로 추적을 지원합니다.",
+          "cta_download": "App Store에서 다운로드",
           "cta_privacy": "개인정보 처리방침 보기",
           "cta_support": "지원 및 자주 묻는 질문",
+          "store_region_note": "",
           "trust_offline": "100% 오프라인 작동",
           "trust_not_collected": "App Store 개인정보 보호: 데이터 수집 안 함",
           "plate_badge": "기기 내 표본 도판",
@@ -1575,8 +1599,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI แท้ · จัดเก็บในเครื่อง 100%",
           "hero_title": "หอพรรณไม้อันเงียบสงบ สำหรับกล้วยไม้ทุกต้นที่คุณดูแล",
           "hero_lead": "สวนกล้วยไม้ของฉันคือสมุดทะเบียนพฤกษศาสตร์แบบจัดเก็บในเครื่องก่อนสำหรับ iPhone สแกนป้ายชื่อต้นไม้แบบออฟไลน์ บันทึกการรดน้ำและเปลี่ยนกระถางแบบกลุ่มโดยไม่มีนาฬิกาปลุกเร่งรัด เปรียบเทียบการออกดอกข้ามปี และแชร์การ์ดต้นไม้ที่ลบข้อมูลส่วนตัวแล้ว ใช้งานฟรีตลอดไปสูงสุด 20 ต้น พร้อมตัวเลือกซิงก์ iCloud ส่วนตัวและไร้การติดตาม",
+          "cta_download": "ดาวน์โหลดได้บน App Store",
           "cta_privacy": "อ่านนโยบายความเป็นส่วนตัว",
           "cta_support": "ความช่วยเหลือและคำถามที่พบบ่อย",
+          "store_region_note": "",
           "trust_offline": "ทำงานออฟไลน์ 100%",
           "trust_not_collected": "ความเป็นส่วนตัว App Store: ไม่เก็บข้อมูลผู้ใช้",
           "plate_badge": "แผ่นภาพตัวอย่างในเครื่อง",
@@ -1637,8 +1663,10 @@
           "hero_kicker": "IOS 17+ · NATIVNÍ SWIFTUI · 100% LOKÁLNÍ ARCHIV",
           "hero_title": "Klidný herbář pro každou orchidej, kterou pěstujete.",
           "hero_lead": "Můj Archiv Orchidejí je lokální botanický deník pro iPhone. Skenujte štítky ze zahradnictví offline, zapisujte hromadnou zálivku a přesazování bez přísných budíků, porovnávejte kvetení napříč lety a sdílejte karty očištěné od soukromých dat — trvale zdarma až pro 20 orchidejí, s volitelnou soukromou synchronizací iCloud a bez jakéhokoli sledování.",
+          "cta_download": "Stáhnout v App Store",
           "cta_privacy": "Přečíst zásady ochrany soukromí",
           "cta_support": "Podpora a časté dotazy",
+          "store_region_note": "",
           "trust_offline": "Funguje 100% offline",
           "trust_not_collected": "Soukromí v App Store: Žádná data nejsou shromažďována",
           "plate_badge": "LOKÁLNÍ HERBÁŘOVÁ TABULE",
@@ -1699,8 +1727,10 @@
           "hero_kicker": "IOS 17+ · NATIV SWIFTUI · 100 % LOKALT ARKIV",
           "hero_title": "Et roligt herbarium til hver eneste orkidé, du dyrker.",
           "hero_lead": "Mit Orkidéarkiv er en lokal botanisk journal til iPhone. Scan planteskilte offline, log vanding og ompotning i grupper uden stive alarmer, sammenlign blomstringer over flere år og del kort renset for private data — gratis for altid op til 20 orkidéer, med valgfri privat iCloud-synkronisering og nul sporing.",
+          "cta_download": "Hent i App Store",
           "cta_privacy": "Læs privatlivspolitik",
           "cta_support": "Support & ofte stillede spørgsmål",
+          "store_region_note": "",
           "trust_offline": "Virker 100 % offline",
           "trust_not_collected": "App Store-privatliv: Ingen data indsamles",
           "plate_badge": "LOKAL HERBARIEPLANCHE",
@@ -1761,8 +1791,10 @@
           "hero_kicker": "IOS 17+ · NATIVES SWIFTUI · 100% LOKALER SPEICHER",
           "hero_title": "Ein ruhiges Herbarium für jede Orchidee Ihrer Sammlung.",
           "hero_lead": "My Orchid Archive ist ein Local-First-Sammlungs- und Blühjournal für das iPhone. Scannen Sie Pflanzenschilder offline, dokumentieren Sie den täglichen Blühverlauf, verwalten Sie namenlose NOID-Pflanzen und übergeben Sie geprüfte .orchidpass-Dossiers – mit optionalem privatem iCloud-Sync, ganz ohne Entwicklerkonto oder Tracking.",
+          "cta_download": "Laden im App Store",
           "cta_privacy": "Datenschutzerklärung lesen",
           "cta_support": "Support & FAQ",
+          "store_region_note": "",
           "trust_offline": "100% offline nutzbar",
           "trust_not_collected": "App Store Datenschutz: Keine Datenerhebung",
           "plate_badge": "LOKALE HERBARTAFEL",
@@ -1823,8 +1855,10 @@
           "hero_kicker": "IOS 17+ · ΕΓΓΕΝΕΣ SWIFTUI · 100% ΤΟΠΙΚΗ ΦΥΛΑΞΗ",
           "hero_title": "Ένα ήσυχο βοτανικό αρχείο για κάθε ορχιδέα που καλλιεργείτε.",
           "hero_lead": "Το Αρχείο Ορχιδέας μου είναι ένα τοπικό βοτανικό μητρώο για iPhone. Σαρώστε ετικέτες φυτωρίου εκτός σύνδεσης, καταγράψτε ομαδικά ποτίσματα και μεταφυτεύσεις χωρίς αυστηρές ειδοποιήσεις, συγκρίνετε πολυετείς ανθοφορίες και μοιραστείτε κάρτες χωρίς προσωπικά δεδομένα — δωρεάν για πάντα έως 20 ορχιδέες, με προαιρετικό ιδιωτικό συγχρονισμό iCloud και μηδενική παρακολούθηση.",
+          "cta_download": "Λήψη στο App Store",
           "cta_privacy": "Ανάγνωση πολιτικής απορρήτου",
           "cta_support": "Υποστήριξη & Συχνές ερωτήσεις",
+          "store_region_note": "",
           "trust_offline": "Λειτουργεί 100% εκτός σύνδεσης",
           "trust_not_collected": "Απόρρητο App Store: Δεν συλλέγονται δεδομένα",
           "plate_badge": "ΤΟΠΙΚΗ ΒΟΤΑΝΙΚΗ ΠΛΑΚΑ",
@@ -1885,8 +1919,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIVO · BÓVEDA 100 % LOCAL",
           "hero_title": "Un herbario sereno para cada orquídea que cultivas.",
           "hero_lead": "Mi Archivo de Orquídeas es un registro botánico local-first para iPhone. Escanea etiquetas de vivero sin conexión, registra riegos y trasplantes en lote sin alarmas rígidas, compara floraciones a lo largo de los años y comparte fichas sin metadatos privados — gratis para siempre hasta 20 orquídeas, con sincronización privada opcional por iCloud y cero rastreo.",
+          "cta_download": "Descargar en el App Store",
           "cta_privacy": "Leer política de privacidad",
           "cta_support": "Soporte y preguntas frecuentes",
+          "store_region_note": "",
           "trust_offline": "Funciona 100 % sin conexión",
           "trust_not_collected": "Privacidad en App Store: No se recopilan datos",
           "plate_badge": "LÁMINA DE HERBARIO LOCAL",
@@ -1947,8 +1983,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIF · STOCKAGE 100 % LOCAL",
           "hero_title": "Un herbier paisible pour chaque orchidée que vous cultivez.",
           "hero_lead": "My Orchid Archive est un registre botanique local-first pour iPhone. Numérisez vos étiquettes hors ligne, suivez l'évolution quotidienne de chaque floraison, gérez vos spécimens sans étiquette (NOID) et transmettez des dossiers .orchidpass vérifiés — avec synchro iCloud privée facultative, sans compte développeur et sans pistage.",
+          "cta_download": "Télécharger dans l’App Store",
           "cta_privacy": "Politique de confidentialité",
           "cta_support": "Assistance & FAQ",
+          "store_region_note": "",
           "trust_offline": "100 % hors ligne",
           "trust_not_collected": "App Store : Aucune donnée collectée",
           "plate_badge": "PLANCHE D'HERBIER LOCALE",
@@ -2009,8 +2047,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIVO · ARCHIVIO 100% SUL DISPOSITIVO",
           "hero_title": "Un erbario silenzioso per ogni orchidea che coltivi.",
           "hero_lead": "Il Mio Archivio di Orchidee è un registro botanico local-first per iPhone. Scansiona cartellini di vivaio offline, registra annaffiature e rinvasi in blocco senza allarmi rigidi, confronta le fioriture negli anni e condividi schede prive di dati sensibili — gratuito per sempre fino a 20 orchidee, con sincronizzazione privata opzionale su iCloud e zero tracciamento.",
+          "cta_download": "Scarica su App Store",
           "cta_privacy": "Leggi l'informativa sulla privacy",
           "cta_support": "Supporto e FAQ",
+          "store_region_note": "",
           "trust_offline": "Funziona 100% offline",
           "trust_not_collected": "Privacy su App Store: Nessun dato raccolto",
           "plate_badge": "TAVOLA D'ERBARIO LOCALE",
@@ -2071,8 +2111,10 @@
           "hero_kicker": "IOS 17+ · NATÍV SWIFTUI · 100% ESZKÖZÖN TÁROLT ARCHÍVUM",
           "hero_title": "Csendes herbárium minden egyes nevelt orchideád számára.",
           "hero_lead": "Az Orchidea Archívumom helyi elsőbbségű botanikai nyilvántartó iPhone-ra. Olvass be kertészeti címkéket offline, naplózd az öntözést és átültetést csoportosan merev ébresztők nélkül, hasonlítsd össze több év virágzásait, és ossz meg személyes adatoktól megtisztított kártyákat — 20 orchideáig örökre ingyenes, opcionális privát iCloud-szinkronnal és zéró követéssel.",
+          "cta_download": "Letöltés az App Store-ból",
           "cta_privacy": "Adatvédelmi tájékoztató",
           "cta_support": "Támogatás és GYIK",
+          "store_region_note": "",
           "trust_offline": "100% offline működés",
           "trust_not_collected": "App Store adatvédelem: Nem gyűjt adatokat",
           "plate_badge": "HELYI HERBÁRIUMI TÁBLA",
@@ -2133,8 +2175,10 @@
           "hero_kicker": "IOS 17+ · NATIVE SWIFTUI · 100% OP HET APPARAAT",
           "hero_title": "Een rustig herbarium voor elke orchidee die u kweekt.",
           "hero_lead": "Mijn Orchideeënarchief is een local-first botanisch logboek voor iPhone. Scan kwekerijlabels offline, registreer water geven en verpotten in groepen zonder dwingende wekkers, vergelijk bloeiperiodes door de jaren heen en deel privacy-geschoonde kaarten — blijvend gratis tot 20 orchideeën, met optionele privé-iCloud-synchronisatie en nul tracking.",
+          "cta_download": "Download in de App Store",
           "cta_privacy": "Lees het privacybeleid",
           "cta_support": "Ondersteuning & veelgestelde vragen",
+          "store_region_note": "",
           "trust_offline": "Werkt 100% offline",
           "trust_not_collected": "App Store-privacy: Geen gegevens verzameld",
           "plate_badge": "LOKALE HERBARIUMPLAAT",
@@ -2195,8 +2239,10 @@
           "hero_kicker": "IOS 17+ · NATIV SWIFTUI · 100 % LOKALT ARKIV",
           "hero_title": "Et rolig herbarium for hver orkidé du dyrker.",
           "hero_lead": "Mitt Orkidéarkiv er en lokal botanisk journal for iPhone. Skann plantemerkelapper offline, logg vanning og ompotting samlet uten stive alarmer, sammenlign blomstringer over flere år og del kort renset for private data — gratis for alltid opptil 20 orkidéer, med valgfri privat iCloud-synkronisering og null sporing.",
+          "cta_download": "Last ned fra App Store",
           "cta_privacy": "Les personvernerklæringen",
           "cta_support": "Brukerstøtte & ofte stilte spørsmål",
+          "store_region_note": "",
           "trust_offline": "Fungerer 100 % offline",
           "trust_not_collected": "App Store-personvern: Ingen data samles inn",
           "plate_badge": "LOKAL HERBARIEPLANSJE",
@@ -2257,8 +2303,10 @@
           "hero_kicker": "IOS 17+ · NATYWNY SWIFTUI · 100% LOKALNE ARCHIWUM",
           "hero_title": "Spokojny zielnik dla każdego storczyka, którego uprawiasz.",
           "hero_lead": "Moje Archiwum Storczyków to lokalny dziennik botaniczny dla iPhone'a. Skanuj etykiety szkółkarskie offline, zapisuj podlewanie i przesadzanie zbiorczo bez sztywnych alarmów, porównuj kwitnienia na przestrzeni lat i udostępniaj karty pozbawione prywatnych danych — bezpłatnie na zawsze do 20 storczyków, z opcjonalną prywatną synchronizacją iCloud i zerowym śledzeniem.",
+          "cta_download": "Pobierz w App Store",
           "cta_privacy": "Przeczytaj politykę prywatności",
           "cta_support": "Wsparcie i FAQ",
+          "store_region_note": "",
           "trust_offline": "Działa w 100% offline",
           "trust_not_collected": "Prywatność w App Store: Brak zbierania danych",
           "plate_badge": "LOKALNA TABLICA ZIELNIKOWA",
@@ -2319,8 +2367,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIVO · ARQUIVO 100% NO DISPOSITIVO",
           "hero_title": "Um herbário tranquilo para cada orquídea que você cultiva.",
           "hero_lead": "O Meu Orquidário é um registro botânico local-first para iPhone. Digitalize placas de identificação offline, registre regas e replantios em lote sem alarmes rígidos, compare florações ao longo dos anos e compartilhe fichas sem dados sensíveis — gratuito para sempre até 20 orquídeas, com sincronização privada opcional no iCloud e zero rastreamento.",
+          "cta_download": "Baixar na App Store",
           "cta_privacy": "Ler política de privacidade",
           "cta_support": "Suporte e perguntas frequentes",
+          "store_region_note": "",
           "trust_offline": "Funciona 100% offline",
           "trust_not_collected": "Privacidade na App Store: Nenhum dado coletado",
           "plate_badge": "PRANCHA DE HERBÁRIO LOCAL",
@@ -2381,8 +2431,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIVO · ARQUIVO 100 % NO DISPOSITIVO",
           "hero_title": "Um herbário sereno para cada orquídea que cultiva.",
           "hero_lead": "O Meu Arquivo de Orquídeas é um registo botânico local-first para iPhone. Digitalize etiquetas de viveiro offline, registe regas e transplantes em lote sem alarmes rígidos, compare florações ao longo dos anos e partilhe fichas sem dados sensíveis — gratuito para sempre até 20 orquídeas, com sincronização privada opcional no iCloud e zero rastreamento.",
+          "cta_download": "Descarregar na App Store",
           "cta_privacy": "Ler política de privacidade",
           "cta_support": "Suporte e perguntas frequentes",
+          "store_region_note": "",
           "trust_offline": "Funciona 100 % offline",
           "trust_not_collected": "Privacidade na App Store: Nenhum dado recolhido",
           "plate_badge": "PRANCHA DE HERBÁRIO LOCAL",
@@ -2443,8 +2495,10 @@
           "hero_kicker": "IOS 17+ · SWIFTUI NATIV · SEIF 100% PE DISPOZITIV",
           "hero_title": "Un ierbar liniștit pentru fiecare orhidee pe care o cultivi.",
           "hero_lead": "Arhiva Mea de Orhidee este un registru botanic local-first pentru iPhone. Scanează etichete de pepinieră offline, notează udările și replantările în lot fără alarme rigide, compară înfloririle de la un an la altul și distribuie fișe fără metadate private — gratuit pentru totdeauna până la 20 de orhidee, cu sincronizare privată opțională iCloud și zero urmărire.",
+          "cta_download": "Descarcă din App Store",
           "cta_privacy": "Citește politica de confidențialitate",
           "cta_support": "Suport și întrebări frecvente",
+          "store_region_note": "",
           "trust_offline": "Funcționează 100% offline",
           "trust_not_collected": "Confidențialitate App Store: Nu se colectează date",
           "plate_badge": "PLANȘĂ DE IERBAR LOCALĂ",
@@ -2505,8 +2559,10 @@
           "hero_kicker": "IOS 17+ · НАТИВНЫЙ SWIFTUI · 100% ЛОКАЛЬНОЕ ХРАНЕНИЕ",
           "hero_title": "Спокойный гербарий для каждой орхидеи в вашей коллекции.",
           "hero_lead": "Мой Архив Орхидей — локальное ботаническое хранилище для iPhone. Сканируйте бирки оранжерей офлайн, отмечайте полив и пересадку группами без навязчивых будильников, сравнивайте цветения за разные годы и делитесь карточками без личных метаданных — бесплатно навсегда до 20 орхидей, с опциональной приватной синхронизацией iCloud и нулевой слежкой.",
+          "cta_download": "Загрузить в App Store",
           "cta_privacy": "Политика конфиденциальности",
           "cta_support": "Поддержка и частые вопросы",
+          "store_region_note": "",
           "trust_offline": "Работает 100% офлайн",
           "trust_not_collected": "Конфиденциальность в App Store: Данные не собираются",
           "plate_badge": "ЛОКАЛЬНАЯ ТАБЛИЦА ГЕРБАРИЯ",
@@ -2567,8 +2623,10 @@
           "hero_kicker": "IOS 17+ · NATIIVI SWIFTUI · 100 % PAIKALLINEN ARKISTO",
           "hero_title": "Rauhallinen kasvio jokaiselle kasvattamallesi orkidealle.",
           "hero_lead": "Orkidea-arkistoni on paikallisesti toimiva kasvitieteellinen arkisto iPhonelle. Skannaa taimitarhalaput ilman verkkoyhteyttä, kirjaa kastelut ja uudelleenistutukset eränä ilman tiukkoja hälytyksiä, vertaa kukintoja eri vuosilta ja jaa yksityisyystiedoista puhdistettuja kortteja — pysyvästi maksuton 20 orkideaan saakka, valinnaisella yksityisellä iCloud-synkronoinnilla ja ilman seurantaa.",
+          "cta_download": "Lataa App Storesta",
           "cta_privacy": "Lue tietosuojakäytäntö",
           "cta_support": "Tuki ja usein kysytyt kysymykset",
+          "store_region_note": "",
           "trust_offline": "Toimii 100 % ilman verkkoa",
           "trust_not_collected": "App Storen tietosuoja: Tietoja ei kerätä",
           "plate_badge": "PAIKALLINEN KASVIOTAULU",
@@ -2629,8 +2687,10 @@
           "hero_kicker": "IOS 17+ · NATIV SWIFTUI · 100 % LOKALT ARKIV",
           "hero_title": "Ett stillsamt herbarium för varje orkidé du odlar.",
           "hero_lead": "Mitt Orkidéarkiv är en lokal botanisk journal för iPhone. Skanna växtskyltar offline, logga vattning och omplantering i grupp utan stela alarm, jämför blomningar år för år och dela kort utan känslig metadata — gratis för alltid upp till 20 orkidéer, med valfri privat iCloud-synkning och noll spårning.",
+          "cta_download": "Hämta i App Store",
           "cta_privacy": "Läs integritetspolicyn",
           "cta_support": "Support & vanliga frågor",
+          "store_region_note": "",
           "trust_offline": "Fungerar 100 % offline",
           "trust_not_collected": "App Store-integritet: Inga data samlas in",
           "plate_badge": "LOKAL HERBARIEPLANSCH",
@@ -2691,8 +2751,10 @@
           "hero_kicker": "IOS 17+ · НАТИВНИЙ SWIFTUI · 100% ЛОКАЛЬНЕ СХОВИЩЕ",
           "hero_title": "Спокійний гербарій для кожної орхідеї, яку ви вирощуєте.",
           "hero_lead": "Мій Архів Орхідей — локальний ботанічний журнал для iPhone. Скануйте бирки розплідників офлайн, фіксуйте полив і пересадку групами без жорстких будильників, порівнюйте цвітіння за кілька років і діліться картками без приватних метаданих — безкоштовно назавжди до 20 орхідей, з опційною приватною синхронізацією iCloud і без жодного стеження.",
+          "cta_download": "Завантажити в App Store",
           "cta_privacy": "Політика конфіденційності",
           "cta_support": "Підтримка та часті запитання",
+          "store_region_note": "",
           "trust_offline": "Працює 100% офлайн",
           "trust_not_collected": "Приватність в App Store: Дані не збираються",
           "plate_badge": "ЛОКАЛЬНА ГЕРБАРНА ТАБЛИЦЯ",
@@ -2788,6 +2850,12 @@
           if (Object.prototype.hasOwnProperty.call(dict, key)) {
             nodes[i].textContent = dict[key];
           }
+        }
+        var regionNote = document.getElementById("store-region-note");
+        if (regionNote) {
+          var noteText = dict.store_region_note || "";
+          regionNote.textContent = noteText;
+          regionNote.style.display = noteText ? "" : "none";
         }
         var sel = document.getElementById("lang-select");
         if (sel && sel.value !== lang) sel.value = lang;
