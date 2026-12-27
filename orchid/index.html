@@ -14,11 +14,11 @@
   <meta property="og:description" content="Private iPhone orchid collection and bloom journal with offline tag scanning, full Kew WCVP offline orchid directory, plant timelines and batch care, true-color bloom sharing, durable QR tags, Nebula Transfer handover, local garden stats, and native iPhone widgets." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://myorchidarchive.com/" />
-  <meta property="og:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261227d" />
-  <meta name="twitter:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261227d" />
+  <meta property="og:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261227e" />
+  <meta name="twitter:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261227e" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/OrchidHero-Subset.woff2?v=20261227d" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261227d" />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/OrchidHero-Subset.woff2?v=20261227e" crossorigin />
+  <link rel="stylesheet" href="./styles.css?v=20261227e" />
 </head>
 <body>
   <div id="stage-loader" class="stage-loader" aria-hidden="true">
@@ -109,6 +109,10 @@
             <span class="cover-hairline" aria-hidden="true"></span>
           </div>
         </div>
+        <button type="button" id="cover-scroll-cue" class="cover-scroll-cue z-copy" aria-label="Scroll to explore">
+          <span class="cue-line" aria-hidden="true"></span>
+          <span class="cue-chevron" aria-hidden="true"></span>
+        </button>
         <img id="s1-mid" class="layer z-mid" data-layer="s1-mid" alt="" fetchpriority="high" />
       </section>
 
@@ -426,6 +430,15 @@
     </div>
   </main>
 
+  <!-- Subtle Mobile Quick-Chapter Bar (Effortless Tap Stepping on WeChat / iOS / Android) -->
+  <nav id="mobile-nav-bar" class="mobile-nav-bar" aria-label="Quick navigation">
+    <button type="button" id="mob-prev-btn" class="mob-step-btn" aria-label="Previous chapter">‹</button>
+    <span id="mob-scene-counter" class="mob-counter">01 / 10</span>
+    <button type="button" id="mob-next-btn" class="mob-step-btn" aria-label="Next chapter">›</button>
+    <span class="mob-sep" aria-hidden="true"></span>
+    <button type="button" class="mob-dossier-btn" data-open-dossier data-i18n="nav_dossier">Full Overview</button>
+  </nav>
+
   <!-- Scroll Spacer Driving Reversible Scroll Progress p in [0, 1] -->
   <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
 
@@ -535,6 +548,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261227d"></script>
+  <script src="./app.js?v=20261227e"></script>
 </body>
 </html>

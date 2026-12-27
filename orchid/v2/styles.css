@@ -368,9 +368,12 @@ html[dir="rtl"] .rail-label {
 .stage {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-obsidian);
   z-index: 10;
+  touch-action: pan-y;
 }
 
 .stage-frame {
@@ -1023,8 +1026,126 @@ html[dir="rtl"] .copy-rule {
 }
 .dialog-mail:hover { color: var(--gold-bright); }
 
-/* Mobile Portrait Adjustments (Option A Gives Phone 44% More Room) */
+/* Subtle Cover Scroll Cue (Auto-Fades on Scroll) */
+.cover-scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: max(26px, env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 10px 16px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 260ms var(--ease-out), visibility 260ms var(--ease-out);
+}
+.cover-scroll-cue.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cue-line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(180deg, rgba(226, 213, 175, 0) 0%, rgba(226, 213, 175, 0.85) 100%);
+  animation: orchidCuePulse 2.4s ease-in-out infinite;
+}
+.cue-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1.2px solid var(--gold-bright);
+  border-bottom: 1.2px solid var(--gold-bright);
+  transform: rotate(45deg);
+  opacity: 0.85;
+}
+@keyframes orchidCuePulse {
+  0%, 100% { opacity: 0.42; transform: translateY(0); }
+  50% { opacity: 0.96; transform: translateY(5px); }
+}
+
+/* Mobile Quick-Chapter Bar (Hidden on Desktop, Crisp Frosted Pill on Mobile/WeChat) */
+.mobile-nav-bar {
+  display: none;
+}
+
+/* Tablet & Compact Laptop Breakpoint (iPad / 13" MacBook 821px–1180px) */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .corner-header { padding: 18px 24px 0; }
+  .copy-left { left: clamp(28px, 4vw, 52px); max-width: min(43vw, 430px); }
+  .copy-right { right: clamp(44px, 5vw, 68px); max-width: min(43vw, 430px); }
+  .copy-block h2 { font-size: clamp(1.55rem, 2.5vw, 2.15rem); }
+  .copy-block p { font-size: 0.90rem; line-height: 1.74; }
+  .phone-right { right: max(12%, calc((100% - 100vw) / 2 + 8.5vw)); }
+  .phone-left { left: max(12%, calc((100% - 100vw) / 2 + 8.5vw)); }
+  .phone-right .phone-chassis { transform: rotateY(-6.5deg) rotateX(2deg); }
+  .phone-left .phone-chassis { transform: rotateY(6.5deg) rotateX(2deg); }
+  .phone-img { height: min(56dvh, 450px); }
+}
+
+/* Mobile Portrait Adjustments (Option A + Safe WeChat/Short-Viewport Ergonomics) */
 @media (max-width: 820px) {
+  .scroll-track { height: 960vh; }
+  .cover-scroll-cue { bottom: max(70px, env(safe-area-inset-bottom, 0px) + 64px); }
+  .mobile-nav-bar {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px) + 10px);
+    transform: translateX(-50%);
+    z-index: 92;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(8, 17, 13, 0.84);
+    border: 1px solid var(--gold-line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  }
+  .mob-step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink-ivory);
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .mob-step-btn:disabled { opacity: 0.3; cursor: default; }
+  .mob-counter {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--gold-bright);
+    min-width: 54px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .mob-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--hairline);
+    margin: 0 2px;
+  }
+  .mob-dossier-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-ivory);
+    font-size: 11.5px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
   .corner-header { padding: 14px 18px 0; }
   .corner-brand span { font-size: 15px; }
   .corner-cta, .corner-pill, .scene-rail { display: none; }
@@ -1032,7 +1153,7 @@ html[dir="rtl"] .copy-rule {
     left: 20px;
     right: 20px;
     max-width: none;
-    top: 8.8dvh;
+    top: 8.2dvh;
     transform: none;
   }
   .copy-kicker {
@@ -1041,31 +1162,31 @@ html[dir="rtl"] .copy-rule {
     letter-spacing: 0.16em;
   }
   .copy-block h2 {
-    font-size: 1.36rem;
+    font-size: 1.34rem;
     line-height: 1.24;
   }
   .copy-rule {
     width: 28px;
-    margin: 10px 0;
+    margin: 9px 0;
   }
   .copy-block p {
-    font-size: 0.81rem;
-    line-height: 1.58;
+    font-size: 0.80rem;
+    line-height: 1.56;
   }
   .copy-metrics {
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
     gap: 8px;
   }
   .metric-val {
-    font-size: 0.92rem;
+    font-size: 0.90rem;
   }
   .metric-lbl {
-    font-size: 0.66rem;
+    font-size: 0.65rem;
     line-height: 1.32;
   }
   .screen-tabs {
-    margin-top: 10px;
+    margin-top: 9px;
     gap: 6px;
   }
   .screen-tab {
@@ -1080,13 +1201,13 @@ html[dir="rtl"] .copy-rule {
   .copy-center {
     width: calc(100vw - 40px);
     max-width: none;
-    top: 47%;
+    top: 44%;
   }
   .phone-right, .phone-left {
     left: 0;
     right: 0;
     width: 100%;
-    top: 73.5dvh;
+    top: 71dvh;
     transform: translateY(-50%);
     perspective: 1100px;
   }
@@ -1112,8 +1233,8 @@ html[dir="rtl"] .copy-rule {
   .phone-btn-vol2   { left: -2px; height: 28px; }
   .phone-btn-power  { right: -2px; height: 42px; }
   .phone-bezel { border-radius: 26px; }
-  .phone-img { height: min(42dvh, 345px); }
-  .cover-title-layer { padding-top: 17.5dvh; }
+  .phone-img { height: min(39dvh, 330px); }
+  .cover-title-layer { padding-top: 17dvh; }
   .cover-eyebrow {
     margin-bottom: 10px;
     font-size: 0.62rem;
@@ -1134,8 +1255,22 @@ html[dir="rtl"] .copy-rule {
   .dialog-mail { margin-inline-start: 0; }
 }
 
+/* Short-Screen Mobile & WeChat In-App WebView Guard (<= 700px tall) */
+@media (max-width: 820px) and (max-height: 700px) {
+  .copy-left, .copy-right { top: 6.8dvh; }
+  .copy-block h2 { font-size: 1.18rem; }
+  .copy-block p { font-size: 0.74rem; line-height: 1.48; }
+  .copy-rule { margin: 7px 0; }
+  .copy-metrics { margin-top: 8px; padding-top: 7px; }
+  .metric-val { font-size: 0.82rem; }
+  .metric-lbl { font-size: 0.60rem; }
+  .phone-right, .phone-left { top: 72dvh; }
+  .phone-img { height: min(34dvh, 250px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stage-loader, .corner-header, .scene-rail, .rail-pip, .rail-label, .btn-gold, .btn-ghost, .corner-cta, .corner-pill, .screen-tab, .phone-img {
+  .cue-line { animation: none !important; }
+  .stage-loader, .corner-header, .scene-rail, .rail-pip, .rail-label, .btn-gold, .btn-ghost, .corner-cta, .corner-pill, .screen-tab, .phone-img, .cover-scroll-cue {
     transition: none !important;
   }
 }

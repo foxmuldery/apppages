@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261227d";
+  const ASSET_VERSION = "20261227e";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -141,6 +141,11 @@
     }
   }
 
+  const scrollCue = document.getElementById("cover-scroll-cue");
+  const mobPrevBtn = document.getElementById("mob-prev-btn");
+  const mobNextBtn = document.getElementById("mob-next-btn");
+  const mobCounter = document.getElementById("mob-scene-counter");
+
   function updateRailActive(sceneNum) {
     if (sceneNum === lastActiveScene) return;
     lastActiveScene = sceneNum;
@@ -148,6 +153,11 @@
       const n = parseInt(dot.getAttribute("data-jump-scene"), 10);
       dot.classList.toggle("is-active", n === sceneNum);
     }
+    if (mobCounter) {
+      mobCounter.textContent = `${String(sceneNum).padStart(2, "0")} / 10`;
+    }
+    if (mobPrevBtn) mobPrevBtn.disabled = sceneNum <= 1;
+    if (mobNextBtn) mobNextBtn.disabled = sceneNum >= 10;
   }
 
   // Pure reversible render function of scroll progress p in [0, 1]
@@ -170,6 +180,10 @@
         rail.classList.add("is-hidden");
         rail.setAttribute("inert", "");
       }
+    }
+
+    if (scrollCue) {
+      scrollCue.classList.toggle("is-hidden", p > 0.015);
     }
 
     // Track active scene for nav rail
@@ -362,6 +376,27 @@
       scrollToScene(n);
     });
   }
+  if (scrollCue) {
+    scrollCue.addEventListener("click", () => scrollToScene(2));
+  }
+  if (mobPrevBtn) {
+    mobPrevBtn.addEventListener("click", () => scrollToScene(Math.max(1, (lastActiveScene || 1) - 1)));
+  }
+  if (mobNextBtn) {
+    mobNextBtn.addEventListener("click", () => scrollToScene(Math.min(10, (lastActiveScene || 1) + 1)));
+  }
+  window.addEventListener("keydown", (e) => {
+    const dlgEl = document.getElementById("details-dialog");
+    if (dlgEl && dlgEl.open) return;
+    if (e.target && (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") {
+      e.preventDefault();
+      scrollToScene(Math.min(10, (lastActiveScene || 1) + 1));
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault();
+      scrollToScene(Math.max(1, (lastActiveScene || 1) - 1));
+    }
+  });
 
   if (!IS_SCREENSHOT) {
     window.addEventListener("scroll", () => {
@@ -609,23 +644,33 @@
   const initialLang = detectLang();
   const localeReady = loadLocale(initialLang, false);
 
-  function waitImgLoaded(img) {
+  function waitImgLoaded(img, maxMs) {
     return new Promise((resolve) => {
       if (img.complete && img.naturalWidth > 0) return resolve();
       const done = () => resolve();
       img.addEventListener("load", done, { once: true });
       img.addEventListener("error", done, { once: true });
-      setTimeout(done, 4500);
+      setTimeout(done, maxMs || 1500);
     });
+  }
+
+  function waitHeroFont(maxMs) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.race([
+      document.fonts.load("400 1em OrchidHeroSerif").catch(() => {}),
+      new Promise((r) => setTimeout(r, maxMs || 900)),
+    ]);
   }
 
   localeReady.then(() => {
     const bootImgs = IS_SCREENSHOT
       ? Array.from(document.querySelectorAll("img"))
-      : [els.s1Scene, els.s1Mid, els.s1Near];
+      : [els.s1Scene];
     return Promise.all([
-      Promise.all(bootImgs.map(waitImgLoaded)),
-      document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+      Promise.all(bootImgs.map((img) => waitImgLoaded(img, IS_SCREENSHOT ? 4500 : 1500))),
+      IS_SCREENSHOT
+        ? (document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve())
+        : waitHeroFont(900),
     ]);
   }).then(() => {
     render(currentP);
