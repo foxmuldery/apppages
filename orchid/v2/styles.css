@@ -1,3 +1,18 @@
+@font-face {
+  font-family: 'OrchidHeroSerif';
+  src: url('./assets/fonts/OrchidHero-Subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OrchidSerif';
+  src: url('./assets/fonts/OrchidSerif-Subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-obsidian: #08110D;
   --bg-conservatory: #0D1914;
@@ -10,22 +25,22 @@
   --gold-ink: #09130E;
   --hairline: rgba(244, 241, 232, 0.16);
   --gold-line: rgba(203, 185, 139, 0.36);
-  --font-serif: 'Didot', 'Bodoni 72', 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Hiragino Mincho ProN', Georgia, serif;
+  --font-serif: 'Didot', 'Bodoni 72', 'Iowan Old Style', 'Palatino Linotype', 'OrchidHeroSerif', 'OrchidSerif', 'Songti SC', 'STSong', Georgia, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Segoe UI', sans-serif;
   --font-mono: 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[lang="zh-Hans"] {
-  --font-serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif;
+  --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif;
   --font-sans: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 html[lang="zh-Hant"] {
-  --font-serif: 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', Georgia, serif;
+  --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', Georgia, serif;
   --font-sans: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans CNS', 'Microsoft JhengHei', sans-serif;
 }
 html[lang="ja"] {
-  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', Georgia, serif;
+  --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', Georgia, serif;
   --font-sans: 'Hiragino Sans', 'Yu Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 html[lang="ko"] {
@@ -341,52 +356,88 @@ html[dir="rtl"] .rail-label {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: clamp(13dvh, 17.5dvh, 22dvh);
+  padding-top: clamp(12dvh, 16.2dvh, 20.5dvh);
   text-align: center;
   pointer-events: none;
 }
 .cover-title-layer::before {
   content: "";
   position: absolute;
-  top: 4%;
+  top: 2%;
   left: 50%;
-  width: min(82vw, 1280px);
-  height: min(52dvh, 480px);
+  width: min(88vw, 1360px);
+  height: min(56dvh, 520px);
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(6, 14, 10, 0.88) 0%, rgba(6, 14, 10, 0.62) 52%, rgba(6, 14, 10, 0) 100%);
+  background: radial-gradient(closest-side, rgba(5, 13, 9, 0.92) 0%, rgba(5, 13, 9, 0.68) 48%, rgba(5, 13, 9, 0) 100%);
   z-index: -1;
+}
+.cover-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(0.64rem, 0.95vw, 0.78rem);
+  letter-spacing: 0.32em;
+  color: rgba(226, 213, 175, 0.88);
+  text-shadow: 0 2px 14px rgba(3, 9, 6, 0.92);
+}
+.cover-diamond {
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  opacity: 0.85;
 }
 .cover-title {
   margin: 0;
   font-family: var(--font-serif);
   font-size: clamp(3.3rem, min(8.4vw, 13.4dvh), 7.4rem);
   font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: 0.04em;
-  color: var(--ink-ivory);
-  max-width: 78vw;
+  line-height: 1.08;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #FCF9F2 0%, #EFE6D0 60%, #D3BE8A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 34px rgba(3, 9, 6, 0.88)) drop-shadow(0 2px 8px rgba(3, 9, 6, 0.72));
+  max-width: 82vw;
   text-wrap: balance;
 }
 html[lang="zh-Hans"] .cover-title,
 html[lang="zh-Hant"] .cover-title,
 html[lang="ja"] .cover-title {
-  font-size: clamp(3.9rem, min(10.2vw, 15.6dvh), 8.6rem);
-  letter-spacing: 0.14em;
+  font-size: clamp(3.6rem, min(9.8vw, 14.8dvh), 8.2rem);
+  letter-spacing: 0.16em;
+  padding-inline-start: 0.16em;
+}
+.cover-sub-wrap {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 86vw;
+}
+.cover-hairline {
+  width: clamp(22px, 4vw, 48px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 213, 175, 0.72), transparent);
+  flex-shrink: 0;
 }
 .cover-subtitle {
-  margin: 16px 0 0;
-  padding: 6px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--gold-line);
-  background: rgba(8, 17, 13, 0.56);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--gold-bright);
-  font-size: clamp(0.86rem, min(1.3vw, 2.1dvh), 1.12rem);
-  letter-spacing: 0.12em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-serif);
+  font-size: clamp(0.84rem, min(1.25vw, 2.0dvh), 1.08rem);
+  letter-spacing: 0.22em;
+  padding-inline-start: 0.22em;
+  text-shadow: 0 3px 16px rgba(3, 9, 6, 0.96);
 }
 
-/* Floating Real Titanium iPhone Hardware Inside Story Scenes */
+/* Tactile 3D Titanium iPhone 16 Pro Hardware Inside Story Scenes */
 .phone-layer {
   position: absolute;
   top: 50%;
@@ -395,18 +446,90 @@ html[lang="ja"] .cover-title {
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 1450px;
 }
 .phone-right {
-  right: max(18%, calc((100% - 100vw) / 2 + 15vw));
+  right: max(18%, calc((100% - 100vw) / 2 + 14.8vw));
 }
 .phone-left {
-  left: max(18%, calc((100% - 100vw) / 2 + 15vw));
+  left: max(18%, calc((100% - 100vw) / 2 + 14.8vw));
+}
+.phone-chassis {
+  position: relative;
+  display: inline-flex;
+  padding: 7px;
+  border-radius: 44px;
+  background: linear-gradient(142deg, #747c76 0%, #3a403c 18%, #1e2320 48%, #474f49 76%, #68706a 100%);
+  transform-style: preserve-3d;
+  transition: transform 360ms var(--ease-out);
+}
+.phone-right .phone-chassis {
+  transform: rotateY(-9deg) rotateX(2.2deg);
+  box-shadow:
+    inset 0 1px 1.2px rgba(255, 252, 240, 0.46),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+    3px 1px 0 #48504b,
+    6px 2px 0 #2b312d,
+    8px 3px 0 #151917,
+    12px 18px 32px rgba(0, 0, 0, 0.56),
+    24px 44px 86px rgba(2, 8, 5, 0.86),
+    0 0 1px rgba(203, 185, 139, 0.30);
+}
+.phone-left .phone-chassis {
+  transform: rotateY(9deg) rotateX(2.2deg);
+  box-shadow:
+    inset 0 1px 1.2px rgba(255, 252, 240, 0.46),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+    -3px 1px 0 #48504b,
+    -6px 2px 0 #2b312d,
+    -8px 3px 0 #151917,
+    -12px 18px 32px rgba(0, 0, 0, 0.56),
+    -24px 44px 86px rgba(2, 8, 5, 0.86),
+    0 0 1px rgba(203, 185, 139, 0.30);
+}
+.phone-btn {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #7f8781 0%, #3d443f 50%, #242926 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.phone-btn-action { left: -3px; top: 18%; height: 22px; }
+.phone-btn-vol1   { left: -3px; top: 26%; height: 42px; }
+.phone-btn-vol2   { left: -3px; top: 36.5%; height: 42px; }
+.phone-btn-power  { right: -3px; top: 28%; height: 64px; }
+
+.phone-bezel {
+  position: relative;
+  border-radius: 37px;
+  overflow: hidden;
+  background: #070a09;
+  box-shadow:
+    inset 0 0 0 2px #050706,
+    0 0 0 1px rgba(0, 0, 0, 0.72);
+  display: flex;
 }
 .phone-img {
-  height: min(65dvh, 560px);
+  display: block;
+  height: min(63dvh, 540px);
   width: auto;
-  filter: drop-shadow(0 32px 62px rgba(0, 0, 0, 0.82));
+  transform: scale(1.012);
   transition: opacity 180ms var(--ease-out);
+}
+.phone-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 22%,
+    rgba(255, 255, 255, 0) 44%,
+    rgba(255, 255, 255, 0) 82%,
+    rgba(226, 213, 175, 0.05) 100%
+  );
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  pointer-events: none;
 }
 
 /* True Viewport-Space Editorial Copy Overlay */
@@ -893,13 +1016,44 @@ html[dir="rtl"] .copy-rule {
     width: 100%;
     top: 73.5dvh;
     transform: translateY(-50%);
+    perspective: 1100px;
   }
-  .phone-img { height: min(44dvh, 365px); }
-  .cover-title-layer { padding-top: 19dvh; }
+  .phone-chassis {
+    padding: 5px;
+    border-radius: 31px;
+  }
+  .phone-right .phone-chassis,
+  .phone-left .phone-chassis {
+    transform: rotateY(-5.5deg) rotateX(3deg);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 252, 240, 0.44),
+      inset 0 -1px 1.5px rgba(0, 0, 0, 0.85),
+      2.5px 1.5px 0 #48504b,
+      5px 3px 0 #262b28,
+      6.5px 4px 0 #141816,
+      10px 16px 28px rgba(0, 0, 0, 0.62),
+      18px 34px 64px rgba(2, 8, 5, 0.86);
+  }
+  .phone-btn { width: 2px; }
+  .phone-btn-action { left: -2px; height: 15px; }
+  .phone-btn-vol1   { left: -2px; height: 28px; }
+  .phone-btn-vol2   { left: -2px; height: 28px; }
+  .phone-btn-power  { right: -2px; height: 42px; }
+  .phone-bezel { border-radius: 26px; }
+  .phone-img { height: min(42dvh, 345px); }
+  .cover-title-layer { padding-top: 17.5dvh; }
+  .cover-eyebrow {
+    margin-bottom: 10px;
+    font-size: 0.62rem;
+    letter-spacing: 0.26em;
+  }
+  .cover-sub-wrap {
+    margin-top: 14px;
+    gap: 10px;
+  }
   .cover-subtitle {
-    margin-top: 12px;
     font-size: 0.78rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.16em;
   }
   .dialog-top { padding: 18px 20px 14px; }
   .dialog-body { padding: 16px 20px 20px; }

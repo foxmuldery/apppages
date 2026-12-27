@@ -14,6 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="./og-card-en.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/OrchidHero-Subset.woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -93,8 +94,17 @@
       <section id="scene-1" class="scene" data-scene="1" aria-label="Cover">
         <img id="s1-scene" class="layer z-scene" data-layer="s1-scene" alt="" fetchpriority="high" />
         <div id="s1-title-wrap" class="cover-title-layer z-title">
+          <div class="cover-eyebrow" aria-hidden="true">
+            <span class="cover-diamond"></span>
+            <span>MY ORCHID ARCHIVE</span>
+            <span class="cover-diamond"></span>
+          </div>
           <h1 id="cover-title" class="cover-title" data-i18n="brand_name">My Orchid Archive</h1>
-          <p id="cover-sub" class="cover-subtitle" data-i18n="hero_sub">Personal Orchid Collection &amp; Bloom Journal</p>
+          <div class="cover-sub-wrap">
+            <span class="cover-hairline" aria-hidden="true"></span>
+            <p id="cover-sub" class="cover-subtitle" data-i18n="hero_sub">Personal Orchid Collection &amp; Bloom Journal</p>
+            <span class="cover-hairline" aria-hidden="true"></span>
+          </div>
         </div>
         <img id="s1-mid" class="layer z-mid" data-layer="s1-mid" alt="" fetchpriority="high" />
       </section>
@@ -103,7 +113,16 @@
       <section id="scene-2" class="scene" data-scene="2" aria-label="Offline Tag and Order Scanning">
         <img class="layer z-scene" data-layer="s2-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-right z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="2" data-screen="1B_ocr" src="./assets/phones-v112/en_1B_ocr.webp" alt="Offline plant tag and multi-plant order scanning on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="2" data-screen="1B_ocr" src="./assets/phones-v112/en_1B_ocr.webp" alt="Offline plant tag and multi-plant order scanning on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s2-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s2-near" data-role="near" alt="" />
@@ -113,7 +132,16 @@
       <section id="scene-3" class="scene" data-scene="3" aria-label="Kew WCVP Offline Orchid Directory">
         <img class="layer z-scene" data-layer="s3-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-left z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="3" data-screen="1B_kew" src="./assets/phones-v112/en_1B_kew.webp" alt="Kew WCVP offline orchid taxonomy for Cattleya maxima on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="3" data-screen="1B_kew" src="./assets/phones-v112/en_1B_kew.webp" alt="Kew WCVP offline orchid taxonomy for Cattleya maxima on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s3-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s3-near" data-role="near" alt="" />
@@ -123,7 +151,16 @@
       <section id="scene-4" class="scene" data-scene="4" aria-label="Growth Timeline, Rebloom Comparison and Batch Garden Care">
         <img class="layer z-scene" data-layer="s4-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-right z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="4" data-screen="2A_split_curtain" src="./assets/phones-v112/en_2A_split_curtain.webp" alt="Growth timeline, split-curtain rebloom comparison of Cattleya maxima, and batch care log on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="4" data-screen="2A_split_curtain" src="./assets/phones-v112/en_2A_split_curtain.webp" alt="Growth timeline, split-curtain rebloom comparison of Cattleya maxima, and batch care log on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s4-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s4-near" data-role="near" alt="" />
@@ -133,7 +170,16 @@
       <section id="scene-5" class="scene" data-scene="5" aria-label="Bloom Posters and True-Color Cutout Cards">
         <img class="layer z-scene" data-layer="s2-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-left z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="5" data-screen="2B_poster" src="./assets/phones-v112/en_2B_poster.webp" alt="Orchid bloom poster, clean-background flower card, and manual brush refine on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="5" data-screen="2B_poster" src="./assets/phones-v112/en_2B_poster.webp" alt="Orchid bloom poster, clean-background flower card, and manual brush refine on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s2-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s2-near" data-role="near" alt="" />
@@ -143,7 +189,16 @@
       <section id="scene-6" class="scene" data-scene="6" aria-label="Durable Thermal QR Plant Tags">
         <img class="layer z-scene" data-layer="s3-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-right z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="6" data-screen="2C_thermal_qr_tag" src="./assets/phones-v112/en_2C_thermal_qr_tag.webp" alt="High-contrast 300 DPI monochrome QR plant tag with complete name and pot badge on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="6" data-screen="2C_thermal_qr_tag" src="./assets/phones-v112/en_2C_thermal_qr_tag.webp" alt="High-contrast 300 DPI monochrome QR plant tag with complete name and pot badge on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s3-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s3-near" data-role="near" alt="" />
@@ -153,7 +208,16 @@
       <section id="scene-7" class="scene" data-scene="7" aria-label="Nebula Transfer and Online Orchid Record Handover">
         <img class="layer z-scene" data-layer="s4-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-left z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="7" data-screen="4B_nebula" src="./assets/phones-v112/en_4B_nebula.webp" alt="Nebula Transfer optical flower cloud and zero-cloud online orchid handover on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="7" data-screen="4B_nebula" src="./assets/phones-v112/en_4B_nebula.webp" alt="Nebula Transfer optical flower cloud and zero-cloud online orchid handover on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s4-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s4-near" data-role="near" alt="" />
@@ -163,7 +227,16 @@
       <section id="scene-8" class="scene" data-scene="8" aria-label="Local Garden Statistics and Annual Bloom Monograph">
         <img class="layer z-scene" data-layer="s2-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-right z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="8" data-screen="5A_garden_stats" src="./assets/phones-v112/en_5A_garden_stats.webp" alt="On-device garden statistics, 12-month bloom rhythm, and masked ledger on iPhone" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="8" data-screen="5A_garden_stats" src="./assets/phones-v112/en_5A_garden_stats.webp" alt="On-device garden statistics, 12-month bloom rhythm, and masked ledger on iPhone" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s2-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s2-near" data-role="near" alt="" />
@@ -173,7 +246,16 @@
       <section id="scene-9" class="scene" data-scene="9" aria-label="Local Orchid News and iPhone Widgets">
         <img class="layer z-scene" data-layer="s3-scene" data-role="scene" alt="" />
         <div class="phone-layer phone-left z-phone" data-role="phone">
-          <img class="phone-img" data-scene-phone="9" data-screen="3C_local_news" src="./assets/phones-v112/en_3C_local_news.webp" alt="On-device genus-ranked Orchid News and native iPhone Home Screen widgets" />
+          <div class="phone-chassis">
+            <span class="phone-btn phone-btn-action" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol1" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-vol2" aria-hidden="true"></span>
+            <span class="phone-btn phone-btn-power" aria-hidden="true"></span>
+            <div class="phone-bezel">
+              <img class="phone-img" data-scene-phone="9" data-screen="3C_local_news" src="./assets/phones-v112/en_3C_local_news.webp" alt="On-device genus-ranked Orchid News and native iPhone Home Screen widgets" />
+              <span class="phone-glare" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <img class="layer z-mid" data-layer="s3-mid" data-role="mid" alt="" />
         <img class="layer z-near" data-layer="s3-near" data-role="near" alt="" />
