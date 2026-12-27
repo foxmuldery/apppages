@@ -4,6 +4,7 @@
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
+  const QA_SCENE = params.has("scene") ? parseInt(params.get("scene"), 10) : null;
   const REDUCED_MOTION =
     params.get("reducedMotion") === "1" ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,51 +27,60 @@
 
   const loader = document.getElementById("stage-loader");
   const header = document.getElementById("corner-header");
+  const rail = document.getElementById("scene-rail");
+  const railDots = Array.from(document.querySelectorAll(".rail-dot[data-jump-scene]"));
   const brandTopBtn = document.getElementById("brand-top-btn");
   const scrollTrack = document.getElementById("scroll-track");
 
-  const scenes = {
-    1: document.getElementById("scene-1"),
-    2: document.getElementById("scene-2"),
-    3: document.getElementById("scene-3"),
-    4: document.getElementById("scene-4"),
-    5: document.getElementById("scene-5"),
-  };
+  // 10 Dedicated Scenes:
+  // 1: Cover -> (Archway) -> 2..9: 8 Dedicated Feature Scenes -> (Parting Doors) -> 10: Finale
+  const scenes = {};
+  const copies = {};
+  const featureRig = {};
+  for (let i = 1; i <= 10; i++) {
+    scenes[i] = document.getElementById(`scene-${i}`);
+    copies[i] = document.getElementById(`s${i}-copy`);
+    if (i >= 2 && i <= 9 && scenes[i]) {
+      featureRig[i] = {
+        scene: scenes[i].querySelector('[data-role="scene"]'),
+        phone: scenes[i].querySelector('[data-role="phone"]'),
+        mid: scenes[i].querySelector('[data-role="mid"]'),
+        near: scenes[i].querySelector('[data-role="near"]'),
+      };
+    }
+  }
 
   const els = {
     s1Scene: document.getElementById("s1-scene"),
     s1Title: document.getElementById("s1-title-wrap"),
     s1Mid: document.getElementById("s1-mid"),
     s1Near: document.getElementById("s1-near"),
-
-    s2Scene: document.getElementById("s2-scene"),
-    s2Phone: document.getElementById("s2-phone-wrap"),
-    s2Mid: document.getElementById("s2-mid"),
-    s2Near: document.getElementById("s2-near"),
-    s2Copy: document.getElementById("s2-copy"),
-
     wipePillar: document.getElementById("wipe-pillar"),
-
-    s3Scene: document.getElementById("s3-scene"),
-    s3Phone: document.getElementById("s3-phone-wrap"),
-    s3Mid: document.getElementById("s3-mid"),
-    s3Near: document.getElementById("s3-near"),
-    s3Copy: document.getElementById("s3-copy"),
-
     wipeBeam: document.getElementById("wipe-beam"),
-
-    s4Scene: document.getElementById("s4-scene"),
-    s4Phone: document.getElementById("s4-phone-wrap"),
-    s4Mid: document.getElementById("s4-mid"),
-    s4Near: document.getElementById("s4-near"),
-    s4Copy: document.getElementById("s4-copy"),
-
     doorLeft: document.getElementById("wipe-door-left"),
     doorRight: document.getElementById("wipe-door-right"),
+    s10Scene: document.getElementById("s10-scene"),
+    s10Near: document.getElementById("s10-near"),
+  };
 
-    s5Scene: document.getElementById("s5-scene"),
-    s5Near: document.getElementById("s5-near"),
-    s5Copy: document.getElementById("s5-copy"),
+  // Normalized scroll timeline across 10 scenes (p in [0, 1])
+  // Scene 1: 0.000 -> 0.115 (archway transition 0.072 -> 0.115)
+  // Scenes 2..9: 8 equal feature chapters spanning 0.115 -> 0.891 (0.097 per chapter, 0.032 wipe)
+  // Scene 10: 0.891 -> 1.000 (parting French conservatory doors 0.875 -> 0.942)
+  const STEP = 0.097;
+  const FEAT_START = 0.115;
+  const WIPE_LEN = 0.032;
+  const SCENE_ANCHOR_P = {
+    1: 0.00,
+    2: FEAT_START + STEP * 0 + 0.036,
+    3: FEAT_START + STEP * 1 + 0.036,
+    4: FEAT_START + STEP * 2 + 0.036,
+    5: FEAT_START + STEP * 3 + 0.036,
+    6: FEAT_START + STEP * 4 + 0.036,
+    7: FEAT_START + STEP * 5 + 0.036,
+    8: FEAT_START + STEP * 6 + 0.036,
+    9: FEAT_START + STEP * 7 + 0.036,
+    10: 0.985,
   };
 
   const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -87,8 +97,15 @@
     }, { passive: true });
   }
 
-  let currentP = QA_P !== null && Number.isFinite(QA_P) ? clamp01(QA_P) : 0;
+  let initialP = 0;
+  if (QA_SCENE !== null && SCENE_ANCHOR_P[QA_SCENE] !== undefined) {
+    initialP = SCENE_ANCHOR_P[QA_SCENE];
+  } else if (QA_P !== null && Number.isFinite(QA_P)) {
+    initialP = clamp01(QA_P);
+  }
+  let currentP = initialP;
   let targetP = currentP;
+  let lastActiveScene = 1;
 
   function setSceneActive(num, active) {
     const sc = scenes[num];
@@ -104,6 +121,7 @@
   }
 
   function setFilterClean(el, blurPx) {
+    if (!el) return;
     if (blurPx > 0.25) {
       el.style.filter = `blur(${blurPx.toFixed(1)}px)`;
     } else if (el.style.filter !== "none") {
@@ -122,178 +140,176 @@
     }
   }
 
+  function updateRailActive(sceneNum) {
+    if (sceneNum === lastActiveScene) return;
+    lastActiveScene = sceneNum;
+    for (const dot of railDots) {
+      const n = parseInt(dot.getAttribute("data-jump-scene"), 10);
+      dot.classList.toggle("is-active", n === sceneNum);
+    }
+  }
+
   // Pure reversible render function of scroll progress p in [0, 1]
   function render(p) {
     const px = REDUCED_MOTION ? 0 : ptrX;
     const py = REDUCED_MOTION ? 0 : ptrY;
 
-    const showHeader = p >= 0.19;
-    if (showHeader) {
+    const showChrome = p >= 0.098;
+    if (showChrome) {
       header.classList.remove("is-hidden");
       header.removeAttribute("inert");
+      if (rail) {
+        rail.classList.remove("is-hidden");
+        rail.removeAttribute("inert");
+      }
     } else {
       header.classList.add("is-hidden");
       header.setAttribute("inert", "");
+      if (rail) {
+        rail.classList.add("is-hidden");
+        rail.setAttribute("inert", "");
+      }
     }
 
-    // 1. SCENE 1 + TRANSITION 1: Archway Threshold Push-Through (0.00 -> 0.222)
-    const s1On = p < 0.222;
+    // Track active scene for nav rail
+    let activeRailScene = 1;
+    if (p >= 0.895) {
+      activeRailScene = 10;
+    } else if (p >= 0.098) {
+      activeRailScene = Math.min(9, Math.max(2, Math.floor((p - FEAT_START + WIPE_LEN * 0.5) / STEP) + 2));
+    }
+    updateRailActive(activeRailScene);
+
+    // 1. SCENE 1 + ARCHWAY PUSH-THROUGH (0.000 -> 0.118)
+    const s1On = p < 0.118;
     setSceneActive(1, s1On);
     if (s1On) {
-      const tBeat1 = invLerp(0.0, 0.14, p);
-      const tTrans1 = smoothstep(invLerp(0.14, 0.22, p));
+      const tBeat1 = invLerp(0.0, 0.072, p);
+      const tTrans1 = smoothstep(invLerp(0.072, 0.116, p));
 
       const s1SceneScale = REDUCED_MOTION ? 1.04 : lerp(1.04, 1.18, tBeat1) + tTrans1 * 0.18;
       els.s1Scene.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(-py * 5).toFixed(1)}px, 0) scale(${s1SceneScale.toFixed(3)})`;
-      els.s1Scene.style.opacity = String((1 - smoothstep(invLerp(0.14, 0.164, p))).toFixed(3));
+      els.s1Scene.style.opacity = String((1 - smoothstep(invLerp(0.074, 0.090, p))).toFixed(3));
 
-      const titleOut = smoothstep(invLerp(0.085, 0.142, p));
+      const titleOut = smoothstep(invLerp(0.042, 0.074, p));
       const titleY = REDUCED_MOTION ? 0 : lerp(0, -68, titleOut);
       els.s1Title.style.transform = `translate3d(${(-px * 14).toFixed(1)}px, ${(titleY - py * 8).toFixed(1)}px, 0)`;
       els.s1Title.style.opacity = String((1 - titleOut).toFixed(3));
 
-      const midExit = smoothstep(invLerp(0.085, 0.145, p));
+      const midExit = smoothstep(invLerp(0.044, 0.076, p));
       const midScale = REDUCED_MOTION ? 1.0 : lerp(1.0, 1.16, tBeat1) + midExit * 0.35;
       const midY = REDUCED_MOTION ? 6.5 : lerp(6.5, 14, tBeat1) + midExit * 52;
       els.s1Mid.style.transform = `translate3d(${(px * 18).toFixed(1)}px, ${midY.toFixed(2)}%, 0) scale(${midScale.toFixed(3)})`;
-      els.s1Mid.style.opacity = String((1 - smoothstep(invLerp(0.12, 0.145, p))).toFixed(3));
+      els.s1Mid.style.opacity = String((1 - smoothstep(invLerp(0.062, 0.078, p))).toFixed(3));
 
       const archScale = REDUCED_MOTION ? 1.02 : lerp(1.02, 1.10, tBeat1) + tTrans1 * 2.15;
       els.s1Near.style.visibility = "visible";
       els.s1Near.style.transform = `translate3d(${(px * 26).toFixed(1)}px, ${(py * 16).toFixed(1)}px, 0) scale(${archScale.toFixed(3)})`;
-      els.s1Near.style.opacity = String((1 - smoothstep(invLerp(0.192, 0.222, p))).toFixed(3));
+      els.s1Near.style.opacity = String((1 - smoothstep(invLerp(0.100, 0.118, p))).toFixed(3));
       setFilterClean(els.s1Near, REDUCED_MOTION ? 0 : tTrans1 * 9);
     } else {
       els.s1Near.style.visibility = "hidden";
       setFilterClean(els.s1Near, 0);
     }
 
-    // 2. SCENE 2 (0.164 -> 0.455)
-    const s2On = p >= 0.164 && p < 0.455;
-    setSceneActive(2, s2On);
-    if (s2On) {
-      const tEnter2 = smoothstep(invLerp(0.164, 0.198, p));
-      const tBeat2 = invLerp(0.22, 0.37, p);
-      scenes[2].style.opacity = String(tEnter2.toFixed(3));
-      scenes[2].style.zIndex = "12";
-      scenes[2].style.clipPath = "none";
+    // 2. SCENES 2..9 (8 Dedicated Feature Chambers with alternating Pillar / Crossbeam architectural wipes)
+    let activePillarTx = null;
+    let activeBeamTy = null;
 
-      const sc2 = REDUCED_MOTION ? 1.06 : lerp(1.12, 1.04, tEnter2) + tBeat2 * 0.06;
-      const panX2 = REDUCED_MOTION ? 0 : lerp(1.5, -2.5, tBeat2);
-      els.s2Scene.style.transform = `translate3d(${(panX2 - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc2.toFixed(3)})`;
+    for (let i = 2; i <= 9; i++) {
+      const idx = i - 2; // 0..7
+      const start = FEAT_START + idx * STEP;
+      const end = start + STEP;
+      const enterStart = i === 2 ? 0.088 : start - WIPE_LEN;
+      const exitEnd = i === 9 ? 0.908 : end + 0.002;
+      const on = p >= enterStart && p < exitEnd;
 
-      const phoneY2 = REDUCED_MOTION ? -50 : lerp(-46, -54, tBeat2);
-      els.s2Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY2.toFixed(2)}%, 0)`;
-      els.s2Phone.style.opacity = String(smoothstep(invLerp(0.185, 0.23, p)).toFixed(3));
+      setSceneActive(i, on);
+      if (!on) {
+        setCopyAlpha(copies[i], 0);
+        continue;
+      }
 
-      const midX2 = REDUCED_MOTION ? 6 : lerp(8, 3, tBeat2);
-      els.s2Mid.style.transform = `translate3d(${(midX2 + px * 1.1).toFixed(2)}%, 14%, 0) scale(1.02)`;
+      const rig = featureRig[i];
+      scenes[i].style.zIndex = String(10 + i * 2);
 
-      const nearX2 = REDUCED_MOTION ? 2 : lerp(4, -2, tBeat2);
-      els.s2Near.style.transform = `translate3d(${(nearX2 + px * 1.8).toFixed(2)}%, ${(-2 + py * 0.9).toFixed(2)}%, 0) scale(1.06)`;
+      // Entry clip reveal driven by alternating vertical pillar (odd i: 3, 5, 7, 9) and horizontal crossbeam (even i: 4, 6, 8)
+      if (i === 2) {
+        const tEnter2 = smoothstep(invLerp(0.088, 0.108, p));
+        scenes[2].style.opacity = String(tEnter2.toFixed(3));
+        scenes[2].style.clipPath = "none";
+      } else {
+        scenes[i].style.opacity = "1";
+        const inWipe = p >= start - WIPE_LEN && p < start + 0.002;
+        if (inWipe) {
+          const w = smoothstep(invLerp(start - WIPE_LEN, start, p));
+          if (i % 2 === 1) {
+            const tx = lerp(60, -60, w);
+            activePillarTx = tx;
+            const revealLeftPct = clamp01((50 + tx) / 100) * 100;
+            scenes[i].style.clipPath = `inset(0 0 0 ${revealLeftPct.toFixed(2)}%)`;
+          } else {
+            const ty = lerp(65, -65, w);
+            activeBeamTy = ty;
+            const topInset = clamp01((50 + ty) / 100) * 100;
+            scenes[i].style.clipPath = `inset(${topInset.toFixed(2)}% 0 0 0)`;
+          }
+        } else {
+          scenes[i].style.clipPath = "none";
+        }
+      }
 
-      const copyAlpha2 = smoothstep(invLerp(0.19, 0.24, p)) * (1 - smoothstep(invLerp(0.36, 0.39, p)));
-      setCopyAlpha(els.s2Copy, copyAlpha2);
-    } else {
-      setCopyAlpha(els.s2Copy, 0);
+      const beat = invLerp(start, end - WIPE_LEN, p);
+      const dirSign = i % 2 === 0 ? 1 : -1;
+      const sc = REDUCED_MOTION ? 1.06 : lerp(1.05, 1.11, beat);
+      const panX = REDUCED_MOTION ? 0 : lerp(2.0 * dirSign, -2.2 * dirSign, beat);
+      rig.scene.style.transform = `translate3d(${(panX - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
+
+      const phoneY = REDUCED_MOTION ? -50 : lerp(-46, -54, beat);
+      rig.phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY.toFixed(2)}%, 0)`;
+      if (i === 2) {
+        rig.phone.style.opacity = String(smoothstep(invLerp(0.098, 0.120, p)).toFixed(3));
+      } else {
+        rig.phone.style.opacity = "1";
+      }
+
+      const midX = REDUCED_MOTION ? 6 * dirSign : lerp(8 * dirSign, 3 * dirSign, beat);
+      rig.mid.style.transform = `translate3d(${(midX + px * 1.1).toFixed(2)}%, 13%, 0) scale(1.02)`;
+
+      const nearX = REDUCED_MOTION ? 2 * dirSign : lerp(4 * dirSign, -2 * dirSign, beat);
+      rig.near.style.transform = `translate3d(${(nearX + px * 1.8).toFixed(2)}%, ${(2 + py * 0.8).toFixed(2)}%, 0) scale(1.05)`;
+
+      const fadeInStart = i === 2 ? 0.104 : start - 0.006;
+      const fadeInEnd = i === 2 ? 0.122 : start + 0.014;
+      const fadeOutStart = i === 9 ? 0.865 : end - WIPE_LEN - 0.005;
+      const fadeOutEnd = i === 9 ? 0.884 : end - WIPE_LEN + 0.007;
+      const copyAlpha = smoothstep(invLerp(fadeInStart, fadeInEnd, p)) * (1 - smoothstep(invLerp(fadeOutStart, fadeOutEnd, p)));
+      setCopyAlpha(copies[i], copyAlpha);
     }
 
-    // TRANSITION 2: Solid Vertical Pillar Wipe (0.37 -> 0.45)
-    const tWipe2 = invLerp(0.37, 0.45, p);
-    const wipe2Active = p >= 0.37 && p < 0.452;
-    if (wipe2Active) {
-      const w = smoothstep(tWipe2);
-      const pillarTx = lerp(60, -60, w);
+    if (activePillarTx !== null) {
       els.wipePillar.style.visibility = "visible";
-      els.wipePillar.style.transform = `translate3d(${pillarTx.toFixed(2)}%, 0, 0) scale(1.06)`;
-      const revealLeftPct = clamp01((50 + pillarTx) / 100) * 100;
-      scenes[3].style.clipPath = `inset(0 0 0 ${revealLeftPct.toFixed(2)}%)`;
+      els.wipePillar.style.transform = `translate3d(${activePillarTx.toFixed(2)}%, 0, 0) scale(1.06)`;
     } else {
       els.wipePillar.style.visibility = "hidden";
     }
 
-    // 3. SCENE 3 (0.37 -> 0.675)
-    const s3On = p >= 0.37 && p < 0.675;
-    setSceneActive(3, s3On);
-    if (s3On) {
-      scenes[3].style.zIndex = "14";
-      if (!wipe2Active) scenes[3].style.clipPath = "none";
-
-      const tBeat3 = invLerp(0.45, 0.59, p);
-      const tTrans3 = smoothstep(invLerp(0.59, 0.67, p));
-
-      const sc3 = REDUCED_MOTION ? 1.06 : lerp(1.05, 1.12, tBeat3);
-      const panX3 = REDUCED_MOTION ? 0 : lerp(-2, 2.5, tBeat3);
-      els.s3Scene.style.transform = `translate3d(${(panX3 - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc3.toFixed(3)})`;
-
-      const phoneY3 = REDUCED_MOTION ? -46 : lerp(-42, -50, tBeat3);
-      els.s3Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY3.toFixed(2)}%, 0)`;
-
-      const midX3 = REDUCED_MOTION ? -8 : lerp(-10, -5, tBeat3);
-      els.s3Mid.style.transform = `translate3d(${(midX3 + px * 1.1).toFixed(2)}%, 11%, 0) scale(1.02)`;
-
-      const liftY3 = REDUCED_MOTION ? -14 - tTrans3 * 45 : lerp(-13, -17, tBeat3) - tTrans3 * 48;
-      els.s3Near.style.transform = `translate3d(${(px * 1.6).toFixed(2)}%, ${liftY3.toFixed(2)}%, 0) scale(1.05)`;
-
-      const copyAlpha3 = smoothstep(invLerp(0.43, 0.48, p)) * (1 - smoothstep(invLerp(0.57, 0.60, p)));
-      setCopyAlpha(els.s3Copy, copyAlpha3);
-    } else {
-      setCopyAlpha(els.s3Copy, 0);
-    }
-
-    // TRANSITION 3: Solid Horizontal Conservatory Crossbeam Wipe (0.59 -> 0.67)
-    const wipe3Active = p >= 0.59 && p < 0.672;
-    let beamTopInset = 0;
-    if (wipe3Active) {
-      const w3 = smoothstep(invLerp(0.59, 0.67, p));
-      const beamTy = lerp(65, -65, w3);
+    if (activeBeamTy !== null) {
       els.wipeBeam.style.visibility = "visible";
-      els.wipeBeam.style.transform = `translate3d(0, ${beamTy.toFixed(2)}%, 0) scale(1.06)`;
-      beamTopInset = clamp01((50 + beamTy) / 100) * 100;
+      els.wipeBeam.style.transform = `translate3d(0, ${activeBeamTy.toFixed(2)}%, 0) scale(1.06)`;
     } else {
       els.wipeBeam.style.visibility = "hidden";
     }
 
-    // 4. SCENE 4 (0.59 -> 0.86)
-    const s4On = p >= 0.59 && p < 0.86;
-    setSceneActive(4, s4On);
-    if (s4On) {
-      scenes[4].style.zIndex = "16";
-      if (wipe3Active) {
-        scenes[4].style.clipPath = `inset(${beamTopInset.toFixed(2)}% 0 0 0)`;
-      } else {
-        scenes[4].style.clipPath = "none";
-      }
-
-      const tBeat4 = invLerp(0.67, 0.81, p);
-      const sc4 = REDUCED_MOTION ? 1.06 : lerp(1.05, 1.12, tBeat4);
-      const panX4 = REDUCED_MOTION ? 0 : lerp(2, -2.5, tBeat4);
-      els.s4Scene.style.transform = `translate3d(${(panX4 - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc4.toFixed(3)})`;
-
-      const phoneY4 = REDUCED_MOTION ? -48 : lerp(-44, -52, tBeat4);
-      els.s4Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY4.toFixed(2)}%, 0)`;
-
-      const midX4 = REDUCED_MOTION ? 7 : lerp(9, 4, tBeat4);
-      els.s4Mid.style.transform = `translate3d(${(midX4 + px * 1.1).toFixed(2)}%, 14%, 0) scale(1.02)`;
-
-      const nearX4 = REDUCED_MOTION ? -2 : lerp(-4, 1, tBeat4);
-      els.s4Near.style.transform = `translate3d(${(nearX4 + px * 1.8).toFixed(2)}%, 6%, 0) scale(1.04)`;
-
-      const copyAlpha4 = smoothstep(invLerp(0.66, 0.70, p)) * (1 - smoothstep(invLerp(0.79, 0.815, p)));
-      setCopyAlpha(els.s4Copy, copyAlpha4);
-    } else {
-      setCopyAlpha(els.s4Copy, 0);
-    }
-
-    // TRANSITION 4: Symmetrical Parting French Conservatory Doors (0.81 -> 0.905)
-    const doorsActive = p >= 0.81 && p <= 0.905;
+    // 3. PARTING FRENCH CONSERVATORY DOORS (0.875 -> 0.942)
+    const doorsActive = p >= 0.875 && p <= 0.942;
     if (doorsActive) {
       let doorTravel;
-      if (p < 0.855) {
-        const tClose = smoothstep(invLerp(0.81, 0.852, p));
+      if (p < 0.906) {
+        const tClose = smoothstep(invLerp(0.875, 0.904, p));
         doorTravel = lerp(56, 0, tClose);
       } else {
-        const tOpen = smoothstep(invLerp(0.858, 0.905, p));
+        const tOpen = smoothstep(invLerp(0.908, 0.942, p));
         doorTravel = lerp(0, 56, tOpen);
       }
       els.doorLeft.style.visibility = "visible";
@@ -305,28 +321,45 @@
       els.doorRight.style.visibility = "hidden";
     }
 
-    // 5. SCENE 5: TWILIGHT SANCTUARY FINALE (0.855 -> 1.00)
-    const s5On = p >= 0.855;
-    setSceneActive(5, s5On);
-    if (s5On) {
-      scenes[5].style.zIndex = "18";
-      const tBeat5 = invLerp(0.86, 1.0, p);
-      const sc5 = REDUCED_MOTION ? 1.04 : lerp(1.10, 1.03, tBeat5);
-      els.s5Scene.style.transform = `translate3d(${(-px * 0.5).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc5.toFixed(3)})`;
+    // 4. SCENE 10: TWILIGHT SANCTUARY FINALE (0.906 -> 1.000)
+    const s10On = p >= 0.906;
+    setSceneActive(10, s10On);
+    if (s10On) {
+      scenes[10].style.zIndex = "34";
+      const tBeat10 = invLerp(0.908, 1.0, p);
+      const sc10 = REDUCED_MOTION ? 1.04 : lerp(1.10, 1.03, tBeat10);
+      els.s10Scene.style.transform = `translate3d(${(-px * 0.5).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc10.toFixed(3)})`;
 
-      const nearScale5 = REDUCED_MOTION ? 1.02 : lerp(1.10, 1.02, tBeat5);
-      els.s5Near.style.transform = `translate3d(${(px * 1.4).toFixed(2)}%, ${(py * 0.9).toFixed(2)}%, 0) scale(${nearScale5.toFixed(3)})`;
+      const nearScale10 = REDUCED_MOTION ? 1.02 : lerp(1.10, 1.02, tBeat10);
+      els.s10Near.style.transform = `translate3d(${(px * 1.4).toFixed(2)}%, ${(py * 0.9).toFixed(2)}%, 0) scale(${nearScale10.toFixed(3)})`;
 
-      const copyAlpha5 = smoothstep(invLerp(0.885, 0.92, p));
-      setCopyAlpha(els.s5Copy, copyAlpha5);
+      const copyAlpha10 = smoothstep(invLerp(0.928, 0.955, p));
+      setCopyAlpha(copies[10], copyAlpha10);
     } else {
-      setCopyAlpha(els.s5Copy, 0);
+      setCopyAlpha(copies[10], 0);
     }
   }
 
   function readScrollP() {
     const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
     return clamp01(window.scrollY / maxScroll);
+  }
+
+  function scrollToScene(sceneNum) {
+    const anchor = SCENE_ANCHOR_P[sceneNum];
+    if (anchor === undefined) return;
+    const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+    window.scrollTo({
+      top: Math.round(anchor * maxScroll),
+      behavior: REDUCED_MOTION ? "auto" : "smooth",
+    });
+  }
+
+  for (const dot of railDots) {
+    dot.addEventListener("click", () => {
+      const n = parseInt(dot.getAttribute("data-jump-scene"), 10);
+      scrollToScene(n);
+    });
   }
 
   if (!IS_SCREENSHOT) {
@@ -353,7 +386,7 @@
 
   if (brandTopBtn) {
     brandTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" });
+      scrollToScene(1);
     });
   }
 
@@ -374,7 +407,7 @@
   }
 
   // ============================================================
-  // REAL BUILD 128 IPHONE SCREENSHOT SWITCHER (ZH / EN / JA)
+  // REAL IPHONE SCREENSHOT SWITCHER (ZH / EN / JA)
   // ============================================================
   let currentPhoneLang = "en";
 
@@ -403,7 +436,7 @@
   });
 
   // ============================================================
-  // 30-LOCALE ADAPTIVE I18N + RTL (100% PURE BUILD 128 SCHEMA)
+  // 30-LOCALE ADAPTIVE I18N + RTL
   // ============================================================
   const RTL_LANGS = { ar: true, he: true };
   const localeCache = {};
