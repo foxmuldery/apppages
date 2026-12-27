@@ -24,7 +24,6 @@
     img.src = `${TIER.dir}/${name}-${TIER.suffix}.webp`;
   }
 
-  // DOM refs
   const loader = document.getElementById("stage-loader");
   const header = document.getElementById("corner-header");
   const brandTopBtn = document.getElementById("brand-top-btn");
@@ -79,7 +78,6 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (t) => t * t * (3 - 2 * t);
 
-  // Pointer Parallax State (disabled on coarse pointers, reduced motion, or screenshot mode)
   let ptrTargetX = 0, ptrTargetY = 0;
   let ptrX = 0, ptrY = 0;
   if (!COARSE_POINTER && !REDUCED_MOTION && !IS_SCREENSHOT) {
@@ -129,7 +127,6 @@
     const px = REDUCED_MOTION ? 0 : ptrX;
     const py = REDUCED_MOTION ? 0 : ptrY;
 
-    // 0. Corner Header: hidden throughout cover, revealed cleanly once inside Scene 2 dark conservatory
     const showHeader = p >= 0.19;
     if (showHeader) {
       header.classList.remove("is-hidden");
@@ -139,12 +136,7 @@
       header.setAttribute("inert", "");
     }
 
-    // ------------------------------------------------------------
-    // SCENE 1 (0.00 -> 0.222) + TRANSITION 1: Archway Threshold Push-Through (0.14 -> 0.22)
-    // Zero double-exposure ghosting AND zero geometric mask seam:
-    // s1-scene dips cleanly into obsidian shadow under the zooming iron archway (0.14 -> 0.164),
-    // then s2 emerges strictly after s1-scene reaches 0 (0.164 -> 0.198) while s1-near passes the lens.
-    // ------------------------------------------------------------
+    // 1. SCENE 1 + TRANSITION 1: Archway Threshold Push-Through (0.00 -> 0.222)
     const s1On = p < 0.222;
     setSceneActive(1, s1On);
     if (s1On) {
@@ -155,20 +147,17 @@
       els.s1Scene.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(-py * 5).toFixed(1)}px, 0) scale(${s1SceneScale.toFixed(3)})`;
       els.s1Scene.style.opacity = String((1 - smoothstep(invLerp(0.14, 0.164, p))).toFixed(3));
 
-      // Monumental Z-Sandwiched Title holds full brightness through p=0.085, then clears before Scene 2
       const titleOut = smoothstep(invLerp(0.085, 0.142, p));
       const titleY = REDUCED_MOTION ? 0 : lerp(0, -68, titleOut);
       els.s1Title.style.transform = `translate3d(${(-px * 14).toFixed(1)}px, ${(titleY - py * 8).toFixed(1)}px, 0)`;
       els.s1Title.style.opacity = String((1 - titleOut).toFixed(3));
 
-      // s1-mid white Phalaenopsis: grounded at bottom (+6.5%), clears completely off-bottom by p = 0.145
       const midExit = smoothstep(invLerp(0.085, 0.145, p));
       const midScale = REDUCED_MOTION ? 1.0 : lerp(1.0, 1.16, tBeat1) + midExit * 0.35;
       const midY = REDUCED_MOTION ? 6.5 : lerp(6.5, 14, tBeat1) + midExit * 52;
       els.s1Mid.style.transform = `translate3d(${(px * 18).toFixed(1)}px, ${midY.toFixed(2)}%, 0) scale(${midScale.toFixed(3)})`;
       els.s1Mid.style.opacity = String((1 - smoothstep(invLerp(0.12, 0.145, p))).toFixed(3));
 
-      // s1-near Victorian iron archway (lives above S1 & S2): zooms past the lens cleanly
       const archScale = REDUCED_MOTION ? 1.02 : lerp(1.02, 1.10, tBeat1) + tTrans1 * 2.15;
       els.s1Near.style.visibility = "visible";
       els.s1Near.style.transform = `translate3d(${(px * 26).toFixed(1)}px, ${(py * 16).toFixed(1)}px, 0) scale(${archScale.toFixed(3)})`;
@@ -179,9 +168,7 @@
       setFilterClean(els.s1Near, 0);
     }
 
-    // ------------------------------------------------------------
-    // SCENE 2 (0.164 -> 0.455) — Strictly activates after s1-scene reaches 0 (zero ghosting, zero cutout seam)
-    // ------------------------------------------------------------
+    // 2. SCENE 2 (0.164 -> 0.455)
     const s2On = p >= 0.164 && p < 0.455;
     setSceneActive(2, s2On);
     if (s2On) {
@@ -195,15 +182,13 @@
       const panX2 = REDUCED_MOTION ? 0 : lerp(1.5, -2.5, tBeat2);
       els.s2Scene.style.transform = `translate3d(${(panX2 - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc2.toFixed(3)})`;
 
-      const phoneY2 = REDUCED_MOTION ? -50 : lerp(-44, -54, tBeat2);
+      const phoneY2 = REDUCED_MOTION ? -50 : lerp(-46, -54, tBeat2);
       els.s2Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY2.toFixed(2)}%, 0)`;
       els.s2Phone.style.opacity = String(smoothstep(invLerp(0.185, 0.23, p)).toFixed(3));
 
-      // Grounded bottom-right Cattleya pot (+13% outward tuck so petals frame lower-right corner of phone cleanly)
-      const midX2 = REDUCED_MOTION ? 5 : lerp(7, 2, tBeat2);
-      els.s2Mid.style.transform = `translate3d(${(midX2 + px * 1.1).toFixed(2)}%, 13%, 0) scale(1.02)`;
+      const midX2 = REDUCED_MOTION ? 6 : lerp(8, 3, tBeat2);
+      els.s2Mid.style.transform = `translate3d(${(midX2 + px * 1.1).toFixed(2)}%, 14%, 0) scale(1.02)`;
 
-      // Right-anchored hanging aerial roots & leaves
       const nearX2 = REDUCED_MOTION ? 2 : lerp(4, -2, tBeat2);
       els.s2Near.style.transform = `translate3d(${(nearX2 + px * 1.8).toFixed(2)}%, ${(-2 + py * 0.9).toFixed(2)}%, 0) scale(1.06)`;
 
@@ -213,28 +198,21 @@
       setCopyAlpha(els.s2Copy, 0);
     }
 
-    // ------------------------------------------------------------
     // TRANSITION 2: Solid Vertical Pillar Wipe (0.37 -> 0.45)
-    // Incoming Scene 3 is strictly clip-path masked inside pillar's opaque spine!
-    // ------------------------------------------------------------
     const tWipe2 = invLerp(0.37, 0.45, p);
     const wipe2Active = p >= 0.37 && p < 0.452;
     if (wipe2Active) {
       const w = smoothstep(tWipe2);
-      // Pillar sweeps Right (+60%) -> Left (-60%) across viewport
       const pillarTx = lerp(60, -60, w);
       els.wipePillar.style.visibility = "visible";
       els.wipePillar.style.transform = `translate3d(${pillarTx.toFixed(2)}%, 0, 0) scale(1.06)`;
-      // Solid spine center is at 50% + pillarTx%
       const revealLeftPct = clamp01((50 + pillarTx) / 100) * 100;
       scenes[3].style.clipPath = `inset(0 0 0 ${revealLeftPct.toFixed(2)}%)`;
     } else {
       els.wipePillar.style.visibility = "hidden";
     }
 
-    // ------------------------------------------------------------
-    // SCENE 3 (0.37 -> 0.67) — Strictly activates at wipe boundary (zero pre-flash!)
-    // ------------------------------------------------------------
+    // 3. SCENE 3 (0.37 -> 0.675)
     const s3On = p >= 0.37 && p < 0.675;
     setSceneActive(3, s3On);
     if (s3On) {
@@ -251,11 +229,9 @@
       const phoneY3 = REDUCED_MOTION ? -46 : lerp(-42, -50, tBeat3);
       els.s3Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY3.toFixed(2)}%, 0)`;
 
-      // Grounded bottom-left Paphiopedilum Maudiae tucked outward-left so 3D Flower Nebula shines cleanly
-      const midX3 = REDUCED_MOTION ? -7 : lerp(-9, -4, tBeat3);
-      els.s3Mid.style.transform = `translate3d(${(midX3 + px * 1.1).toFixed(2)}%, 10%, 0) scale(1.02)`;
+      const midX3 = REDUCED_MOTION ? -8 : lerp(-10, -5, tBeat3);
+      els.s3Mid.style.transform = `translate3d(${(midX3 + px * 1.1).toFixed(2)}%, 11%, 0) scale(1.02)`;
 
-      // Overhead top-anchored foliage canopy sits cleanly above the iPhone bezel & lifts off-top on Transition 3
       const liftY3 = REDUCED_MOTION ? -14 - tTrans3 * 45 : lerp(-13, -17, tBeat3) - tTrans3 * 48;
       els.s3Near.style.transform = `translate3d(${(px * 1.6).toFixed(2)}%, ${liftY3.toFixed(2)}%, 0) scale(1.05)`;
 
@@ -265,10 +241,7 @@
       setCopyAlpha(els.s3Copy, 0);
     }
 
-    // ------------------------------------------------------------
     // TRANSITION 3: Solid Horizontal Conservatory Crossbeam Wipe (0.59 -> 0.67)
-    // Scene 4 clip-path seam stays strictly hidden inside the opaque center of wipe-beam!
-    // ------------------------------------------------------------
     const wipe3Active = p >= 0.59 && p < 0.672;
     let beamTopInset = 0;
     if (wipe3Active) {
@@ -281,9 +254,7 @@
       els.wipeBeam.style.visibility = "hidden";
     }
 
-    // ------------------------------------------------------------
-    // SCENE 4 (0.59 -> 0.86) — Cleanly masked behind horizontal crossbeam during Transition 3
-    // ------------------------------------------------------------
+    // 4. SCENE 4 (0.59 -> 0.86)
     const s4On = p >= 0.59 && p < 0.86;
     setSceneActive(4, s4On);
     if (s4On) {
@@ -299,14 +270,12 @@
       const panX4 = REDUCED_MOTION ? 0 : lerp(2, -2.5, tBeat4);
       els.s4Scene.style.transform = `translate3d(${(panX4 - px * 0.6).toFixed(2)}%, ${(-py * 0.4).toFixed(2)}%, 0) scale(${sc4.toFixed(3)})`;
 
-      const phoneY4 = REDUCED_MOTION ? -50 : lerp(-46, -54, tBeat4);
+      const phoneY4 = REDUCED_MOTION ? -48 : lerp(-44, -52, tBeat4);
       els.s4Phone.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${phoneY4.toFixed(2)}%, 0)`;
 
-      // Grounded bottom-right Cymbidium tucked outward-right so widgets screen stays clean
-      const midX4 = REDUCED_MOTION ? 6 : lerp(8, 3, tBeat4);
-      els.s4Mid.style.transform = `translate3d(${(midX4 + px * 1.1).toFixed(2)}%, 12%, 0) scale(1.02)`;
+      const midX4 = REDUCED_MOTION ? 7 : lerp(9, 4, tBeat4);
+      els.s4Mid.style.transform = `translate3d(${(midX4 + px * 1.1).toFixed(2)}%, 14%, 0) scale(1.02)`;
 
-      // Bottom-left terracotta & Cymbidium tips
       const nearX4 = REDUCED_MOTION ? -2 : lerp(-4, 1, tBeat4);
       els.s4Near.style.transform = `translate3d(${(nearX4 + px * 1.8).toFixed(2)}%, 6%, 0) scale(1.04)`;
 
@@ -316,13 +285,10 @@
       setCopyAlpha(els.s4Copy, 0);
     }
 
-    // ------------------------------------------------------------
-    // TRANSITION 4: Symmetrical Parting Conservatory French Doors (0.81 -> 0.90)
-    // Doors close tightly at 0.855, swap S4 -> S5 cleanly behind closed seam, then part open!
-    // ------------------------------------------------------------
+    // TRANSITION 4: Symmetrical Parting French Conservatory Doors (0.81 -> 0.905)
     const doorsActive = p >= 0.81 && p <= 0.905;
     if (doorsActive) {
-      let doorTravel; // 0 = closed meeting tightly at center, 56 = completely offscreen
+      let doorTravel;
       if (p < 0.855) {
         const tClose = smoothstep(invLerp(0.81, 0.852, p));
         doorTravel = lerp(56, 0, tClose);
@@ -332,7 +298,6 @@
       }
       els.doorLeft.style.visibility = "visible";
       els.doorRight.style.visibility = "visible";
-      // Scale 1.09 guarantees solid edge-to-edge seal with zero gap around outer border
       els.doorLeft.style.transform = `translate3d(${(-doorTravel).toFixed(2)}%, 0, 0) scale(1.09)`;
       els.doorRight.style.transform = `translate3d(${(doorTravel).toFixed(2)}%, 0, 0) scale(1.09)`;
     } else {
@@ -340,9 +305,7 @@
       els.doorRight.style.visibility = "hidden";
     }
 
-    // ------------------------------------------------------------
-    // SCENE 5: TWILIGHT SANCTUARY FINALE (0.855 -> 1.00)
-    // ------------------------------------------------------------
+    // 5. SCENE 5: TWILIGHT SANCTUARY FINALE (0.855 -> 1.00)
     const s5On = p >= 0.855;
     setSceneActive(5, s5On);
     if (s5On) {
@@ -388,14 +351,13 @@
     requestAnimationFrame(tick);
   }
 
-  // Brand return-to-top
   if (brandTopBtn) {
     brandTopBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" });
     });
   }
 
-  // Native Dialog wiring (triggered from both header quick-button and finale button)
+  // Native Dialog wiring
   const dlg = document.getElementById("details-dialog");
   const btnCloseDlg = document.getElementById("btn-close-details");
   const openBtns = document.querySelectorAll("[data-open-dossier]");
@@ -412,7 +374,36 @@
   }
 
   // ============================================================
-  // 30-LOCALE ADAPTIVE I18N + RTL + LOCALIZED IPHONE SWAP
+  // REAL BUILD 128 IPHONE SCREENSHOT SWITCHER (ZH / EN / JA)
+  // ============================================================
+  let currentPhoneLang = "en";
+
+  function syncAllScenePhones() {
+    document.querySelectorAll("img[data-scene-phone]").forEach((img) => {
+      const screen = img.getAttribute("data-screen");
+      const nextSrc = `./assets/phones-v112/${currentPhoneLang}_${screen}.webp`;
+      if (img.getAttribute("src") !== nextSrc) {
+        img.setAttribute("src", nextSrc);
+      }
+    });
+  }
+
+  document.querySelectorAll("button[data-pick-screen]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sceneNum = btn.getAttribute("data-target-scene");
+      const screen = btn.getAttribute("data-pick-screen");
+      const img = document.querySelector(`img[data-scene-phone="${sceneNum}"]`);
+      if (!img || !screen) return;
+      document.querySelectorAll(`button[data-target-scene="${sceneNum}"]`).forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+      });
+      img.setAttribute("data-screen", screen);
+      img.setAttribute("src", `./assets/phones-v112/${currentPhoneLang}_${screen}.webp`);
+    });
+  });
+
+  // ============================================================
+  // 30-LOCALE ADAPTIVE I18N + RTL (100% PURE BUILD 128 SCHEMA)
   // ============================================================
   const RTL_LANGS = { ar: true, he: true };
   const localeCache = {};
@@ -460,18 +451,8 @@
         node.textContent = dict[key];
       }
     });
-    const regionNote = document.getElementById("store-region-note");
-    if (regionNote) {
-      const txt = dict.store_region_note || "";
-      regionNote.textContent = txt;
-      regionNote.style.display = txt ? "" : "none";
-    }
-    const phoneSet = (lang === "zh-Hans" || lang === "zh-Hant") ? "zh" : (lang === "ja" ? "ja" : "en");
-    document.querySelectorAll("[data-phone-role]").forEach((img) => {
-      const role = img.getAttribute("data-phone-role");
-      const nextSrc = `./assets/phones/phone-${role}-${phoneSet}.webp`;
-      if (img.getAttribute("src") !== nextSrc) img.setAttribute("src", nextSrc);
-    });
+    currentPhoneLang = (lang === "zh-Hans" || lang === "zh-Hant") ? "zh" : (lang === "ja" ? "ja" : "en");
+    syncAllScenePhones();
     const sel = document.getElementById("lang-select");
     if (sel && sel.value !== lang) sel.value = lang;
     document.querySelectorAll('a[href^="./privacy.html"], a[href^="./support.html"]').forEach((a) => {
@@ -514,9 +495,6 @@
     });
   }
 
-  // ============================================================
-  // BOOT GATE & PLAYWRIGHT QA READINESS HOOK
-  // ============================================================
   const initialLang = detectLang();
   const localeReady = loadLocale(initialLang, false);
 
@@ -530,15 +508,15 @@
     });
   }
 
-  const bootImgs = IS_SCREENSHOT
-    ? Array.from(document.querySelectorAll("img"))
-    : [els.s1Scene, els.s1Mid, els.s1Near];
-
-  Promise.all([
-    Promise.all(bootImgs.map(waitImgLoaded)),
-    localeReady,
-    document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
-  ]).then(() => {
+  localeReady.then(() => {
+    const bootImgs = IS_SCREENSHOT
+      ? Array.from(document.querySelectorAll("img"))
+      : [els.s1Scene, els.s1Mid, els.s1Near];
+    return Promise.all([
+      Promise.all(bootImgs.map(waitImgLoaded)),
+      document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+    ]);
+  }).then(() => {
     render(currentP);
     if (IS_SCREENSHOT) {
       loader.style.display = "none";
@@ -549,7 +527,6 @@
       });
     } else {
       loader.classList.add("is-ready");
-      // Asynchronously warm-decode remaining 4K textures after Beat 0 boots
       for (const img of layerImgs) {
         if (img.decode) img.decode().catch(() => {});
       }

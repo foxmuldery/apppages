@@ -40,7 +40,7 @@
   "a_kicker": "03 — COLOPHON & LICENSES",
   "a_title": "Open-Source & Botanical Data Attributions",
   "attr1_d": "Botanical genus, species, and orchid taxonomy reference data derived from the World Checklist of Vascular Plants (WCVP), published by the Royal Botanic Gardens, Kew under the Creative Commons Attribution 4.0 International License (CC BY 4.0).",
-  "attr2_d": "Editorial Chinese serif typography bundled for collector share cards and A4 Growth Dossier PDFs, licensed under the SIL Open Font License, Version 1.1.",
+  "attr2_d": "Editorial Chinese serif typography bundled for collector share cards and high-contrast specimen PDFs, licensed under the SIL Open Font License, Version 1.1.",
   "attr2b_d": "Typography: LXGW WenKai Lite, Zhuque Fangsong & LongCang, licensed under the SIL Open Font License 1.1.",
   "attr3_d": "On-device optical character recognition model converted to CoreML for offline plant tag and order screenshot parsing, licensed under the Apache License, Version 2.0.",
   "attr4_d": "Subtle tactile audio feedback assets sourced under the Mixkit Sound Effects Free License.",
