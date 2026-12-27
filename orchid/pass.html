@@ -153,11 +153,30 @@
     color: var(--card-fg); border-radius: 14px; padding: 13px 14px; font-size: 12.5px; cursor: pointer;
   }
   @media print {
-    body { background: #FFF !important; color: #111 !important; }
-    .toolbar, .actions, .store-link-wrap { display: none !important; }
+    :root, [data-theme="0"], [data-theme="1"], [data-theme="2"] {
+      --stage-bg: #FFFFFF;
+      --card-bg: #FFFFFF;
+      --card-fg: #111111;
+      --card-muted: #4A5550;
+      --card-pill: #F4F5F4;
+      --card-border: #CCCCCC;
+    }
+    body { background: #FFF !important; color: #111 !important; padding: 0; }
+    .toolbar, .actions, .store-link-wrap, .sheen, .flip-btn { display: none !important; }
     .card-3d { min-height: auto; transform: none !important; }
-    .face { position: relative; box-shadow: none; border: 1px solid #CCC; margin-bottom: 20px; }
-    .face-back { transform: none !important; page-break-before: always; }
+    .face {
+      position: relative;
+      box-shadow: none;
+      border: 1px solid #CCC;
+      margin-bottom: 20px;
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .face-back { transform: none !important; page-break-before: always; break-before: page; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-3d, .store-link { transition: none !important; }
   }
 </style>
 </head>
@@ -200,7 +219,7 @@
       <div class="face face-back">
         <div class="hdr">
           <strong id="lblBackTitle" style="font-size:15px;">Growing Profile</strong>
-          <button class="flip-btn" id="btnFlipBack" type="button">↺</button>
+          <button class="flip-btn" id="btnFlipBack" type="button" aria-label="Flip back to specimen card">↺</button>
         </div>
         <div class="sub" id="elBackSub" style="font-style:italic;">Cymbidium sinense 'Qihei'</div>
         <div class="rows" id="elRows"></div>
@@ -249,7 +268,12 @@
     "sv": "Hämta My Orchid Archive i App Store ↗",
     "da": "Hent My Orchid Archive i App Store ↗",
     "fi": "Hanki My Orchid Archive App Storesta ↗",
-    "el": "Λήψη του My Orchid Archive στο App Store ↗"
+    "el": "Λήψη του My Orchid Archive στο App Store ↗",
+    "cs": "Stáhnout My Orchid Archive v App Storu ↗",
+    "hu": "My Orchid Archive letöltése az App Store-ból ↗",
+    "nb": "Last ned My Orchid Archive i App Store ↗",
+    "ro": "Descarcă My Orchid Archive din App Store ↗",
+    "uk": "Завантажити My Orchid Archive в App Store ↗"
   };
   const RTL_LANGS = new Set(["ar", "he"]);
   const I18N = {
@@ -276,18 +300,29 @@
     "sv":{name:"Svenska",pass:"EXEMPLARPASS",flip:"Odlingsprofil ↻",back:"Odlingsprofil",media:"Substrat",climate:"Mikroklimat",repot:"Omplanterad",lineage:"Härstamning",mo:"mån sedan",cta:"+ Lägg till i arkiv",ctaOk:"✓ Öppnar appen",p1:"Zero-Cloud-kapsel · 0 byte till server",p2:"Pris, säljare och GPS borttagna lokalt."},
     "da":{name:"Dansk",pass:"SPECIMENPAS",flip:"Dyrkningsprofil ↻",back:"Dyrkningsprofil",media:"Substrat",climate:"Mikroklima",repot:"Omplantet",lineage:"Slægt",mo:"mdr. siden",cta:"+ Føj til arkiv",ctaOk:"✓ Åbner appen",p1:"Zero-Cloud-kapsel · 0 bytes sendt",p2:"Pris, sælger og GPS fjernet lokalt."},
     "fi":{name:"Suomi",pass:"NÄYTEKORTTI",flip:"Kasvatusprofiili ↻",back:"Kasvatusprofiili",media:"Kasvualusta",climate:"Mikroilmasto",repot:"Ruukutettu",lineage:"Alkuperä",mo:"kk sitten",cta:"+ Lisää arkistoon",ctaOk:"✓ Avataan...",p1:"Zero-Cloud-kapseli · 0 tavua palvelimelle",p2:"Hinta, myyjä ja GPS poistettu laitteella."},
-    "el":{name:"Ελληνικά",pass:"ΔΕΛΤΙΟ ΔΕΙΓΜΑΤΟΣ",flip:"Προφίλ καλλιέργειας ↻",back:"Προφίλ καλλιέργειας",media:"Υπόστρωμα",climate:"Μικροκλίμα",repot:"Μεταφύτευση",lineage:"Προέλευση",mo:"μήνες πριν",cta:"+ Προσθήκη στο αρχείο",ctaOk:"✓ Άνοιγμα...",p1:"Κάψουλα Zero-Cloud · 0 byte στον διακομιστή",p2:"Τιμή, πωλητής και GPS αφαιρέθηκαν τοπικά."}
+    "el":{name:"Ελληνικά",pass:"ΔΕΛΤΙΟ ΔΕΙΓΜΑΤΟΣ",flip:"Προφίλ καλλιέργειας ↻",back:"Προφίλ καλλιέργειας",media:"Υπόστρωμα",climate:"Μικροκλίμα",repot:"Μεταφύτευση",lineage:"Προέλευση",mo:"μήνες πριν",cta:"+ Προσθήκη στο αρχείο",ctaOk:"✓ Άνοιγμα...",p1:"Κάψουλα Zero-Cloud · 0 byte στον διακομιστή",p2:"Τιμή, πωλητής και GPS αφαιρέθηκαν τοπικά."},
+    "cs":{name:"Čeština",pass:"PRŮKAZ EXEMPLÁŘE",flip:"Pěstební profil ↻",back:"Pěstební profil",media:"Substrát",climate:"Mikroklima",repot:"Přesazeno",lineage:"Původ",mo:"měs. zpět",cta:"+ Přidat do archivu",ctaOk:"✓ Otevírání...",p1:"Zero-Cloud kapsle · 0 bajtů na server",p2:"Cena, prodejce a GPS odstraněny v zařízení."},
+    "hu":{name:"Magyar",pass:"PÉLDÁNYIGAZOLVÁNY",flip:"Tartási profil ↻",back:"Tartási profil",media:"Ültetőközeg",climate:"Mikroklíma",repot:"Átültetve",lineage:"Származás",mo:"hónapja",cta:"+ Hozzáadás az archívumhoz",ctaOk:"✓ Megnyitás...",p1:"Zero-Cloud kapszula · 0 bájt a szerverre",p2:"Ár, eladó és GPS helyben eltávolítva."},
+    "nb":{name:"Norsk bokmål",pass:"EKSEMPLARPASS",flip:"Dyrkingsprofil ↻",back:"Dyrkingsprofil",media:"Substrat",climate:"Mikroklima",repot:"Omplantet",lineage:"Opphav",mo:"mnd. siden",cta:"+ Legg til i arkiv",ctaOk:"✓ Åpner appen",p1:"Zero-Cloud-kapsel · 0 byte til server",p2:"Pris, selger og GPS fjernet lokalt."},
+    "ro":{name:"Română",pass:"FIȘĂ EXEMPLAR",flip:"Profil de cultură ↻",back:"Profil de cultură",media:"Substrat",climate:"Microclimat",repot:"ultimul replantat",lineage:"Origine",mo:"luni în urmă",cta:"+ Adaugă în arhivă",ctaOk:"✓ Se deschide...",p1:"Capsulă Zero-Cloud · 0 octeți spre server",p2:"Prețul, vânzătorul și GPS-ul eliminate local."},
+    "uk":{name:"Українська",pass:"ПАСПОРТ ЗРАЗКА",flip:"Профіль догляду ↻",back:"Профіль догляду",media:"Субстрат",climate:"Мікроклімат",repot:"Пересаджено",lineage:"Походження",mo:"міс. тому",cta:"+ До мого архіву",ctaOk:"✓ Відкриття...",p1:"Zero-Cloud капсула · 0 байтів на сервер",p2:"Ціну, продавця та GPS видалено на пристрої."}
   };
 
-  let state = {
+  const DEFAULT_STATE = Object.freeze({
     theme: 1, blooms: 24,
-    swatches: ["#C8988E", "#B7C37B", "#F4EFE2", "#781D25", "#D9B668"],
+    swatches: Object.freeze(["#C8988E", "#B7C37B", "#F4EFE2", "#781D25", "#D9B668"]),
     code: "MYOG-000108", sci: "Cymbidium sinense 'Qihei'", title: "墨兰 · 企黑",
     wcvp: "53520", metrics: "3|52.0|245",
     media: "植金石 45% · 松树皮 35% · 花生壳 20%",
     climate: "15–26°C · 65–75% RH", repot: 6,
-    prop: "division", parent: "MYOG-000012", locale: "zh-Hans", sig: "Lin Studio"
-  };
+    prop: "division", parent: "MYOG-000012", locale: "", sig: "Lin Studio"
+  });
+
+  function cloneDefaultState() {
+    return Object.assign({}, DEFAULT_STATE, { swatches: Array.from(DEFAULT_STATE.swatches) });
+  }
+
+  let state = cloneDefaultState();
 
   const langSel = document.getElementById("langSel");
   Object.entries(I18N).forEach(([k, v]) => {
@@ -350,59 +385,121 @@
     throw new Error("Unable to inflate capsule payload");
   }
   let hasValidCapsule = false;
+
   async function decodeV2Fragment(hash) {
-    const raw = hash.replace(/^#/, "");
-    if (!raw.startsWith("v2.") || raw.length > MAX_HASH_CHARS) return;
+    const raw = String(hash || "").replace(/^#/, "");
+    if (!raw.startsWith("v2.") || raw.length > MAX_HASH_CHARS) return false;
     const bytes = b64UrlToBytes(raw.slice(3));
-    if (bytes.length < 18) return;
+    if (bytes.length < 18) return false;
+
     const flags = bytes[0];
-    if (((flags >> 5) & 0x07) !== 2) return;
+    if (((flags >> 5) & 0x07) !== 2) return false;
     const rawTheme = (flags >> 3) & 0x03;
-    state.theme = rawTheme <= 2 ? rawTheme : 1;
+    const nextTheme = rawTheme <= 2 ? rawTheme : 1;
     const hasTH = (flags & 0x01) === 1;
-    state.blooms = bytes[1];
-    state.swatches = [];
+    const nextBlooms = bytes[1];
+
+    const nextSwatches = [];
     for (let i = 0; i < 5; i++) {
       const o = 2 + i * 3;
-      state.swatches.push("#" + [bytes[o], bytes[o+1], bytes[o+2]].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase());
+      nextSwatches.push(
+        "#" + [bytes[o], bytes[o + 1], bytes[o + 2]]
+          .map(v => v.toString(16).padStart(2, "0"))
+          .join("")
+          .toUpperCase()
+      );
     }
+
     const cursor = 17 + (hasTH ? 28 : 0);
-    if (bytes.length <= cursor || !("DecompressionStream" in window)) return;
+    if (bytes.length <= cursor || !("DecompressionStream" in window)) return false;
+
     const buf = await inflateWithLimit(bytes.slice(cursor), MAX_INFLATED_BYTES);
     const p = new TextDecoder().decode(buf).split("\x1f");
-    if (p.length >= 12) {
-      const clip = (s, max) => String(s || "").slice(0, max);
-      [state.code, state.sci, state.title, state.wcvp, state.metrics,
-       state.media, state.climate, state.repot, state.prop, state.parent,
-       state.locale, state.sig] = [
-        clip(p[0], 48), clip(p[1], 140), clip(p[2], 120), clip(p[3], 24),
-        clip(p[4], 48), clip(p[5], 160), clip(p[6], 80), p[7],
-        clip(p[8], 40), clip(p[9], 48), clip(p[10], 16), clip(p[11], 64)
-      ];
-      state.repot = Math.max(0, Math.min(999, parseInt(state.repot, 10) || 0));
-      hasValidCapsule = true;
-    }
+    if (p.length < 12) return false;
+
+    const clip = (s, max) => String(s || "").slice(0, max);
+    Object.assign(state, {
+      theme: nextTheme,
+      blooms: nextBlooms,
+      swatches: nextSwatches,
+      code: clip(p[0], 48),
+      sci: clip(p[1], 140),
+      title: clip(p[2], 120),
+      wcvp: clip(p[3], 24),
+      metrics: clip(p[4], 48),
+      media: clip(p[5], 160),
+      climate: clip(p[6], 80),
+      repot: Math.max(0, Math.min(999, parseInt(p[7], 10) || 0)),
+      prop: clip(p[8], 40),
+      parent: clip(p[9], 48),
+      locale: clip(p[10], 16),
+      sig: clip(p[11], 64)
+    });
+    hasValidCapsule = true;
+    return true;
   }
 
   function renderBotanicalBackdrop() {
-    const c = document.createElement("canvas");
-    c.width = 560; c.height = 460;
-    const g = c.getContext("2d");
-    const grd = g.createRadialGradient(280, 220, 12, 280, 220, 260);
-    grd.addColorStop(0, state.swatches[0] + "66");
-    grd.addColorStop(0.55, state.swatches[1] + "28");
-    grd.addColorStop(1, "#050A08");
-    g.fillStyle = "#050A08"; g.fillRect(0, 0, 560, 460);
-    g.fillStyle = grd; g.fillRect(0, 0, 560, 460);
-    document.getElementById("elPhoto").src = c.toDataURL("image/png");
+    const s0 = state.swatches[0] || "#C8988E";
+    const s1 = state.swatches[1] || "#B7C37B";
+    const photoEl = document.getElementById("elPhoto");
+    const box = photoEl ? photoEl.parentElement : null;
+
+    try {
+      const c = document.createElement("canvas");
+      c.width = 560; c.height = 460;
+      const g = c.getContext("2d");
+      if (!g) throw new Error("2d_context_unavailable");
+      const grd = g.createRadialGradient(280, 220, 12, 280, 220, 260);
+      grd.addColorStop(0, s0 + "66");
+      grd.addColorStop(0.55, s1 + "28");
+      grd.addColorStop(1, "#050A08");
+      g.fillStyle = "#050A08"; g.fillRect(0, 0, 560, 460);
+      g.fillStyle = grd; g.fillRect(0, 0, 560, 460);
+      if (photoEl) {
+        photoEl.style.display = "block";
+        photoEl.src = c.toDataURL("image/png");
+      }
+    } catch (_) {
+      if (box) {
+        box.style.background = `radial-gradient(circle at 50% 48%, ${s0}66 0%, ${s1}28 55%, #050A08 100%)`;
+      }
+      if (photoEl) {
+        photoEl.removeAttribute("src");
+        photoEl.style.display = "none";
+      }
+    }
+  }
+
+  function normalizePassLang(raw) {
+    if (!raw) return null;
+    const s = String(raw).trim().toLowerCase().replace(/_/g, "-");
+    if (
+      s === "zh-hant" || s.startsWith("zh-hant-") ||
+      s === "zh-tw" || s.startsWith("zh-tw-") ||
+      s === "zh-hk" || s.startsWith("zh-hk-") ||
+      s === "zh-mo" || s.startsWith("zh-mo-")
+    ) return "zh-Hant";
+    if (s === "zh" || s.startsWith("zh-")) return "zh-Hans";
+    if (s === "pt" || s.startsWith("pt-")) return "pt";
+    if (s === "no" || s === "nb" || s === "nn" || s.startsWith("nb-") || s.startsWith("nn-") || s.startsWith("no-")) return "nb";
+    for (const k of Object.keys(I18N)) {
+      const kl = k.toLowerCase();
+      if (s === kl || s.startsWith(kl + "-")) return k;
+    }
+    return null;
   }
 
   function resolveLang() {
-    if (state.locale && I18N[state.locale]) return state.locale;
-    const nav = (navigator.language || "en");
-    if (nav.startsWith("zh-TW") || nav.startsWith("zh-HK") || nav.includes("Hant")) return "zh-Hant";
-    if (nav.startsWith("zh")) return "zh-Hans";
-    for (const k of Object.keys(I18N)) if (nav.toLowerCase().startsWith(k.toLowerCase())) return k;
+    const fromCapsule = hasValidCapsule ? normalizePassLang(state.locale) : null;
+    if (fromCapsule) return fromCapsule;
+    const candidates = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || "en"];
+    for (const cand of candidates) {
+      const matched = normalizePassLang(cand);
+      if (matched) return matched;
+    }
     return "en";
   }
 
@@ -420,9 +517,12 @@
     document.getElementById("elVernier").textContent = `${wcvpBadge}${state.blooms} PHOTOS · NO GPS`;
     document.getElementById("elSci").textContent = state.sci;
     const mParts = String(state.metrics).split("|");
-    const petalVal = parseFloat(mParts[1]);
-    document.getElementById("elTitle").textContent = (Number.isFinite(petalVal) && petalVal > 0)
-      ? `${state.title} · ${mParts[1]} mm`
+    const petalVal = Number(mParts[1]);
+    const safePetal = (Number.isFinite(petalVal) && petalVal > 0 && petalVal <= 500)
+      ? String(Number(petalVal.toFixed(1)))
+      : null;
+    document.getElementById("elTitle").textContent = safePetal
+      ? `${state.title} · ${safePetal} mm`
       : state.title;
     document.getElementById("elSig").textContent = state.sig;
     document.getElementById("btnFlipFront").textContent = t.flip;
@@ -470,14 +570,33 @@
   }
 
   const card = document.getElementById("card3d");
+  const frontFace = card.querySelector(".face-front");
+  const backFace = card.querySelector(".face-back");
+  const reduceMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
+
   let flipped = false, targetX = 0, targetY = 0, currX = 0, currY = 0, rafId = 0;
+
+  function syncFlipAccessibility() {
+    if (frontFace) {
+      frontFace.inert = flipped;
+      frontFace.setAttribute("aria-hidden", String(flipped));
+    }
+    if (backFace) {
+      backFace.inert = !flipped;
+      backFace.setAttribute("aria-hidden", String(!flipped));
+    }
+  }
 
   function applyTransform() {
     const baseRot = flipped ? 180 : 0;
-    card.style.transform = `rotateY(${(baseRot + currX * 8).toFixed(2)}deg) rotateX(${(-currY * 6).toFixed(2)}deg)`;
-    document.documentElement.style.setProperty("--sheen-x", `${(currX * 90).toFixed(1)}px`);
-    document.documentElement.style.setProperty("--img-px", `${(currX * -7).toFixed(1)}px`);
-    document.documentElement.style.setProperty("--img-py", `${(currY * -5).toFixed(1)}px`);
+    const tiltX = reduceMotionQuery.matches ? 0 : currX;
+    const tiltY = reduceMotionQuery.matches ? 0 : currY;
+    card.style.transform = `rotateY(${(baseRot + tiltX * 8).toFixed(2)}deg) rotateX(${(-tiltY * 6).toFixed(2)}deg)`;
+    document.documentElement.style.setProperty("--sheen-x", `${(tiltX * 90).toFixed(1)}px`);
+    document.documentElement.style.setProperty("--img-px", `${(tiltX * -7).toFixed(1)}px`);
+    document.documentElement.style.setProperty("--img-py", `${(tiltY * -5).toFixed(1)}px`);
   }
 
   function scheduleParallax() {
@@ -495,19 +614,29 @@
 
   function toggleFlip() {
     flipped = !flipped;
+    syncFlipAccessibility();
     applyTransform();
   }
   document.getElementById("btnFlipFront").addEventListener("click", toggleFlip);
   document.getElementById("btnFlipBack").addEventListener("click", toggleFlip);
+  syncFlipAccessibility();
 
   const stage = document.getElementById("parallaxStage");
+  const resetParallax = () => {
+    targetX = 0;
+    targetY = 0;
+    scheduleParallax();
+  };
   stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || reduceMotionQuery.matches) return;
     const r = stage.getBoundingClientRect();
-    targetX = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    targetY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (!r.width || !r.height) return;
+    targetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+    targetY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
     scheduleParallax();
   });
-  stage.addEventListener("pointerleave", () => { targetX = 0; targetY = 0; scheduleParallax(); });
+  stage.addEventListener("pointerleave", resetParallax);
+  stage.addEventListener("pointercancel", resetParallax);
 
   document.getElementById("themeSel").addEventListener("change", (e) => {
     state.theme = parseInt(e.target.value, 10);
@@ -567,12 +696,22 @@
     }, 2200);
   });
 
-  (async () => {
-    try { if (location.hash) await decodeV2Fragment(location.hash); } catch (_) {}
+  async function loadFromCurrentHash() {
+    state = cloneDefaultState();
+    hasValidCapsule = false;
+    try {
+      if (location.hash) await decodeV2Fragment(location.hash);
+    } catch (_) {
+      state = cloneDefaultState();
+      hasValidCapsule = false;
+    }
     renderBotanicalBackdrop();
     renderUI(resolveLang());
     applyTransform();
-  })();
+  }
+
+  window.addEventListener("hashchange", loadFromCurrentHash);
+  loadFromCurrentHash();
 })();
 </script>
 </body>

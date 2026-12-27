@@ -1074,28 +1074,50 @@
       }
 
       var copyBtn = document.getElementById("copy-email-btn");
+      var copyResetTimer = 0;
+
+      function fallbackCopyText(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
       if (copyBtn) {
         copyBtn.addEventListener("click", function () {
+          var email = "foxmuldery@hotmail.com";
           var label = copyBtn.querySelector("[data-i18n]");
-          var dict = T[currentLang] || T.en;
-          var done = function () {
+          var showCopiedFeedback = function () {
+            var dict = T[currentLang] || T.en;
             if (label) label.textContent = dict.btn_copied;
-            setTimeout(function () {
+            if (copyResetTimer) {
+              window.clearTimeout(copyResetTimer);
+              copyResetTimer = 0;
+            }
+            copyResetTimer = window.setTimeout(function () {
+              copyResetTimer = 0;
               if (label) label.textContent = (T[currentLang] || T.en).btn_copy;
             }, 1800);
           };
+
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText("foxmuldery@hotmail.com").then(done, done);
-          } else {
-            var ta = document.createElement("textarea");
-            ta.value = "foxmuldery@hotmail.com";
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand("copy"); } catch (e) {}
-            document.body.removeChild(ta);
-            done();
+            navigator.clipboard.writeText(email).then(
+              showCopiedFeedback,
+              function () {
+                if (fallbackCopyText(email)) showCopiedFeedback();
+              }
+            );
+          } else if (fallbackCopyText(email)) {
+            showCopiedFeedback();
           }
         });
       }
