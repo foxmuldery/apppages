@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  const ASSET_VERSION = "20261227b";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -414,7 +415,7 @@
   function syncAllScenePhones() {
     document.querySelectorAll("img[data-scene-phone]").forEach((img) => {
       const screen = img.getAttribute("data-screen");
-      const nextSrc = `./assets/phones-v112/${currentPhoneLang}_${screen}.webp`;
+      const nextSrc = `./assets/phones-v112/${currentPhoneLang}_${screen}.webp?v=${ASSET_VERSION}`;
       if (img.getAttribute("src") !== nextSrc) {
         img.setAttribute("src", nextSrc);
       }
@@ -431,7 +432,7 @@
         b.classList.toggle("is-active", b === btn);
       });
       img.setAttribute("data-screen", screen);
-      img.setAttribute("src", `./assets/phones-v112/${currentPhoneLang}_${screen}.webp`);
+      img.setAttribute("src", `./assets/phones-v112/${currentPhoneLang}_${screen}.webp?v=${ASSET_VERSION}`);
     });
   });
 
@@ -503,7 +504,7 @@
       renderDict(lang, localeCache[lang], persist);
       return Promise.resolve();
     }
-    return fetch(`./locales/${lang}.json`)
+    return fetch(`./locales/${lang}.json?v=${ASSET_VERSION}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
