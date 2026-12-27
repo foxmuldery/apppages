@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#08110D" />
+  <title>My Orchid Archive — Offline iPhone Orchid Collection &amp; Bloom Journal</title>
+  <meta name="description" content="A local-first iPhone orchid archive for collectors: offline pot-tag and order OCR, calm watering and repotting logs without rigid alarms, year-over-year rebloom comparison, and privacy-safe share cards." />
+  <link rel="icon" type="image/webp" href="./assets/phones/app-icon.webp" />
+  <meta property="og:site_name" content="My Orchid Archive" />
+  <meta property="og:title" content="My Orchid Archive — Offline iPhone Orchid Collection &amp; Bloom Journal" />
+  <meta property="og:description" content="One record per pot for orchid collectors: offline tag OCR, calm watering and repotting logs without rigid alarms, year-over-year rebloom comparison, and privacy-safe share cards." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og-card-en.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="stage-loader" class="stage-loader" aria-hidden="true">
+    <div class="loader-mark">
+      <img src="./assets/phones/app-icon.webp" width="44" height="44" alt="" />
+      <span class="loader-line"></span>
+    </div>
+  </div>
+
+  <!-- Minimal Bar-Free Corner Header (Hidden at p = 0, revealed cleanly on scroll) -->
+  <header id="corner-header" class="corner-header is-hidden" inert>
+    <button type="button" id="brand-top-btn" class="corner-brand" aria-label="Return to top">
+      <img src="./assets/phones/app-icon.webp" width="30" height="30" alt="" />
+      <span data-i18n="brand_name">My Orchid Archive</span>
+    </button>
+
+    <div class="corner-actions">
+      <div class="lang-wrap">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="ms">Bahasa Melayu</option>
+          <option value="ar">العربية</option>
+          <option value="he">עברית</option>
+          <option value="tr">Türkçe</option>
+          <option value="cs">Čeština</option>
+          <option value="da">Dansk</option>
+          <option value="de">Deutsch</option>
+          <option value="el">Ελληνικά</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="hu">Magyar</option>
+          <option value="nl">Nederlands</option>
+          <option value="nb">Norsk Bokmål</option>
+          <option value="pl">Polski</option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="pt-PT">Português (Portugal)</option>
+          <option value="ro">Română</option>
+          <option value="ru">Русский</option>
+          <option value="fi">Suomi</option>
+          <option value="sv">Svenska</option>
+          <option value="uk">Українська</option>
+        </select>
+      </div>
+      <a class="corner-cta" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer" data-i18n="cta_download">Download on the App Store</a>
+    </div>
+  </header>
+
+  <!-- Fixed Full-Viewport 2.5D Multi-Plane Stage -->
+  <main id="stage" class="stage" aria-label="My Orchid Archive Conservatory Experience">
+    <div id="stage-frame" class="stage-frame">
+
+      <!-- SCENE 1: OPENING COVER (Z-Sandwiched Monumental Title + Archway Zoom) -->
+      <section id="scene-1" class="scene" data-scene="1" aria-label="Cover">
+        <img id="s1-scene" class="layer z-scene" data-layer="s1-scene" alt="" fetchpriority="high" />
+        <div id="s1-title-wrap" class="cover-title-layer z-title">
+          <h1 id="cover-title" class="cover-title" data-i18n="brand_name">My Orchid Archive</h1>
+        </div>
+        <img id="s1-mid" class="layer z-mid" data-layer="s1-mid" alt="" fetchpriority="high" />
+      </section>
+
+      <!-- SCENE 2: OFFLINE TAG OCR & NOCTURNE HERBARIUM -->
+      <section id="scene-2" class="scene" data-scene="2" aria-label="Offline Tag OCR">
+        <img id="s2-scene" class="layer z-scene" data-layer="s2-scene" alt="" />
+        <div id="s2-phone-wrap" class="phone-layer phone-right z-phone">
+          <img class="phone-img" data-phone-role="hero" src="./assets/phones/phone-hero-en.webp" alt="My Orchid Archive Nocturne Herbarium gallery on iPhone" />
+        </div>
+        <img id="s2-mid" class="layer z-mid" data-layer="s2-mid" alt="" />
+        <img id="s2-near" class="layer z-near" data-layer="s2-near" alt="" />
+      </section>
+
+      <!-- TRANSITION 1 FOREGROUND ARCHWAY SHELL (Frames both S1 and incoming S2 during walk-through zoom) -->
+      <img id="s1-near" class="layer z-arch" data-layer="s1-near" alt="" fetchpriority="high" aria-hidden="true" />
+
+      <!-- TRANSITION 2: SOLID VERTICAL CONSERVATORY PILLAR WIPE -->
+      <img id="wipe-pillar" class="layer z-wipe" data-layer="wipe-pillar" alt="" aria-hidden="true" />
+
+      <!-- SCENE 3: REBLOOM & 3D FLOWER NEBULA -->
+      <section id="scene-3" class="scene" data-scene="3" aria-label="Specimen Handover">
+        <img id="s3-scene" class="layer z-scene" data-layer="s3-scene" alt="" />
+        <div id="s3-phone-wrap" class="phone-layer phone-left z-phone">
+          <img class="phone-img" data-phone-role="nebula" src="./assets/phones/phone-nebula-en.webp" alt="Flower Nebula 3D peer-to-peer orchid specimen transfer on iPhone" />
+        </div>
+        <img id="s3-mid" class="layer z-mid" data-layer="s3-mid" alt="" />
+        <img id="s3-near" class="layer z-near" data-layer="s3-near" alt="" />
+      </section>
+
+      <!-- TRANSITION 3: SOLID HORIZONTAL CONSERVATORY CROSSBEAM WIPE -->
+      <img id="wipe-beam" class="layer z-wipe" data-layer="wipe-beam" alt="" aria-hidden="true" />
+
+      <!-- SCENE 4: CALM CARE ROUNDS & HOME SCREEN WIDGETS -->
+      <section id="scene-4" class="scene" data-scene="4" aria-label="Calm Care Logs">
+        <img id="s4-scene" class="layer z-scene" data-layer="s4-scene" alt="" />
+        <div id="s4-phone-wrap" class="phone-layer phone-right z-phone">
+          <img class="phone-img" data-phone-role="widgets" src="./assets/phones/phone-widgets-en.webp" alt="iOS Home Screen orchid widgets and watering rounds on iPhone" />
+        </div>
+        <img id="s4-mid" class="layer z-mid" data-layer="s4-mid" alt="" />
+        <img id="s4-near" class="layer z-near" data-layer="s4-near" alt="" />
+      </section>
+
+      <!-- TRANSITION 4: SYMMETRICAL PARTING FRENCH CONSERVATORY DOORS -->
+      <img id="wipe-door-left" class="layer z-wipe" data-layer="wipe-door-left" alt="" aria-hidden="true" />
+      <img id="wipe-door-right" class="layer z-wipe" data-layer="wipe-door-right" alt="" aria-hidden="true" />
+
+      <!-- SCENE 5: TWILIGHT SANCTUARY FINALE & APP STORE CTA -->
+      <section id="scene-5" class="scene" data-scene="5" aria-label="Privacy and Download">
+        <img id="s5-scene" class="layer z-scene" data-layer="s5-scene" alt="" />
+        <img id="s5-near" class="layer z-near" data-layer="s5-near" alt="" />
+      </section>
+
+    </div>
+
+    <!-- True Viewport-Coordinate Copy Overlay (Never clipped by 16:9 overscan transform) -->
+    <div id="ui-overlay" class="ui-overlay">
+      <div id="s2-copy" class="copy-block copy-left">
+        <h2 data-i18n="cap1_t">Offline Tag &amp; Order OCR</h2>
+        <p data-i18n="cap1_d">Scan handwritten or printed nursery tags and e-commerce order screenshots completely offline using Apple Vision and bundled CoreML PaddleOCR.</p>
+      </div>
+
+      <div id="s3-copy" class="copy-block copy-right">
+        <h2 data-i18n="cap3_t">.orchidpass &amp; Growth Dossier PDF</h2>
+        <p data-i18n="cap3_d">Transfer a division's lineage and mother-plant bloom archive via a signed .orchidpass file or A4 Growth Dossier PDF, with private prices, sellers, notes, and EXIF GPS stripped.</p>
+      </div>
+
+      <div id="s4-copy" class="copy-block copy-left">
+        <h2 data-i18n="care1_t">Anti-Anxiety Batch Watering &amp; Repotting</h2>
+        <p data-i18n="care1_d">No fixed-day nag alarms that risk root rot. Check substrate moisture by hand first, then batch-log watering, fertilizing, or repotting and review calm 7-day follow-ups and repot cycles.</p>
+      </div>
+
+      <div id="s5-copy" class="copy-block copy-center">
+        <h2 data-i18n="seal_title">Your Greenhouse Never Leaves Your Device.</h2>
+        <p data-i18n="seal_desc">We designed My Orchid Archive so that collecting, photographing, scanning, and sharing never require trusting a remote database with your personal collection or home coordinates.</p>
+        <div class="finale-actions">
+          <a class="btn-gold" id="cta-download-btn" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="17" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true">
+              <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+            </svg>
+            <span data-i18n="cta_download">Download on the App Store</span>
+          </a>
+          <button type="button" class="btn-ghost" id="btn-open-details" data-i18n="care2_t">Free Up to 20 Orchids</button>
+        </div>
+        <p class="region-note" id="store-region-note" data-i18n="store_region_note" style="display:none;"></p>
+        <div class="finale-links">
+          <a href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+          <a href="./support.html" data-i18n="nav_support">Support</a>
+          <a href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scroll Spacer Driving Reversible Scroll Progress p in [0, 1] -->
+  <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- Native Dialog: Pricing, Offline Scope & Privacy Details -->
+  <dialog id="details-dialog" class="conservatory-dialog" aria-labelledby="dlg-title">
+    <div class="dialog-inner">
+      <div class="dialog-top">
+        <h3 id="dlg-title" data-i18n="cap_title">Crafted for Long-Term Orchid Collectors</h3>
+        <button type="button" class="dialog-close" id="btn-close-details" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-grid">
+        <div>
+          <h4 data-i18n="care2_t">Free Up to 20 Orchids · Annual or Lifetime</h4>
+          <p data-i18n="care2_d">Every feature is permanently free with zero ads up to 20 plants. Beyond 20 pots, choose $19.99/yr (CNY 58) or a $49.99 (CNY 128) one-time buyout via App Store. Existing records are never locked.</p>
+        </div>
+        <div>
+          <h4 data-i18n="care3_t">iPhone (iOS 17+) · Honest Scope</h4>
+          <p data-i18n="care3_d">Built natively for iPhone (iOS 17+) and available via the Apple App Store. Reads plant tags and order screenshots offline on-device, deliberately does not guess flower species or diagnose diseases by AI photo.</p>
+        </div>
+        <div>
+          <h4 data-i18n="cap5_t">Kew WCVP &amp; 24 Languages</h4>
+          <p data-i18n="cap5_d">Backed by Royal Botanic Gardens, Kew WCVP taxonomy and carefully localized into 24 languages spanning Asia-Pacific, Europe, and the Americas.</p>
+        </div>
+        <div>
+          <h4 data-i18n="cap6_t">Portable, Permanent Ownership</h4>
+          <p data-i18n="cap6_d">Export SHA-256 verified JSON archives anytime to your own Files or Mac. Your collection ledger remains yours forever, independent of any external server.</p>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <a class="btn-gold" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer" data-i18n="cta_download">Download on the App Store</a>
+        <a class="btn-ghost" href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a class="btn-ghost" href="./support.html" data-i18n="nav_support">Support</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>

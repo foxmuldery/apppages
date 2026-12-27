@@ -1,0 +1,463 @@
+{
+  "app": "My Orchid Archive",
+  "version": "1.1.1-web-parity",
+  "defaultLocale": "en",
+  "totalLocales": 30,
+  "pages": [
+    "index",
+    "privacy",
+    "support"
+  ],
+  "locales": [
+    {
+      "code": "zh-Hans",
+      "label": "简体中文",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "zh-Hans.json",
+        "privacy": "privacy/zh-Hans.json",
+        "support": "support/zh-Hans.json"
+      }
+    },
+    {
+      "code": "zh-Hant",
+      "label": "繁體中文",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "zh-Hant.json",
+        "privacy": "privacy/zh-Hant.json",
+        "support": "support/zh-Hant.json"
+      }
+    },
+    {
+      "code": "en",
+      "label": "English",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "en.json",
+        "privacy": "privacy/en.json",
+        "support": "support/en.json"
+      }
+    },
+    {
+      "code": "ja",
+      "label": "日本語",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ja.json",
+        "privacy": "privacy/ja.json",
+        "support": "support/ja.json"
+      }
+    },
+    {
+      "code": "ko",
+      "label": "한국어",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ko.json",
+        "privacy": "privacy/ko.json",
+        "support": "support/ko.json"
+      }
+    },
+    {
+      "code": "th",
+      "label": "ไทย",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "th.json",
+        "privacy": "privacy/th.json",
+        "support": "support/th.json"
+      }
+    },
+    {
+      "code": "vi",
+      "label": "Tiếng Việt",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "vi.json",
+        "privacy": "privacy/vi.json",
+        "support": "support/vi.json"
+      }
+    },
+    {
+      "code": "id",
+      "label": "Bahasa Indonesia",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "id.json",
+        "privacy": "privacy/id.json",
+        "support": "support/id.json"
+      }
+    },
+    {
+      "code": "ms",
+      "label": "Bahasa Melayu",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ms.json",
+        "privacy": "privacy/ms.json",
+        "support": "support/ms.json"
+      }
+    },
+    {
+      "code": "ar",
+      "label": "العربية",
+      "dir": "rtl",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ar.json",
+        "privacy": "privacy/ar.json",
+        "support": "support/ar.json"
+      }
+    },
+    {
+      "code": "he",
+      "label": "עברית",
+      "dir": "rtl",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "he.json",
+        "privacy": "privacy/he.json",
+        "support": "support/he.json"
+      }
+    },
+    {
+      "code": "tr",
+      "label": "Türkçe",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "tr.json",
+        "privacy": "privacy/tr.json",
+        "support": "support/tr.json"
+      }
+    },
+    {
+      "code": "cs",
+      "label": "Čeština",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "cs.json",
+        "privacy": "privacy/cs.json",
+        "support": "support/cs.json"
+      }
+    },
+    {
+      "code": "da",
+      "label": "Dansk",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "da.json",
+        "privacy": "privacy/da.json",
+        "support": "support/da.json"
+      }
+    },
+    {
+      "code": "de",
+      "label": "Deutsch",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "de.json",
+        "privacy": "privacy/de.json",
+        "support": "support/de.json"
+      }
+    },
+    {
+      "code": "el",
+      "label": "Ελληνικά",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "el.json",
+        "privacy": "privacy/el.json",
+        "support": "support/el.json"
+      }
+    },
+    {
+      "code": "es",
+      "label": "Español",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "es.json",
+        "privacy": "privacy/es.json",
+        "support": "support/es.json"
+      }
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "fr.json",
+        "privacy": "privacy/fr.json",
+        "support": "support/fr.json"
+      }
+    },
+    {
+      "code": "it",
+      "label": "Italiano",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "it.json",
+        "privacy": "privacy/it.json",
+        "support": "support/it.json"
+      }
+    },
+    {
+      "code": "hu",
+      "label": "Magyar",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "hu.json",
+        "privacy": "privacy/hu.json",
+        "support": "support/hu.json"
+      }
+    },
+    {
+      "code": "nl",
+      "label": "Nederlands",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "nl.json",
+        "privacy": "privacy/nl.json",
+        "support": "support/nl.json"
+      }
+    },
+    {
+      "code": "nb",
+      "label": "Norsk Bokmål",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "nb.json",
+        "privacy": "privacy/nb.json",
+        "support": "support/nb.json"
+      }
+    },
+    {
+      "code": "pl",
+      "label": "Polski",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "pl.json",
+        "privacy": "privacy/pl.json",
+        "support": "support/pl.json"
+      }
+    },
+    {
+      "code": "pt-BR",
+      "label": "Português (Brasil)",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "pt-BR.json",
+        "privacy": "privacy/pt-BR.json",
+        "support": "support/pt-BR.json"
+      }
+    },
+    {
+      "code": "pt-PT",
+      "label": "Português (Portugal)",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "pt-PT.json",
+        "privacy": "privacy/pt-PT.json",
+        "support": "support/pt-PT.json"
+      }
+    },
+    {
+      "code": "ro",
+      "label": "Română",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ro.json",
+        "privacy": "privacy/ro.json",
+        "support": "support/ro.json"
+      }
+    },
+    {
+      "code": "ru",
+      "label": "Русский",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "ru.json",
+        "privacy": "privacy/ru.json",
+        "support": "support/ru.json"
+      }
+    },
+    {
+      "code": "fi",
+      "label": "Suomi",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "fi.json",
+        "privacy": "privacy/fi.json",
+        "support": "support/fi.json"
+      }
+    },
+    {
+      "code": "sv",
+      "label": "Svenska",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "sv.json",
+        "privacy": "privacy/sv.json",
+        "support": "support/sv.json"
+      }
+    },
+    {
+      "code": "uk",
+      "label": "Українська",
+      "dir": "ltr",
+      "keys": {
+        "index": 62,
+        "privacy": 71,
+        "support": 46
+      },
+      "files": {
+        "index": "uk.json",
+        "privacy": "privacy/uk.json",
+        "support": "support/uk.json"
+      }
+    }
+  ]
+}
