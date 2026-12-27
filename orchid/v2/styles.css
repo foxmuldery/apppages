@@ -625,6 +625,10 @@ html[dir="rtl"] .copy-rule {
   font-size: clamp(0.94rem, min(1.10vw, 1.90dvh), 1.05rem);
   line-height: 1.84;
   color: rgba(213, 223, 216, 0.92);
+  text-wrap: pretty;
+}
+.nowrap-tail {
+  white-space: nowrap;
 }
 .copy-center p {
   margin-top: 18px;
@@ -897,6 +901,7 @@ html[dir="rtl"] .copy-rule {
   font-size: 13px;
   line-height: 1.62;
   color: var(--ink-mist);
+  text-wrap: pretty;
 }
 
 .pricing-strip {
@@ -922,6 +927,7 @@ html[dir="rtl"] .copy-rule {
   font-size: 12.8px;
   line-height: 1.6;
   color: var(--ink-mist);
+  text-wrap: pretty;
 }
 
 .credits-bar {

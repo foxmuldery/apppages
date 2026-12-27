@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261227b";
+  const ASSET_VERSION = "20261227c";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -475,14 +475,37 @@
     return "en";
   }
 
+  function setSafeNoOrphanText(node, text, tailChars) {
+    const chars = Array.from(text);
+    if (chars.length < tailChars + 5) {
+      node.textContent = text;
+      return;
+    }
+    const splitAt = chars.length - tailChars;
+    node.textContent = "";
+    node.appendChild(document.createTextNode(chars.slice(0, splitAt).join("")));
+    const tail = document.createElement("span");
+    tail.className = "nowrap-tail";
+    tail.textContent = chars.slice(splitAt).join("");
+    node.appendChild(tail);
+  }
+
   function renderDict(lang, dict, persist) {
     document.documentElement.lang = lang;
     document.documentElement.dir = RTL_LANGS[lang] ? "rtl" : "ltr";
     if (dict.title) document.title = dict.title;
+    const isCJK = lang === "zh-Hans" || lang === "zh-Hant" || lang === "ja";
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
       if (Object.prototype.hasOwnProperty.call(dict, key)) {
-        node.textContent = dict[key];
+        const val = dict[key];
+        if (isCJK && node.matches(".copy-block p, .module-card p, .price-card p, .contrast-card p, .credits-bar")) {
+          setSafeNoOrphanText(node, val, 6);
+        } else if (isCJK && node.matches(".copy-block h2, .module-card h5, .price-card h5, .contrast-card h5")) {
+          setSafeNoOrphanText(node, val, 4);
+        } else {
+          node.textContent = val;
+        }
       }
     });
     currentPhoneLang = (lang === "zh-Hans" || lang === "zh-Hant") ? "zh" : (lang === "ja" ? "ja" : "en");
