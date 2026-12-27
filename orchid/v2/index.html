@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#08110D" />
-  <title>My Orchid Archive — Offline iPhone Orchid Collection &amp; Bloom Journal</title>
-  <meta name="description" content="A local-first iPhone orchid archive for collectors: offline pot-tag and order OCR, calm watering and repotting logs without rigid alarms, year-over-year rebloom comparison, and privacy-safe share cards." />
+  <title>My Orchid Archive — Local-First iPhone Orchid Herbarium &amp; Anti-Anxiety Care Ledger</title>
+  <meta name="description" content="A local-first iPhone orchid herbarium and anti-anxiety care ledger: 100% offline tag and order OCR, Photo Sorting Tray, Kew WCVP taxonomy, split-curtain bloom comparison, Whole-Garden Log, 300 DPI thermal QR tags, and zero-cloud .orchidpass handover." />
   <link rel="icon" type="image/webp" href="./assets/phones/app-icon.webp" />
   <meta property="og:site_name" content="My Orchid Archive" />
-  <meta property="og:title" content="My Orchid Archive — Offline iPhone Orchid Collection &amp; Bloom Journal" />
-  <meta property="og:description" content="One record per pot for orchid collectors: offline tag OCR, calm watering and repotting logs without rigid alarms, year-over-year rebloom comparison, and privacy-safe share cards." />
+  <meta property="og:title" content="My Orchid Archive — Local-First iPhone Orchid Herbarium &amp; Anti-Anxiety Care Ledger" />
+  <meta property="og:description" content="100% offline iPhone orchid archive: tag &amp; order OCR, Photo Sorting Tray, Kew WCVP taxonomy, split-curtain bloom comparisons, Whole-Garden Log, 300 DPI monochrome QR plant tags, and zero-cloud .orchidpass handover." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="./og-card-en.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -32,6 +32,7 @@
     </button>
 
     <div class="corner-actions">
+      <button type="button" id="btn-header-details" class="corner-pill" data-open-dossier data-i18n="nav_dossier">All 8 Features</button>
       <div class="lang-wrap">
         <select id="lang-select" class="lang-select" aria-label="Language">
           <option value="zh-Hans">简体中文</option>
@@ -74,7 +75,7 @@
   <main id="stage" class="stage" aria-label="My Orchid Archive Conservatory Experience">
     <div id="stage-frame" class="stage-frame">
 
-      <!-- SCENE 1: OPENING COVER (Z-Sandwiched Monumental Title + Archway Zoom) -->
+      <!-- SCENE 1: OPENING COVER (Z-Sandwiched Monumental Title + Archway Push-Through) -->
       <section id="scene-1" class="scene" data-scene="1" aria-label="Cover">
         <img id="s1-scene" class="layer z-scene" data-layer="s1-scene" alt="" fetchpriority="high" />
         <div id="s1-title-wrap" class="cover-title-layer z-title">
@@ -83,27 +84,27 @@
         <img id="s1-mid" class="layer z-mid" data-layer="s1-mid" alt="" fetchpriority="high" />
       </section>
 
-      <!-- SCENE 2: OFFLINE TAG OCR & NOCTURNE HERBARIUM -->
-      <section id="scene-2" class="scene" data-scene="2" aria-label="Offline Tag OCR">
+      <!-- SCENE 2: OFFLINE TAG OCR, PHOTO SORTING TRAY & KEW WCVP TAXONOMY -->
+      <section id="scene-2" class="scene" data-scene="2" aria-label="Offline OCR, Photo Tray and Taxonomy">
         <img id="s2-scene" class="layer z-scene" data-layer="s2-scene" alt="" />
         <div id="s2-phone-wrap" class="phone-layer phone-right z-phone">
-          <img class="phone-img" data-phone-role="hero" src="./assets/phones/phone-hero-en.webp" alt="My Orchid Archive Nocturne Herbarium gallery on iPhone" />
+          <img class="phone-img" data-phone-role="hero" src="./assets/phones/phone-hero-en.webp" alt="My Orchid Archive herbarium catalog on iPhone" />
         </div>
         <img id="s2-mid" class="layer z-mid" data-layer="s2-mid" alt="" />
         <img id="s2-near" class="layer z-near" data-layer="s2-near" alt="" />
       </section>
 
-      <!-- TRANSITION 1 FOREGROUND ARCHWAY SHELL (Frames both S1 and incoming S2 during walk-through zoom) -->
+      <!-- TRANSITION 1 FOREGROUND ARCHWAY SHELL -->
       <img id="s1-near" class="layer z-arch" data-layer="s1-near" alt="" fetchpriority="high" aria-hidden="true" />
 
       <!-- TRANSITION 2: SOLID VERTICAL CONSERVATORY PILLAR WIPE -->
       <img id="wipe-pillar" class="layer z-wipe" data-layer="wipe-pillar" alt="" aria-hidden="true" />
 
-      <!-- SCENE 3: REBLOOM & 3D FLOWER NEBULA -->
-      <section id="scene-3" class="scene" data-scene="3" aria-label="Specimen Handover">
+      <!-- SCENE 3: SPLIT-CURTAIN BLOOMS, SPECIMEN STUDIO, THERMAL TAGS & OPTICAL HANDOVER -->
+      <section id="scene-3" class="scene" data-scene="3" aria-label="Bloom Comparison, Thermal Tags and Specimen Handover">
         <img id="s3-scene" class="layer z-scene" data-layer="s3-scene" alt="" />
         <div id="s3-phone-wrap" class="phone-layer phone-left z-phone">
-          <img class="phone-img" data-phone-role="nebula" src="./assets/phones/phone-nebula-en.webp" alt="Flower Nebula 3D peer-to-peer orchid specimen transfer on iPhone" />
+          <img class="phone-img" data-phone-role="nebula" src="./assets/phones/phone-nebula-en.webp" alt="Optical face-to-face Flower Nebula orchid specimen handover on iPhone" />
         </div>
         <img id="s3-mid" class="layer z-mid" data-layer="s3-mid" alt="" />
         <img id="s3-near" class="layer z-near" data-layer="s3-near" alt="" />
@@ -112,11 +113,11 @@
       <!-- TRANSITION 3: SOLID HORIZONTAL CONSERVATORY CROSSBEAM WIPE -->
       <img id="wipe-beam" class="layer z-wipe" data-layer="wipe-beam" alt="" aria-hidden="true" />
 
-      <!-- SCENE 4: CALM CARE ROUNDS & HOME SCREEN WIDGETS -->
-      <section id="scene-4" class="scene" data-scene="4" aria-label="Calm Care Logs">
+      <!-- SCENE 4: WHOLE-GARDEN OPERATIONS LOG, MUTED TIMELINE & LOCAL ORCHID NEWS -->
+      <section id="scene-4" class="scene" data-scene="4" aria-label="Whole-Garden Log and Local Orchid News">
         <img id="s4-scene" class="layer z-scene" data-layer="s4-scene" alt="" />
         <div id="s4-phone-wrap" class="phone-layer phone-right z-phone">
-          <img class="phone-img" data-phone-role="widgets" src="./assets/phones/phone-widgets-en.webp" alt="iOS Home Screen orchid widgets and watering rounds on iPhone" />
+          <img class="phone-img" data-phone-role="widgets" src="./assets/phones/phone-widgets-en.webp" alt="iOS Home Screen orchid widgets and anti-anxiety care ledger on iPhone" />
         </div>
         <img id="s4-mid" class="layer z-mid" data-layer="s4-mid" alt="" />
         <img id="s4-near" class="layer z-near" data-layer="s4-near" alt="" />
@@ -127,7 +128,7 @@
       <img id="wipe-door-right" class="layer z-wipe" data-layer="wipe-door-right" alt="" aria-hidden="true" />
 
       <!-- SCENE 5: TWILIGHT SANCTUARY FINALE & APP STORE CTA -->
-      <section id="scene-5" class="scene" data-scene="5" aria-label="Privacy and Download">
+      <section id="scene-5" class="scene" data-scene="5" aria-label="Privacy, Pricing and Download">
         <img id="s5-scene" class="layer z-scene" data-layer="s5-scene" alt="" />
         <img id="s5-near" class="layer z-near" data-layer="s5-near" alt="" />
       </section>
@@ -137,23 +138,23 @@
     <!-- True Viewport-Coordinate Copy Overlay (Never clipped by 16:9 overscan transform) -->
     <div id="ui-overlay" class="ui-overlay">
       <div id="s2-copy" class="copy-block copy-left">
-        <h2 data-i18n="cap1_t">Offline Tag &amp; Order OCR</h2>
-        <p data-i18n="cap1_d">Scan handwritten or printed nursery tags and e-commerce order screenshots completely offline using Apple Vision and bundled CoreML PaddleOCR.</p>
+        <h2 data-i18n="s2_t">Offline Tag OCR, Photo Tray &amp; Kew Taxonomy</h2>
+        <p data-i18n="s2_d">Scan nursery tags, multi-plant orders, and PDF packing slips 100% offline, with Blind-Box (NOID) first-bloom reveal and a Photo Sorting Tray that auto-clears as you file. Backed by Kew WCVP: 438 species, 387 cultivars, 717 aliases, 35 homonym safeguards, and plain-language RHS lineage.</p>
       </div>
 
       <div id="s3-copy" class="copy-block copy-right">
-        <h2 data-i18n="cap3_t">.orchidpass &amp; Growth Dossier PDF</h2>
-        <p data-i18n="cap3_d">Transfer a division's lineage and mother-plant bloom archive via a signed .orchidpass file or A4 Growth Dossier PDF, with private prices, sellers, notes, and EXIF GPS stripped.</p>
+        <h2 data-i18n="s3_t">Split-Curtain Blooms, Thermal Tags &amp; Handover</h2>
+        <p data-i18n="s3_d">Compare seasons or parent blooms via dual-zoom split-curtain overlays. Craft archival posters with inherited mother-plant photos, refine cutout plates with red/green brushes and 4-swatch real pigment palettes, print 13 monochrome 300 DPI QR tags with #1/#2-A pot badges, or share via optical handover and 29-language .orchidpass.</p>
       </div>
 
       <div id="s4-copy" class="copy-block copy-left">
-        <h2 data-i18n="care1_t">Anti-Anxiety Batch Watering &amp; Repotting</h2>
-        <p data-i18n="care1_d">No fixed-day nag alarms that risk root rot. Check substrate moisture by hand first, then batch-log watering, fertilizing, or repotting and review calm 7-day follow-ups and repot cycles.</p>
+        <h2 data-i18n="s4_t">Whole-Garden Log, Calm Timeline &amp; Local News</h2>
+        <p data-i18n="s4_d">No fixed-day watering alarms. One Whole-Garden entry logs watering, fungicide, insecticide, slug bait, or sanitization by zone with exclusions and reagent memory—interleaved as muted dashed lines on individual timelines without skewing counts. Paired with zero-upload locally ranked Orchid News and Annual Bloom Monographs.</p>
       </div>
 
       <div id="s5-copy" class="copy-block copy-center">
-        <h2 data-i18n="seal_title">Your Greenhouse Never Leaves Your Device.</h2>
-        <p data-i18n="seal_desc">We designed My Orchid Archive so that collecting, photographing, scanning, and sharing never require trusting a remote database with your personal collection or home coordinates.</p>
+        <h2 data-i18n="s5_t">Your Greenhouse Never Leaves Your Device.</h2>
+        <p data-i18n="s5_d">Zero accounts, zero ads, zero tracking—with purchase prices, sellers, and EXIF GPS strictly isolated from exports. Supports private Apple iCloud sync and SHA-256 full backups with originals. Permanently free up to 20 orchids; $19.99/yr or $49.99 lifetime beyond 20, never locking your records.</p>
         <div class="finale-actions">
           <a class="btn-gold" id="cta-download-btn" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="17" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true">
@@ -161,7 +162,7 @@
             </svg>
             <span data-i18n="cta_download">Download on the App Store</span>
           </a>
-          <button type="button" class="btn-ghost" id="btn-open-details" data-i18n="care2_t">Free Up to 20 Orchids</button>
+          <button type="button" class="btn-ghost" id="btn-open-details" data-open-dossier data-i18n="btn_dossier">Explore All 8 Modules &amp; Pricing</button>
         </div>
         <p class="region-note" id="store-region-note" data-i18n="store_region_note" style="display:none;"></p>
         <div class="finale-links">
@@ -176,35 +177,112 @@
   <!-- Scroll Spacer Driving Reversible Scroll Progress p in [0, 1] -->
   <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
 
-  <!-- Native Dialog: Pricing, Offline Scope & Privacy Details -->
+  <!-- Native Dialog: Build 128 Full 8-Module Dossier, Comparison, Pricing & Credits -->
   <dialog id="details-dialog" class="conservatory-dialog" aria-labelledby="dlg-title">
-    <div class="dialog-inner">
+    <div class="dialog-shell">
       <div class="dialog-top">
-        <h3 id="dlg-title" data-i18n="cap_title">Crafted for Long-Term Orchid Collectors</h3>
+        <div>
+          <p class="dialog-kicker" data-i18n="dlg_kicker">IOS 17+ NATIVE SWIFTUI · LOCAL-FIRST SPECIMEN DOSSIER</p>
+          <h3 id="dlg-title" data-i18n="dlg_title">Built for Serious Orchid Collectors — All 8 Modules</h3>
+        </div>
         <button type="button" class="dialog-close" id="btn-close-details" aria-label="Close">×</button>
       </div>
-      <div class="dialog-grid">
-        <div>
-          <h4 data-i18n="care2_t">Free Up to 20 Orchids · Annual or Lifetime</h4>
-          <p data-i18n="care2_d">Every feature is permanently free with zero ads up to 20 plants. Beyond 20 pots, choose $19.99/yr (CNY 58) or a $49.99 (CNY 128) one-time buyout via App Store. Existing records are never locked.</p>
-        </div>
-        <div>
-          <h4 data-i18n="care3_t">iPhone (iOS 17+) · Honest Scope</h4>
-          <p data-i18n="care3_d">Built natively for iPhone (iOS 17+) and available via the Apple App Store. Reads plant tags and order screenshots offline on-device, deliberately does not guess flower species or diagnose diseases by AI photo.</p>
-        </div>
-        <div>
-          <h4 data-i18n="cap5_t">Kew WCVP &amp; 24 Languages</h4>
-          <p data-i18n="cap5_d">Backed by Royal Botanic Gardens, Kew WCVP taxonomy and carefully localized into 24 languages spanning Asia-Pacific, Europe, and the Americas.</p>
-        </div>
-        <div>
-          <h4 data-i18n="cap6_t">Portable, Permanent Ownership</h4>
-          <p data-i18n="cap6_d">Export SHA-256 verified JSON archives anytime to your own Files or Mac. Your collection ledger remains yours forever, independent of any external server.</p>
-        </div>
+
+      <div class="dialog-body">
+        <!-- Section A: 3-Column Honest Differentiation -->
+        <section class="dlg-section" aria-labelledby="dlg-why-heading">
+          <h4 id="dlg-why-heading" class="dlg-sec-title" data-i18n="why_title">Why Not a Generic Plant Alarm App</h4>
+          <div class="contrast-strip">
+            <article class="contrast-card">
+              <h5 data-i18n="why1_t">Calm Care vs. Rigid Alarms</h5>
+              <p data-i18n="why1_d">Check bark and moss by hand first. No red-badge watering guilt that causes root rot.</p>
+            </article>
+            <article class="contrast-card">
+              <h5 data-i18n="why2_t">Offline Tag OCR vs. AI Guesswork</h5>
+              <p data-i18n="why2_d">Reads plant tags, orders, and PDFs offline—never guesses cultivars or diagnoses pests from flower photos.</p>
+            </article>
+            <article class="contrast-card">
+              <h5 data-i18n="why3_t">Private Vault vs. Cloud Lock-In</h5>
+              <p data-i18n="why3_d">Prices, sellers, and EXIF GPS stay physically isolated on-device; zero accounts, zero tracking.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section B: All 8 Implemented Build 128 Modules -->
+        <section class="dlg-section" aria-labelledby="dlg-mod-heading">
+          <h4 id="dlg-mod-heading" class="dlg-sec-title" data-i18n="mod_sec_title">8 Implemented Capabilities (iPhone iOS 17+)</h4>
+          <div class="module-grid">
+            <article class="module-card">
+              <span class="mod-num">01</span>
+              <h5 data-i18n="m1_t">Offline Tag &amp; Order OCR + Blind-Box (NOID)</h5>
+              <p data-i18n="m1_d">Apple Vision and on-device CoreML PaddleOCR read nursery tags, multi-plant order screenshots, and PDF packing slips offline, with Blind-Box first-bloom reveal and automatic seedling age tracking.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">02</span>
+              <h5 data-i18n="m2_t">Photo Sorting Tray (Shoot First, File Later)</h5>
+              <p data-i18n="m2_d">Batch-stash show or greenhouse photos by original capture date with EXIF timestamps preserved. Every in-app picker exposes a top Sorting Tray tab that auto-clears photos once filed.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">03</span>
+              <h5 data-i18n="m3_t">Kew WCVP Offline Encyclopedia &amp; RHS Lineage</h5>
+              <p data-i18n="m3_d">438 native species, 387 famous cultivars and color forms (distinguishing f. semi-alba and f. alba), 20 historic hybrid groups, 717 colloquial aliases, 35 homonym safeguards, plain-language RHS registrations, and mother-division lineage.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">04</span>
+              <h5 data-i18n="m4_t">Zoom Lightbox &amp; Split-Curtain Bloom Comparison</h5>
+              <p data-i18n="m4_d">Inspect parent reference photos (inherited automatically by divisions) with 1x–4x zoom, and align previous blooms or parent blooms against your own plant via dual-zoom split-curtain overlay cards.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">05</span>
+              <h5 data-i18n="m5_t">Whole-Garden Operations Log &amp; Muted Timeline</h5>
+              <p data-i18n="m5_d">Record watering, fertilizer, fungicide, insecticide, slug bait, or sanitization in one entry by zone with individual exclusions and reagent dilution memory. Shown as subtle dashed lines on plant timelines without skewing counts.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">06</span>
+              <h5 data-i18n="m6_t">Posters, Manual-Refine Cutout Plates &amp; 300 DPI QR Tags</h5>
+              <p data-i18n="m6_d">5 single-photo and 4 collage poster templates (inheriting mother-plant blooms), offline red/green refine brush cutout plates with resampled 4-swatch real pigment cards, and 13 pure-monochrome 300 DPI thermal QR tag layouts with inverted #1/#2-A pot badges.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">07</span>
+              <h5 data-i18n="m7_t">Local Orchid News, Annual Monograph &amp; Optical Handover</h5>
+              <p data-i18n="m7_d">Orchid news ranked strictly on-device by your genera with pre-share preview cards, monthly Annual Bloom Monographs, face-to-face optical Flower Nebula handover, and 29-language zero-cloud .orchidpass passes.</p>
+            </article>
+            <article class="module-card">
+              <span class="mod-num">08</span>
+              <h5 data-i18n="m8_t">Privacy Isolation, Private iCloud &amp; SHA-256 Backups</h5>
+              <p data-i18n="m8_d">Zero accounts, ads, or trackers; prices, sellers, and EXIF GPS never enter shares or CSVs. Optional private Apple iCloud sync, SHA-256 full backups with original photos, and a built-in 7-scenario offline guide.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section C: Transparent Pricing & Platform Boundaries -->
+        <section class="dlg-section" aria-labelledby="dlg-price-heading">
+          <h4 id="dlg-price-heading" class="dlg-sec-title" data-i18n="price_sec_title">Transparent Pricing &amp; Honest Platform Scope</h4>
+          <div class="pricing-strip">
+            <article class="price-card">
+              <h5 data-i18n="p_free_t">Free Forever (Up to 20 Orchids)</h5>
+              <p data-i18n="p_free_d">100% of features unlocked with zero ads—including offline OCR, Sorting Tray, Whole-Garden Log, manual cutout refine, 300 DPI QR tags, private iCloud sync, and SHA-256 backups.</p>
+            </article>
+            <article class="price-card">
+              <h5 data-i18n="p_paid_t">Unlimited Collection (21+ Orchids)</h5>
+              <p data-i18n="p_paid_d">$19.99/yr (CNY 58/yr) annual subscription or $49.99 (CNY 128) one-time lifetime buyout via App Store. Existing records remain permanently readable, editable, and exportable even if a subscription lapses.</p>
+            </article>
+            <article class="price-card">
+              <h5 data-i18n="p_scope_t">iPhone Native (iOS 17+) · 24 App Languages</h5>
+              <p data-i18n="p_scope_d">Native SwiftUI iPhone app with Home Screen widgets; no Android or web client (shared .orchidpass links open in any browser in 29 languages). Deliberately does not offer AI flower-photo ID or disease diagnosis.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section D: Required Botanical & Open-Source Acknowledgments -->
+        <p class="credits-bar" data-i18n="credits_line">Taxonomy &amp; Open-Source Credits: Royal Botanic Gardens, Kew WCVP (CC BY 4.0) · Noto Serif SC / LXGW WenKai Lite / Zhuque Fangsong / LongCang (SIL OFL 1.1) · PaddleOCR PP-OCRv5 Mobile (Apache 2.0).</p>
       </div>
+
       <div class="dialog-foot">
         <a class="btn-gold" href="https://apps.apple.com/app/id6840291621" target="_blank" rel="noopener noreferrer" data-i18n="cta_download">Download on the App Store</a>
         <a class="btn-ghost" href="./privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
         <a class="btn-ghost" href="./support.html" data-i18n="nav_support">Support</a>
+        <a class="dialog-mail" href="mailto:foxmuldery@hotmail.com">foxmuldery@hotmail.com</a>
       </div>
     </div>
   </dialog>

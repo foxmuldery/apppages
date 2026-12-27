@@ -395,12 +395,16 @@
     });
   }
 
-  // Native Dialog wiring
+  // Native Dialog wiring (triggered from both header quick-button and finale button)
   const dlg = document.getElementById("details-dialog");
-  const btnOpenDlg = document.getElementById("btn-open-details");
   const btnCloseDlg = document.getElementById("btn-close-details");
-  if (dlg && btnOpenDlg && btnCloseDlg) {
-    btnOpenDlg.addEventListener("click", () => dlg.showModal());
+  const openBtns = document.querySelectorAll("[data-open-dossier]");
+  if (dlg && btnCloseDlg) {
+    openBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!dlg.open) dlg.showModal();
+      });
+    });
     btnCloseDlg.addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg) dlg.close();
