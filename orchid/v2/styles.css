@@ -34,32 +34,98 @@
 html[lang="zh-Hans"] {
   --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif;
   --font-sans: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  line-break: strict;
+  text-spacing-trim: space-all;
 }
 html[lang="zh-Hant"] {
   --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Songti TC', 'STSong', 'Noto Serif CJK TC', 'PMingLiU', Georgia, serif;
   --font-sans: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans CNS', 'Microsoft JhengHei', sans-serif;
+  line-break: strict;
+  text-spacing-trim: space-all;
 }
 html[lang="ja"] {
   --font-serif: 'OrchidHeroSerif', 'OrchidSerif', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', Georgia, serif;
   --font-sans: 'Hiragino Sans', 'Yu Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-break: strict;
+  font-feature-settings: "palt" 1, "kern" 1;
 }
 html[lang="ko"] {
   --font-serif: 'AppleMyungjo', 'Noto Serif KR', 'NanumMyungjo', Georgia, serif;
   --font-sans: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
   word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 html[lang="th"] {
   --font-serif: 'Thonburi', 'Noto Serif Thai', 'Sarabun', Georgia, serif;
   --font-sans: 'Thonburi', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
 }
+html[lang="th"] * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[lang="th"] .copy-block p,
+html[lang="th"] .module-card p,
+html[lang="th"] .price-card p {
+  line-height: 1.96;
+}
 html[lang="ar"] {
   --font-serif: 'Geeza Pro', 'Noto Naskh Arabic', 'Tahoma', Georgia, serif;
   --font-sans: 'Geeza Pro', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-html[lang="ar"] * { letter-spacing: 0 !important; }
+html[lang="ar"] * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[lang="ar"] .copy-block h2 { line-height: 1.38; }
+html[lang="ar"] .copy-block p,
+html[lang="ar"] .module-card p,
+html[lang="ar"] .price-card p { line-height: 1.94; }
 html[lang="he"] {
   --font-serif: 'Arial Hebrew', 'Noto Serif Hebrew', 'David', Georgia, serif;
   --font-sans: 'Arial Hebrew', 'Noto Sans Hebrew', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html[lang="he"] .copy-kicker,
+html[lang="he"] .copy-block p,
+html[lang="he"] .module-card p,
+html[lang="he"] .price-card p {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  line-height: 1.88;
+}
+/* Greek, Turkish, Vietnamese: preserve native diacritics without harsh uppercase transform */
+html[lang="el"] .copy-kicker,
+html[lang="tr"] .copy-kicker,
+html[lang="vi"] .copy-kicker,
+html[lang="el"] .dialog-kicker,
+html[lang="tr"] .dialog-kicker,
+html[lang="vi"] .dialog-kicker {
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+/* Germanic, Nordic, Finnish, Dutch: refined hyphenation for long compound nouns inside dense cards only (never display headings) */
+html[lang="de"] .module-card p,
+html[lang="de"] .price-card p,
+html[lang="de"] .contrast-card p,
+html[lang="nl"] .module-card p,
+html[lang="nl"] .price-card p,
+html[lang="fi"] .module-card p,
+html[lang="fi"] .price-card p,
+html[lang="sv"] .module-card p,
+html[lang="sv"] .price-card p,
+html[lang="da"] .module-card p,
+html[lang="da"] .price-card p,
+html[lang="nb"] .module-card p,
+html[lang="nb"] .price-card p {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 9 4 3;
+}
+h1, h2, h3, h4, h5 {
+  hyphens: none;
+  -webkit-hyphens: none;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

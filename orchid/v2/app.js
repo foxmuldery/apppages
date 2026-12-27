@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261227c";
+  const ASSET_VERSION = "20261227d";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -475,6 +475,53 @@
     return "en";
   }
 
+  const NBSP = "\u00A0";
+  const NNBSP = "\u202F";
+
+  // Locale-native publishing micro-typography rules (Imprimerie Nationale, Polish sierotki,
+  // Czech/Russian/Ukrainian hanging prepositions, number+unit binding, and zero-widow last pair).
+  function applyLocaleMicroTypography(lang, text, isHeading) {
+    let s = text;
+    // 1) French orthotypographie: thin non-breaking space before : ; ? and inside « »
+    if (lang === "fr") {
+      s = s.replace(/\s+([:;?])/g, `${NNBSP}$1`);
+      s = s.replace(/«\s*/g, `«${NNBSP}`).replace(/\s*»/g, `${NNBSP}»`);
+    }
+    // 2) Slavic & Central European: never leave 1-letter (or short) prepositions/conjunctions hanging at line end
+    if (lang === "pl") {
+      s = s.replace(/(^|[\s(„«])([aAiIoOuUwWzZ])\s+/g, `$1$2${NBSP}`);
+    } else if (lang === "cs") {
+      s = s.replace(/(^|[\s(„«])([aAiIkKoOsSuUvVzZ])\s+/g, `$1$2${NBSP}`);
+    } else if (lang === "ru") {
+      s = s.replace(/(^|[\s(«])(в|и|к|о|с|у|а|я|на|по|из|от|до|за|не|ни|но|во|со|об|ко)\s+/gi, `$1$2${NBSP}`);
+    } else if (lang === "uk") {
+      s = s.replace(/(^|[\s(«])(в|у|і|й|з|о|а|та|на|по|до|за|не|ні|зі|із|від)\s+/gi, `$1$2${NBSP}`);
+    } else if (lang === "hu") {
+      s = s.replace(/(^|[\s(„])(a|az|és|is)\s+/gi, `$1$2${NBSP}`);
+    } else if (lang === "ro") {
+      s = s.replace(/(^|[\s(„])(a|o|e|și|cu|în|de|la|pe|un)\s+/gi, `$1$2${NBSP}`);
+    }
+    // 3) Bind numbers with units/nouns & brand abbreviations (300 DPI, iOS 17+, Kew WCVP, 20 orchids)
+    s = s.replace(/\b(\d[\d.,\u00A0]*)\s+([^\s.,;:!?()]{1,12})/g, `$1${NBSP}$2`);
+    s = s.replace(/\b(iOS|iPhone|Kew|SHA-256)\s+(\S+)/g, `$1${NBSP}$2`);
+
+    // 4) Zero single-word widows on the last line for all spaced scripts (Latin, Cyrillic, Greek, Korean, Arabic, Hebrew)
+    if (lang !== "zh-Hans" && lang !== "zh-Hant" && lang !== "ja" && lang !== "th") {
+      const words = s.split(" ");
+      const minWords = isHeading ? 3 : 4;
+      if (words.length >= minWords) {
+        const last = words[words.length - 1];
+        const prev = words[words.length - 2];
+        // Bind last two words only when combined length stays graceful (< 22 chars) so narrow columns never overflow
+        if ((prev.length + last.length) <= 22) {
+          words.splice(words.length - 2, 2, `${prev}${NBSP}${last}`);
+          s = words.join(" ");
+        }
+      }
+    }
+    return s;
+  }
+
   function setSafeNoOrphanText(node, text, tailChars) {
     const chars = Array.from(text);
     if (chars.length < tailChars + 5) {
@@ -499,10 +546,17 @@
       const key = node.getAttribute("data-i18n");
       if (Object.prototype.hasOwnProperty.call(dict, key)) {
         const val = dict[key];
-        if (isCJK && node.matches(".copy-block p, .module-card p, .price-card p, .contrast-card p, .credits-bar")) {
+        const isBody = node.matches(".copy-block p, .module-card p, .price-card p, .contrast-card p, .credits-bar");
+        const isHead = node.matches(".copy-block h2, .module-card h5, .price-card h5, .contrast-card h5");
+        const isMetric = node.matches(".metric-val, .metric-lbl");
+        if (isCJK && isBody) {
           setSafeNoOrphanText(node, val, 6);
-        } else if (isCJK && node.matches(".copy-block h2, .module-card h5, .price-card h5, .contrast-card h5")) {
+        } else if (isCJK && isHead) {
           setSafeNoOrphanText(node, val, 4);
+        } else if (isCJK && isMetric) {
+          setSafeNoOrphanText(node, val, 4);
+        } else if (isBody || isHead || isMetric) {
+          node.textContent = applyLocaleMicroTypography(lang, val, isHead || isMetric);
         } else {
           node.textContent = val;
         }
