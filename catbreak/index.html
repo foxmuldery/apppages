@@ -77,9 +77,8 @@
         .cat-avatar img.cat-portrait { max-width: 75%; max-height: 75%; }
         .note { background: #2c2925; color: #fff; border-radius: 8px; padding: 34px; }
         .note p { color: rgba(255,255,255,.72); line-height: 1.8; margin: 8px 0 0; }
-        .support-card { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; background: #fff7ef; border: 1px solid rgba(184,111,69,.18); border-radius: 8px; padding: 26px; }
+        .support-card { margin-top: 18px; background: #fff7ef; border: 1px solid rgba(184,111,69,.18); border-radius: 8px; padding: 26px; }
         .support-card p { color: var(--muted); line-height: 1.8; margin: 8px 0 0; }
-        .button.support { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 14px 30px rgba(184,111,69,.18); }
         footer { padding: 44px 24px; text-align: center; color: var(--muted); font-size: 14px; }
         .download-stats { display: none; margin-top: 12px; color: rgba(111,106,97,.62); font-size: 12px; font-variant-numeric: tabular-nums; }
         .download-stats.is-visible { display: block; }
@@ -89,8 +88,6 @@
             .grid, .steps, .cat-list { grid-template-columns: 1fr; }
             .nav-links { display: none; }
             .note { display: block; }
-            .support-card { grid-template-columns: 1fr; }
-            .support-card .button { width: 100%; }
             section { padding: 44px 0; }
         }
         @media (min-width: 861px) and (max-width: 1180px) {
@@ -227,12 +224,9 @@
                     <div class="cat-card"><div class="cat-avatar"><img src="assets/yingjun.png" alt="Handsome"></div><h3 data-i18n="c9Name">Handsome</h3><p data-i18n="c9Desc">Round cream face reminding you that you're the one who needs a nap.</p></div>
                     <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/huahua.png" alt="Huahua"></div><h3 data-i18n="c10Name">Huahua</h3><p data-i18n="c10Desc">Calico Oriental Shorthair keeping watch until you step away.</p></div>
                 </div>
-                <div class="support-card" id="custom-cat">
-                    <div>
-                        <h3 data-i18n="customTitle">Want your own cat on shift?</h3>
-                        <p data-i18n="customDesc">Support a custom cat portrait on Afdian and have your own cat illustrated in CatBreak style to take over your screen.</p>
-                    </div>
-                    <a class="button support" href="https://ifdian.net/a/foxlaoy" target="_blank" rel="noopener" data-i18n="customBtn">Add my cat</a>
+                <div class="support-card" id="tips">
+                    <h3 data-i18n="tipTitle">Optional tips</h3>
+                    <p data-i18n="tipDesc">Thanks for thinking of the cats on duty. Tipping is currently unavailable. All CatBreak features are free.</p>
                 </div>
             </div>
         </section>
@@ -260,7 +254,7 @@
         <div>CatBreak © 2026 · <span data-i18n="footAuthor">Built by Lao Yuan</span> · <a href="privacy.html" data-i18n="footPrivacy">Privacy</a></div>
         <div class="download-stats" data-download-stats aria-live="polite"></div>
     </footer>
-    <script src="/assets/js/i18n-catbreak.js"></script>
+    <script src="/assets/js/i18n-catbreak.js?v=20261228-tips"></script>
     <script src="/assets/js/site-i18n.js"></script>
     <script>
         (async () => {
