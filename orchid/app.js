@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261228a";
+  const ASSET_VERSION = "20261229a";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -161,10 +161,16 @@
     lastActiveScene = sceneNum;
     for (const dot of railDots) {
       const n = parseInt(dot.getAttribute("data-jump-scene"), 10);
-      dot.classList.toggle("is-active", n === sceneNum);
+      const active = n === sceneNum;
+      dot.classList.toggle("is-active", active);
+      if (active) {
+        dot.setAttribute("aria-current", "step");
+      } else {
+        dot.removeAttribute("aria-current");
+      }
     }
     if (mobCounter) {
-      mobCounter.textContent = `${String(sceneNum).padStart(2, "0")} / 10`;
+      mobCounter.textContent = String(sceneNum).padStart(2, "0") + " / 10";
     }
     if (mobPrevBtn) mobPrevBtn.disabled = sceneNum <= 1;
     if (mobNextBtn) mobNextBtn.disabled = sceneNum >= 10;
@@ -735,7 +741,24 @@
         : waitHeroFont(900),
     ]);
   }).then(() => {
+    const hasExplicitTarget =
+      (QA_SCENE !== null && SCENE_ANCHOR_P[QA_SCENE] !== undefined) ||
+      (QA_P !== null && Number.isFinite(QA_P));
+
+    if (!IS_SCREENSHOT) {
+      if (hasExplicitTarget) {
+        const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: Math.round(initialP * maxScroll), behavior: "auto" });
+        targetP = initialP;
+        currentP = initialP;
+      } else {
+        targetP = readScrollP();
+        currentP = targetP;
+      }
+    }
+
     render(currentP);
+
     if (IS_SCREENSHOT) {
       loader.style.display = "none";
       requestAnimationFrame(() => {
@@ -748,7 +771,6 @@
       for (const img of layerImgs) {
         if (img.decode) img.decode().catch(() => {});
       }
-      targetP = readScrollP();
       if (currentP !== targetP) scheduleTick();
     }
   });

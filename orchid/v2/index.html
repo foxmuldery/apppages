@@ -7,15 +7,19 @@
   <meta name="theme-color" content="#08110D" />
   <title>My Orchid Archive — Personal Orchid Collection &amp; Bloom Journal</title>
   <meta name="description" content="A private iPhone orchid collection and bloom journal: offline tag and order scanning, full Kew WCVP 730-genus and 31,892-species offline directory, plant-by-plant timelines with batch care, true-color bloom cards, durable QR plant tags, Nebula Transfer and zero-cloud handover, local garden statistics, and iPhone widgets." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://myorchidarchive.com/" />
   <link rel="icon" type="image/webp" href="./assets/app-icon.webp" />
   <meta property="og:site_name" content="My Orchid Archive" />
   <meta property="og:title" content="My Orchid Archive — Personal Orchid Collection &amp; Bloom Journal" />
   <meta property="og:description" content="Private iPhone orchid collection and bloom journal with offline tag scanning, full Kew WCVP offline orchid directory, plant timelines and batch care, true-color bloom sharing, durable QR tags, Nebula Transfer handover, local garden stats, and native iPhone widgets." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="./og-card-en.jpg" />
+  <meta property="og:url" content="https://myorchidarchive.com/" />
+  <meta property="og:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261229a" />
+  <meta name="twitter:image" content="https://myorchidarchive.com/og-card-en.jpg?v=20261229a" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/OrchidHero-Subset.woff2?v=20261227f" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261227f" />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/OrchidHero-Subset.woff2?v=20261229a" crossorigin />
+  <link rel="stylesheet" href="./styles.css?v=20261229a" />
 </head>
 <body>
   <div id="stage-loader" class="stage-loader" aria-hidden="true">
@@ -266,7 +270,7 @@
       </section>
 
       <!-- SCENE 10: TWILIGHT SANCTUARY FINALE & APP STORE CTA -->
-      <section id="scene-10" class="scene" data-scene="10" aria-label="Privacy, Pricing and Download">
+      <section id="scene-10" class="scene" data-scene="10" aria-label="Privacy, Access and Download">
         <img id="s10-scene" class="layer z-scene" data-layer="s5-scene" alt="" />
         <img id="s10-near" class="layer z-near" data-layer="s5-near" alt="" />
       </section>
@@ -284,7 +288,7 @@
     <div id="ui-overlay" class="ui-overlay">
 
       <!-- Scene 2 Copy -->
-      <div id="s2-copy" class="copy-block copy-left">
+      <div id="s2-copy" class="copy-block copy-left" inert>
         <span class="copy-kicker"><span class="kicker-num">01</span><span data-i18n="s2_k">Easy Entry</span></span>
         <h2 data-i18n="s2_t">Skip Manual Typing, Scan Tags and Orders in One Step</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -295,13 +299,13 @@
           <div class="metric-item"><span class="metric-val" data-i18n="s2_m3v">Sorting Tray</span><span class="metric-lbl" data-i18n="s2_m3l">Auto-clears once filed</span></div>
         </div>
         <div class="screen-tabs" role="tablist" aria-label="Scene 2 screenshots">
-          <button type="button" class="screen-tab is-active" data-target-scene="2" data-pick-screen="1B_ocr" data-i18n="tab_ocr">Tag &amp; Order Scan</button>
-          <button type="button" class="screen-tab" data-target-scene="2" data-pick-screen="1A_sorting_tray" data-i18n="tab_tray">Sorting Tray</button>
+          <button type="button" role="tab" aria-selected="true" class="screen-tab is-active" data-target-scene="2" data-pick-screen="1B_ocr" data-i18n="tab_ocr">Tag &amp; Order Scan</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="2" data-pick-screen="1A_sorting_tray" data-i18n="tab_tray">Sorting Tray</button>
         </div>
       </div>
 
       <!-- Scene 3 Copy -->
-      <div id="s3-copy" class="copy-block copy-right">
+      <div id="s3-copy" class="copy-block copy-right" inert>
         <span class="copy-kicker"><span class="kicker-num">02</span><span data-i18n="s3_k">Botanical Directory</span></span>
         <h2 data-i18n="s3_t">Complete Kew WCVP Offline Orchid Directory</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -314,7 +318,7 @@
       </div>
 
       <!-- Scene 4 Copy -->
-      <div id="s4-copy" class="copy-block copy-left">
+      <div id="s4-copy" class="copy-block copy-left" inert>
         <span class="copy-kicker"><span class="kicker-num">03</span><span data-i18n="s4_k">Growth &amp; Care</span></span>
         <h2 data-i18n="s4_t">Plant-by-Plant History, Effortless Batch Care</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -325,14 +329,14 @@
           <div class="metric-item"><span class="metric-val" data-i18n="s4_m3v">Zone Batching</span><span class="metric-lbl" data-i18n="s4_m3l">Quick exception exclusions</span></div>
         </div>
         <div class="screen-tabs" role="tablist" aria-label="Scene 4 screenshots">
-          <button type="button" class="screen-tab is-active" data-target-scene="4" data-pick-screen="2A_split_curtain" data-i18n="tab_curtain">Bloom Compare</button>
-          <button type="button" class="screen-tab" data-target-scene="4" data-pick-screen="3A_garden_timeline" data-i18n="tab_timeline">Plant Timeline</button>
-          <button type="button" class="screen-tab" data-target-scene="4" data-pick-screen="3B_garden_log_form" data-i18n="tab_garden">Batch Care</button>
+          <button type="button" role="tab" aria-selected="true" class="screen-tab is-active" data-target-scene="4" data-pick-screen="2A_split_curtain" data-i18n="tab_curtain">Bloom Compare</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="4" data-pick-screen="3A_garden_timeline" data-i18n="tab_timeline">Plant Timeline</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="4" data-pick-screen="3B_garden_log_form" data-i18n="tab_garden">Batch Care</button>
         </div>
       </div>
 
       <!-- Scene 5 Copy -->
-      <div id="s5-copy" class="copy-block copy-right">
+      <div id="s5-copy" class="copy-block copy-right" inert>
         <span class="copy-kicker"><span class="kicker-num">04</span><span data-i18n="s5_k">Bloom Sharing</span></span>
         <h2 data-i18n="s5_t">Share Every Bloom in Its True Colors</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -343,14 +347,14 @@
           <div class="metric-item"><span class="metric-val" data-i18n="s5_m3v">True Swatches</span><span class="metric-lbl" data-i18n="s5_m3l">Auto-hides private prices</span></div>
         </div>
         <div class="screen-tabs" role="tablist" aria-label="Scene 5 screenshots">
-          <button type="button" class="screen-tab is-active" data-target-scene="5" data-pick-screen="2B_poster" data-i18n="tab_poster">Bloom Poster</button>
-          <button type="button" class="screen-tab" data-target-scene="5" data-pick-screen="2B_cutout_card" data-i18n="tab_plate">Cutout Card</button>
-          <button type="button" class="screen-tab" data-target-scene="5" data-pick-screen="2B_cutout_brush" data-i18n="tab_brush">Refine Brush</button>
+          <button type="button" role="tab" aria-selected="true" class="screen-tab is-active" data-target-scene="5" data-pick-screen="2B_poster" data-i18n="tab_poster">Bloom Poster</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="5" data-pick-screen="2B_cutout_card" data-i18n="tab_plate">Cutout Card</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="5" data-pick-screen="2B_cutout_brush" data-i18n="tab_brush">Refine Brush</button>
         </div>
       </div>
 
       <!-- Scene 6 Copy -->
-      <div id="s6-copy" class="copy-block copy-left">
+      <div id="s6-copy" class="copy-block copy-left" inert>
         <span class="copy-kicker"><span class="kicker-num">05</span><span data-i18n="s6_k">QR Plant Tags</span></span>
         <h2 data-i18n="s6_t">Give Every Orchid a QR Tag That Never Fades</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -363,7 +367,7 @@
       </div>
 
       <!-- Scene 7 Copy -->
-      <div id="s7-copy" class="copy-block copy-right">
+      <div id="s7-copy" class="copy-block copy-right" inert>
         <span class="copy-kicker"><span class="kicker-num">06</span><span data-i18n="s7_k">Record Handover</span></span>
         <h2 data-i18n="s7_t">Gift or Sell Divisions With Full Bloom History Intact</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -374,13 +378,13 @@
           <div class="metric-item"><span class="metric-val" data-i18n="s7_m3v">Auto-Sanitized</span><span class="metric-lbl" data-i18n="s7_m3l">Strips prices &amp; GPS</span></div>
         </div>
         <div class="screen-tabs" role="tablist" aria-label="Scene 7 screenshots">
-          <button type="button" class="screen-tab is-active" data-target-scene="7" data-pick-screen="4B_nebula" data-i18n="tab_nebula">&ldquo;Nebula Transfer&rdquo;</button>
-          <button type="button" class="screen-tab" data-target-scene="7" data-pick-screen="4A_handover" data-i18n="tab_handover">Online Pass</button>
+          <button type="button" role="tab" aria-selected="true" class="screen-tab is-active" data-target-scene="7" data-pick-screen="4B_nebula" data-i18n="tab_nebula">&ldquo;Nebula Transfer&rdquo;</button>
+          <button type="button" role="tab" aria-selected="false" class="screen-tab" data-target-scene="7" data-pick-screen="4A_handover" data-i18n="tab_handover">Online Pass</button>
         </div>
       </div>
 
       <!-- Scene 8 Copy -->
-      <div id="s8-copy" class="copy-block copy-left">
+      <div id="s8-copy" class="copy-block copy-left" inert>
         <span class="copy-kicker"><span class="kicker-num">07</span><span data-i18n="s8_k">Garden Insights</span></span>
         <h2 data-i18n="s8_t">Plant Counts, Bloom Status, and Private Ledger at a Glance</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -393,7 +397,7 @@
       </div>
 
       <!-- Scene 9 Copy (Orchid News & iPhone Widgets) -->
-      <div id="s9-copy" class="copy-block copy-right">
+      <div id="s9-copy" class="copy-block copy-right" inert>
         <span class="copy-kicker"><span class="kicker-num">08</span><span data-i18n="snews_k">News &amp; Widgets</span></span>
         <h2 data-i18n="snews_t">Orchid News for Your Genera and Glanceable iPhone Widgets</h2>
         <div class="copy-rule" aria-hidden="true"></div>
@@ -406,7 +410,7 @@
       </div>
 
       <!-- Scene 10 Copy (Finale) -->
-      <div id="s10-copy" class="copy-block copy-center">
+      <div id="s10-copy" class="copy-block copy-center" inert>
         <h2 data-i18n="s9_t">Your Orchid Collection Always Belongs Only to You</h2>
         <p data-i18n="s9_d">No account registration, no ads, and no tracking. Purchase prices, sellers, and photo location metadata stay strictly on your device, with optional private Apple iCloud sync and full backups including original photos. Permanently free up to 20 orchids, with optional annual or lifetime upgrades beyond 20 so your records stay readable and exportable forever.</p>
         <div class="finale-actions">
@@ -429,7 +433,7 @@
 
   <!-- Subtle Mobile Quick-Chapter Bar (Effortless Tap Stepping on WeChat / iOS / Android) -->
   <nav id="mobile-nav-bar" class="mobile-nav-bar" aria-label="Quick navigation">
-    <button type="button" id="mob-prev-btn" class="mob-step-btn" aria-label="Previous chapter">‹</button>
+    <button type="button" id="mob-prev-btn" class="mob-step-btn" aria-label="Previous chapter" disabled>‹</button>
     <span id="mob-scene-counter" class="mob-counter">01 / 10</span>
     <button type="button" id="mob-next-btn" class="mob-step-btn" aria-label="Next chapter">›</button>
     <span class="mob-sep" aria-hidden="true"></span>
@@ -545,6 +549,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261227f"></script>
+  <script src="./app.js?v=20261229a"></script>
 </body>
 </html>

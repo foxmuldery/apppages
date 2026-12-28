@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261227f";
+  const ASSET_VERSION = "20261229a";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
@@ -91,10 +91,18 @@
 
   let ptrTargetX = 0, ptrTargetY = 0;
   let ptrX = 0, ptrY = 0;
+  let rafId = 0;
+
+  function scheduleTick() {
+    if (IS_SCREENSHOT || document.hidden || rafId !== 0) return;
+    rafId = requestAnimationFrame(tick);
+  }
+
   if (!COARSE_POINTER && !REDUCED_MOTION && !IS_SCREENSHOT) {
     window.addEventListener("pointermove", (e) => {
       ptrTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
       ptrTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      scheduleTick();
     }, { passive: true });
   }
 
@@ -106,7 +114,7 @@
   }
   let currentP = initialP;
   let targetP = currentP;
-  let lastActiveScene = 1;
+  let lastActiveScene = 0;
 
   function setSceneActive(num, active) {
     const sc = scenes[num];
@@ -135,9 +143,11 @@
     if (alpha > 0.02) {
       el.classList.add("is-visible");
       el.style.opacity = String(alpha.toFixed(3));
+      el.removeAttribute("inert");
     } else {
       el.classList.remove("is-visible");
       el.style.opacity = "0";
+      el.setAttribute("inert", "");
     }
   }
 
@@ -151,10 +161,16 @@
     lastActiveScene = sceneNum;
     for (const dot of railDots) {
       const n = parseInt(dot.getAttribute("data-jump-scene"), 10);
-      dot.classList.toggle("is-active", n === sceneNum);
+      const active = n === sceneNum;
+      dot.classList.toggle("is-active", active);
+      if (active) {
+        dot.setAttribute("aria-current", "step");
+      } else {
+        dot.removeAttribute("aria-current");
+      }
     }
     if (mobCounter) {
-      mobCounter.textContent = `${String(sceneNum).padStart(2, "0")} / 10`;
+      mobCounter.textContent = String(sceneNum).padStart(2, "0") + " / 10";
     }
     if (mobPrevBtn) mobPrevBtn.disabled = sceneNum <= 1;
     if (mobNextBtn) mobNextBtn.disabled = sceneNum >= 10;
@@ -401,10 +417,27 @@
   if (!IS_SCREENSHOT) {
     window.addEventListener("scroll", () => {
       targetP = readScrollP();
+      scheduleTick();
     }, { passive: true });
+    window.addEventListener("resize", () => {
+      targetP = readScrollP();
+      scheduleTick();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        targetP = readScrollP();
+        scheduleTick();
+      }
+    });
   }
 
   function tick() {
+    rafId = 0;
     if (IS_SCREENSHOT) {
       render(currentP);
       return;
@@ -413,11 +446,24 @@
     currentP += (targetP - currentP) * ease;
     if (Math.abs(targetP - currentP) < 0.0001) currentP = targetP;
 
-    ptrX += (ptrTargetX - ptrX) * 0.08;
-    ptrY += (ptrTargetY - ptrY) * 0.08;
+    if (REDUCED_MOTION) {
+      ptrX = ptrTargetX;
+      ptrY = ptrTargetY;
+    } else {
+      ptrX += (ptrTargetX - ptrX) * 0.08;
+      ptrY += (ptrTargetY - ptrY) * 0.08;
+      if (Math.abs(ptrTargetX - ptrX) < 0.0005) ptrX = ptrTargetX;
+      if (Math.abs(ptrTargetY - ptrY) < 0.0005) ptrY = ptrTargetY;
+    }
 
     render(currentP);
-    requestAnimationFrame(tick);
+
+    const needsNextFrame =
+      currentP !== targetP ||
+      (!REDUCED_MOTION && (ptrX !== ptrTargetX || ptrY !== ptrTargetY));
+    if (needsNextFrame && !document.hidden) {
+      rafId = requestAnimationFrame(tick);
+    }
   }
 
   if (brandTopBtn) {
@@ -464,7 +510,9 @@
       const img = document.querySelector(`img[data-scene-phone="${sceneNum}"]`);
       if (!img || !screen) return;
       document.querySelectorAll(`button[data-target-scene="${sceneNum}"]`).forEach((b) => {
-        b.classList.toggle("is-active", b === btn);
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
       });
       img.setAttribute("data-screen", screen);
       img.setAttribute("src", `./assets/phones-v112/${currentPhoneLang}_${screen}.webp?v=${ASSET_VERSION}`);
@@ -610,11 +658,12 @@
     }
   }
 
-  function loadLocale(lang, persist) {
+  function loadLocale(lang, persist, options) {
+    const opts = options || {};
     const req = ++pendingLangReq;
     if (localeCache[lang]) {
       renderDict(lang, localeCache[lang], persist);
-      return Promise.resolve();
+      return Promise.resolve({ ok: true, lang });
     }
     return fetch(`./locales/${lang}.json?v=${ASSET_VERSION}`)
       .then((r) => {
@@ -623,26 +672,45 @@
       })
       .then((d) => {
         localeCache[lang] = d;
-        if (req === pendingLangReq) renderDict(lang, d, persist);
+        if (req === pendingLangReq) {
+          renderDict(lang, d, persist);
+          return { ok: true, lang };
+        }
+        return { ok: false, stale: true, lang };
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn(`[orchid] Failed to load locale "${lang}":`, err);
+        if (req !== pendingLangReq) {
+          return { ok: false, stale: true, lang };
+        }
+        if (opts.fallbackToEn && lang !== "en") {
+          return loadLocale("en", false, { fallbackToEn: false });
+        }
+        return { ok: false, lang, error: err };
+      });
   }
 
   const langSel = document.getElementById("lang-select");
   if (langSel) {
     langSel.addEventListener("change", () => {
+      const prevLang = document.documentElement.lang || "en";
       const next = normalizeLang(langSel.value) || "en";
-      loadLocale(next, true);
-      try {
-        const u = new URL(window.location.href);
-        u.searchParams.set("lang", next);
-        window.history.replaceState({}, "", u.toString());
-      } catch (_) {}
+      loadLocale(next, true, { fallbackToEn: false }).then((res) => {
+        if (res && res.ok) {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set("lang", res.lang);
+            window.history.replaceState({}, "", u.toString());
+          } catch (_) {}
+        } else if (!res || !res.stale) {
+          langSel.value = document.documentElement.lang || prevLang;
+        }
+      });
     });
   }
 
   const initialLang = detectLang();
-  const localeReady = loadLocale(initialLang, false);
+  const localeReady = loadLocale(initialLang, false, { fallbackToEn: true });
 
   function waitImgLoaded(img, maxMs) {
     return new Promise((resolve) => {
@@ -673,7 +741,24 @@
         : waitHeroFont(900),
     ]);
   }).then(() => {
+    const hasExplicitTarget =
+      (QA_SCENE !== null && SCENE_ANCHOR_P[QA_SCENE] !== undefined) ||
+      (QA_P !== null && Number.isFinite(QA_P));
+
+    if (!IS_SCREENSHOT) {
+      if (hasExplicitTarget) {
+        const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: Math.round(initialP * maxScroll), behavior: "auto" });
+        targetP = initialP;
+        currentP = initialP;
+      } else {
+        targetP = readScrollP();
+        currentP = targetP;
+      }
+    }
+
     render(currentP);
+
     if (IS_SCREENSHOT) {
       loader.style.display = "none";
       requestAnimationFrame(() => {
@@ -686,7 +771,7 @@
       for (const img of layerImgs) {
         if (img.decode) img.decode().catch(() => {});
       }
-      requestAnimationFrame(tick);
+      if (currentP !== targetP) scheduleTick();
     }
   });
 })();
