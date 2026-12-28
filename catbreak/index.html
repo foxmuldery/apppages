@@ -61,9 +61,8 @@
         .cat-avatar img.cat-portrait { max-width: 75%; max-height: 75%; }
         .note { background: #2c2925; color: #fff; border-radius: 8px; padding: 34px; }
         .note p { color: rgba(255,255,255,.72); line-height: 1.8; margin: 8px 0 0; }
-        .support-card { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; background: #fff7ef; border: 1px solid rgba(184,111,69,.18); border-radius: 8px; padding: 26px; }
+        .support-card { margin-top: 18px; background: #fff7ef; border: 1px solid rgba(184,111,69,.18); border-radius: 8px; padding: 26px; }
         .support-card p { color: var(--muted); line-height: 1.8; margin: 8px 0 0; }
-        .button.support { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 14px 30px rgba(184,111,69,.18); }
         footer { padding: 44px 24px; text-align: center; color: var(--muted); font-size: 14px; }
         .download-stats { display: none; margin-top: 12px; color: rgba(111,106,97,.62); font-size: 12px; font-variant-numeric: tabular-nums; }
         .download-stats.is-visible { display: block; }
@@ -73,8 +72,6 @@
             .grid, .steps, .cat-list { grid-template-columns: 1fr; }
             .nav-links { display: none; }
             .note { display: block; }
-            .support-card { grid-template-columns: 1fr; }
-            .support-card .button { width: 100%; }
             section { padding: 44px 0; }
         }
         @media (min-width: 861px) and (max-width: 1180px) {
@@ -169,12 +166,9 @@
                     <div class="cat-card"><div class="cat-avatar"><img src="assets/yingjun.png" alt="英俊"></div><h3>英俊</h3><p>奶白小圆脸，认真看着你：该躺下的是你。</p></div>
                     <div class="cat-card"><div class="cat-avatar"><img class="cat-portrait" src="assets/huahua.png" alt="花花"></div><h3>花花</h3><p>三花小东短，认真盯着你：该去休息啦。</p></div>
                 </div>
-                <div class="support-card" id="custom-cat">
-                    <div>
-                        <h3>你家猫也想来值班？</h3>
-                        <p>可以通过爱发电支持「我家猫也要入驻」定制，把你的猫猫做成 CatBreak 风格，让它亲自来霸占屏幕。</p>
-                    </div>
-                    <a class="button support" href="https://ifdian.net/a/foxlaoy" target="_blank" rel="noopener">我家猫也要入驻</a>
+                <div class="support-card" id="tips">
+                    <h3>随缘赞赏</h3>
+                    <p>谢谢你惦记这些值班猫。赞赏入口暂未开放，CatBreak 的所有功能都可以免费使用。</p>
                 </div>
             </div>
         </section>
