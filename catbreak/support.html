@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search).get('lang');
+        var s = null;
+        try { s = localStorage.getItem('foxlaoy_apps_lang'); } catch (_) {}
+        function n(v) {
+          v = String(v || '').toLowerCase().replace(/_/g, '-').trim();
+          if (!v) return null;
+          if (v.indexOf('ja') === 0) return 'ja';
+          if (v.indexOf('ko') === 0) return 'ko';
+          if (v.indexOf('yue') === 0 || v.indexOf('hant') !== -1 || /^zh-(tw|hk|mo)\b/.test(v)) return 'zh-TW';
+          if (v.indexOf('zh') === 0) return 'zh-CN';
+          if (v.indexOf('en') === 0) return 'en';
+          return null;
+        }
+        var l = n(p) || n(s) || 'zh-CN';
+        document.documentElement.dataset.lang = l;
+        document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+    </script>
+    <meta name="description" content="CatBreak macOS 菜单栏休息提醒使用帮助与问题反馈：调整时长、暂停计时、提前结束休息、更换 10 只值班猫、快捷键无响应替代路径与官方反馈入口。">
+    <title>CatBreak 使用帮助与问题反馈</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CatBreak 使用帮助与问题反馈">
+    <meta property="og:description" content="CatBreak 使用指南、常见问题、快捷键替代路径与官方反馈入口。">
+    <meta property="og:url" content="https://apps.foxlaoy.com/catbreak/support.html">
+    <style>
+        :root {
+            --bg: #fcfbf9;
+            --paper: #ffffff;
+            --ink: #1f2933;
+            --muted: #6f6a61;
+            --line: rgba(31, 41, 51, .08);
+            --soft: #f2ece4;
+            --accent: #b86f45;
+            --accent-bg: #fff8f1;
+            --accent-line: rgba(184, 111, 69, .24);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        html[data-lang="zh-TW"] body { font-family: Georgia, "Noto Serif TC", "Songti TC", serif; }
+        html[data-lang="ja"] body { font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+        html[data-lang="ko"] body { font-family: Georgia, "AppleMyungjo", "Batang", "Noto Serif KR", serif; }
+        a { color: inherit; text-decoration: none; }
+        code {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--soft);
+            color: var(--ink);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .86em;
+        }
+        nav {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 10;
+            background: rgba(252, 251, 249, .96);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(16px);
+        }
+        .nav-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 18px;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            font-size: 14px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .nav-links a:hover { color: var(--ink); }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--paper);
+            flex-shrink: 0;
+        }
+        .lang-switch button {
+            border: 0;
+            background: transparent;
+            padding: 5px 8px;
+            border-radius: 999px;
+            font: 600 11px/1 system-ui, -apple-system, sans-serif;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .15s ease, color .15s ease;
+        }
+        .lang-switch button:hover { color: var(--ink); }
+        .lang-switch button.is-active { background: var(--ink); color: #ffffff; }
+        main {
+            width: min(900px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 120px 0 72px;
+        }
+        .eyebrow {
+            color: var(--accent);
+            font-size: 13px;
+            letter-spacing: .16em;
+            font-family: system-ui, -apple-system, sans-serif;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: clamp(32px, 5.8vw, 56px);
+            line-height: 1.14;
+            margin: 14px 0 20px;
+            font-weight: 500;
+            text-wrap: balance;
+        }
+        .lead {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--muted);
+            max-width: 720px;
+            margin: 0;
+        }
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 26px;
+        }
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 14px;
+            font-family: system-ui, -apple-system, sans-serif;
+            transition: border-color .15s ease, background .15s ease;
+        }
+        .pill-btn:hover { border-color: var(--accent); }
+        .pill-btn.primary {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #ffffff;
+        }
+        section {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 18px;
+        }
+        section.callout {
+            background: var(--accent-bg);
+            border-color: var(--accent-line);
+        }
+        h2 {
+            font-size: 24px;
+            margin: 0 0 14px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        h3 {
+            font-size: 17px;
+            margin: 0 0 6px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        p, li {
+            color: var(--muted);
+            line-height: 1.85;
+            font-size: 16px;
+            margin: 0;
+        }
+        p + p { margin-top: 10px; }
+        ul, ol {
+            padding-left: 1.25em;
+            margin: 10px 0 0;
+            display: grid;
+            gap: 8px;
+        }
+        .text-link {
+            color: var(--accent);
+            border-bottom: 1px solid rgba(184, 111, 69, .35);
+            overflow-wrap: anywhere;
+        }
+        .text-link:hover { border-bottom-color: var(--accent); }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 28px;
+            margin-top: 6px;
+        }
+        .guide-item p { font-size: 15px; line-height: 1.8; }
+        .note-line {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+        .faq-list {
+            display: grid;
+            gap: 0;
+        }
+        details {
+            border-top: 1px solid var(--line);
+            padding: 14px 0;
+        }
+        details:first-child {
+            border-top: 0;
+            padding-top: 4px;
+        }
+        details:last-child { padding-bottom: 4px; }
+        summary {
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--ink);
+            line-height: 1.6;
+            font-weight: 500;
+            list-style: none;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary::after {
+            content: "+";
+            color: var(--accent);
+            font-family: system-ui, sans-serif;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        details[open] summary::after { content: "−"; }
+        details p {
+            margin-top: 10px;
+            font-size: 15px;
+            line-height: 1.82;
+        }
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+        .channel-table th,
+        .channel-table td {
+            text-align: left;
+            padding: 12px 16px 12px 0;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            line-height: 1.68;
+            vertical-align: top;
+        }
+        .channel-table th:nth-child(1),
+        .channel-table td:nth-child(1) { width: 20%; white-space: nowrap; color: var(--ink); font-weight: 600; }
+        .channel-table th:nth-child(2),
+        .channel-table td:nth-child(2) { width: 27%; white-space: nowrap; }
+        .channel-table th:nth-child(3),
+        .channel-table td:nth-child(3) { width: 53%; padding-right: 0; }
+        .channel-table th {
+            color: var(--ink);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .channel-table tr:last-child td { border-bottom: 0; }
+        .contact-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+        .contact-box {
+            display: block;
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--bg);
+            transition: border-color .15s ease;
+        }
+        .contact-box:hover { border-color: var(--accent); }
+        .contact-box strong {
+            display: block;
+            font-size: 15px;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+        .contact-box span {
+            display: block;
+            font-size: 13.5px;
+            color: var(--accent);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .checklist {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+        footer {
+            padding: 38px 24px 48px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+            border-top: 1px solid var(--line);
+            line-height: 1.9;
+        }
+        footer a {
+            color: var(--ink);
+            border-bottom: 1px solid var(--line);
+        }
+        footer a:hover { border-bottom-color: var(--accent); }
+        .checklist code { white-space: nowrap; }
+        .faq-list .text-link { white-space: nowrap; }
+        @media (max-width: 720px) {
+            .nav-inner { padding: 12px 16px; gap: 10px; }
+            .nav-links { display: none; }
+            .brand { font-size: 16px; }
+            .lang-switch button { padding: 4px 6px; font-size: 10.5px; }
+            main {
+                width: calc(100% - 32px);
+                padding: 94px 0 56px;
+            }
+            h1 { font-size: 28px; margin: 12px 0 16px; }
+            .lead { font-size: 15.5px; line-height: 1.78; }
+            section { padding: 22px 18px; margin-top: 14px; }
+            h2 { font-size: 20px; }
+            .guide-grid, .contact-actions { grid-template-columns: 1fr; gap: 16px; }
+            .pill-btn { width: 100%; }
+            .contact-box { padding: 14px 14px; }
+            .contact-box span { font-size: 12px; }
+            .channel-table, .channel-table tbody, .channel-table tr, .channel-table td { display: block; width: 100% !important; white-space: normal !important; }
+            .channel-table thead { display: none; }
+            .channel-table tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+            .channel-table tr:first-child { padding-top: 4px; }
+            .channel-table tr:last-child { border-bottom: 0; padding-bottom: 2px; }
+            .channel-table td { border: 0; padding: 2px 0; font-size: 14.5px; }
+            .channel-table td:nth-child(1) { color: var(--ink); font-size: 15.5px; font-weight: 600; }
+            .channel-table td:nth-child(2) { color: var(--accent); font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a class="brand" href="./">CatBreak</a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="./" data-i18n="navHome">返回首页</a>
+                    <a href="./privacy.html" data-i18n="navPrivacy">隐私条款</a>
+                    <a href="https://github.com/foxmuldery/catbreak" target="_blank" rel="noopener">GitHub</a>
+                </div>
+                <div class="lang-switch" role="group" aria-label="Language" data-lang-switch>
+                    <button type="button" data-lang-opt="zh-CN" aria-pressed="true">简</button>
+                    <button type="button" data-lang-opt="zh-TW" aria-pressed="false">繁</button>
+                    <button type="button" data-lang-opt="en" aria-pressed="false">EN</button>
+                    <button type="button" data-lang-opt="ja" aria-pressed="false">日</button>
+                    <button type="button" data-lang-opt="ko" aria-pressed="false">한</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="eyebrow" data-i18n="eyebrow">Support · 使用帮助</div>
+        <h1 data-i18n="h1">CatBreak 使用帮助与问题反馈</h1>
+        <p class="lead" data-i18n="lead">CatBreak 是运行在 Mac 菜单栏里的休息提醒应用（支持 macOS 10.15 及更高版本）。这里整理了日常操作、快捷键无响应时的替代路径、常见问答与官方反馈入口。</p>
+        <div class="quick-links">
+            <a class="pill-btn primary" href="#contact" data-i18n="ctaContact">前往反馈入口</a>
+            <a class="pill-btn" href="#shortcut" data-i18n="ctaShortcut">快捷键无响应怎么办</a>
+            <a class="pill-btn" href="./privacy.html" data-i18n="ctaPrivacy">查看隐私条款</a>
+        </div>
+
+        <section id="basics">
+            <h2 data-i18n="basicsTitle">常见操作与设置</h2>
+            <div class="guide-grid">
+                <div class="guide-item">
+                    <h3 data-i18n="b1Title">调整工作与休息时长</h3>
+                    <p data-i18n="b1Body">默认工作 60 分钟、休息 10 分钟。打开设置窗口后，可按自己的节奏修改工作时长、休息时长与猫咪显示大小，设置仅保存在你的 Mac 本机。</p>
+                </div>
+                <div class="guide-item">
+                    <h3 data-i18n="b2Title">暂停计时</h3>
+                    <p data-i18n="b2Body">临时开会或不想被打断时，点击屏幕顶部菜单栏的 CatBreak 图标，在菜单中选择暂停计时；空闲后再从同一菜单恢复即可。</p>
+                </div>
+                <div class="guide-item">
+                    <h3 data-i18n="b3Title">提前结束本次休息</h3>
+                    <p data-i18n="b3Body">如果休息期间临时有紧急事项，请点击菜单栏中的 CatBreak 图标，通过菜单提前结束本次休息并回到工作状态。</p>
+                </div>
+                <div class="guide-item">
+                    <h3 data-i18n="b4Title">更换值班猫（10 只猫）</h3>
+                    <p data-i18n="b4Body">内置泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花共 10 只值班猫，可在菜单栏或设置窗口中随时切换。</p>
+                </div>
+            </div>
+            <p class="note-line" data-i18n="menuNote">提示：本文仅说明操作路径，菜单项的精确文字与位置请以当前已安装正式版的界面显示为准。</p>
+        </section>
+
+        <section class="callout" id="shortcut">
+            <h2 data-i18n="scTitle">快捷键无响应时的替代路径</h2>
+            <p data-i18n-html="scIntroHtml">在部分情况下（例如切换了前台应用导致失焦、输入法状态变化、多显示器或全屏空间），<code>Esc</code> 或 <code>Command + .</code> 可能无法响应，<strong>我们不保证快捷键在所有场景下一定有效</strong>。</p>
+            <ol data-i18n-html="scListHtml">
+                <li><strong>优先使用菜单栏退出</strong>：点击屏幕顶部菜单栏中的 CatBreak 图标，在菜单中选择提前结束本次休息或暂停计时（菜单项精确名称以正式版显示为准）。</li>
+                <li><strong>多显示器或自动隐藏菜单栏</strong>：将鼠标移动到屏幕最上方边缘唤出菜单栏，再点击 CatBreak 图标操作；如副屏未显示菜单栏，请切回主屏顶部唤出。</li>
+                <li><strong>临时仍无法退出时</strong>：打开「活动监视器」查找 <code>CatBreak</code> 并结束进程，随后重新启动应用，并按下方反馈清单告知复现步骤。</li>
+            </ol>
+        </section>
+
+        <section id="channels">
+            <h2 data-i18n="chTitle">安装渠道与更新方式</h2>
+            <table class="channel-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="chCol1">安装来源</th>
+                        <th data-i18n="chCol2">更新方式</th>
+                        <th data-i18n="chCol3">说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Mac App Store</strong></td>
+                        <td data-i18n="chMasUpd">通过 App Store 更新</td>
+                        <td data-i18n="chMasNote">在 Mac App Store 搜索 CatBreak（ID 6773543485）获取与更新；应用本身不走官网 Sparkle 自动更新。</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="chDirName">官网直装版</td>
+                        <td data-i18n="chDirUpd">Sparkle 自动检查更新</td>
+                        <td data-i18n-html="chDirNoteHtml">通过 <code>apps.foxlaoy.com/catbreak/</code> 下载的直装版内置自动检查更新功能，有新版时会提示更新。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="faq">
+            <h2 data-i18n="faqTitle">常见问题</h2>
+            <div class="faq-list">
+                <details open>
+                    <summary data-i18n="q1">CatBreak 会收集或上传我的工作记录吗？</summary>
+                    <p data-i18n-html="a1Html">不会。CatBreak 无需账号，工作时长、休息时长、暂停状态与当前值班猫仅保存在你的 Mac 本机，不会上传工作或休息记录。访问本官网页面时，静态托管服务可能保留标准访问日志（访问时间、请求路径与浏览器信息）以保障可用性。详情请阅读 <a class="text-link" href="./privacy.html">CatBreak 隐私条款</a>。</p>
+                </details>
+                <details>
+                    <summary data-i18n="q2">系统要求是什么？是否支持 Intel 与 Apple Silicon？</summary>
+                    <p data-i18n="a2">需要 macOS 10.15 或更高版本，支持 Intel 与 Apple Silicon Mac。</p>
+                </details>
+                <details>
+                    <summary data-i18n="q3">连接外接显示器时，休息提醒会怎么显示？</summary>
+                    <p data-i18n="a3">休息倒计时会覆盖已连接的显示器以提醒离开座位。如在多显示器与全屏应用环境下遇到覆盖层或快捷键异常，请通过菜单栏退出并提交问题反馈。</p>
+                </details>
+                <details>
+                    <summary data-i18n="q4">在菜单栏找不到 CatBreak 图标怎么办？</summary>
+                    <p data-i18n="a4">请先确认 CatBreak 已启动（菜单栏应用默认不显示 Dock 图标）。如果菜单栏图标较多被刘海或系统区域折叠隐藏，可临时关闭部分菜单栏图标或使用菜单栏管理工具展开查看。</p>
+                </details>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2 data-i18n="ctTitle">问题反馈与官方联系入口</h2>
+            <p data-i18n="ctIntro">遇到故障、界面异常或有功能建议，请仅通过以下已核实的官方入口联系开发者老y：</p>
+            <div class="contact-actions">
+                <a class="contact-box" href="https://github.com/foxmuldery/catbreak/issues" target="_blank" rel="noopener">
+                    <strong data-i18n="ctGhTitle">GitHub Issues（推荐公开故障）</strong>
+                    <span>github.com/foxmuldery/catbreak/issues</span>
+                </a>
+                <a class="contact-box" href="mailto:foxlaoylab@gmail.com?subject=CatBreak%20Feedback">
+                    <strong data-i18n="ctMailTitle">电子邮件（私信联系）</strong>
+                    <span>foxlaoylab@gmail.com</span>
+                </a>
+            </div>
+            <div class="checklist">
+                <h3 data-i18n="ckTitle">提交问题时，建议仅提供以下 4 项信息</h3>
+                <ul data-i18n-html="ckListHtml">
+                    <li><strong>macOS 版本</strong>：例如 macOS 15.x / macOS 14.x（可在「关于本机」查看）。</li>
+                    <li><strong>App 版本</strong>：版本号及括号内 Build 号（可在应用关于信息或 Finder 简介查看）。</li>
+                    <li><strong>安装来源</strong>：请写明 <code>Mac App Store</code> 或 <code>官网直装</code>。</li>
+                    <li><strong>复现步骤</strong>：简述触发过程（如单屏/多屏、是否切换过其他应用窗口焦点）。请勿附带含隐私信息的截屏或个人文件。</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>CatBreak © 2026 · <span data-i18n="footAuthor">开发者：老y</span></div>
+        <div><a href="./" data-i18n="footHome">返回首页</a> · <a href="./privacy.html" data-i18n="footPrivacy">隐私条款</a> · <a href="https://github.com/foxmuldery/catbreak/issues" target="_blank" rel="noopener">GitHub Issues</a></div>
+    </footer>
+
+    <script>
+    (function () {
+      var STORAGE_KEY = 'foxlaoy_apps_lang';
+      var DICT = {
+        'zh-CN': {
+          _title: 'CatBreak 使用帮助与问题反馈',
+          navHome: '返回首页',
+          navPrivacy: '隐私条款',
+          eyebrow: 'Support · 使用帮助',
+          h1: 'CatBreak 使用帮助与问题反馈',
+          lead: 'CatBreak 是运行在 Mac 菜单栏里的休息提醒应用（支持 macOS 10.15 及更高版本）。这里整理了日常操作、快捷键无响应时的替代路径、常见问答与官方反馈入口。',
+          ctaContact: '前往反馈入口',
+          ctaShortcut: '快捷键无响应怎么办',
+          ctaPrivacy: '查看隐私条款',
+          basicsTitle: '常见操作与设置',
+          b1Title: '调整工作与休息时长',
+          b1Body: '默认工作 60 分钟、休息 10 分钟。打开设置窗口后，可按自己的节奏修改工作时长、休息时长与猫咪显示大小，设置仅保存在你的 Mac 本机。',
+          b2Title: '暂停计时',
+          b2Body: '临时开会或不想被打断时，点击屏幕顶部菜单栏的 CatBreak 图标，在菜单中选择暂停计时；空闲后再从同一菜单恢复即可。',
+          b3Title: '提前结束本次休息',
+          b3Body: '如果休息期间临时有紧急事项，请点击菜单栏中的 CatBreak 图标，通过菜单提前结束本次休息并回到工作状态。',
+          b4Title: '更换值班猫（10 只猫）',
+          b4Body: '内置泰格、丽丽、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花共 10 只值班猫，可在菜单栏或设置窗口中随时切换。',
+          menuNote: '提示：本文仅说明操作路径，菜单项的精确文字与位置请以当前已安装正式版的界面显示为准。',
+          scTitle: '快捷键无响应时的替代路径',
+          scIntroHtml: '在部分情况下（例如切换了前台应用导致失焦、输入法状态变化、多显示器或全屏空间），<code>Esc</code> 或 <code>Command + .</code> 可能无法响应，<strong>我们不保证快捷键在所有场景下一定有效</strong>。',
+          scListHtml: '<li><strong>优先使用菜单栏退出</strong>：点击屏幕顶部菜单栏中的 CatBreak 图标，在菜单中选择提前结束本次休息或暂停计时（菜单项精确名称以正式版显示为准）。</li><li><strong>多显示器或自动隐藏菜单栏</strong>：将鼠标移动到屏幕最上方边缘唤出菜单栏，再点击 CatBreak 图标操作；如副屏未显示菜单栏，请切回主屏顶部唤出。</li><li><strong>临时仍无法退出时</strong>：打开「活动监视器」查找 <code>CatBreak</code> 并结束进程，随后重新启动应用，并按下方反馈清单告知复现步骤。</li>',
+          chTitle: '安装渠道与更新方式',
+          chCol1: '安装来源',
+          chCol2: '更新方式',
+          chCol3: '说明',
+          chMasUpd: '通过 App Store 更新',
+          chMasNote: '在 Mac App Store 搜索 CatBreak（ID 6773543485）获取与更新；应用本身不走官网 Sparkle 自动更新。',
+          chDirName: '官网直装版',
+          chDirUpd: 'Sparkle 自动检查更新',
+          chDirNoteHtml: '通过 <code>apps.foxlaoy.com/catbreak/</code> 下载的直装版内置自动检查更新功能，有新版时会提示更新。',
+          faqTitle: '常见问题',
+          q1: 'CatBreak 会收集或上传我的工作记录吗？',
+          a1Html: '不会。CatBreak 无需账号，工作时长、休息时长、暂停状态与当前值班猫仅保存在你的 Mac 本机，不会上传工作或休息记录。访问本官网页面时，静态托管服务可能保留标准访问日志（访问时间、请求路径与浏览器信息）以保障可用性。详情请阅读 <a class="text-link" href="./privacy.html">CatBreak 隐私条款</a>。',
+          q2: '系统要求是什么？是否支持 Intel 与 Apple Silicon？',
+          a2: '需要 macOS 10.15 或更高版本，支持 Intel 与 Apple Silicon Mac。',
+          q3: '连接外接显示器时，休息提醒会怎么显示？',
+          a3: '休息倒计时会覆盖已连接的显示器以提醒离开座位。如在多显示器与全屏应用环境下遇到覆盖层或快捷键异常，请通过菜单栏退出并提交问题反馈。',
+          q4: '在菜单栏找不到 CatBreak 图标怎么办？',
+          a4: '请先确认 CatBreak 已启动（菜单栏应用默认不显示 Dock 图标）。如果菜单栏图标较多被刘海或系统区域遮挡收起，可临时关闭部分菜单栏图标或展开查看。',
+          ctTitle: '问题反馈与官方联系入口',
+          ctIntro: '遇到故障、界面异常或有功能建议，请仅通过以下已核实的官方入口联系开发者老y：',
+          ctGhTitle: 'GitHub Issues（推荐公开故障）',
+          ctMailTitle: '电子邮件（私信联系）',
+          ckTitle: '提交问题时，建议仅提供以下 4 项信息',
+          ckListHtml: '<li><strong>macOS 版本</strong>：例如 macOS 15.x / macOS 14.x（可在「关于本机」查看）。</li><li><strong>App 版本</strong>：版本号及括号内 Build 号（可在应用关于信息或 Finder 简介查看）。</li><li><strong>安装来源</strong>：请写明 <code>Mac App Store</code> 或 <code>官网直装</code>。</li><li><strong>复现步骤</strong>：简述触发过程（如单屏/多屏、是否切换过其他应用窗口焦点）。请勿附带含隐私信息的截屏或个人文件。</li>',
+          footAuthor: '开发者：老y',
+          footHome: '返回首页',
+          footPrivacy: '隐私条款'
+        },
+        'zh-TW': {
+          _title: 'CatBreak 使用說明與問題回報',
+          navHome: '返回首頁',
+          navPrivacy: '隱私條款',
+          eyebrow: 'Support · 使用說明',
+          h1: 'CatBreak 使用說明與問題回報',
+          lead: 'CatBreak 是常駐於 Mac 選單列的休息提醒 App（支援 macOS 10.15 及以上版本）。此頁整理了日常操作、快捷鍵無回應時的替代路徑、常見問答與官方回報入口。',
+          ctaContact: '前往回報入口',
+          ctaShortcut: '快捷鍵無回應怎麼辦',
+          ctaPrivacy: '查看隱私條款',
+          basicsTitle: '常見操作與設定',
+          b1Title: '調整工作與休息時長',
+          b1Body: '預設工作 60 分鐘、休息 10 分鐘。開啟設定視窗後，可依個人節奏調整工作時長、休息時長與貓咪顯示大小，設定僅儲存在你的 Mac 本機。',
+          b2Title: '暫停計時',
+          b2Body: '臨時開會或不想被打斷時，點擊螢幕頂端選單列的 CatBreak 圖示，在選單中選擇暫停計時；需要時再從同一選單恢復即可。',
+          b3Title: '提前結束本次休息',
+          b3Body: '若休息期間臨時有急事，請點擊選單列中的 CatBreak 圖示，透過選單提前結束本次休息並回到工作狀態。',
+          b4Title: '更換值班貓（10 隻貓）',
+          b4Body: '內建泰格、麗麗、大橘、Rose、冰冰、基基、牛牛、托托、英俊、花花共 10 隻值班貓，可於選單列或設定視窗隨時切換。',
+          menuNote: '提示：本頁僅說明操作路徑，選單項目的確切文字與位置請以目前已安裝正式版的畫面顯示為準。',
+          scTitle: '快捷鍵無回應時的替代路徑',
+          scIntroHtml: '在部分情況下（例如切換至其他 App 導致失焦、輸入法狀態變更、多螢幕或全螢幕空間），<code>Esc</code> 或 <code>Command + .</code> 可能無法回應，<strong>我們不保證快捷鍵在所有情境皆一定有效</strong>。',
+          scListHtml: '<li><strong>優先透過選單列結束</strong>：點擊螢幕頂端選單列的 CatBreak 圖示，在選單中選擇提前結束本次休息或暫停計時（實際文字以正式版顯示為準）。</li><li><strong>多螢幕或自動隱藏選單列</strong>：將游標移至螢幕頂端邊緣喚出選單列後再點擊 CatBreak 圖示；若副螢幕未顯示，請移至主螢幕頂端操作。</li><li><strong>仍無法結束時</strong>：開啟「活動監視器」尋找 <code>CatBreak</code> 並結束程序，再重新啟動並依下方清單回報。</li>',
+          chTitle: '安裝管道與更新方式',
+          chCol1: '安裝來源',
+          chCol2: '更新方式',
+          chCol3: '說明',
+          chMasUpd: '透過 App Store 更新',
+          chMasNote: '於 Mac App Store 搜尋 CatBreak（ID 6773543485）取得與更新；不使用官網 Sparkle 自動更新。',
+          chDirName: '官網直裝版',
+          chDirUpd: 'Sparkle 自動檢查更新',
+          chDirNoteHtml: '透過 <code>apps.foxlaoy.com/catbreak/</code> 下載的直裝版內建自動檢查更新功能。',
+          faqTitle: '常見問題',
+          q1: 'CatBreak 會蒐集或上傳我的工作紀錄嗎？',
+          a1Html: '不會。無須帳號，工作時長、休息時長、暫停狀態與目前值班貓僅儲存在 Mac 本機，不會上傳工作或休息紀錄。造訪本網站時，靜態託管服務可能保留標準存取日誌（時間、請求路徑與瀏覽器標頭）以維持穩定。詳情請見 <a class="text-link" href="./privacy.html">CatBreak 隱私條款</a>。',
+          q2: '系統需求為何？是否支援 Intel 與 Apple Silicon？',
+          a2: '需要 macOS 10.15 或更高版本，支援 Intel 與 Apple Silicon Mac。',
+          q3: '連接外接螢幕時會如何提醒？',
+          a3: '休息倒數會覆蓋已連接的螢幕。若於多螢幕或全螢幕空間遇到覆蓋層或快捷鍵異常，請透過選單列結束並回報。',
+          q4: '選單列找不到 CatBreak 圖示怎麼辦？',
+          a4: '請先確認 CatBreak 已啟動（預設不顯示 Dock 圖示）。若選單列圖示過多遭瀏海或系統區域收合，可暫時調整或展開查看。',
+          ctTitle: '問題回報與官方聯絡入口',
+          ctIntro: '遇到問題或有建議，請僅透過以下已核實的官方入口聯繫開發者老y：',
+          ctGhTitle: 'GitHub Issues（公開問題追蹤）',
+          ctMailTitle: '電子郵件（私訊聯繫）',
+          ckTitle: '回報問題時，建議僅提供以下 4 項資訊',
+          ckListHtml: '<li><strong>macOS 版本</strong>：例如 macOS 15.x / macOS 14.x。</li><li><strong>App 版本</strong>：版本號及 Build 號。</li><li><strong>安裝來源</strong>：請註明 <code>Mac App Store</code> 或 <code>官網直裝</code>。</li><li><strong>重現步驟</strong>：簡述觸發過程（如單螢幕／多螢幕、是否切換焦點）。請勿附上含隱私內容的截圖。</li>',
+          footAuthor: '開發者：老y',
+          footHome: '返回首頁',
+          footPrivacy: '隱私條款'
+        },
+        en: {
+          _title: 'CatBreak Support & Feedback',
+          navHome: 'Home',
+          navPrivacy: 'Privacy',
+          eyebrow: 'Support',
+          h1: 'CatBreak Support & Feedback',
+          lead: 'CatBreak is a lightweight macOS menu bar break reminder (macOS 10.15 or later). Find setup basics, fallback steps when shortcuts do not respond, FAQs, and verified contact channels below.',
+          ctaContact: 'Contact & Report',
+          ctaShortcut: 'Shortcut fallback',
+          ctaPrivacy: 'Privacy Policy',
+          basicsTitle: 'Everyday controls',
+          b1Title: 'Adjust work & break durations',
+          b1Body: 'Defaults are 60 minutes of focus and 10 minutes of rest. Open Settings to adjust work length, break length, and cat size. Preferences stay locally on your Mac.',
+          b2Title: 'Pause the timer',
+          b2Body: 'During a meeting or focused session, click the CatBreak icon in your menu bar and pause the timer, then resume when ready.',
+          b3Title: 'End the current break early',
+          b3Body: 'If something urgent comes up, click the CatBreak menu bar icon and end the current break from the menu.',
+          b4Title: 'Switch duty cats (10 cats)',
+          b4Body: 'Ten cats are built in: Tiger, Lili, Big Orange, Rose, Bingbing, Kiki, Niuniu, Tuotuo, Handsome, and Huahua. Switch anytime from the menu bar or Settings.',
+          menuNote: 'Note: Exact menu item labels and placement may vary; follow what is shown in your installed release.',
+          scTitle: 'If shortcuts do not respond',
+          scIntroHtml: 'Depending on foreground app focus, input method state, multi-display setups, or full-screen Spaces, <code>Esc</code> or <code>Command + .</code> may not respond. <strong>Shortcuts are not guaranteed to work in every scenario.</strong>',
+          scListHtml: '<li><strong>Use the menu bar first</strong>: Click the CatBreak icon at the top menu bar to end the current break early or pause the timer (exact labels follow the installed release).</li><li><strong>Multi-display or auto-hidden menu bar</strong>: Move your pointer to the top edge of the screen to reveal the menu bar, or check the primary display.</li><li><strong>If still unresponsive</strong>: Open Activity Monitor, quit <code>CatBreak</code>, relaunch it, and report the reproduction steps below.</li>',
+          chTitle: 'Channels & updates',
+          chCol1: 'Install source',
+          chCol2: 'Updates',
+          chCol3: 'Notes',
+          chMasUpd: 'Via App Store',
+          chMasNote: 'Install and update from the Mac App Store (ID 6773543485). Does not use Sparkle direct updates.',
+          chDirName: 'Direct download',
+          chDirUpd: 'Sparkle auto-update',
+          chDirNoteHtml: 'Direct-download builds from <code>apps.foxlaoy.com/catbreak/</code> check for updates automatically via Sparkle.',
+          faqTitle: 'Frequently asked questions',
+          q1: 'Does CatBreak collect or upload my work activity?',
+          a1Html: 'No. No account is required, and durations, pause state, and your selected cat stay locally on your Mac. When you visit this website, the static host may keep standard access logs (timestamp, requested URL, browser headers) to keep the site running. See the <a class="text-link" href="./privacy.html">CatBreak Privacy Policy</a>.',
+          q2: 'What are the system requirements?',
+          a2: 'macOS 10.15 or later on Intel and Apple Silicon Macs.',
+          q3: 'How do breaks work with external monitors?',
+          a3: 'The break countdown overlays connected displays. If focus or shortcuts behave unexpectedly across monitors, exit via the menu bar and share your setup details.',
+          q4: 'I cannot see the CatBreak menu bar icon.',
+          a4: 'Make sure CatBreak is running (there is no Dock icon by default). If the notch or extra menu bar items hide it, free up space in the menu bar to reveal the icon.',
+          ctTitle: 'Verified contact channels',
+          ctIntro: 'For bug reports or feedback, please use only the verified channels below:',
+          ctGhTitle: 'GitHub Issues (public bug reports)',
+          ctMailTitle: 'Email (direct message)',
+          ckTitle: 'When reporting an issue, please include only:',
+          ckListHtml: '<li><strong>macOS version</strong>: e.g. macOS 15.x or 14.x (About This Mac).</li><li><strong>App version</strong>: version string and build number.</li><li><strong>Install source</strong>: <code>Mac App Store</code> or <code>Direct download</code>.</li><li><strong>Reproduction steps</strong>: single vs. multi-display and whether you switched app focus. Please do not attach private screenshots or files.</li>',
+          footAuthor: 'Built by Lao Yuan',
+          footHome: 'Home',
+          footPrivacy: 'Privacy Policy'
+        },
+        ja: {
+          _title: 'CatBreak サポート・お問い合わせ',
+          navHome: 'トップへ',
+          navPrivacy: 'プライバシー',
+          eyebrow: 'Support · サポート',
+          h1: 'CatBreak サポート・お問い合わせ',
+          lead: 'CatBreak は macOS メニューバー常駐の休憩リマインダーです（macOS 10.15 以降対応）。基本操作、ショートカットが効かない場合の対処法、FAQ、公式窓口をまとめています。',
+          ctaContact: '連絡窓口へ',
+          ctaShortcut: 'ショートカットが効かない時',
+          ctaPrivacy: 'プライバシーポリシー',
+          basicsTitle: '基本操作と設定',
+          b1Title: '作業・休憩時間を変更する',
+          b1Body: '初期設定は作業 60 分・休憩 10 分です。設定画面から作業時間、休憩時間、猫の大きさを調整でき、設定は Mac 本体のみに保存されます。',
+          b2Title: 'タイマーを一時停止する',
+          b2Body: '会議中などで中断したいときは、画面上部メニューバーの CatBreak アイコンから一時停止を選び、終わったら再開してください。',
+          b3Title: '今回の休憩を早めに終了する',
+          b3Body: '急ぎの用事がある場合は、メニューバーの CatBreak アイコンから今回の休憩を終了できます。',
+          b4Title: '当番の猫を切り替える（10匹）',
+          b4Body: 'タイガー、リリ、ビッグオレンジ、Rose、ビンビン、キキ、ニウニウ、トト、ハンサム、ファファの10匹を内蔵しています。',
+          menuNote: '注記：メニュー項目の正確な表記と配置は、インストール済みの正式版の画面表示に従ってください。',
+          scTitle: 'ショートカットが反応しない場合の対処法',
+          scIntroHtml: '前面アプリの切替によるフォーカス外れ、入力ソース、マルチディスプレイ、フルスクリーン空間などの影響により、<code>Esc</code> や <code>Command + .</code> が反応しない場合があります。<strong>すべての環境での動作は保証されません。</strong>',
+          scListHtml: '<li><strong>メニューバーから終了する</strong>：画面上部の CatBreak アイコンをクリックし、休憩終了または一時停止を選んでください（表記は正式版に従います）。</li><li><strong>マルチディスプレイ／自動非表示時</strong>：カーソルを画面上端へ移動してメニューバーを表示し、表示されない場合は主画面側をご確認ください。</li><li><strong>それでも閉じない場合</strong>：「アクティビティモニタ」で <code>CatBreak</code> を終了して再起動し、下記の内容を添えてご報告ください。</li>',
+          chTitle: '入手経路とアップデート',
+          chCol1: '入手元',
+          chCol2: '更新方法',
+          chCol3: '補足',
+          chMasUpd: 'App Store 経由で更新',
+          chMasNote: 'Mac App Store（ID 6773543485）から入手・更新します。Sparkle 自動更新は使われません。',
+          chDirName: '公式サイト直接配布版',
+          chDirUpd: 'Sparkle 自動更新確認',
+          chDirNoteHtml: '<code>apps.foxlaoy.com/catbreak/</code> からダウンロードした配布版は自動で新版を確認します。',
+          faqTitle: 'よくある質問',
+          q1: '作業時間や休憩履歴は送信されますか？',
+          a1Html: 'いいえ。アカウント不要で、設定は Mac 本体のみに保存されます。本サイト閲覧時には静的ホスティング基盤が運用用の標準アクセスログを残す場合があります。詳細は <a class="text-link" href="./privacy.html">CatBreak プライバシーポリシー</a> をご覧ください。',
+          q2: '対応環境は？',
+          a2: 'macOS 10.15 以降（Intel / Apple Silicon Mac 両対応）です。',
+          q3: '外部モニター接続時はどう表示されますか？',
+          a3: '接続中のモニターに休憩カウントダウンが表示されます。挙動に問題があればメニューバーから終了しご報告ください。',
+          q4: 'メニューバーにアイコンが見当たりません。',
+          a4: '起動中か確認してください（Dock アイコンは既定で非表示）。ノッチ等で隠れている場合はアイコン表示枠を調整してください。',
+          ctTitle: '公式のお問い合わせ窓口',
+          ctIntro: '不具合やご要望は、以下の確認済み公式窓口のみからご連絡ください：',
+          ctGhTitle: 'GitHub Issues（公開の不具合報告）',
+          ctMailTitle: 'メール（個別連絡）',
+          ckTitle: 'ご報告時にお知らせいただきたい 4 項目',
+          ckListHtml: '<li><strong>macOS バージョン</strong>：例）macOS 15.x / 14.x</li><li><strong>App バージョン</strong>：バージョン番号およびビルド番号</li><li><strong>入手元</strong>：<code>Mac App Store</code> または <code>直接配布版</code></li><li><strong>再現手順</strong>：単一画面／複数画面やフォーカス切替の有無。個人情報を含むスクリーンショットは添付しないでください。</li>',
+          footAuthor: '制作：老袁',
+          footHome: 'トップへ戻る',
+          footPrivacy: 'プライバシーポリシー'
+        },
+        ko: {
+          _title: 'CatBreak 지원 및 문의',
+          navHome: '홈으로',
+          navPrivacy: '개인정보',
+          eyebrow: 'Support · 지원',
+          h1: 'CatBreak 지원 및 문의',
+          lead: 'CatBreak은 macOS 메뉴 막대 휴식 알림 앱입니다(macOS 10.15 이상 지원). 기본 사용법, 단축키가 동작하지 않을 때의 대처 방법, FAQ, 공식 문의 창구를 안내합니다.',
+          ctaContact: '문의 창구로 이동',
+          ctaShortcut: '단축키가 안 될 때',
+          ctaPrivacy: '개인정보처리방침',
+          basicsTitle: '기본 사용법 및 설정',
+          b1Title: '작업·휴식 시간 조정',
+          b1Body: '기본값은 작업 60분, 휴식 10분입니다. 설정 창에서 작업 시간, 휴식 시간, 고양이 크기를 바꿀 수 있으며 설정은 Mac 내부에만 저장됩니다.',
+          b2Title: '타이머 일시 정지',
+          b2Body: '회의 중이거나 방해받고 싶지 않을 때는 메뉴 막대의 CatBreak 아이콘을 눌러 일시 정지하고, 나중에 다시 시작하세요.',
+          b3Title: '현재 휴식 미리 마치기',
+          b3Body: '급한 일이 생기면 메뉴 막대의 CatBreak 아이콘을 클릭해 현재 휴식을 끝낼 수 있습니다.',
+          b4Title: '당번 고양이 변경 (10마리)',
+          b4Body: '타이거, 릴리, 대귤, Rose, 빙빙, 키키, 니우니우, 투오투오, 핸섬, 화화 등 10마리가 내장되어 있습니다.',
+          menuNote: '안내: 정확한 메뉴 항목 이름과 위치는 설치된 정식 버전의 화면 표시를 기준으로 확인해 주세요.',
+          scTitle: '단축키가 반응하지 않을 때의 대체 방법',
+          scIntroHtml: '다른 앱으로 전환한 뒤의 포커스 잃음, 입력기 상태, 다중 디스플레이 또는 전체 화면 공간 영향으로 <code>Esc</code> 및 <code>Command + .</code> 키가 반응하지 않을 수 있으며, <strong>모든 환경에서의 동작을 보장하지 않습니다.</strong>',
+          scListHtml: '<li><strong>메뉴 막대에서 종료</strong>: 화면 상단의 CatBreak 아이콘을 클릭해 휴식 종료 또는 일시 정지를 선택하세요(메뉴 문구는 정식 버전 기준).</li><li><strong>다중 디스플레이 / 자동 숨김 환경</strong>: 마우스를 화면 맨 위로 올려 메뉴 막대를 표시한 뒤 조작하세요. 보조 화면에 보이지 않으면 주 화면 상단을 확인하세요.</li><li><strong>그래도 닫히지 않을 때</strong>: 활성 상태 보기에서 <code>CatBreak</code>를 종료하고 다시 실행한 뒤 아래 항목과 함께 제보해 주세요.</li>',
+          chTitle: '설치 경로 및 업데이트',
+          chCol1: '설치 출처',
+          chCol2: '업데이트 방식',
+          chCol3: '안내',
+          chMasUpd: 'App Store 통해 업데이트',
+          chMasNote: 'Mac App Store(ID 6773543485)에서 설치·업데이트하며 Sparkle 자동 업데이트를 사용하지 않습니다.',
+          chDirName: '공식 홈페이지 직접 다운로드',
+          chDirUpd: 'Sparkle 자동 업데이트 확인',
+          chDirNoteHtml: '<code>apps.foxlaoy.com/catbreak/</code>에서 받은 직접 다운로드 버전은 자동으로 새 버전을 확인합니다.',
+          faqTitle: '자주 묻는 질문',
+          q1: '작업 시간이나 휴식 기록을 서버로 전송하나요?',
+          a1Html: '아니요. 계정이 필요 없으며 설정은 Mac 기기 내부에만 저장됩니다. 웹사이트 방문 시 정적 호스팅 서비스가 운영을 위해 기본 접속 로그를 남길 수 있습니다. 자세한 내용은 <a class="text-link" href="./privacy.html">CatBreak 개인정보처리방침</a>을 확인하세요.',
+          q2: '시스템 요구 사항은 어떻게 되나요?',
+          a2: 'macOS 10.15 이상, Intel 및 Apple Silicon Mac을 모두 지원합니다.',
+          q3: '외장 모니터 연결 시 어떻게 표시되나요?',
+          a3: '연결된 모니터에 휴식 카운트다운이 표시됩니다. 문제가 있으면 메뉴 막대로 종료한 뒤 제보해 주세요.',
+          q4: '메뉴 막대에서 아이콘이 보이지 않습니다.',
+          a4: '앱이 실행 중인지 확인하세요(기본적으로 Dock 아이콘 없음). 노치나 다른 아이콘 때문에 가려졌다면 공간 여유를 확보해 주세요.',
+          ctTitle: '공식 문의 창구',
+          ctIntro: '오류 제보나 의견은 아래의 확인된 공식 창구만 이용해 주세요:',
+          ctGhTitle: 'GitHub Issues (공개 오류 제보)',
+          ctMailTitle: '이메일 (개별 문의)',
+          ckTitle: '제보 시 아래 4가지 정보만 간단히 알려주세요',
+          ckListHtml: '<li><strong>macOS 버전</strong>: 예) macOS 15.x / 14.x</li><li><strong>App 버전</strong>: 버전 및 빌드 번호</li><li><strong>설치 출처</strong>: <code>Mac App Store</code> 또는 <code>직접 다운로드</code></li><li><strong>재현 단계</strong>: 단일/다중 화면 여부 및 앱 포커스 전환 여부. 개인정보가 담긴 스크린샷은 첨부하지 마세요.</li>',
+          footAuthor: '개발: 라오위안',
+          footHome: '홈으로',
+          footPrivacy: '개인정보처리방침'
+        }
+      };
+
+      function normalize(v) {
+        v = String(v || '').toLowerCase().replace(/_/g, '-').trim();
+        if (!v) return null;
+        if (v.indexOf('ja') === 0) return 'ja';
+        if (v.indexOf('ko') === 0) return 'ko';
+        if (v.indexOf('yue') === 0 || v.indexOf('hant') !== -1 || /^zh-(tw|hk|mo)\b/.test(v)) return 'zh-TW';
+        if (v.indexOf('zh') === 0) return 'zh-CN';
+        if (v.indexOf('en') === 0) return 'en';
+        return null;
+      }
+
+      function apply(lang, persist) {
+        var next = normalize(lang) || 'zh-CN';
+        var dict = DICT[next] || DICT['zh-CN'];
+        document.documentElement.dataset.lang = next;
+        document.documentElement.lang = next;
+        if (dict._title) document.title = dict._title;
+
+        var nodes = document.querySelectorAll('[data-i18n],[data-i18n-html]');
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          var k = el.getAttribute('data-i18n');
+          if (k && dict[k] !== undefined) el.textContent = dict[k];
+          var kh = el.getAttribute('data-i18n-html');
+          if (kh && dict[kh] !== undefined) el.innerHTML = dict[kh];
+        }
+
+        var btns = document.querySelectorAll('[data-lang-opt]');
+        for (var j = 0; j < btns.length; j++) {
+          var active = normalize(btns[j].getAttribute('data-lang-opt')) === next;
+          btns[j].classList.toggle('is-active', active);
+          btns[j].setAttribute('aria-pressed', String(active));
+        }
+
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+        }
+      }
+
+      apply(document.documentElement.dataset.lang || 'zh-CN', false);
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-lang-opt]') : null;
+        if (!btn) return;
+        apply(btn.getAttribute('data-lang-opt'), true);
+      });
+    })();
+    </script>
+</body>
+</html>
