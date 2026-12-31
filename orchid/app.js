@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const ASSET_VERSION = "20261229a";
+  const ASSET_VERSION = "20261231a";
   const params = new URLSearchParams(window.location.search);
   const IS_SCREENSHOT = params.get("screenshot") === "1";
   const QA_P = params.has("p") ? parseFloat(params.get("p")) : null;
